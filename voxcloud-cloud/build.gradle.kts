@@ -1,7 +1,10 @@
+import com.github.jengelman.gradle.plugins.shadow.transformers.Log4j2PluginsCacheFileTransformer
+
 plugins {
     alias(libs.plugins.kotlin)
     alias(libs.plugins.blossom)
     alias(libs.plugins.indra.git)
+    alias(libs.plugins.shadow)
     application
 }
 
@@ -12,14 +15,12 @@ dependencies {
     implementation(libs.bundles.kotlinx.coroutines)
 
     // Libraries
+    implementation(libs.slf4j.api)
+    implementation(libs.log4j.slf4j.impl)
     implementation(libs.kotlin.logging.jvm)
 
     testImplementation(platform("org.junit:junit-bom:5.9.1"))
     testImplementation("org.junit.jupiter:junit-jupiter")
-}
-
-tasks.test {
-    useJUnitPlatform()
 }
 
 application {
@@ -32,7 +33,18 @@ sourceSets {
             kotlinSources {
                 property("version", project.version.toString())
                 property("git_commit", indraGit.commit()?.name ?: "<none>")
+                property("git_branch", indraGit.branchName() ?: "<none>")
             }
         }
+    }
+}
+
+tasks {
+    test {
+        useJUnitPlatform()
+    }
+
+    shadowJar {
+        transform(Log4j2PluginsCacheFileTransformer::class.java)
     }
 }
