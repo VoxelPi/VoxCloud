@@ -6,12 +6,20 @@ class VoxCloud {
 
     private val logger = KotlinLogging.logger {}
 
+    private val console = VoxCloudConsole()
+
     fun start() {
+        console.start()
+
         logger.info { " _____         _____ _           _ " }
         logger.info { "|  |  |___ _ _|     | |___ _ _ _| |   Version: ${VoxCloudBuildParameters.VERSION}" }
         logger.info { "|  |  | . |_'_|   --| | . | | | . |   Commit: ${VoxCloudBuildParameters.GIT_COMMIT}" }
         logger.info { " \\___/|___|_,_|_____|_|___|___|___|   Branch: ${VoxCloudBuildParameters.GIT_BRANCH}" }
         logger.info { "" }
         logger.info { "Starting cloud..." }
+
+        while (true) {
+
+        }
     }
 }

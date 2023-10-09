@@ -19,6 +19,13 @@ dependencies {
     implementation(libs.log4j.slf4j.impl)
     implementation(libs.kotlin.logging.jvm)
 
+    // Terminal
+    implementation(libs.jline.terminal.jna)
+    implementation(libs.jline.reader)
+    implementation(libs.terminalconsoleappender) {
+        exclude("org.apache.logging.log4j", module = "log4j-core")
+    }
+
     testImplementation(platform("org.junit:junit-bom:5.9.1"))
     testImplementation("org.junit.jupiter:junit-jupiter")
 }
