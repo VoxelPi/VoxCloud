@@ -1,7 +1,6 @@
 import com.github.jengelman.gradle.plugins.shadow.transformers.Log4j2PluginsCacheFileTransformer
 
 plugins {
-    alias(libs.plugins.kotlin)
     alias(libs.plugins.blossom)
     alias(libs.plugins.indra.git)
     alias(libs.plugins.shadow)
@@ -13,6 +12,8 @@ dependencies {
     implementation(libs.kotlin.stdlib)
     implementation(libs.kotlin.reflect)
     implementation(libs.bundles.kotlinx.coroutines)
+
+    implementation(project(":voxcloud-network-api"))
 
     // Libraries
     implementation(libs.slf4j.api)

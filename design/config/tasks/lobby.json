@@ -1,0 +1,12 @@
+{
+    "id": "lobby",
+    "name": "Lobby",
+
+    "tags": [],
+    "properties": {},
+    
+    "static_services": true,
+    "min_server_count": 1,
+
+    "templates": []
+}

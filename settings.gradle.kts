@@ -11,3 +11,5 @@ plugins {
 
 rootProject.name = "voxcloud"
 include("voxcloud-cloud")
+include("voxcloud-network-api")
+include("voxcloud-wrapper")
