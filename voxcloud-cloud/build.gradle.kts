@@ -13,12 +13,15 @@ dependencies {
     implementation(libs.kotlin.reflect)
     implementation(libs.bundles.kotlinx.coroutines)
 
+    // Project
     implementation(project(":voxcloud-network-api"))
 
     // Libraries
+    implementation(libs.gson)
     implementation(libs.slf4j.api)
     implementation(libs.log4j.slf4j.impl)
     implementation(libs.kotlin.logging.jvm)
+    implementation(libs.bundles.ktor.client)
 
     // Terminal
     implementation(libs.jline.terminal.jna)
@@ -26,6 +29,7 @@ dependencies {
     implementation(libs.terminalconsoleappender) {
         exclude("org.apache.logging.log4j", module = "log4j-core")
     }
+    implementation("io.ktor:ktor-client-content-negotiation:2.3.5")
 
     testImplementation(platform("org.junit:junit-bom:5.9.1"))
     testImplementation("org.junit.jupiter:junit-jupiter")
