@@ -59,4 +59,8 @@ tasks {
     shadowJar {
         transform(Log4j2PluginsCacheFileTransformer::class.java)
     }
+
+    named<JavaExec>("run") {
+        standardInput = System.`in`
+    }
 }

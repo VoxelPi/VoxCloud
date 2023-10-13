@@ -17,5 +17,9 @@ class VoxCloud {
         logger.info { " \\___/|___|_,_|_____|_|___|___|___|   Branch: ${VoxCloudBuildParameters.GIT_BRANCH}" }
         logger.info { "" }
         logger.info { "Starting cloud..." }
+
+        while (true) {
+            Thread.sleep(10)
+        }
     }
 }
