@@ -5,6 +5,7 @@ import net.voxelpi.voxcloud.api.service.proxy.NetworkProxy
 import net.voxelpi.voxcloud.api.service.server.NetworkServer
 import java.io.IOException
 import java.util.concurrent.TimeUnit
+import kotlin.io.path.name
 
 class CloudServiceProcess(
     val service: CloudService,
@@ -20,14 +21,39 @@ class CloudServiceProcess(
      */
     private val logger = KotlinLogging.logger {}
 
+    private fun generateCommand(): List<String> {
+        val args = mutableListOf("java")
+
+        when (service) {
+            is NetworkServer -> {}
+            is NetworkProxy -> {
+                args.addAll(listOf("-Xms512M", "-Xmx512M", "-XX:+UseG1GC", "-XX:G1HeapRegionSize=4M", "-XX:+UnlockExperimentalVMOptions", "-XX:+ParallelRefProcEnabled", "-XX:+AlwaysPreTouch"))
+            }
+        }
+
+        // Specify application
+        args.add("-jar")
+        args.add(service.applicationPath!!.toAbsolutePath().normalize().toString())
+
+        if (service is NetworkServer) {
+            args.add("--nogui")
+        }
+
+        return args
+    }
+
     fun start() {
         val environmentVariables: Map<String, String> = emptyMap()
-        val command = "java -jar process.jar"
+        val command = generateCommand()
+        logger.info { "STARTING SERVICE. command=\"$command\"" }
 
         try {
             val processBuilder = ProcessBuilder(command).apply {
                 directory(service.directory.toFile())
-                environment().putAll(environmentVariables)
+//                environment().putAll(environmentVariables)
+                for ((variable, value) in environment()) {
+                    logger.info { "VARIABLE: $variable = $value" }
+                }
             }
 
             process = processBuilder.start()

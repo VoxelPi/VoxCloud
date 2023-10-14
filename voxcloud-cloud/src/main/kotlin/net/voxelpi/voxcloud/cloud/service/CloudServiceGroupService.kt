@@ -42,8 +42,8 @@ class CloudServiceGroupService(private val cloud: VoxCloud) : NetworkServiceGrou
         return Result.success(Unit)
     }
 
-    override fun proxyGroup(): NetworkProxyGroup {
-        TODO("Not yet implemented")
+    override fun proxyGroup(): CloudProxyGroup {
+        return proxyGroup
     }
 
     override fun serverGroup(id: String): NetworkServerGroup {

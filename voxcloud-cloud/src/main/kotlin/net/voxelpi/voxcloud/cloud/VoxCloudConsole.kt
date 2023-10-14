@@ -7,7 +7,7 @@ import org.jline.reader.LineReaderBuilder
 import kotlin.concurrent.thread
 import kotlin.system.exitProcess
 
-class VoxCloudConsole : SimpleTerminalConsole() {
+class VoxCloudConsole(private val cloud: VoxCloud) : SimpleTerminalConsole() {
 
     private val logger = KotlinLogging.logger {}
 
@@ -24,13 +24,12 @@ class VoxCloudConsole : SimpleTerminalConsole() {
     override fun runCommand(command: String) {
         logger.info { "Run command: \"$command\"" }
         if (command == "stop") {
-            exitProcess(0)
+            cloud.stop()
         }
     }
 
     override fun shutdown() {
-        logger.info { "Shutting down" }
-        exitProcess(0)
+        cloud.stop()
     }
 
     override fun buildReader(builder: LineReaderBuilder): LineReader {

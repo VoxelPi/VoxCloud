@@ -7,4 +7,6 @@ interface NetworkServer : NetworkService {
     val name: String
 
     val port: Int
+
+    override val group: NetworkServerGroup
 }

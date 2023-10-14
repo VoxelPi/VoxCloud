@@ -7,18 +7,19 @@ import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import net.voxelpi.voxcloud.cloud.service.CloudServiceGroupService
 import net.voxelpi.voxcloud.cloud.service.CloudServiceService
 import net.voxelpi.voxcloud.cloud.util.PaperMCDownloadsAPI
+import kotlin.system.exitProcess
 
 class VoxCloud {
 
     private val logger = KotlinLogging.logger {}
 
-    private val console = VoxCloudConsole()
+    private val console = VoxCloudConsole(this)
 
     val workspaceService = VoxCloudWorkspaceService()
 
     val serviceGroupService = CloudServiceGroupService(this)
 
-    val serviceService = CloudServiceService()
+    val serviceService = CloudServiceService(this, serviceGroupService)
 
     fun start() {
         console.start()
@@ -32,31 +33,39 @@ class VoxCloud {
 
         workspaceService.setup()
 
-        runBlocking {
-            launch {
-                PaperMCDownloadsAPI.installLatestVersion(
-                    project = PaperMCDownloadsAPI.Projects.PAPER,
-                    version = "1.20.2",
-                    download = "application",
-                    directory = workspaceService.downloadsDirectory.resolve("paper")
-                )
-            }
-            launch {
-                PaperMCDownloadsAPI.installLatestVersion(
-                    project = PaperMCDownloadsAPI.Projects.VELOCITY,
-                    version = "3.2.0-SNAPSHOT",
-                    download = "application",
-                    directory = workspaceService.downloadsDirectory.resolve("velocity")
-                )
-            }
-        }
+//        runBlocking {
+//            launch {
+//                PaperMCDownloadsAPI.installLatestVersion(
+//                    project = PaperMCDownloadsAPI.Projects.PAPER,
+//                    version = "1.20.2",
+//                    download = "application",
+//                    directory = workspaceService.downloadsDirectory.resolve("paper")
+//                )
+//            }
+//            launch {
+//                PaperMCDownloadsAPI.installLatestVersion(
+//                    project = PaperMCDownloadsAPI.Projects.VELOCITY,
+//                    version = "3.2.0-SNAPSHOT",
+//                    download = "application",
+//                    directory = workspaceService.downloadsDirectory.resolve("velocity")
+//                )
+//            }
+//        }
 
         serviceGroupService.load().onFailure {
             return
         }
 
+        serviceService.init()
+
         while (true) {
             Thread.sleep(10)
         }
+    }
+
+    fun stop() {
+        serviceService.proxy().stop()
+        logger.info { "Stopped everything" }
+        exitProcess(0)
     }
 }
