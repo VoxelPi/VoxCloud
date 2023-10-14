@@ -188,6 +188,7 @@ object PaperMCDownloadsAPI {
         }.create()
         val buildFile = directory.resolve("build.json")
         buildFile.writeText(gson.toJson(build))
+        logger.info { "Installed the latest build of ${build.projectId} ${build.version} (${build.build})" }
     }
 
     @JvmRecord

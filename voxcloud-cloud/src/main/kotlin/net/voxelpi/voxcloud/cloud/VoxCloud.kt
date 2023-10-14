@@ -34,7 +34,6 @@ class VoxCloud {
                     download = "application",
                     directory = workspaceService.downloadsDirectory.resolve("paper")
                 )
-                logger.info { "Installed the latest version of paper 1.20.2" }
             }
             launch {
                 PaperMCDownloadsAPI.installLatestVersion(
@@ -43,7 +42,6 @@ class VoxCloud {
                     download = "application",
                     directory = workspaceService.downloadsDirectory.resolve("velocity")
                 )
-                logger.info { "Installed the latest version of velocity 3.2.0-SNAPSHOT" }
             }
         }
 
