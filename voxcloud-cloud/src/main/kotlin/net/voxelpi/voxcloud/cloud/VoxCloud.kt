@@ -4,6 +4,8 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
+import net.voxelpi.voxcloud.cloud.service.CloudServiceGroupService
+import net.voxelpi.voxcloud.cloud.service.CloudServiceService
 import net.voxelpi.voxcloud.cloud.util.PaperMCDownloadsAPI
 
 class VoxCloud {
@@ -12,7 +14,11 @@ class VoxCloud {
 
     private val console = VoxCloudConsole()
 
-    private val workspaceService = VoxCloudWorkspaceService()
+    val workspaceService = VoxCloudWorkspaceService()
+
+    val serviceGroupService = CloudServiceGroupService(this)
+
+    val serviceService = CloudServiceService()
 
     fun start() {
         console.start()
@@ -43,6 +49,10 @@ class VoxCloud {
                     directory = workspaceService.downloadsDirectory.resolve("velocity")
                 )
             }
+        }
+
+        serviceGroupService.load().onFailure {
+            return
         }
 
         while (true) {

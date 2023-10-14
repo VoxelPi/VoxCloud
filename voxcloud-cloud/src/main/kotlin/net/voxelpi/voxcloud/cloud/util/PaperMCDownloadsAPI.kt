@@ -124,7 +124,7 @@ object PaperMCDownloadsAPI {
         val buildFile = directory.resolve("build.json")
         if (buildFile.notExists()) {
             directory.createDirectories()
-            logger.info { "No existing build file found, downloading latest build." }
+            logger.info { "No existing build file found, downloading latest build of $project version $version." }
             installVersion(latest, download, directory)
             return
         }
@@ -137,21 +137,21 @@ object PaperMCDownloadsAPI {
         val current = try {
             gson.fromJson(buildFile.readText(), ProjectVersionBuildInformation::class.java)
         } catch (exception: Exception) {
-            logger.error { "Unable to read existing build info, downloading latest build." }
+            logger.error { "Unable to read existing build info, downloading latest build of $project version $version." }
             installVersion(latest, download, directory)
             return
         }
 
         // Check if the builds are of the same version.
         if (current.version != version) {
-            logger.info { "Existing build is of a different version, downloading latest build. (Exising: ${current.version} Target: $version)" }
+            logger.info { "Existing build is of a different version, downloading latest build of $project version $version. (Exising version: ${current.version})" }
             installVersion(latest, download, directory)
             return
         }
 
         // Check if the latest build is already installed.
         if (current.build == latest.build) {
-            logger.info { "The latest build of this version (build ${current.build}) is already installed. Skipping download." }
+            logger.info { "The latest build of $project version $version is already installed (build ${current.build}). Skipping download." }
             return
         }
 
@@ -164,7 +164,7 @@ object PaperMCDownloadsAPI {
             .map { it.summary }
             .toList()
 
-        logger.info { "There have been ${changes.size} updates to the installed version:" }
+        logger.info { "There have been ${changes.size} updates to $project version $version:" }
         for (change in changes) {
             logger.info { "  - $change" }
         }
@@ -262,4 +262,11 @@ object PaperMCDownloadsAPI {
         const val STABLE = "default"
         const val EXPERIMENTAL = "experimental"
     }
+
+    @JvmRecord
+    data class ProjectSoftware(
+        val project: String,
+        val version: String,
+        val download: String,
+    )
 }
