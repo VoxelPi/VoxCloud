@@ -10,8 +10,16 @@
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/voxcloud-cloud" />
-            <option value="$PROJECT_DIR$/voxcloud-network-api" />
-            <option value="$PROJECT_DIR$/voxcloud-wrapper" />
+            <option value="$PROJECT_DIR$/voxcloud-network" />
+            <option value="$PROJECT_DIR$/voxcloud-network/voxcloud-network-api" />
+            <option value="$PROJECT_DIR$/voxcloud-network/voxcloud-network-common" />
+            <option value="$PROJECT_DIR$/voxcloud-platform" />
+            <option value="$PROJECT_DIR$/voxcloud-platform/voxcloud-platform-api" />
+            <option value="$PROJECT_DIR$/voxcloud-platform/voxcloud-platform-common" />
+            <option value="$PROJECT_DIR$/voxcloud-platform/voxcloud-platform-paper-api" />
+            <option value="$PROJECT_DIR$/voxcloud-platform/voxcloud-platform-paper-plugin" />
+            <option value="$PROJECT_DIR$/voxcloud-platform/voxcloud-platform-velocity-api" />
+            <option value="$PROJECT_DIR$/voxcloud-platform/voxcloud-platform-velocity-plugin" />
           </set>
         </option>
       </GradleProjectSettings>

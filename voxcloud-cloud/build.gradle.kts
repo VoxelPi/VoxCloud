@@ -14,7 +14,7 @@ dependencies {
     implementation(libs.bundles.kotlinx.coroutines)
 
     // Project
-    implementation(project(":voxcloud-network-api"))
+    implementation(project(":voxcloud-network:voxcloud-network-api"))
 
     // Libraries
     implementation(libs.gson)

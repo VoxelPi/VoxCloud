@@ -3,10 +3,12 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper
 
 plugins {
     alias(libs.plugins.kotlin)
+    alias(libs.plugins.kapt) apply false
     alias(libs.plugins.dokka)
     alias(libs.plugins.shadow) apply false
     alias(libs.plugins.indra.git)
     alias(libs.plugins.blossom) apply false
+    alias(libs.plugins.paperweight.userdev) apply false
 }
 
 allprojects {
