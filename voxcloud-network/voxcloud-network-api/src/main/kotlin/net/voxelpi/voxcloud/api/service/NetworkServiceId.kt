@@ -1,4 +1,4 @@
-package net.voxelpi.voxcloud.network.service
+package net.voxelpi.voxcloud.api.service
 
 import java.util.UUID
 

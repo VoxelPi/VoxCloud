@@ -1,6 +1,6 @@
-package net.voxelpi.voxcloud.network.service.proxy
+package net.voxelpi.voxcloud.api.service.proxy
 
-import net.voxelpi.voxcloud.network.service.NetworkService
+import net.voxelpi.voxcloud.api.service.NetworkService
 
 interface NetworkProxy : NetworkService {
 }

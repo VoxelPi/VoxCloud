@@ -1,6 +1,6 @@
 package net.voxelpi.voxcloud.cloud.service
 
-import net.voxelpi.voxcloud.network.service.NetworkService
+import net.voxelpi.voxcloud.api.service.NetworkService
 import java.nio.file.Path
 
 interface CloudService : NetworkService {

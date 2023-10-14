@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.cloud.util
 
 import com.google.gson.FieldNamingPolicy
+import com.google.gson.GsonBuilder
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -16,6 +17,14 @@ import io.ktor.utils.io.core.readBytes
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.util.HexFormat
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.createDirectories
+import kotlin.io.path.createDirectory
+import kotlin.io.path.deleteIfExists
+import kotlin.io.path.deleteRecursively
+import kotlin.io.path.notExists
+import kotlin.io.path.readText
+import kotlin.io.path.writeText
 
 object PaperMCDownloadsAPI {
 
@@ -32,8 +41,8 @@ object PaperMCDownloadsAPI {
     /**
      * Queries the [ProjectInformation] of the given [project].
      */
-    suspend fun projectInformation(project: Project): ProjectInformation {
-        val response = client.get("https://api.papermc.io/v2/projects/${project.id}")
+    suspend fun projectInformation(project: String): ProjectInformation {
+        val response = client.get("https://api.papermc.io/v2/projects/$project")
         check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}"}
         return response.body()
     }
@@ -41,8 +50,8 @@ object PaperMCDownloadsAPI {
     /**
      * Queries the [ProjectVersionInformation] of the given [version] of the given [project].
      */
-    suspend fun projectVersionInformation(project: Project, version: String): ProjectVersionInformation {
-        val response = client.get("https://api.papermc.io/v2/projects/${project.id}/versions/$version")
+    suspend fun projectVersionInformation(project: String, version: String): ProjectVersionInformation {
+        val response = client.get("https://api.papermc.io/v2/projects/$project/versions/$version")
         check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}"}
         return response.body()
     }
@@ -50,17 +59,30 @@ object PaperMCDownloadsAPI {
     /**
      * Queries all available builds of the given [version] of the given [project].
      */
-    suspend fun projectVersionBuilds(project: Project, version: String): ProjectVersionBuilds {
-        val response = client.get("https://api.papermc.io/v2/projects/${project.id}/versions/$version/builds")
+    suspend fun projectVersionBuilds(project: String, version: String): Collection<ProjectVersionBuildInformation> {
+        val response = client.get("https://api.papermc.io/v2/projects/$project/versions/$version/builds")
         check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}"}
-        return response.body()
+        val info: ProjectVersionBuilds = response.body()
+        return info.builds.map {
+            ProjectVersionBuildInformation(
+                info.projectId,
+                info.projectName,
+                info.version,
+                it.build,
+                it.time,
+                it.channel,
+                it.promoted,
+                it.changes,
+                it.downloads,
+            )
+        }
     }
 
     /**
      * Queries the [ProjectVersionBuildInformation] of the given [build] and [version] of the given [project].
      */
-    suspend fun projectVersionBuild(project: Project, version: String, build: Int): ProjectVersionBuildInformation {
-        val response = client.get("https://api.papermc.io/v2/projects/${project.id}/versions/$version/builds/$build")
+    suspend fun projectVersionBuild(project: String, version: String, build: Int): ProjectVersionBuildInformation {
+        val response = client.get("https://api.papermc.io/v2/projects/$project/versions/$version/builds/$build")
         check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}"}
         return response.body()
     }
@@ -68,12 +90,12 @@ object PaperMCDownloadsAPI {
     /**
      * Downloads the given [download] from the given [build] and [version] of the given [project] into the given [directory].
      */
-    suspend fun downloadProjectVersionBuild(project: Project, version: String, build: Int, download: ProjectBuildDownload, directory: Path) {
+    suspend fun downloadProjectVersionBuild(project: String, version: String, build: Int, download: ProjectBuildDownload, directory: Path) {
         val file = directory.resolve(download.name).toFile()
         val digest = MessageDigest.getInstance("SHA-256")
 
         // Download the file.
-        client.prepareGet("https://api.papermc.io/v2/projects/${project.id}/versions/$version/builds/$build/downloads/${download.name}").execute { response ->
+        client.prepareGet("https://api.papermc.io/v2/projects/$project/versions/$version/builds/$build/downloads/${download.name}").execute { response ->
             check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}"}
             val channel: ByteReadChannel = response.body()
             while (!channel.isClosedForRead) {
@@ -93,6 +115,79 @@ object PaperMCDownloadsAPI {
             logger.error { "Download failed because of invalid hash. Expected: ${download.sha256} Actual: $sha256" }
             file.delete()
         }
+    }
+
+    suspend fun installLatestVersion(project: String, version: String, channels: Set<String> = setOf(Channels.STABLE), download: String, directory: Path) {
+        val builds = projectVersionBuilds(project, version)
+        val latest = builds.filter { it.channel in channels }.maxBy { it.build }
+
+        val buildFile = directory.resolve("build.json")
+        if (buildFile.notExists()) {
+            directory.createDirectories()
+            logger.info { "No existing build file found, downloading latest build." }
+            installVersion(latest, download, directory)
+            return
+        }
+
+        // Load the existing build information from disk.
+        val gson = GsonBuilder().apply {
+            setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+            setPrettyPrinting()
+        }.create()
+        val current = try {
+            gson.fromJson(buildFile.readText(), ProjectVersionBuildInformation::class.java)
+        } catch (exception: Exception) {
+            logger.error { "Unable to read existing build info, downloading latest build." }
+            installVersion(latest, download, directory)
+            return
+        }
+
+        // Check if the builds are of the same version.
+        if (current.version != version) {
+            logger.info { "Existing build is of a different version, downloading latest build. (Exising: ${current.version} Target: $version)" }
+            installVersion(latest, download, directory)
+            return
+        }
+
+        // Check if the latest build is already installed.
+        if (current.build == latest.build) {
+            logger.info { "The latest build of this version (build ${current.build}) is already installed. Skipping download." }
+            return
+        }
+
+        // Collect changes
+        val changes =builds.asSequence()
+            .filter { it.build > current.build }
+            .sortedByDescending { it.build }
+            .map { it.changes }
+            .flatten()
+            .map { it.summary }
+            .toList()
+
+        logger.info { "There have been ${changes.size} updates to the installed version:" }
+        for (change in changes) {
+            logger.info { "  - $change" }
+        }
+        installVersion(latest, download, directory)
+    }
+
+    @OptIn(ExperimentalPathApi::class)
+    private suspend fun installVersion(build: ProjectVersionBuildInformation, downloadId: String, directory: Path) {
+        val download = build.downloads[downloadId] ?: throw IllegalArgumentException("Unknown download \"$downloadId\"")
+
+        directory.deleteRecursively()
+        directory.createDirectory()
+
+        // Download the build.
+        downloadProjectVersionBuild(build.projectId, build.version, build.build, download, directory)
+
+        // Save the build information to disk.
+        val gson = GsonBuilder().apply {
+            setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+            setPrettyPrinting()
+        }.create()
+        val buildFile = directory.resolve("build.json")
+        buildFile.writeText(gson.toJson(build))
     }
 
     @JvmRecord
@@ -156,9 +251,14 @@ object PaperMCDownloadsAPI {
         val downloads: Map<String, ProjectBuildDownload>,
     )
 
-    enum class Project(val id: String) {
-        FOLIA("folia"),
-        PAPER("paper"),
-        VELOCITY("velocity"),
+    object Projects {
+        const val FOLIA = "folia"
+        const val PAPER = "paper"
+        const val VELOCITY = "velocity"
+    }
+
+    object Channels {
+        const val STABLE = "default"
+        const val EXPERIMENTAL = "experimental"
     }
 }

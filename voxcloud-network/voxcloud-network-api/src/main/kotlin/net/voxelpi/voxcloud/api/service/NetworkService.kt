@@ -1,4 +1,4 @@
-package net.voxelpi.voxcloud.network.service
+package net.voxelpi.voxcloud.api.service
 
 interface NetworkService {
 

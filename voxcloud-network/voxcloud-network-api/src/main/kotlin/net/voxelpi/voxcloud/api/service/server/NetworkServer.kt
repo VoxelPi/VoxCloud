@@ -1,6 +1,6 @@
-package net.voxelpi.voxcloud.network.service.server
+package net.voxelpi.voxcloud.api.service.server
 
-import net.voxelpi.voxcloud.network.service.NetworkService
+import net.voxelpi.voxcloud.api.service.NetworkService
 
 interface NetworkServer : NetworkService {
 
