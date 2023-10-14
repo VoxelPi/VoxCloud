@@ -1,6 +1,7 @@
 plugins {
-    alias(libs.plugins.kapt)
+//    alias(libs.plugins.kapt)
     alias(libs.plugins.shadow)
+    alias(libs.plugins.blossom)
 }
 
 repositories {
@@ -13,7 +14,7 @@ dependencies {
 
     // Velocity
     compileOnly(libs.velocity.api)
-    kapt(libs.velocity.api)
+//    kapt(libs.velocity.api)
 }
 
 tasks {
@@ -31,10 +32,20 @@ tasks {
             exclude(dependency("com.google.code.gson:gson:.*"))
         }
 
-        relocate("io.netty", "net.voxelpi.voxcore.lib.netty")
+        relocate("io.netty", "net.voxelpi.voxcloud.lib.netty")
     }
 
     assemble {
         dependsOn("shadowJar")
+    }
+}
+
+sourceSets {
+    main {
+        blossom {
+            resources {
+                property("version", project.version.toString())
+            }
+        }
     }
 }
