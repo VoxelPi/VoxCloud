@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.cloud
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.voxelpi.voxcloud.VoxCloudBuildParameters
 
 class VoxCloud {
 

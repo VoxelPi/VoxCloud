@@ -1,20 +1,13 @@
 import com.github.jengelman.gradle.plugins.shadow.transformers.Log4j2PluginsCacheFileTransformer
 
 plugins {
-    alias(libs.plugins.blossom)
-    alias(libs.plugins.indra.git)
     alias(libs.plugins.shadow)
     application
 }
 
 dependencies {
-    // Kotlin
-    implementation(libs.kotlin.stdlib)
-    implementation(libs.kotlin.reflect)
-    implementation(libs.bundles.kotlinx.coroutines)
-
     // Project
-    implementation(project(":voxcloud-network:voxcloud-network-api"))
+    implementation(project(":voxcloud-network:voxcloud-network-common"))
 
     // Libraries
     implementation(libs.gson)
@@ -37,18 +30,6 @@ dependencies {
 
 application {
     mainClass.set("net.voxelpi.voxcloud.cloud.MainKt")
-}
-
-sourceSets {
-    main {
-        blossom {
-            kotlinSources {
-                property("version", project.version.toString())
-                property("git_commit", indraGit.commit()?.name ?: "<none>")
-                property("git_branch", indraGit.branchName() ?: "<none>")
-            }
-        }
-    }
 }
 
 tasks {

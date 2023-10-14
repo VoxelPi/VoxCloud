@@ -9,6 +9,7 @@ import com.velocitypowered.api.plugin.Plugin
 import com.velocitypowered.api.plugin.PluginContainer
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
+import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import org.slf4j.Logger
 import java.nio.file.Path
 import javax.inject.Inject
@@ -16,7 +17,7 @@ import javax.inject.Inject
 @Plugin(
     id = "voxcloud",
     name = "VoxCloud",
-    version = "0.1.0-SNAPSHOT",
+    version = VoxCloudBuildParameters.VERSION,
     description = "The VoxCloud platform implementation for Velocity",
     authors = ["VoxelPi"],
     dependencies = [Dependency(id="luckperms")]

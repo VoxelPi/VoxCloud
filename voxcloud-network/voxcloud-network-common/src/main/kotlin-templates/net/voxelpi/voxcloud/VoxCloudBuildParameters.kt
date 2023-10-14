@@ -1,4 +1,4 @@
-package net.voxelpi.voxcloud.cloud
+package net.voxelpi.voxcloud
 
 object VoxCloudBuildParameters {
 
