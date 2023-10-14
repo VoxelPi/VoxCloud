@@ -5,7 +5,6 @@ import net.minecrell.terminalconsole.SimpleTerminalConsole
 import org.jline.reader.LineReader
 import org.jline.reader.LineReaderBuilder
 import kotlin.concurrent.thread
-import kotlin.system.exitProcess
 
 class VoxCloudConsole(private val cloud: VoxCloud) : SimpleTerminalConsole() {
 

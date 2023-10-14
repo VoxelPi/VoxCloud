@@ -6,7 +6,6 @@ import com.google.gson.JsonParser
 import com.google.gson.stream.JsonReader
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.api.service.NetworkServiceGroupService
-import net.voxelpi.voxcloud.api.service.proxy.NetworkProxyGroup
 import net.voxelpi.voxcloud.api.service.server.NetworkServerGroup
 import net.voxelpi.voxcloud.cloud.VoxCloud
 import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxyGroup

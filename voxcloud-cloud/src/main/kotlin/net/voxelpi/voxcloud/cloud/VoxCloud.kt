@@ -1,12 +1,9 @@
 package net.voxelpi.voxcloud.cloud
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import net.voxelpi.voxcloud.cloud.service.CloudServiceGroupService
 import net.voxelpi.voxcloud.cloud.service.CloudServiceService
-import net.voxelpi.voxcloud.cloud.util.PaperMCDownloadsAPI
 import kotlin.system.exitProcess
 
 class VoxCloud {
