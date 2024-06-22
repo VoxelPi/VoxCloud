@@ -24,7 +24,6 @@ dependencies {
     implementation(libs.terminalconsoleappender) {
         exclude("org.apache.logging.log4j", module = "log4j-core")
     }
-    implementation("io.ktor:ktor-client-content-negotiation:2.3.5")
 
     // Commands
     implementation(libs.bundles.cloud)
