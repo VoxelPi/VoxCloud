@@ -1,16 +1,24 @@
 package net.voxelpi.voxcloud.cloud
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.voxelpi.event.EventScope
+import net.voxelpi.event.eventScope
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
+import net.voxelpi.voxcloud.cloud.command.CloudCommandManager
+import net.voxelpi.voxcloud.cloud.console.CloudConsole
 import net.voxelpi.voxcloud.cloud.service.CloudServiceGroupService
 import net.voxelpi.voxcloud.cloud.service.CloudServiceService
 import kotlin.system.exitProcess
 
-class VoxCloud {
+object VoxCloud {
 
     private val logger = KotlinLogging.logger {}
 
-    private val console = VoxCloudConsole(this)
+    val eventScope: EventScope = eventScope()
+
+    private val commandManager = CloudCommandManager(this)
+
+    private val console = CloudConsole(this, commandManager)
 
     val workspaceService = VoxCloudWorkspaceService()
 

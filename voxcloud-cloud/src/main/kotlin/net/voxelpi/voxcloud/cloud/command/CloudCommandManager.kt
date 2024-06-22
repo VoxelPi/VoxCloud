@@ -1,0 +1,41 @@
+package net.voxelpi.voxcloud.cloud.command
+
+import net.voxelpi.event.post
+import net.voxelpi.voxcloud.cloud.VoxCloud
+import net.voxelpi.voxcloud.cloud.command.command.StopCommand
+import org.incendo.cloud.CommandManager
+import org.incendo.cloud.execution.ExecutionCoordinator
+import org.incendo.cloud.internal.CommandRegistrationHandler
+import kotlin.reflect.full.createInstance
+
+class CloudCommandManager(
+    private val cloud: VoxCloud,
+) : CommandManager<CloudCommandSender>(
+        ExecutionCoordinator.simpleCoordinator(),
+        CommandRegistrationHandler.nullCommandRegistrationHandler(),
+    ) {
+
+    private val eventScope = cloud.eventScope.createSubScope()
+
+    init {
+        // Register all commands.
+        registerCommands()
+
+        // Post registration event.
+        eventScope.post(CommandsRegistrationEvent(cloud, this))
+    }
+
+    override fun hasPermission(sender: CloudCommandSender, permission: String): Boolean {
+        return true
+    }
+
+    private fun registerCommands() {
+        // Register command classes.
+        registerCommand<StopCommand>()
+    }
+
+    private inline fun <reified C : Any> registerCommand() {
+        val instance = C::class.createInstance()
+        eventScope.registerAnnotated(instance)
+    }
+}

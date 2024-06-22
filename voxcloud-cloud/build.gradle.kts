@@ -11,8 +11,10 @@ dependencies {
     implementation(projects.voxcloudNetwork.voxcloudNetworkCommon)
 
     // Libraries
+    implementation(libs.event)
     implementation(libs.gson)
     implementation(libs.slf4j.api)
+    implementation(libs.log4j.core)
     implementation(libs.log4j.slf4j.impl)
     implementation(libs.kotlin.logging.jvm)
     implementation(libs.bundles.ktor.client)
@@ -23,6 +25,9 @@ dependencies {
         exclude("org.apache.logging.log4j", module = "log4j-core")
     }
     implementation("io.ktor:ktor-client-content-negotiation:2.3.5")
+
+    // Commands
+    implementation(libs.bundles.cloud)
 }
 
 application {
@@ -45,5 +50,14 @@ tasks {
 
     named<JavaExec>("run") {
         standardInput = System.`in`
+    }
+
+    jar {
+        manifest {
+            attributes(
+                "Main-Class" to "net.voxelpi.voxcloud.cloud.MainKt",
+                "Multi-Release" to true
+            )
+        }
     }
 }
