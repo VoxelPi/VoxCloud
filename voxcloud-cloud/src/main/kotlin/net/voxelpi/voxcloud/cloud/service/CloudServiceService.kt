@@ -6,7 +6,6 @@ import net.voxelpi.voxcloud.api.service.server.NetworkServer
 import net.voxelpi.voxcloud.cloud.VoxCloud
 import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.service.server.CloudServer
-import kotlin.concurrent.thread
 
 class CloudServiceService(
     private val cloud: VoxCloud,
@@ -19,10 +18,10 @@ class CloudServiceService(
 
     fun init() {
         proxy = createProxy()
-        proxy.prepare()
-        thread(start = true) {
-            proxy.start()
-        }
+//        proxy.prepare()
+//        thread(start = true) {
+//            proxy.start()
+//        }
     }
 
     override fun proxy(): CloudProxy {

@@ -90,7 +90,7 @@ object PaperMCDownloadsAPI {
      * Downloads the given [download] from the given [build] and [version] of the given [project] into the given [directory].
      */
     suspend fun downloadProjectVersionBuild(project: String, version: String, build: Int, download: ProjectBuildDownload, directory: Path) {
-        val file = directory.resolve(download.name).toFile()
+        val file = directory.resolve("${project}.jar").toFile()
         val digest = MessageDigest.getInstance("SHA-256")
 
         // Download the file.
@@ -118,7 +118,11 @@ object PaperMCDownloadsAPI {
 
     suspend fun installLatestVersion(project: String, version: String, channels: Set<String> = setOf(Channels.STABLE), download: String, directory: Path) {
         val builds = projectVersionBuilds(project, version)
-        val latest = builds.filter { it.channel in channels }.maxBy { it.build }
+        val latest = builds.filter { it.channel in channels }.maxByOrNull { it.build }
+        if (latest == null) {
+            logger.error { "No builds are available for $project $version in the channels $channels" }
+            return
+        }
 
         val buildFile = directory.resolve("build.json")
         if (buildFile.notExists()) {
@@ -149,7 +153,7 @@ object PaperMCDownloadsAPI {
         }
 
         // Check if the latest build is already installed.
-        if (current.build == latest.build) {
+        if (current.build >= latest.build) {
             logger.info { "The latest build of $project version $version is already installed (build ${current.build}). Skipping download." }
             return
         }
@@ -187,7 +191,7 @@ object PaperMCDownloadsAPI {
         }.create()
         val buildFile = directory.resolve("build.json")
         buildFile.writeText(gson.toJson(build))
-        logger.info { "Installed the latest build of ${build.projectId} ${build.version} (${build.build})" }
+        logger.info { "Installed the latest build of ${build.projectId} ${build.version} (build ${build.build})" }
     }
 
     @JvmRecord

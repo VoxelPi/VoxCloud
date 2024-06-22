@@ -34,7 +34,7 @@ abstract class CloudService(
             setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
         }.create()
 
-        val softwarePath = cloud.workspaceService.downloadsDirectory.resolve(group.software.project)
+        val softwarePath = cloud.workspaceService.applicationDirectory.resolve(group.software.project)
         val build = gson.fromJson(
             JsonParser.parseReader(JsonReader(softwarePath.resolve("build.json").bufferedReader())),
             PaperMCDownloadsAPI.ProjectVersionBuildInformation::class.java

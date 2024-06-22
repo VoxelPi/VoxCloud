@@ -15,7 +15,7 @@ class VoxCloudWorkspaceService {
 
     val dataDirectory = mainDirectory.resolve("data")
 
-    val downloadsDirectory = dataDirectory.resolve("downloads")
+    val applicationDirectory = dataDirectory.resolve("applications")
 
     val tempDirectory = mainDirectory.resolve("temp")
 
@@ -24,7 +24,7 @@ class VoxCloudWorkspaceService {
             mainDirectory.createDirectories()
             configDirectory.createDirectories()
             dataDirectory.createDirectories()
-            downloadsDirectory.createDirectories()
+            applicationDirectory.createDirectories()
             tempDirectory.createDirectories()
         } catch (exception: IOException) {
             logger.error(exception) { "Unable to create directories" }

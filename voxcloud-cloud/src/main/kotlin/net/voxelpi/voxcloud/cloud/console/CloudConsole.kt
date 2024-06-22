@@ -17,7 +17,6 @@ import org.incendo.cloud.exception.NoSuchCommandException
 import org.jline.reader.LineReader
 import org.jline.reader.LineReaderBuilder
 import org.jline.utils.InfoCmp
-import java.util.concurrent.CompletionException
 import kotlin.concurrent.thread
 
 class CloudConsole(
@@ -66,21 +65,10 @@ class CloudConsole(
                 commandManager.commandExecutor().executeCommand(this@CloudConsole, command).await()
             } catch (exception: NoSuchCommandException) {
                 logger.error { exception.message }
-            } catch (outerException: CompletionException) {
-                for (exception in outerException.suppressed) {
-                    when (exception) {
-                        is InvalidSyntaxException -> {
-                            logger.error { exception.message }
-                        }
-                        is NoSuchCommandException -> {
-                            logger.error { exception.message }
-                        }
-                        is ArgumentParseException -> {
-                            logger.error { exception.cause.message }
-                        }
-                        else -> logger.error(exception) { exception.message }
-                    }
-                }
+            } catch (exception: InvalidSyntaxException) {
+                logger.error { exception.message }
+            } catch (exception: ArgumentParseException) {
+                logger.error { exception.cause.message }
             } catch (exception: Exception) {
                 logger.error(exception) { "An error occurred while running the last command." }
             }

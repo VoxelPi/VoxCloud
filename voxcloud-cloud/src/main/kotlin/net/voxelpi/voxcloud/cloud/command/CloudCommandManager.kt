@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.cloud.command
 
 import net.voxelpi.event.post
 import net.voxelpi.voxcloud.cloud.VoxCloud
+import net.voxelpi.voxcloud.cloud.command.command.ApplicationCommand
 import net.voxelpi.voxcloud.cloud.command.command.ClearCommand
 import net.voxelpi.voxcloud.cloud.command.command.ServiceCommand
 import net.voxelpi.voxcloud.cloud.command.command.StopCommand
@@ -33,6 +34,7 @@ class CloudCommandManager(
 
     private fun registerCommands() {
         // Register command classes.
+        registerCommand<ApplicationCommand>()
         registerCommand<ClearCommand>()
         registerCommand<ServiceCommand>()
         registerCommand<StopCommand>()
