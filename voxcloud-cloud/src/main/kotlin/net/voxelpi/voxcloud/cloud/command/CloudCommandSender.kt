@@ -1,3 +1,6 @@
 package net.voxelpi.voxcloud.cloud.command
 
-interface CloudCommandSender
+interface CloudCommandSender {
+
+    fun sendMessage(message: String)
+}

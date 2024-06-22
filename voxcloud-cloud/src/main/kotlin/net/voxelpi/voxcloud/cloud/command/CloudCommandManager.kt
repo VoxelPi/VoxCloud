@@ -2,6 +2,8 @@ package net.voxelpi.voxcloud.cloud.command
 
 import net.voxelpi.event.post
 import net.voxelpi.voxcloud.cloud.VoxCloud
+import net.voxelpi.voxcloud.cloud.command.command.ClearCommand
+import net.voxelpi.voxcloud.cloud.command.command.ServiceCommand
 import net.voxelpi.voxcloud.cloud.command.command.StopCommand
 import org.incendo.cloud.CommandManager
 import org.incendo.cloud.execution.ExecutionCoordinator
@@ -31,6 +33,8 @@ class CloudCommandManager(
 
     private fun registerCommands() {
         // Register command classes.
+        registerCommand<ClearCommand>()
+        registerCommand<ServiceCommand>()
         registerCommand<StopCommand>()
     }
 

@@ -7,5 +7,7 @@ interface NetworkServiceService {
 
     fun proxy(): NetworkProxy
 
+    fun servers(): Collection<NetworkServer>
+
     fun server(groupId: String, index: Int): NetworkServer?
 }

@@ -1,14 +1,21 @@
 package net.voxelpi.voxcloud.cloud.console
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.future.await
+import kotlinx.coroutines.launch
 import net.minecrell.terminalconsole.SimpleTerminalConsole
 import net.minecrell.terminalconsole.TerminalConsoleAppender
+import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import net.voxelpi.voxcloud.cloud.VoxCloud
 import net.voxelpi.voxcloud.cloud.command.CloudCommandManager
 import net.voxelpi.voxcloud.cloud.command.CloudCommandSender
+import org.incendo.cloud.exception.ArgumentParseException
+import org.incendo.cloud.exception.InvalidSyntaxException
+import org.incendo.cloud.exception.NoSuchCommandException
 import org.jline.reader.LineReader
 import org.jline.reader.LineReaderBuilder
 import org.jline.utils.InfoCmp
+import java.util.concurrent.CompletionException
 import kotlin.concurrent.thread
 
 class CloudConsole(
@@ -24,6 +31,14 @@ class CloudConsole(
         }
     }
 
+    fun printHeader() {
+        logger.info { " _____         _____ _           _ " }
+        logger.info { "|  |  |___ _ _|     | |___ _ _ _| |   Version: ${VoxCloudBuildParameters.VERSION}" }
+        logger.info { "|  |  | . |_'_|   --| | . | | | . |   Commit: ${VoxCloudBuildParameters.GIT_COMMIT}" }
+        logger.info { " \\___/|___|_,_|_____|_|___|___|___|   Branch: ${VoxCloudBuildParameters.GIT_BRANCH}" }
+        logger.info { "" }
+    }
+
     override fun shutdown() {
         cloud.stop()
     }
@@ -32,7 +47,7 @@ class CloudConsole(
         return true
     }
 
-    fun sendMessage(message: String) {
+    override fun sendMessage(message: String) {
         logger.info { message }
     }
 
@@ -43,9 +58,29 @@ class CloudConsole(
     }
 
     override fun runCommand(command: String) {
-        logger.info { "Run command: \"$command\"" }
-        if (command == "stop") {
-            cloud.stop()
+        cloud.coroutineScope.launch {
+            try {
+                commandManager.commandExecutor().executeCommand(this@CloudConsole, command).await()
+            } catch (exception: NoSuchCommandException) {
+                logger.error { exception.message }
+            } catch (outerException: CompletionException) {
+                for (exception in outerException.suppressed) {
+                    when (exception) {
+                        is InvalidSyntaxException -> {
+                            logger.error { exception.message }
+                        }
+                        is NoSuchCommandException -> {
+                            logger.error { exception.message }
+                        }
+                        is ArgumentParseException -> {
+                            logger.error { exception.cause.message }
+                        }
+                        else -> logger.error(exception) { exception.message }
+                    }
+                }
+            } catch (exception: Exception) {
+                logger.error(exception) { "An error occurred while running the last command." }
+            }
         }
     }
 

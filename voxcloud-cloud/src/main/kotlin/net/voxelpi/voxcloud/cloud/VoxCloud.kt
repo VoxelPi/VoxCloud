@@ -5,9 +5,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import net.voxelpi.event.EventScope
 import net.voxelpi.event.eventScope
-import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import net.voxelpi.voxcloud.cloud.command.CloudCommandManager
 import net.voxelpi.voxcloud.cloud.console.CloudConsole
+import net.voxelpi.voxcloud.cloud.coroutine.CloudDispatcher
 import net.voxelpi.voxcloud.cloud.service.CloudServiceGroupService
 import net.voxelpi.voxcloud.cloud.service.CloudServiceService
 import kotlin.system.exitProcess
@@ -23,7 +23,7 @@ object VoxCloud {
 
     private val commandManager = CloudCommandManager(this)
 
-    private val console = CloudConsole(this, commandManager)
+    val console = CloudConsole(this, commandManager)
 
     val workspaceService = VoxCloudWorkspaceService()
 
@@ -33,12 +33,8 @@ object VoxCloud {
 
     fun start() {
         console.start()
+        console.printHeader()
 
-        logger.info { " _____         _____ _           _ " }
-        logger.info { "|  |  |___ _ _|     | |___ _ _ _| |   Version: ${VoxCloudBuildParameters.VERSION}" }
-        logger.info { "|  |  | . |_'_|   --| | . | | | . |   Commit: ${VoxCloudBuildParameters.GIT_COMMIT}" }
-        logger.info { " \\___/|___|_,_|_____|_|___|___|___|   Branch: ${VoxCloudBuildParameters.GIT_BRANCH}" }
-        logger.info { "" }
         logger.info { "Starting cloud..." }
 
         workspaceService.setup()

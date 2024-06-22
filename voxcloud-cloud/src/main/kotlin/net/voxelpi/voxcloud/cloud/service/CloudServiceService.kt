@@ -29,8 +29,12 @@ class CloudServiceService(
         return proxy
     }
 
+    override fun servers(): Collection<NetworkServer> {
+        return servers.values
+    }
+
     override fun server(groupId: String, index: Int): NetworkServer? {
-        TODO("Not yet implemented")
+        return servers.values.find { it.serviceId.taskName == groupId && it.serviceId.taskServiceId == index }
     }
 
     private fun createProxy(): CloudProxy {
