@@ -1,6 +1,8 @@
 package net.voxelpi.voxcloud.cloud
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import net.voxelpi.event.EventScope
 import net.voxelpi.event.eventScope
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
@@ -13,6 +15,9 @@ import kotlin.system.exitProcess
 object VoxCloud {
 
     private val logger = KotlinLogging.logger {}
+
+    private val coroutineDispatcher = CloudDispatcher()
+    val coroutineScope = CoroutineScope(SupervisorJob() + coroutineDispatcher)
 
     val eventScope: EventScope = eventScope()
 
@@ -64,6 +69,7 @@ object VoxCloud {
         serviceService.init()
 
         while (true) {
+            coroutineDispatcher.executor.runTasks()
             Thread.sleep(10)
         }
     }
