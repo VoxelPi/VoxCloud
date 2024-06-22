@@ -24,7 +24,9 @@ class CloudServiceProcess(
         val args = mutableListOf("java")
 
         when (service) {
-            is NetworkServer -> {}
+            is NetworkServer -> {
+                args.add("-Dcom.mojang.eula.agree=true")
+            }
             is NetworkProxy -> {
                 args.addAll(listOf("-Xms512M", "-Xmx512M", "-XX:+UseG1GC", "-XX:G1HeapRegionSize=4M", "-XX:+UnlockExperimentalVMOptions", "-XX:+ParallelRefProcEnabled", "-XX:+AlwaysPreTouch"))
             }
