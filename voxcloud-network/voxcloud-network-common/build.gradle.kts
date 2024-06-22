@@ -1,16 +1,13 @@
 plugins {
+    id("voxcloud.build")
+    id("voxcloud.publish")
     alias(libs.plugins.blossom)
     alias(libs.plugins.indra.git)
-    `java-library`
-    `maven-publish`
 }
 
 dependencies {
     // Project
-    api(project(":voxcloud-network:voxcloud-network-api"))
-
-    testImplementation(platform("org.junit:junit-bom:5.9.1"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
+    api(projects.voxcloudNetwork.voxcloudNetworkApi)
 }
 
 sourceSets {
@@ -23,8 +20,4 @@ sourceSets {
             }
         }
     }
-}
-
-tasks.test {
-    useJUnitPlatform()
 }

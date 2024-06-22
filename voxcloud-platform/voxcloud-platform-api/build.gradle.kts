@@ -1,8 +1,8 @@
 plugins {
-    `java-library`
-    `maven-publish`
+    id("voxcloud.build")
+    id("voxcloud.publish")
 }
 
 dependencies {
-    api(project(":voxcloud-network:voxcloud-network-api"))
+    api(projects.voxcloudNetwork.voxcloudNetworkApi)
 }

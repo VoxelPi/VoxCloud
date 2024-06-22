@@ -1,4 +1,5 @@
 plugins {
+    id("voxcloud.build")
 //    alias(libs.plugins.kapt)
     alias(libs.plugins.shadow)
     alias(libs.plugins.blossom)
@@ -9,8 +10,8 @@ repositories {
 }
 
 dependencies {
-    api(project(":voxcloud-platform:voxcloud-platform-velocity-api"))
-    implementation(project(":voxcloud-platform:voxcloud-platform-common"))
+    api(projects.voxcloudPlatform.voxcloudPlatformVelocityApi)
+    implementation(projects.voxcloudPlatform.voxcloudPlatformCommon)
 
     // Velocity
     compileOnly(libs.velocity.api)
@@ -19,9 +20,6 @@ dependencies {
 
 tasks {
     shadowJar {
-        archiveBaseName.set("voxcloud-platform-velocity-plugin")
-        archiveVersion.set("${project.version}")
-        archiveClassifier.set("")
 
         dependencies {
             exclude(dependency("org.slf4j:slf4j-api:.*"))
@@ -33,6 +31,15 @@ tasks {
         }
 
         relocate("io.netty", "net.voxelpi.voxcloud.lib.netty")
+
+        doLast {
+            project.copy {
+                from(outputs.files.singleFile)
+                into(rootProject.layout.buildDirectory.dir("libs"))
+
+                rename { "voxcloud-platform-velocity-${version}.jar" }
+            }
+        }
     }
 
     assemble {

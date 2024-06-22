@@ -1,6 +1,6 @@
 plugins {
-    `java-library`
-    `maven-publish`
+    id("voxcloud.build")
+    id("voxcloud.publish")
 }
 
 repositories {
@@ -8,7 +8,7 @@ repositories {
 }
 
 dependencies {
-    api(project(":voxcloud-platform:voxcloud-platform-api"))
+    api(projects.voxcloudPlatform.voxcloudPlatformApi)
 
     // Paper
     compileOnly(libs.paper.api)

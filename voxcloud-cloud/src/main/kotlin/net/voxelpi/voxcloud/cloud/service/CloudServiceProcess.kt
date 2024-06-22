@@ -82,7 +82,8 @@ class CloudServiceProcess(
                 return
             }
         } catch (_: IllegalThreadStateException) {
-        } catch (_: InterruptedException) {}
+        } catch (_: InterruptedException) {
+        }
 
         // Stop the service by force.
         forceStop()

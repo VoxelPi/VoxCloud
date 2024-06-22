@@ -1,4 +1,3 @@
 package net.voxelpi.voxcloud.api.player
 
-interface NetworkPlayer {
-}
+interface NetworkPlayer

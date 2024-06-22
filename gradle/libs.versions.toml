@@ -1,21 +1,31 @@
 [versions]
-coroutine = "1.7.2"
+cloud-command = "2.0.0-rc.2"
+cloud-command-minecraft = "2.0.0-beta.9"
+coroutine = "1.8.1"
+event = "0.6.2"
 gson = "2.10.1"
-jline = "3.23.0"
-junit = "5.10.0"
-junitPlatform = "1.10.0"
+jline = "3.26.2"
+junit = "5.10.2"
 log4j = "2.20.0"
-kotlin = "1.9.10"
-kotlin-logging = "5.1.0"
-ktor = "2.3.5"
+kotlin = "2.0.0"
+kotlin-logging = "7.0.0"
+ktor = "2.3.12"
 slf4j = "1.7.36"
 terminalconsoleappender = "1.3.0"
 
 # Paper platform
-paper = "1.20.2-R0.1-SNAPSHOT"
+paper = "1.21-R0.1-SNAPSHOT"
 
 # Velocity platform
-velocity="3.2.0-SNAPSHOT"
+velocity="3.3.0-SNAPSHOT"
+
+# Plugins
+blossom = "2.1.0"
+dokka = "1.9.20"
+indra = "3.1.3"
+ktlint = "12.1.1"
+paperweight = "1.7.1"
+shadow = "8.1.7"
 
 [libraries]
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
@@ -24,22 +34,31 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 kotlinx-coroutines-jdk8 = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-jdk8", version.ref = "coroutine" }
 kotlinx-coroutines-reactive = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-reactive", version.ref = "coroutine" }
 
-ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
-ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
-ktor-serialization-gson = { module = "io.ktor:ktor-serialization-gson", version.ref = "ktor" }
-
+# Libraries
+event = { module = "net.voxelpi.event:event", version.ref = "event" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 log4j-slf4j-impl = { module = "org.apache.logging.log4j:log4j-slf4j-impl", version.ref = "log4j" }
 kotlin-logging-jvm = { module = "io.github.oshai:kotlin-logging-jvm", version.ref = "kotlin-logging" }
 
-junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit" }
-junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit" }
-junit-jupiter-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junitPlatform" }
-
-jline-terminal-jna = { module = "org.jline:jline-terminal-jna", version.ref = "jline"}
-jline-reader = { module = "org.jline:jline-reader", version.ref = "jline" }
 terminalconsoleappender = { module = "net.minecrell:terminalconsoleappender", version.ref = "terminalconsoleappender" }
+jline-terminal-core = { module = "org.jline:jline-terminal", version.ref = "jline" }
+jline-terminal-jni = { module = "org.jline:jline-terminal-jni", version.ref = "jline" }
+jline-terminal-reader = { module = "org.jline:jline-reader", version.ref = "jline" }
+
+cloud-core = { module = "org.incendo:cloud-core", version.ref = "cloud-command" }
+cloud-kotlin = { module = "org.incendo:cloud-kotlin-extensions", version.ref = "cloud-command" }
+cloud-minecraft-extras = { module = "org.incendo:cloud-minecraft-extras", version.ref = "cloud-command-minecraft" }
+cloud-paper = { module = "org.incendo:cloud-paper", version.ref = "cloud-command-minecraft" }
+cloud-velocity = { module = "org.incendo:cloud-velocity", version.ref = "cloud-command-minecraft" }
+
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
+ktor-serialization-gson = { module = "io.ktor:ktor-serialization-gson", version.ref = "ktor" }
+
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 
 # Paper platform
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
@@ -47,18 +66,36 @@ paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
 # Velocity platform
 velocity-api = { module = "com.velocitypowered:velocity-api", version.ref = "velocity" }
 
+# Plugins used in build src
+blossom = { module = "net.kyori:blossom", version.ref = "blossom" }
+dokka-plugin = { module = "org.jetbrains.dokka:dokka-gradle-plugin", version.ref = "dokka" }
+indra-common = { module = "net.kyori:indra-common", version.ref = "indra" }
+indra-git = { module = "net.kyori:indra-git", version.ref = "indra" }
+kotlin-jvm-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+ktlint-plugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "ktlint" }
+
 [bundles]
+cloud = [ "cloud-core", "cloud-kotlin" ]
+jline = ["jline-terminal-core", "jline-terminal-jni", "jline-terminal-reader"]
 kotlinx-coroutines = ["kotlinx-coroutines-core", "kotlinx-coroutines-jdk8", "kotlinx-coroutines-reactive"]
 ktor-client = ["ktor-client-core", "ktor-client-cio", "ktor-serialization-gson"]
+build-plugins = [
+    "blossom",
+    "dokka-plugin",
+    "indra-common",
+    "indra-git",
+    "kotlin-jvm-plugin",
+    "ktlint-plugin",
+]
 
 [plugins]
 kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
-dokka = { id = "org.jetbrains.dokka", version = "1.9.0" }
-shadow = { id = "com.github.johnrengelman.shadow", version = "8.1.1" }
-ktlint = { id = "org.jlleitschuh.gradle.ktlint", version = "11.6.0" }
-blossom = { id = "net.kyori.blossom", version = "2.1.0" }
-indra = { id = "net.kyori.indra", version = "3.1.3"}
-indra-git = { id = "net.kyori.indra.git", version = "3.1.3" }
-indra-publishing = { id = "net.kyori.indra.publishing", version = "3.1.3" }
-paperweight-userdev = { id = "io.papermc.paperweight.userdev", version = "1.5.8" }
+dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
+shadow = { id = "io.github.goooler.shadow", version.ref = "shadow" }
+blossom = { id = "net.kyori.blossom", version.ref = "blossom" }
+indra = { id = "net.kyori.indra", version.ref = "indra" }
+indra-git = { id = "net.kyori.indra.git", version.ref = "indra" }
+indra-publishing = { id = "net.kyori.indra.publishing", version.ref = "indra" }
+paperweight-userdev = { id = "io.papermc.paperweight.userdev", version.ref = "paperweight" }

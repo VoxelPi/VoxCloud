@@ -1,13 +1,14 @@
 import com.github.jengelman.gradle.plugins.shadow.transformers.Log4j2PluginsCacheFileTransformer
 
 plugins {
+    id("voxcloud.build")
     alias(libs.plugins.shadow)
     application
 }
 
 dependencies {
     // Project
-    implementation(project(":voxcloud-network:voxcloud-network-common"))
+    implementation(projects.voxcloudNetwork.voxcloudNetworkCommon)
 
     // Libraries
     implementation(libs.gson)
@@ -17,15 +18,11 @@ dependencies {
     implementation(libs.bundles.ktor.client)
 
     // Terminal
-    implementation(libs.jline.terminal.jna)
-    implementation(libs.jline.reader)
+    implementation(libs.bundles.jline)
     implementation(libs.terminalconsoleappender) {
         exclude("org.apache.logging.log4j", module = "log4j-core")
     }
     implementation("io.ktor:ktor-client-content-negotiation:2.3.5")
-
-    testImplementation(platform("org.junit:junit-bom:5.9.1"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
 }
 
 application {
@@ -33,12 +30,17 @@ application {
 }
 
 tasks {
-    test {
-        useJUnitPlatform()
-    }
-
     shadowJar {
         transform(Log4j2PluginsCacheFileTransformer::class.java)
+
+        doLast {
+            project.copy {
+                from(outputs.files.singleFile)
+                into(rootProject.layout.buildDirectory.dir("libs"))
+
+                rename { "voxcloud-cloud-${version}.jar" }
+            }
+        }
     }
 
     named<JavaExec>("run") {

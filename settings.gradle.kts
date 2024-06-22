@@ -3,10 +3,7 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
-}
-
-plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "0.5.0"
+    includeBuild("build-logic")
 }
 
 rootProject.name = "voxcloud"
@@ -19,3 +16,5 @@ include("voxcloud-platform:voxcloud-platform-paper-api")
 include("voxcloud-platform:voxcloud-platform-paper-plugin")
 include("voxcloud-platform:voxcloud-platform-velocity-api")
 include("voxcloud-platform:voxcloud-platform-velocity-plugin")
+
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")

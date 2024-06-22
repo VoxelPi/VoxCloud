@@ -1,7 +1,12 @@
+plugins {
+    id("voxcloud.build")
+    id("voxcloud.publish")
+}
+
 dependencies {
     compileOnly(kotlin("stdlib"))
 
     // Project
-    api(project(":voxcloud-platform:voxcloud-platform-api"))
-    api(project(":voxcloud-network:voxcloud-network-common"))
+    api(projects.voxcloudPlatform.voxcloudPlatformApi)
+    api(projects.voxcloudNetwork.voxcloudNetworkCommon)
 }

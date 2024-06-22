@@ -20,7 +20,7 @@ import javax.inject.Inject
     version = VoxCloudBuildParameters.VERSION,
     description = "The VoxCloud platform implementation for Velocity",
     authors = ["VoxelPi"],
-    dependencies = [Dependency(id="luckperms")]
+    dependencies = [Dependency(id = "luckperms")]
 )
 class VelocityVoxCloudPlugin @Inject constructor(
     val proxy: ProxyServer,
@@ -36,7 +36,5 @@ class VelocityVoxCloudPlugin @Inject constructor(
     }
 
     @Subscribe(order = PostOrder.LAST)
-    fun handle(event: ProxyShutdownEvent) {
-
-    }
+    fun handle(event: ProxyShutdownEvent) {}
 }

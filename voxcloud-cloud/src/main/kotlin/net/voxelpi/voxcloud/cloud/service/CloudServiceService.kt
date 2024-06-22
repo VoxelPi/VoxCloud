@@ -10,7 +10,7 @@ import kotlin.concurrent.thread
 
 class CloudServiceService(
     private val cloud: VoxCloud,
-    private val groupService: CloudServiceGroupService
+    private val groupService: CloudServiceGroupService,
 ) : NetworkServiceService {
 
     private lateinit var proxy: CloudProxy

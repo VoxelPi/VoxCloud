@@ -42,7 +42,7 @@ object PaperMCDownloadsAPI {
      */
     suspend fun projectInformation(project: String): ProjectInformation {
         val response = client.get("https://api.papermc.io/v2/projects/$project")
-        check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}"}
+        check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}" }
         return response.body()
     }
 
@@ -51,7 +51,7 @@ object PaperMCDownloadsAPI {
      */
     suspend fun projectVersionInformation(project: String, version: String): ProjectVersionInformation {
         val response = client.get("https://api.papermc.io/v2/projects/$project/versions/$version")
-        check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}"}
+        check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}" }
         return response.body()
     }
 
@@ -60,7 +60,7 @@ object PaperMCDownloadsAPI {
      */
     suspend fun projectVersionBuilds(project: String, version: String): Collection<ProjectVersionBuildInformation> {
         val response = client.get("https://api.papermc.io/v2/projects/$project/versions/$version/builds")
-        check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}"}
+        check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}" }
         val info: ProjectVersionBuilds = response.body()
         return info.builds.map {
             ProjectVersionBuildInformation(
@@ -82,7 +82,7 @@ object PaperMCDownloadsAPI {
      */
     suspend fun projectVersionBuild(project: String, version: String, build: Int): ProjectVersionBuildInformation {
         val response = client.get("https://api.papermc.io/v2/projects/$project/versions/$version/builds/$build")
-        check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}"}
+        check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}" }
         return response.body()
     }
 
@@ -95,7 +95,7 @@ object PaperMCDownloadsAPI {
 
         // Download the file.
         client.prepareGet("https://api.papermc.io/v2/projects/$project/versions/$version/builds/$build/downloads/${download.name}").execute { response ->
-            check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}"}
+            check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}" }
             val channel: ByteReadChannel = response.body()
             while (!channel.isClosedForRead) {
                 val packet = channel.readRemaining(DEFAULT_BUFFER_SIZE.toLong())
@@ -155,7 +155,7 @@ object PaperMCDownloadsAPI {
         }
 
         // Collect changes
-        val changes =builds.asSequence()
+        val changes = builds.asSequence()
             .filter { it.build > current.build }
             .sortedByDescending { it.build }
             .map { it.changes }

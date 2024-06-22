@@ -11,7 +11,7 @@ class VoxCloudConsole(private val cloud: VoxCloud) : SimpleTerminalConsole() {
     private val logger = KotlinLogging.logger {}
 
     override fun start() {
-        thread(true, isDaemon = true, name="console") {
+        thread(true, isDaemon = true, name = "console") {
             super.start()
         }
     }

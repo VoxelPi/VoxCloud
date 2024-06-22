@@ -1,22 +1,36 @@
+import io.papermc.paperweight.userdev.ReobfArtifactConfiguration
+
 plugins {
-    `java-library`
-    `maven-publish`
+    id("voxcloud.build")
     alias(libs.plugins.shadow)
     alias(libs.plugins.paperweight.userdev)
     alias(libs.plugins.blossom)
 }
 
 dependencies {
-    api(project(":voxcloud-platform:voxcloud-platform-paper-api"))
-    implementation(project(":voxcloud-platform:voxcloud-platform-common"))
+    api(projects.voxcloudPlatform.voxcloudPlatformPaperApi)
+    implementation(projects.voxcloudPlatform.voxcloudPlatformCommon)
 
     // Paper
-    paperweight.paperDevBundle("1.20.2-R0.1-SNAPSHOT")
+    paperweight.paperDevBundle("1.21-R0.1-SNAPSHOT")
 }
+
+paperweight.reobfArtifactConfiguration = ReobfArtifactConfiguration.MOJANG_PRODUCTION
 
 tasks {
     assemble {
-        dependsOn(reobfJar)
+        dependsOn(shadowJar)
+    }
+
+    shadowJar {
+        doLast {
+            project.copy {
+                from(outputs.files.singleFile)
+                into(rootProject.layout.buildDirectory.dir("libs"))
+
+                rename { "voxcloud-platform-paper-${version}.jar" }
+            }
+        }
     }
 }
 
