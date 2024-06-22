@@ -1,4 +1,5 @@
 [versions]
+adventure = "4.18.0-SNAPSHOT" # Remove snapshot repository
 cloud-command = "2.0.0-rc.2"
 cloud-command-minecraft = "2.0.0-beta.9"
 coroutine = "1.8.1"
@@ -62,6 +63,15 @@ ktor-serialization-gson = { module = "io.ktor:ktor-serialization-gson", version.
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 
+# Adventure library
+adventure-api = { module = "net.kyori:adventure-api", version.ref = "adventure" }
+adventure-text-logger-slf4j = { module = "net.kyori:adventure-text-logger-slf4j", version.ref = "adventure"}
+adventure-text-minimessage = { module = "net.kyori:adventure-text-minimessage", version.ref = "adventure" }
+adventure-text-serializer-ansi = { module = "net.kyori:adventure-text-serializer-ansi", version.ref = "adventure"}
+adventure-text-serializer-gson = { module = "net.kyori:adventure-text-serializer-gson", version.ref = "adventure" }
+adventure-text-serializer-plain = { module = "net.kyori:adventure-text-serializer-plain", version.ref = "adventure" }
+#adventure-serializer-configurate4 = { module = "net.kyori:adventure-serializer-configurate4", version.ref = "adventure" }
+
 # Paper platform
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
 
@@ -77,6 +87,14 @@ kotlin-jvm-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", vers
 ktlint-plugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "ktlint" }
 
 [bundles]
+adventure = [
+    "adventure-api",
+    "adventure-text-logger-slf4j",
+    "adventure-text-minimessage",
+    "adventure-text-serializer-ansi",
+    "adventure-text-serializer-gson",
+    "adventure-text-serializer-plain",
+]
 cloud = [ "cloud-core", "cloud-kotlin" ]
 jline = ["jline-terminal-core", "jline-terminal-jni", "jline-terminal-reader"]
 kotlinx-coroutines = ["kotlinx-coroutines-core", "kotlinx-coroutines-jdk8", "kotlinx-coroutines-reactive"]

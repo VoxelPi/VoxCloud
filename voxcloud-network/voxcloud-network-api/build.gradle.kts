@@ -4,10 +4,11 @@ plugins {
 }
 
 dependencies {
-    api(libs.kotlin.stdlib)
-    api(libs.kotlin.reflect)
-    api(libs.bundles.kotlinx.coroutines)
+    compileOnlyApi(libs.kotlin.stdlib)
+    compileOnlyApi(libs.kotlin.reflect)
+    compileOnlyApi(libs.bundles.kotlinx.coroutines)
 
     // Libraries
-//    api(libs.event)
+    compileOnlyApi(libs.event)
+    compileOnlyApi(libs.bundles.adventure)
 }

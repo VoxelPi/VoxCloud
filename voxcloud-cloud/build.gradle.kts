@@ -11,6 +11,10 @@ dependencies {
     implementation(projects.voxcloudNetwork.voxcloudNetworkCommon)
 
     // Libraries
+    implementation(libs.kotlin.stdlib)
+    implementation(libs.kotlin.reflect)
+    implementation(libs.bundles.kotlinx.coroutines)
+    implementation(libs.bundles.adventure)
     implementation(libs.event)
     implementation(libs.gson)
     implementation(libs.slf4j.api)

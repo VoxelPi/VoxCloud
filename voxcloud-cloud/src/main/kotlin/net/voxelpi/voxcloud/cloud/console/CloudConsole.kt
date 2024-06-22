@@ -3,6 +3,8 @@ package net.voxelpi.voxcloud.cloud.console
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.launch
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger
 import net.minecrell.terminalconsole.SimpleTerminalConsole
 import net.minecrell.terminalconsole.TerminalConsoleAppender
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
@@ -24,6 +26,7 @@ class CloudConsole(
 ) : SimpleTerminalConsole(), CloudCommandSender {
 
     private val logger = KotlinLogging.logger {}
+    private val componentLogger = ComponentLogger.logger()
 
     override fun start() {
         thread(true, isDaemon = true, name = "console") {
@@ -32,11 +35,11 @@ class CloudConsole(
     }
 
     fun printHeader() {
-        logger.info { " _____         _____ _           _ " }
-        logger.info { "|  |  |___ _ _|     | |___ _ _ _| |   Version: ${VoxCloudBuildParameters.VERSION}" }
-        logger.info { "|  |  | . |_'_|   --| | . | | | . |   Commit: ${VoxCloudBuildParameters.GIT_COMMIT}" }
-        logger.info { " \\___/|___|_,_|_____|_|___|___|___|   Branch: ${VoxCloudBuildParameters.GIT_BRANCH}" }
-        logger.info { "" }
+        sendMessage(" _____         _____ _           _ ")
+        sendMessage("|  |  |___ _ _|     | |___ _ _ _| |   <color:#98C379>Version<gray>: <reset>${VoxCloudBuildParameters.VERSION}")
+        sendMessage("|  |  | . |_'_|   --| | . | | | . |   <color:#98C379>Commit<gray>: <reset>${VoxCloudBuildParameters.GIT_COMMIT}")
+        sendMessage(" \\___/|___|_,_|_____|_|___|___|___|   <color:#98C379>Branch<gray>: <reset>${VoxCloudBuildParameters.GIT_BRANCH}")
+        sendMessage("")
     }
 
     override fun shutdown() {
@@ -47,8 +50,8 @@ class CloudConsole(
         return true
     }
 
-    override fun sendMessage(message: String) {
-        logger.info { message }
+    override fun sendMessage(message: Component) {
+        componentLogger.info(message)
     }
 
     fun clear() {
