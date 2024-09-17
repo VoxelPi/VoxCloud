@@ -1,6 +1,6 @@
 plugins {
     id("voxcloud.build")
-    id("voxcloud.publish")
+    `java-library`
 }
 
 dependencies {

@@ -1,6 +1,6 @@
 plugins {
     id("voxcloud.build")
-    id("voxcloud.publish")
+    `java-library`
     alias(libs.plugins.blossom)
     alias(libs.plugins.indra.git)
 }
