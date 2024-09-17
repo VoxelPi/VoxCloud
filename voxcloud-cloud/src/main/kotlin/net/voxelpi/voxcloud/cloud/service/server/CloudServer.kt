@@ -1,9 +1,9 @@
 package net.voxelpi.voxcloud.cloud.service.server
 
-import net.voxelpi.voxcloud.api.service.NetworkServiceId
-import net.voxelpi.voxcloud.api.service.server.NetworkServer
 import net.voxelpi.voxcloud.cloud.VoxCloud
 import net.voxelpi.voxcloud.cloud.service.CloudService
+import net.voxelpi.voxcloud.network.api.service.NetworkServiceId
+import net.voxelpi.voxcloud.network.api.service.server.NetworkServer
 import java.util.UUID
 
 class CloudServer(

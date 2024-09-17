@@ -1,11 +1,11 @@
 package net.voxelpi.voxcloud.cloud.service
 
-import net.voxelpi.voxcloud.api.service.NetworkServiceId
-import net.voxelpi.voxcloud.api.service.NetworkServiceService
-import net.voxelpi.voxcloud.api.service.server.NetworkServer
 import net.voxelpi.voxcloud.cloud.VoxCloud
 import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.service.server.CloudServer
+import net.voxelpi.voxcloud.network.api.service.NetworkServiceId
+import net.voxelpi.voxcloud.network.api.service.NetworkServiceService
+import net.voxelpi.voxcloud.network.api.service.server.NetworkServer
 
 class CloudServiceService(
     private val cloud: VoxCloud,

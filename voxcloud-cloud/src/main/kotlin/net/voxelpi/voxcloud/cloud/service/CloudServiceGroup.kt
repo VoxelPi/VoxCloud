@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.cloud.service
 
-import net.voxelpi.voxcloud.api.service.NetworkServiceGroup
 import net.voxelpi.voxcloud.cloud.util.PaperMCDownloadsAPI
+import net.voxelpi.voxcloud.network.api.service.NetworkServiceGroup
 
 interface CloudServiceGroup : NetworkServiceGroup {
 

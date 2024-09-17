@@ -1,8 +1,8 @@
 package net.voxelpi.voxcloud.cloud.service
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import net.voxelpi.voxcloud.api.service.proxy.NetworkProxy
-import net.voxelpi.voxcloud.api.service.server.NetworkServer
+import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
+import net.voxelpi.voxcloud.network.api.service.server.NetworkServer
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 

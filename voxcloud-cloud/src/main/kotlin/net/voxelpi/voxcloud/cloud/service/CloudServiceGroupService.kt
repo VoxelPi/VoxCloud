@@ -5,11 +5,11 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonParser
 import com.google.gson.stream.JsonReader
 import io.github.oshai.kotlinlogging.KotlinLogging
-import net.voxelpi.voxcloud.api.service.NetworkServiceGroupService
-import net.voxelpi.voxcloud.api.service.server.NetworkServerGroup
 import net.voxelpi.voxcloud.cloud.VoxCloud
 import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxyGroup
 import net.voxelpi.voxcloud.cloud.service.server.CloudServerGroup
+import net.voxelpi.voxcloud.network.api.service.NetworkServiceGroupService
+import net.voxelpi.voxcloud.network.api.service.server.NetworkServerGroup
 import java.io.FileNotFoundException
 import kotlin.io.path.bufferedReader
 import kotlin.io.path.notExists

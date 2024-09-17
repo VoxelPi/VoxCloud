@@ -5,9 +5,9 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonParser
 import com.google.gson.stream.JsonReader
 import io.github.oshai.kotlinlogging.KotlinLogging
-import net.voxelpi.voxcloud.api.service.NetworkService
 import net.voxelpi.voxcloud.cloud.VoxCloud
 import net.voxelpi.voxcloud.cloud.util.PaperMCDownloadsAPI
+import net.voxelpi.voxcloud.network.api.service.NetworkService
 import java.nio.file.Path
 import kotlin.io.path.bufferedReader
 import kotlin.io.path.copyTo
