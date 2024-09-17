@@ -1,4 +1,4 @@
-package net.voxcloud.platform.proxy.velocity
+package net.voxelpi.voxcloud.platform.proxy.velocity
 
 import com.velocitypowered.api.event.PostOrder
 import com.velocitypowered.api.event.Subscribe

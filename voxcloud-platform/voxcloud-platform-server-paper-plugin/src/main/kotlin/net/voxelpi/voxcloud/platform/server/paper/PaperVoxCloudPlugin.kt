@@ -1,4 +1,4 @@
-package net.voxcloud.platform.server.paper
+package net.voxelpi.voxcloud.platform.server.paper
 
 import org.bukkit.plugin.java.JavaPlugin
 

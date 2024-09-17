@@ -1,3 +1,5 @@
 package net.voxelpi.voxcloud.network.api.player
 
-interface NetworkPlayer
+import net.voxelpi.voxcloud.network.user.NetworkUser
+
+interface NetworkPlayer : NetworkUser
