@@ -11,6 +11,7 @@ import com.velocitypowered.api.plugin.PluginContainer
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
+import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
 import net.voxelpi.voxcloud.platform.proxy.velocity.api.VoxCloudVelocityPlatform
 import net.voxelpi.voxcloud.platform.proxy.velocity.api.player.VelocityPlayerService
 import net.voxelpi.voxcloud.platform.proxy.velocity.player.VelocityPlayerServiceImpl
@@ -33,6 +34,9 @@ class VelocityVoxCloudPlugin @Inject constructor(
 
     lateinit var pluginContainer: PluginContainer
         private set
+
+    override val service: NetworkProxy
+        get() = TODO("Not yet implemented")
 
     override lateinit var platformPlayerService: VelocityPlayerService
         private set

@@ -1,10 +1,13 @@
 package net.voxelpi.voxcloud.platform.server.api
 
+import net.voxelpi.voxcloud.network.api.service.server.NetworkServer
 import net.voxelpi.voxcloud.platform.api.VoxCloudPlatform
 import net.voxelpi.voxcloud.platform.server.api.player.ServerPlayerService
 import org.jetbrains.annotations.ApiStatus.Internal
 
 interface VoxCloudServerPlatform : VoxCloudPlatform {
+
+    override val service: NetworkServer
 
     override val platformPlayerService: ServerPlayerService
 
