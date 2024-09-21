@@ -21,8 +21,8 @@ publishing {
     repositories {
         maven {
             name = "VoxelPiRepo"
-            val releasesRepoUrl = "https://repo.voxelpi.dev/repository/maven-releases/"// TODO: Change back
-            val snapshotsRepoUrl = "https://repo.voxelpi.dev/repository/maven-snapshots/"// TODO: Change back
+            val releasesRepoUrl = "https://repo.voxelpi.net/repository/maven-releases/"
+            val snapshotsRepoUrl = "https://repo.voxelpi.net/repository/maven-snapshots/"
             url = uri(if (version.toString().endsWith("SNAPSHOT")) snapshotsRepoUrl else releasesRepoUrl)
             credentials {
                 username = findProperty("vpr.user") as String? ?: System.getenv("VOXELPI_REPO_USER")
