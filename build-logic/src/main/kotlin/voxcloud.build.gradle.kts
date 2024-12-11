@@ -51,8 +51,8 @@ tasks {
         options.release.set(javaVersion.toString().toInt())
     }
 
-    dokkaHtml.configure {
-        outputDirectory.set(layout.buildDirectory.dir("docs"))
+    dokka {
+        dokkaPublicationDirectory.set(layout.buildDirectory.dir("docs"))
     }
 
     test {
@@ -60,7 +60,6 @@ tasks {
     }
 
     ktlint {
-        version.set("1.0.0")
         verbose.set(true)
         outputToConsole.set(true)
         coloredOutput.set(true)

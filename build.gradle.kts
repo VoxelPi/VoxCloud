@@ -17,8 +17,16 @@ allprojects {
     }
 }
 
-tasks {
-    dokkaHtmlMultiModule {
-        outputDirectory.set(layout.buildDirectory.dir("docs"))
-    }
+dependencies {
+    dokka(projects.voxcloud.voxcloudCloud)
+    dokka(projects.voxcloud.voxcloudNetwork.voxcloudNetworkApi)
+    dokka(projects.voxcloud.voxcloudPlatform.voxcloudPlatformApi)
+    dokka(projects.voxcloud.voxcloudPlatform.voxcloudPlatformProxyApi)
+    dokka(projects.voxcloud.voxcloudPlatform.voxcloudPlatformProxyVelocityApi)
+    dokka(projects.voxcloud.voxcloudPlatform.voxcloudPlatformServerApi)
+    dokka(projects.voxcloud.voxcloudPlatform.voxcloudPlatformServerPaperApi)
+}
+
+dokka {
+    dokkaPublicationDirectory.set(layout.buildDirectory.dir("docs"))
 }

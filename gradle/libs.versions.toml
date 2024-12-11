@@ -8,7 +8,7 @@ gson = "2.10.1"
 jline = "3.26.3"
 junit = "5.11.0"
 log4j = "2.20.0"
-kotlin = "2.0.20"
+kotlin = "2.1.0"
 kotlin-logging = "7.0.0"
 ktor = "2.3.12"
 slf4j = "1.7.36"
@@ -22,11 +22,11 @@ velocity="3.3.0-SNAPSHOT"
 
 # Plugins
 blossom = "2.1.0"
-dokka = "1.9.20"
+dokka = "2.0.0-Beta"
 indra = "3.1.3"
-ktlint = "12.1.1"
-paperweight = "1.7.1"
-shadow = "8.3.1"
+ktlint = "12.1.2"
+paperweight = "1.7.7"
+shadow = "8.3.5"
 
 [libraries]
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
@@ -112,6 +112,7 @@ build-plugins = [
 kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
+dooka-javadoc = { id = "org.jetbrains.dokka-javadoc", version.ref = "dokka" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
 blossom = { id = "net.kyori.blossom", version.ref = "blossom" }
