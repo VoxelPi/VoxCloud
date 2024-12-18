@@ -38,6 +38,17 @@ class CloudServiceService(
         return servers.values.find { it.serviceId.name == "$templateId#$index" }
     }
 
+    fun services(): Collection<CloudService> {
+        val services = mutableListOf<CloudService>()
+        services.addAll(servers.values)
+        services.add(proxy)
+        return services
+    }
+
+    fun serviceWithName(serviceName: String): CloudService? {
+        return services().find { it.serviceId.name == serviceName }
+    }
+
     private fun createProxy(): CloudProxy {
         return CloudProxy(cloud, templateService.proxyTemplate(), cloud.workspaceService.tempServicesDirectory.resolve(NetworkProxy.SERVICE_NAME))
     }

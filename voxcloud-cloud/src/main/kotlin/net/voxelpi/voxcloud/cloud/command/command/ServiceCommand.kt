@@ -3,6 +3,10 @@ package net.voxelpi.voxcloud.cloud.command.command
 import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.cloud.command.CommandsRegistrationEvent
 import org.incendo.cloud.kotlin.extension.buildAndRegister
+import org.incendo.cloud.kotlin.extension.suggestionProvider
+import org.incendo.cloud.parser.standard.StringParser.greedyStringParser
+import org.incendo.cloud.parser.standard.StringParser.stringParser
+import org.incendo.cloud.suggestion.SuggestionProvider
 
 class ServiceCommand {
 
@@ -16,6 +20,29 @@ class ServiceCommand {
 
             handler { context ->
                 context.sender().sendMessage("There are currently ${cloud.serviceService.servers().size} servers online")
+            }
+        }
+
+        commandManager.buildAndRegister("service") {
+            required("service", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
+                    cloud.serviceService.services().map { it.serviceId.name }
+                }
+            }
+            literal("execute")
+            required("command", greedyStringParser())
+
+            handler { context ->
+                val serviceName: String = context["service"]
+                val command: String = context["command"]
+
+                val service = cloud.serviceService.serviceWithName(serviceName) ?: run {
+                    context.sender().sendMessage("Unknown service '$serviceName'")
+                    return@handler
+                }
+
+                service.process.executeCommand(command)
+                context.sender().sendMessage("Command executed")
             }
         }
     }

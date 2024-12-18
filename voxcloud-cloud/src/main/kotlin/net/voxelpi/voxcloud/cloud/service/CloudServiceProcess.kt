@@ -91,6 +91,12 @@ class CloudServiceProcess(
         forceStop()
     }
 
+    fun sendCommand(command: String) {
+        process?.outputStream?.bufferedWriter(Charsets.UTF_8)?.use {
+            it.write(command)
+        }
+    }
+
     fun forceStop() {
         process?.destroyForcibly()
         process = null
