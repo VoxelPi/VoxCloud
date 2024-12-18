@@ -5,11 +5,13 @@ import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.service.server.CloudServer
 import net.voxelpi.voxcloud.network.api.service.NetworkServiceId
 import net.voxelpi.voxcloud.network.api.service.NetworkServiceService
+import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
 import net.voxelpi.voxcloud.network.api.service.server.NetworkServer
+import kotlin.concurrent.thread
 
 class CloudServiceService(
     private val cloud: VoxCloud,
-    private val groupService: CloudServiceGroupService,
+    private val templateService: CloudServiceTemplateService,
 ) : NetworkServiceService {
 
     private lateinit var proxy: CloudProxy
@@ -18,10 +20,10 @@ class CloudServiceService(
 
     fun init() {
         proxy = createProxy()
-//        proxy.prepare()
-//        thread(start = true) {
-//            proxy.start()
-//        }
+        proxy.prepare()
+        thread(start = true) {
+            proxy.start()
+        }
     }
 
     override fun proxy(): CloudProxy {
@@ -32,11 +34,11 @@ class CloudServiceService(
         return servers.values
     }
 
-    override fun server(groupId: String, index: Int): NetworkServer? {
-        return servers.values.find { it.serviceId.taskName == groupId && it.serviceId.taskServiceId == index }
+    override fun server(templateId: String, index: Int): NetworkServer? {
+        return servers.values.find { it.serviceId.name == "$templateId#$index" }
     }
 
     private fun createProxy(): CloudProxy {
-        return CloudProxy(cloud, groupService.proxyGroup())
+        return CloudProxy(cloud, templateService.proxyTemplate(), cloud.workspaceService.tempServicesDirectory.resolve(NetworkProxy.SERVICE_NAME))
     }
 }

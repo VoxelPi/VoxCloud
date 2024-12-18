@@ -34,7 +34,7 @@ class CloudServiceProcess(
 
         // Specify application
         args.add("-jar")
-        args.add(service.applicationPath!!.toAbsolutePath().normalize().toString())
+        args.add(service.applicationPath().toAbsolutePath().normalize().toString())
 
         if (service is NetworkServer) {
             args.add("--nogui")

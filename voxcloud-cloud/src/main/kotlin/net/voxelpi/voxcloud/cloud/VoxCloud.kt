@@ -5,12 +5,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import net.voxelpi.event.EventScope
 import net.voxelpi.event.eventScope
-import net.voxelpi.voxcloud.cloud.application.CloudApplicationService
+import net.voxelpi.voxcloud.cloud.application.ServiceApplicationService
 import net.voxelpi.voxcloud.cloud.command.CloudCommandManager
 import net.voxelpi.voxcloud.cloud.console.CloudConsole
 import net.voxelpi.voxcloud.cloud.coroutine.CloudDispatcher
-import net.voxelpi.voxcloud.cloud.service.CloudServiceGroupService
 import net.voxelpi.voxcloud.cloud.service.CloudServiceService
+import net.voxelpi.voxcloud.cloud.service.CloudServiceTemplateService
 import kotlin.system.exitProcess
 
 object VoxCloud {
@@ -24,9 +24,9 @@ object VoxCloud {
 
     val workspaceService = VoxCloudWorkspaceService()
 
-    val applicationService = CloudApplicationService(this)
+    val applicationService = ServiceApplicationService(this)
 
-    val serviceGroupService = CloudServiceGroupService(this)
+    val serviceGroupService = CloudServiceTemplateService(this)
 
     val serviceService = CloudServiceService(this, serviceGroupService)
 
@@ -75,7 +75,7 @@ object VoxCloud {
 
     fun stop() {
         serviceService.proxy().stop()
-        logger.info { "Stopped everything" }
+        logger.info { "Finished shutdown" }
         exitProcess(0)
     }
 }

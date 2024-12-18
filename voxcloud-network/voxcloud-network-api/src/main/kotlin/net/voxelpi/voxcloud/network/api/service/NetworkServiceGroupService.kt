@@ -5,7 +5,7 @@ import net.voxelpi.voxcloud.network.api.service.server.NetworkServerGroup
 
 interface NetworkServiceGroupService {
 
-    fun proxyGroup(): NetworkProxyGroup
+    fun proxyTemplate(): NetworkProxyGroup
 
     fun serverGroup(id: String): NetworkServerGroup
 }

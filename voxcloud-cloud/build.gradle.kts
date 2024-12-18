@@ -22,6 +22,7 @@ dependencies {
     implementation(libs.log4j.slf4j.impl)
     implementation(libs.kotlin.logging.jvm)
     implementation(libs.bundles.ktor.client)
+    implementation(libs.apache.commons.io)
 
     // Terminal
     implementation(libs.bundles.jline)

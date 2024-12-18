@@ -8,5 +8,5 @@ interface NetworkServer : NetworkService {
 
     val port: Int
 
-    override val group: NetworkServerGroup
+    override val template: NetworkServerGroup
 }

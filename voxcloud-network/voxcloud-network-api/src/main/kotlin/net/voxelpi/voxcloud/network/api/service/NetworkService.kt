@@ -10,5 +10,5 @@ interface NetworkService {
     /**
      * The group of the service.
      */
-    val group: NetworkServiceGroup
+    val template: NetworkServiceGroup
 }
