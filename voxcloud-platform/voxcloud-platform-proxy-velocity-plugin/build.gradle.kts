@@ -1,6 +1,6 @@
 plugins {
     id("voxcloud.build")
-//    alias(libs.plugins.kapt)
+    alias(libs.plugins.kapt)
     alias(libs.plugins.shadow)
     alias(libs.plugins.blossom)
 }
@@ -15,7 +15,7 @@ dependencies {
 
     // Velocity
     compileOnly(libs.velocity.api)
-//    kapt(libs.velocity.api)
+    kapt(libs.velocity.api)
 }
 
 tasks {

@@ -7,5 +7,5 @@
     "dependencies": [
         { "id": "luckperms", "optional": false }
     ],
-    "main":"net.voxelpi.voxcloud.platform.velocity.VelocityVoxCloudPlugin"
+    "main":"net.voxelpi.voxcloud.platform.proxy.velocity.VelocityVoxCloudPlugin"
 }

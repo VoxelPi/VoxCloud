@@ -24,7 +24,7 @@ import java.nio.file.Path
     version = VoxCloudBuildParameters.VERSION,
     description = "The VoxCloud platform implementation for Velocity",
     authors = ["VoxelPi"],
-    dependencies = [Dependency(id = "luckperms")]
+    dependencies = [Dependency(id = "luckperms", optional = true)]
 )
 class VelocityVoxCloudPlugin @Inject constructor(
     val proxy: ProxyServer,
