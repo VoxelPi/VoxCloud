@@ -1,9 +1,11 @@
 package net.voxelpi.voxcloud.cloud
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import org.apache.commons.io.file.PathUtils
 import java.io.IOException
 import java.nio.file.Paths
 import kotlin.io.path.createDirectories
+import kotlin.io.path.exists
 
 class VoxCloudWorkspaceService {
 
@@ -27,6 +29,10 @@ class VoxCloudWorkspaceService {
 
     fun setup() {
         try {
+            if (tempServicesDirectory.exists()) {
+                PathUtils.deleteDirectory(tempServicesDirectory)
+            }
+
             mainDirectory.createDirectories()
             configDirectory.createDirectories()
             dataDirectory.createDirectories()
@@ -37,6 +43,17 @@ class VoxCloudWorkspaceService {
             persistentServicesDirectory.createDirectories()
         } catch (exception: IOException) {
             logger.error(exception) { "Unable to create directories" }
+            return
+        }
+    }
+
+    fun cleanup() {
+        try {
+            if (tempServicesDirectory.exists()) {
+                PathUtils.deleteDirectory(tempServicesDirectory)
+            }
+        } catch (exception: IOException) {
+            logger.error(exception) { "Unable to cleanup directories" }
             return
         }
     }

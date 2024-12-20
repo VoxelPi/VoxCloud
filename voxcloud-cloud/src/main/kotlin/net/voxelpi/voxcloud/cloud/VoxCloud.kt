@@ -75,6 +75,7 @@ object VoxCloud {
 
     fun stop() {
         serviceService.proxy().stop()
+        workspaceService.cleanup()
         logger.info { "Finished shutdown" }
         exitProcess(0)
     }
