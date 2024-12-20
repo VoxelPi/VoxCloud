@@ -66,7 +66,11 @@ class CloudServiceProcess(
 //                environment().putAll(environmentVariables)
             }
 
-            process = processBuilder.start()
+            process = processBuilder.start().apply {
+                onExit().whenComplete { result, exception ->
+                    onExit(result, exception)
+                }
+            }
         } catch (exception: Exception) {
             logger.error(exception) { "Unable to start the process of service ${service.serviceId}" }
         }
@@ -87,16 +91,8 @@ class CloudServiceProcess(
 
         // Try stopping the service.
         try {
+            // Wait for process to exit. Exit is handled by onExit handler.
             if (process.waitFor(5L, TimeUnit.SECONDS)) {
-                // Check the return value of the service process.
-                val exitValue = process.exitValue()
-                if (exitValue != 0) {
-                    logger.warn { "Process of service ${service.serviceId} exited with value $exitValue." }
-                }
-
-                // Reset the process
-                this.process = null
-
                 return
             }
         } catch (_: IllegalThreadStateException) {
@@ -105,6 +101,21 @@ class CloudServiceProcess(
 
         // Stop the service by force.
         forceStop()
+    }
+
+    private fun onExit(process: Process, exception: Throwable?) {
+        if (exception != null) {
+            logger.warn(exception) { "Process of service ${service.serviceId} exited with exception $exception." }
+        }
+
+        // Check the return value of the service process.
+        val exitValue = process.exitValue()
+        if (exitValue != 0) {
+            logger.warn { "Process of service ${service.serviceId} exited with value $exitValue." }
+        }
+
+        // Reset the process
+        this.process = null
     }
 
     fun sendCommand(command: String) {
