@@ -20,6 +20,9 @@ class CloudServiceProcess(
      */
     private val logger = KotlinLogging.logger {}
 
+    public val alive: Boolean
+        get() = process?.isAlive == true
+
     private fun generateCommand(): List<String> {
         val args = mutableListOf("java")
 
@@ -44,6 +47,10 @@ class CloudServiceProcess(
     }
 
     fun start() {
+        if (alive) {
+            return
+        }
+
         val environmentVariables: Map<String, String> = emptyMap()
         val command = generateCommand()
 
@@ -62,6 +69,9 @@ class CloudServiceProcess(
     fun stop() {
         // Check that process is already created.
         val process = process ?: return
+        if (!process.isAlive) {
+            return
+        }
 
         // Run the stop command of the service.
         when (service) {

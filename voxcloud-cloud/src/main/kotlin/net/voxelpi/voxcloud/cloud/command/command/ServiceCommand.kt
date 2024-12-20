@@ -45,5 +45,57 @@ class ServiceCommand {
                 context.sender().sendMessage("Command executed")
             }
         }
+
+        commandManager.buildAndRegister("service") {
+            required("service", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
+                    cloud.serviceService.services().map { it.serviceId.name }
+                }
+            }
+            literal("start")
+
+            handler { context ->
+                val serviceName: String = context["service"]
+
+                val service = cloud.serviceService.serviceWithName(serviceName) ?: run {
+                    context.sender().sendMessage("Unknown service '$serviceName'")
+                    return@handler
+                }
+
+                if (service.process.alive) {
+                    context.sender().sendMessage("Service is already started")
+                    return@handler
+                }
+
+                service.process.start()
+                context.sender().sendMessage("Service started")
+            }
+        }
+
+        commandManager.buildAndRegister("service") {
+            required("service", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
+                    cloud.serviceService.services().map { it.serviceId.name }
+                }
+            }
+            literal("stop")
+
+            handler { context ->
+                val serviceName: String = context["service"]
+
+                val service = cloud.serviceService.serviceWithName(serviceName) ?: run {
+                    context.sender().sendMessage("Unknown service '$serviceName'")
+                    return@handler
+                }
+
+                if (!service.process.alive) {
+                    context.sender().sendMessage("Service is already stopped")
+                    return@handler
+                }
+
+                service.process.stop()
+                context.sender().sendMessage("Service stopped")
+            }
+        }
     }
 }
