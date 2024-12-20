@@ -11,7 +11,8 @@ class CloudProxy(
     cloud: VoxCloud,
     override val template: CloudProxyTemplate,
     directory: Path,
-) : CloudService(cloud, template, directory), NetworkProxy {
+    port: Int,
+) : CloudService(cloud, template, directory, port), NetworkProxy {
 
     override val serviceId: NetworkServiceId = NetworkServiceId.Simple(UUID.randomUUID(), NetworkProxy.SERVICE_NAME)
 

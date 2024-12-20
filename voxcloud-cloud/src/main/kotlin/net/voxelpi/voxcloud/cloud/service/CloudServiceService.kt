@@ -50,6 +50,11 @@ class CloudServiceService(
     }
 
     private fun createProxy(): CloudProxy {
-        return CloudProxy(cloud, templateService.proxyTemplate(), cloud.workspaceService.tempServicesDirectory.resolve(NetworkProxy.SERVICE_NAME))
+        return CloudProxy(
+            cloud,
+            templateService.proxyTemplate(),
+            cloud.workspaceService.tempServicesDirectory.resolve(NetworkProxy.SERVICE_NAME),
+            18080,
+        ) // TODO: Make port configurable
     }
 }

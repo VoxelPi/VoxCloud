@@ -12,13 +12,11 @@ class CloudServer(
     override val template: CloudServerTemplate,
     index: Int,
     directory: Path,
-) : CloudService(cloud, template, directory), NetworkServer {
+    port: Int,
+) : CloudService(cloud, template, directory, port), NetworkServer {
 
     override val name: String
         get() = serviceId.name
-
-    override val port: Int
-        get() = TODO("Not yet implemented")
 
     override val serviceId: NetworkServiceId = NetworkServiceId.Indexed(UUID.randomUUID(), template.id, index)
 

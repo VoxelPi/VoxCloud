@@ -39,8 +39,14 @@ class CloudServiceProcess(
         args.add("-jar")
         args.add(service.applicationPath().toAbsolutePath().normalize().toString())
 
-        if (service is NetworkServer) {
-            args.add("--nogui")
+        when (service) {
+            is NetworkServer -> {
+                args.add("--nogui")
+            }
+            is NetworkProxy -> {
+                args.add("-p")
+                args.add(service.port.toString())
+            }
         }
 
         return args

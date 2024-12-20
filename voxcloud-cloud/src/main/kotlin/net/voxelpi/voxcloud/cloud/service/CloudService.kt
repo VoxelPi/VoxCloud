@@ -14,6 +14,7 @@ abstract class CloudService(
     protected val cloud: VoxCloud,
     override val template: CloudServiceTemplate,
     val directory: Path,
+    val port: Int,
 ) : NetworkService {
 
     private val logger = KotlinLogging.logger {}
