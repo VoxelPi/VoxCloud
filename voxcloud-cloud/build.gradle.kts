@@ -38,12 +38,18 @@ application {
     mainClass.set("net.voxelpi.voxcloud.cloud.MainKt")
 }
 
+// See https://docs.gradle.org/8.12/userguide/configuration_cache.html#config_cache:requirements:use_project_during_execution
+interface Injected {
+    @get:Inject val fs: FileSystemOperations
+}
+
 tasks {
     shadowJar {
         transform(Log4j2PluginsCacheFileTransformer::class.java)
 
+        val injected = project.objects.newInstance<Injected>()
         doLast {
-            project.copy {
+            injected.fs.copy {
                 from(outputs.files.singleFile)
                 into(rootProject.layout.buildDirectory.dir("libs"))
 
