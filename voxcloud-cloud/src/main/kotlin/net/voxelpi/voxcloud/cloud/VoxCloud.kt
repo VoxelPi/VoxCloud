@@ -17,6 +17,11 @@ object VoxCloud {
 
     private val logger = KotlinLogging.logger {}
 
+    val config: VoxCloudConfiguration = VoxCloudConfiguration(
+        port = 18080,
+        serverPortsStart = 18081,
+    )
+
     private val coroutineDispatcher = CloudDispatcher()
     val coroutineScope = CoroutineScope(SupervisorJob() + coroutineDispatcher)
 
