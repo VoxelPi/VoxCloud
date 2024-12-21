@@ -1,6 +1,8 @@
 package net.voxelpi.voxcloud.cloud.service
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxyPlatform
+import net.voxelpi.voxcloud.cloud.service.server.CloudServerPlatform
 import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
 import net.voxelpi.voxcloud.network.api.service.server.NetworkServer
 import java.io.IOException
@@ -25,13 +27,17 @@ class CloudServiceProcess(
 
     private fun generateCommand(): List<String> {
         val args = mutableListOf("java")
+        val platform = service.platform
 
-        when (service) {
-            is NetworkServer -> {
+        when (platform) {
+            is CloudServerPlatform.Paper -> {
                 args.add("-Dcom.mojang.eula.agree=true")
             }
-            is NetworkProxy -> {
+            is CloudProxyPlatform.Velocity -> {
                 args.addAll(listOf("-Xms512M", "-Xmx512M", "-XX:+UseG1GC", "-XX:G1HeapRegionSize=4M", "-XX:+UnlockExperimentalVMOptions", "-XX:+ParallelRefProcEnabled", "-XX:+AlwaysPreTouch"))
+            }
+            else -> {
+                logger.warn { "Can't generate jvm arguments. Unsupported platform: $platform" }
             }
         }
 
@@ -39,13 +45,16 @@ class CloudServiceProcess(
         args.add("-jar")
         args.add(service.applicationPath().toAbsolutePath().normalize().toString())
 
-        when (service) {
-            is NetworkServer -> {
+        when (platform) {
+            is CloudServerPlatform.Paper -> {
                 args.add("--nogui")
             }
-            is NetworkProxy -> {
+            is CloudProxyPlatform.Velocity -> {
                 args.add("-p")
                 args.add(service.port.toString())
+            }
+            else -> {
+                logger.warn { "Can't generate application arguments. Unsupported platform: $platform" }
             }
         }
 

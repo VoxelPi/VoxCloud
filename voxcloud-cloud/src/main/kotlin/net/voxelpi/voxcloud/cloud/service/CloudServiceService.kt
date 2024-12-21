@@ -2,6 +2,8 @@ package net.voxelpi.voxcloud.cloud.service
 
 import net.voxelpi.voxcloud.cloud.VoxCloud
 import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxy
+import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxyConfig
+import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxyPlatform
 import net.voxelpi.voxcloud.cloud.service.server.CloudServer
 import net.voxelpi.voxcloud.network.api.service.NetworkServiceId
 import net.voxelpi.voxcloud.network.api.service.NetworkServiceService
@@ -50,11 +52,16 @@ class CloudServiceService(
     }
 
     private fun createProxy(): CloudProxy {
+        val config = CloudProxyConfig(
+            CloudProxyPlatform.Velocity,
+            cloud.config.port,
+        )
+
         return CloudProxy(
             cloud,
+            config,
             templateService.proxyTemplate(),
             cloud.workspaceService.tempServicesDirectory.resolve(NetworkProxy.SERVICE_NAME),
-            18080,
-        ) // TODO: Make port configurable
+        )
     }
 }

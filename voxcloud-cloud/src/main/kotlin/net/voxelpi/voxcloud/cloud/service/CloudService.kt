@@ -14,13 +14,20 @@ abstract class CloudService(
     protected val cloud: VoxCloud,
     override val template: CloudServiceTemplate,
     val directory: Path,
-    val port: Int,
 ) : NetworkService {
 
     private val logger = KotlinLogging.logger {}
     val process: CloudServiceProcess = CloudServiceProcess(this)
 
     abstract fun applicationPath(): Path
+
+    abstract val config: CloudServiceConfig
+
+    open val platform: CloudServicePlatform
+        get() = this.config.platform
+
+    val port: Int
+        get() = this.config.port
 
     fun prepare() {
         directory.createDirectories()

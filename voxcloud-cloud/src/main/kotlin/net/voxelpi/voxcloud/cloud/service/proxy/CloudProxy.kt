@@ -9,12 +9,15 @@ import java.util.UUID
 
 class CloudProxy(
     cloud: VoxCloud,
+    override val config: CloudProxyConfig,
     override val template: CloudProxyTemplate,
     directory: Path,
-    port: Int,
-) : CloudService(cloud, template, directory, port), NetworkProxy {
+) : CloudService(cloud, template, directory), NetworkProxy {
 
     override val serviceId: NetworkServiceId = NetworkServiceId.Simple(UUID.randomUUID(), NetworkProxy.SERVICE_NAME)
+
+    override val platform: CloudProxyPlatform
+        get() = this.config.platform
 
     override fun applicationPath(): Path {
         return directory.resolve("velocity.jar") // TODO: Hardcoded for now.

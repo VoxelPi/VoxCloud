@@ -9,11 +9,12 @@ import java.util.UUID
 
 class CloudServer(
     cloud: VoxCloud,
+    override val config: CloudServerConfig,
     override val template: CloudServerTemplate,
     index: Int,
     directory: Path,
     port: Int,
-) : CloudService(cloud, template, directory, port), NetworkServer {
+) : CloudService(cloud, template, directory), NetworkServer {
 
     override val name: String
         get() = serviceId.name
