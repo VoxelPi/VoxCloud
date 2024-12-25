@@ -5,7 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import net.voxelpi.event.EventScope
 import net.voxelpi.event.eventScope
-import net.voxelpi.voxcloud.cloud.application.ServiceApplicationService
+import net.voxelpi.voxcloud.cloud.application.CloudApplicationService
 import net.voxelpi.voxcloud.cloud.command.CloudCommandManager
 import net.voxelpi.voxcloud.cloud.console.CloudConsole
 import net.voxelpi.voxcloud.cloud.coroutine.CloudDispatcher
@@ -29,7 +29,7 @@ object VoxCloud {
 
     val workspaceService = VoxCloudWorkspaceService()
 
-    val applicationService = ServiceApplicationService(this)
+    val applicationService = CloudApplicationService(this)
 
     val serviceGroupService = CloudServiceTemplateService(this)
 
