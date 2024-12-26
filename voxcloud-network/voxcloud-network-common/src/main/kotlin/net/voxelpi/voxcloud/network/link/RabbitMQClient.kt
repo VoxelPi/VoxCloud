@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.network.link
 
 import com.rabbitmq.client.Connection
 import com.rabbitmq.client.ConnectionFactory
+import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 class RabbitMQClient(
     val name: String,
@@ -37,11 +38,12 @@ class RabbitMQClient(
         connection = null
     }
 
+    @ConfigSerializable
     @JvmRecord
     data class Config(
-        val host: String = "localhost",
-        val port: Int = 5672,
-        val username: String = "username",
-        val password: String = "password",
+        val host: String,
+        val port: Int,
+        val username: String,
+        val password: String,
     )
 }

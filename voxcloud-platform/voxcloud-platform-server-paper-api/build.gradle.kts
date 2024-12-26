@@ -12,4 +12,7 @@ dependencies {
 
     // Paper
     compileOnly(libs.paper.api)
+
+    // Libraries
+    compileOnlyApi(libs.mclib.server.paper.api)
 }

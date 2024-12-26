@@ -5,4 +5,7 @@ plugins {
 
 dependencies {
     api(projects.voxcloudPlatform.voxcloudPlatformApi)
+
+    // Libraries
+    compileOnlyApi(libs.mclib.proxy.api)
 }

@@ -18,10 +18,6 @@ dependencies {
     kapt(libs.velocity.api)
 
     // Libraries
-    implementation(libs.kotlin.stdlib)
-    implementation(libs.kotlin.reflect)
-    implementation(libs.bundles.kotlinx.coroutines)
-    implementation(libs.event)
     implementation(libs.rabbitmq.amqp.client)
 }
 

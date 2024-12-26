@@ -1,0 +1,10 @@
+{
+    "port": 25565,
+    "serverPortsStart": 18081,
+    "rabbit_mq_client": {
+        "hostname": "localhost",
+        "port": 5672,
+        "username": "username",
+        "password": "password"
+    }
+}

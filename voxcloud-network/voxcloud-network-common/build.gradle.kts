@@ -10,6 +10,7 @@ dependencies {
     api(projects.voxcloudNetwork.voxcloudNetworkApi)
 
     // Libraries
+    compileOnlyApi(libs.bundles.configurate)
     compileOnlyApi(libs.rabbitmq.amqp.client)
 }
 

@@ -12,4 +12,7 @@ dependencies {
 
     // Velocity
     compileOnly(libs.velocity.api)
+
+    // Libraries
+    compileOnlyApi(libs.mclib.proxy.velocity.api)
 }

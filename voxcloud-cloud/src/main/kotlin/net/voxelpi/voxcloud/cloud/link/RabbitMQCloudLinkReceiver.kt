@@ -11,8 +11,6 @@ class RabbitMQCloudLinkReceiver(
 
     private var channel: Channel? = null
 
-    private var queueName: String? = null
-
     fun start(): Result<Unit> {
         try {
             val connection = client.connection ?: run {
@@ -25,12 +23,13 @@ class RabbitMQCloudLinkReceiver(
             // Declare the "cloud" exchange.
             channel.exchangeDeclare(RabbitMQLinkConstants.CLOUD_EXCHANGE_ID, "fanout")
 
-            // Declare an unnamed queue and bind it to the "cloud" exchange.
-            val queueName = channel.queueDeclare().queue
-            channel.queueBind(queueName, RabbitMQLinkConstants.CLOUD_EXCHANGE_ID, "")
+            // Declare a queue and bind it to the "cloud" exchange.
+            channel.queueDeclare(CLOUD_INBOX_QUEUE_ID, false, true, true, null)
+            channel.queueBind(CLOUD_INBOX_QUEUE_ID, RabbitMQLinkConstants.CLOUD_EXCHANGE_ID, "")
 
+            // Listen to
             channel.basicConsume(
-                queueName,
+                CLOUD_INBOX_QUEUE_ID,
                 true,
                 "cloud-receiver",
                 { consumerTag, message ->
@@ -43,7 +42,6 @@ class RabbitMQCloudLinkReceiver(
 
             // Update instance variables.
             this.channel = channel
-            this.queueName = queueName
 
             return Result.success(Unit)
         } catch (exception: Exception) {
@@ -53,11 +51,12 @@ class RabbitMQCloudLinkReceiver(
 
     fun stop() {
         channel?.close()
-        queueName = null
         channel = null
     }
 
     companion object {
         private val logger = KotlinLogging.logger {}
+
+        private const val CLOUD_INBOX_QUEUE_ID = "cloud_inbox"
     }
 }

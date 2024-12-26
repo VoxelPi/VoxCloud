@@ -52,6 +52,33 @@ class ServiceCommand {
                     cloud.serviceService.services().map { it.serviceId.name }
                 }
             }
+            literal("logs")
+
+            handler { context ->
+                val serviceName: String = context["service"]
+
+                val service = cloud.serviceService.serviceWithName(serviceName) ?: run {
+                    context.sender().sendMessage("Unknown service '$serviceName'")
+                    return@handler
+                }
+
+                context.sender().sendMessage("LOG START:")
+//                context.sender().sendMessage(service.process.output() ?: "Service has no logs")
+                var line: String?
+                val reader = service.process.outputStream?.bufferedReader(Charsets.UTF_8)!!
+                while (reader.readLine().also { line = it } != null) {
+                    context.sender().sendMessage(line ?: "")
+                }
+                context.sender().sendMessage("LOG END.")
+            }
+        }
+
+        commandManager.buildAndRegister("service") {
+            required("service", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
+                    cloud.serviceService.services().map { it.serviceId.name }
+                }
+            }
             literal("start")
 
             handler { context ->

@@ -11,6 +11,8 @@ import com.velocitypowered.api.plugin.PluginContainer
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
 import kotlinx.coroutines.runBlocking
+import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
+import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
 import net.voxelpi.voxcloud.network.link.RabbitMQClient
@@ -19,7 +21,9 @@ import net.voxelpi.voxcloud.platform.proxy.velocity.api.VoxCloudVelocityPlatform
 import net.voxelpi.voxcloud.platform.proxy.velocity.api.player.VelocityPlayerService
 import net.voxelpi.voxcloud.platform.proxy.velocity.player.VelocityPlayerServiceImpl
 import org.slf4j.Logger
+import org.spongepowered.configurate.gson.GsonConfigurationLoader
 import java.nio.file.Path
+import kotlin.io.path.notExists
 
 @Plugin(
     id = "voxcloud",
@@ -27,13 +31,18 @@ import java.nio.file.Path
     version = VoxCloudBuildParameters.VERSION,
     description = "The VoxCloud platform implementation for Velocity",
     authors = ["VoxelPi"],
-    dependencies = [Dependency(id = "luckperms", optional = true)]
+    dependencies = [Dependency(id = "luckperms", optional = true), Dependency(id = "mclib")]
 )
 class VelocityVoxCloudPlugin @Inject constructor(
     val proxy: ProxyServer,
     val logger: Logger,
     @DataDirectory val dataDirectory: Path,
 ) : VoxCloudVelocityPlatform {
+
+    private lateinit var configWrapper: ConfigurationWrapper<VelocityVoxCloudConfiguration>
+
+    val config: VelocityVoxCloudConfiguration
+        get() = configWrapper.config
 
     lateinit var pluginContainer: PluginContainer
         private set
@@ -53,13 +62,25 @@ class VelocityVoxCloudPlugin @Inject constructor(
         // Register platform implementation.
         VoxCloudVelocityPlatform.register(this)
 
+        if (dataDirectory.resolve("config.json").notExists()) {
+            logger.error("Config file does not exist")
+            return
+        }
+        try {
+            configWrapper = ConfigurationWrapper.create(
+                dataDirectory.resolve("config.json"),
+                GsonConfigurationLoader.builder(),
+                listOf(MCLibConfigurateSerializers.serializers)
+            )
+        } catch (exception: Throwable) {
+            logger.error("Unable to load config", exception)
+            return
+        }
+
         // Load plugin meta data.
         pluginContainer = proxy.pluginManager.fromInstance(this).get()
 
-        rabbitMQClient = RabbitMQClient(
-            "proxy",
-            RabbitMQClient.Config(),
-        )
+        rabbitMQClient = RabbitMQClient("proxy", config.rabbitMQClient)
         rabbitMQClient.connect().onFailure {
             logger.error("Failed to connect to RabbitMQ server")
         }

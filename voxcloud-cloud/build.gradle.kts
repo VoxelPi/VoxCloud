@@ -15,8 +15,10 @@ dependencies {
     implementation(libs.kotlin.reflect)
     implementation(libs.bundles.kotlinx.coroutines)
     implementation(libs.bundles.adventure)
+    implementation(libs.bundles.configurate)
     implementation(libs.event)
     implementation(libs.gson)
+    implementation(libs.voxlib)
     implementation(libs.slf4j.api)
     implementation(libs.log4j.core)
     implementation(libs.log4j.slf4j.impl)
@@ -24,6 +26,7 @@ dependencies {
     implementation(libs.bundles.ktor.client)
     implementation(libs.apache.commons.io)
     implementation(libs.rabbitmq.amqp.client)
+    implementation(libs.mclib.api)
 
     // Terminal
     implementation(libs.bundles.jline)

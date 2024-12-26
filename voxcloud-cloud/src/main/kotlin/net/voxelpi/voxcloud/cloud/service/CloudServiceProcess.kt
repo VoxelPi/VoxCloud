@@ -6,6 +6,7 @@ import net.voxelpi.voxcloud.cloud.service.server.CloudServerPlatform
 import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
 import net.voxelpi.voxcloud.network.api.service.server.NetworkServer
 import java.io.IOException
+import java.io.InputStream
 import java.util.concurrent.TimeUnit
 
 class CloudServiceProcess(
@@ -141,6 +142,13 @@ class CloudServiceProcess(
     fun alive(): Boolean {
         return process?.isAlive == true
     }
+
+    fun output(): String? {
+        return process?.inputReader(Charsets.UTF_8)?.readText()
+    }
+
+    val outputStream: InputStream?
+        get() = process?.inputStream
 
     fun executeCommand(command: String) {
         // Check that process is already created.

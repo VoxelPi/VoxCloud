@@ -5,6 +5,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import net.voxelpi.event.EventScope
 import net.voxelpi.event.eventScope
+import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
+import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.application.CloudApplicationService
 import net.voxelpi.voxcloud.cloud.command.CloudCommandManager
 import net.voxelpi.voxcloud.cloud.console.CloudConsole
@@ -14,23 +16,28 @@ import net.voxelpi.voxcloud.cloud.service.CloudServiceService
 import net.voxelpi.voxcloud.cloud.service.CloudServiceTemplateService
 import net.voxelpi.voxcloud.network.link.RabbitMQClient
 import net.voxelpi.voxcloud.network.link.RabbitMQLinkService
+import org.spongepowered.configurate.gson.GsonConfigurationLoader
 import kotlin.system.exitProcess
 
 object VoxCloud {
 
     private val logger = KotlinLogging.logger {}
 
-    val config: VoxCloudConfiguration = VoxCloudConfiguration(
-        port = 18080,
-        serverPortsStart = 18081,
+    val workspaceService = VoxCloudWorkspaceService()
+
+    private val configWrapper = ConfigurationWrapper.create<VoxCloudConfiguration>(
+        workspaceService.configDirectory.resolve("config.json"),
+        GsonConfigurationLoader.builder(),
+        listOf(MCLibConfigurateSerializers.serializers),
     )
+
+    val config: VoxCloudConfiguration
+        get() = configWrapper.config
 
     private val coroutineDispatcher = CloudDispatcher()
     val coroutineScope = CoroutineScope(SupervisorJob() + coroutineDispatcher)
 
     val eventScope: EventScope = eventScope()
-
-    val workspaceService = VoxCloudWorkspaceService()
 
     val applicationService = CloudApplicationService(this)
 
@@ -42,10 +49,7 @@ object VoxCloud {
 
     val console = CloudConsole(this, commandManager)
 
-    val rabbitMQClient = RabbitMQClient(
-        "cloud",
-        RabbitMQClient.Config(),
-    )
+    val rabbitMQClient = RabbitMQClient("cloud", config.rabbitMQClient)
 
     private val linkService = RabbitMQLinkService(rabbitMQClient)
     private val linkReceiver = RabbitMQCloudLinkReceiver(rabbitMQClient)
@@ -79,25 +83,6 @@ object VoxCloud {
             workspaceService.cleanup()
             exitProcess(1)
         }
-
-//        runBlocking {
-//            launch {
-//                PaperMCDownloadsAPI.installLatestVersion(
-//                    project = PaperMCDownloadsAPI.Projects.PAPER,
-//                    version = "1.20.2",
-//                    download = "application",
-//                    directory = workspaceService.downloadsDirectory.resolve("paper")
-//                )
-//            }
-//            launch {
-//                PaperMCDownloadsAPI.installLatestVersion(
-//                    project = PaperMCDownloadsAPI.Projects.VELOCITY,
-//                    version = "3.2.0-SNAPSHOT",
-//                    download = "application",
-//                    directory = workspaceService.downloadsDirectory.resolve("velocity")
-//                )
-//            }
-//        }
 
         serviceGroupService.load().onFailure {
             return

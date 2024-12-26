@@ -17,6 +17,9 @@ repositories {
 }
 
 dependencies {
+    compileOnly(libs.kotlin.stdlib)
+    compileOnly(libs.kotlin.reflect)
+
     // Tests
     testImplementation(kotlin("stdlib"))
     testImplementation(libs.kotlin.reflect)

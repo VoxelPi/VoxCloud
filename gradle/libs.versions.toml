@@ -1,9 +1,10 @@
 [versions]
-adventure = "4.17.0"
+adventure = "4.18.0"
 apache-commons-io = "2.18.0"
 cloud-command = "2.0.0"
 cloud-command-minecraft = "2.0.0-beta.10"
-coroutine = "1.9.0"
+configurate = "4.1.2"
+coroutine = "1.10.1"
 event = "0.6.2"
 gson = "2.11.0"
 jline = "3.28.0"
@@ -12,9 +13,11 @@ log4j = "2.24.2"
 kotlin = "2.1.0"
 kotlin-logging = "7.0.3"
 ktor = "2.3.12"
+mclib = "0.4.0-SNAPSHOT"
 rabbitmq = "5.24.0"
 slf4j = "1.7.36"
 terminalconsoleappender = "1.3.0"
+voxlib = "0.2.0-SNAPSHOT"
 
 # Paper platform
 paper = "1.21.3-R0.1-SNAPSHOT"
@@ -42,6 +45,7 @@ apache-commons-io = { module = "commons-io:commons-io", version.ref = "apache-co
 event = { module = "net.voxelpi.event:event", version.ref = "event" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 rabbitmq-amqp-client = { module = "com.rabbitmq:amqp-client", version.ref = "rabbitmq" }
+voxlib = { module = "net.voxelpi.voxlib:voxlib", version.ref = "voxlib" }
 
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
@@ -59,6 +63,10 @@ cloud-minecraft-extras = { module = "org.incendo:cloud-minecraft-extras", versio
 cloud-paper = { module = "org.incendo:cloud-paper", version.ref = "cloud-command-minecraft" }
 cloud-velocity = { module = "org.incendo:cloud-velocity", version.ref = "cloud-command-minecraft" }
 
+configurate-core = { module = "org.spongepowered:configurate-core", version.ref = "configurate" }
+configurate-extra-kotlin = { module = "org.spongepowered:configurate-extra-kotlin", version.ref = "configurate" }
+configurate-gson = { module = "org.spongepowered:configurate-gson", version.ref = "configurate" }
+
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
@@ -67,6 +75,12 @@ ktor-serialization-gson = { module = "io.ktor:ktor-serialization-gson", version.
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 
+mclib-api = { module = "net.voxelpi.mclib:mclib-api", version.ref = "mclib" }
+mclib-proxy-api = { module = "net.voxelpi.mclib:mclib-proxy-api", version.ref = "mclib" }
+mclib-proxy-velocity-api = { module = "net.voxelpi.mclib:mclib-proxy-velocity-api", version.ref = "mclib" }
+mclib-server-api = { module = "net.voxelpi.mclib:mclib-server-api", version.ref = "mclib" }
+mclib-server-paper-api = { module = "net.voxelpi.mclib:mclib-server-paper-api", version.ref = "mclib" }
+
 # Adventure library
 adventure-api = { module = "net.kyori:adventure-api", version.ref = "adventure" }
 adventure-text-logger-slf4j = { module = "net.kyori:adventure-text-logger-slf4j", version.ref = "adventure"}
@@ -74,7 +88,7 @@ adventure-text-minimessage = { module = "net.kyori:adventure-text-minimessage", 
 adventure-text-serializer-ansi = { module = "net.kyori:adventure-text-serializer-ansi", version.ref = "adventure"}
 adventure-text-serializer-gson = { module = "net.kyori:adventure-text-serializer-gson", version.ref = "adventure" }
 adventure-text-serializer-plain = { module = "net.kyori:adventure-text-serializer-plain", version.ref = "adventure" }
-#adventure-serializer-configurate4 = { module = "net.kyori:adventure-serializer-configurate4", version.ref = "adventure" }
+adventure-serializer-configurate4 = { module = "net.kyori:adventure-serializer-configurate4", version.ref = "adventure" }
 
 # Paper platform
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
@@ -98,8 +112,10 @@ adventure = [
     "adventure-text-serializer-ansi",
     "adventure-text-serializer-gson",
     "adventure-text-serializer-plain",
+    "adventure-serializer-configurate4",
 ]
 cloud = [ "cloud-core", "cloud-kotlin" ]
+configurate = ["configurate-core", "configurate-extra-kotlin", "configurate-gson"]
 jline = ["jline-terminal-core", "jline-terminal-jni", "jline-terminal-reader"]
 kotlinx-coroutines = ["kotlinx-coroutines-core", "kotlinx-coroutines-jdk8", "kotlinx-coroutines-reactive"]
 ktor-client = ["ktor-client-core", "ktor-client-cio", "ktor-serialization-gson", "ktor-client-content-negotiation"]

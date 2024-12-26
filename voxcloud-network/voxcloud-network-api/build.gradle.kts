@@ -11,4 +11,5 @@ dependencies {
     // Libraries
     compileOnlyApi(libs.event)
     compileOnlyApi(libs.bundles.adventure)
+    compileOnlyApi(libs.mclib.api)
 }
