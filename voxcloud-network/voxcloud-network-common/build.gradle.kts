@@ -8,6 +8,9 @@ plugins {
 dependencies {
     // Project
     api(projects.voxcloudNetwork.voxcloudNetworkApi)
+
+    // Libraries
+    compileOnlyApi(libs.rabbitmq.amqp.client)
 }
 
 sourceSets {

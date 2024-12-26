@@ -9,8 +9,11 @@ import net.voxelpi.voxcloud.cloud.application.CloudApplicationService
 import net.voxelpi.voxcloud.cloud.command.CloudCommandManager
 import net.voxelpi.voxcloud.cloud.console.CloudConsole
 import net.voxelpi.voxcloud.cloud.coroutine.CloudDispatcher
+import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLinkReceiver
 import net.voxelpi.voxcloud.cloud.service.CloudServiceService
 import net.voxelpi.voxcloud.cloud.service.CloudServiceTemplateService
+import net.voxelpi.voxcloud.network.link.RabbitMQClient
+import net.voxelpi.voxcloud.network.link.RabbitMQLinkService
 import kotlin.system.exitProcess
 
 object VoxCloud {
@@ -39,6 +42,14 @@ object VoxCloud {
 
     val console = CloudConsole(this, commandManager)
 
+    val rabbitMQClient = RabbitMQClient(
+        "cloud",
+        RabbitMQClient.Config(),
+    )
+
+    private val linkService = RabbitMQLinkService(rabbitMQClient)
+    private val linkReceiver = RabbitMQCloudLinkReceiver(rabbitMQClient)
+
     fun start() {
         console.start()
         console.printHeader()
@@ -46,6 +57,28 @@ object VoxCloud {
         logger.info { "Starting cloud..." }
 
         workspaceService.setup()
+
+        rabbitMQClient.connect().onFailure {
+            logger.error(it) { "Failed to connect to RabbitMQ server" }
+
+            workspaceService.cleanup()
+            exitProcess(1)
+        }
+        linkService.start().onFailure {
+            logger.error(it) { "Failed to start cloud link service" }
+
+            rabbitMQClient.disconnect()
+            workspaceService.cleanup()
+            exitProcess(1)
+        }
+        linkReceiver.start().onFailure {
+            logger.error(it) { "Failed to start cloud link receiver" }
+
+            linkService.stop()
+            rabbitMQClient.disconnect()
+            workspaceService.cleanup()
+            exitProcess(1)
+        }
 
 //        runBlocking {
 //            launch {
@@ -81,6 +114,9 @@ object VoxCloud {
     fun stop() {
         serviceService.proxy().stop()
         workspaceService.cleanup()
+        linkService.stop()
+        linkReceiver.stop()
+        rabbitMQClient.disconnect()
         logger.info { "Finished shutdown" }
         exitProcess(0)
     }

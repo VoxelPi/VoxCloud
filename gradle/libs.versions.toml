@@ -12,6 +12,7 @@ log4j = "2.24.2"
 kotlin = "2.1.0"
 kotlin-logging = "7.0.3"
 ktor = "2.3.12"
+rabbitmq = "5.24.0"
 slf4j = "1.7.36"
 terminalconsoleappender = "1.3.0"
 
@@ -40,6 +41,7 @@ kotlinx-coroutines-reactive = { module = "org.jetbrains.kotlinx:kotlinx-coroutin
 apache-commons-io = { module = "commons-io:commons-io", version.ref = "apache-commons-io" }
 event = { module = "net.voxelpi.event:event", version.ref = "event" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+rabbitmq-amqp-client = { module = "com.rabbitmq:amqp-client", version.ref = "rabbitmq" }
 
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }

@@ -16,6 +16,13 @@ dependencies {
     // Velocity
     compileOnly(libs.velocity.api)
     kapt(libs.velocity.api)
+
+    // Libraries
+    implementation(libs.kotlin.stdlib)
+    implementation(libs.kotlin.reflect)
+    implementation(libs.bundles.kotlinx.coroutines)
+    implementation(libs.event)
+    implementation(libs.rabbitmq.amqp.client)
 }
 
 // See https://docs.gradle.org/8.12/userguide/configuration_cache.html#config_cache:requirements:use_project_during_execution

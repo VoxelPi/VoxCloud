@@ -23,6 +23,7 @@ dependencies {
     implementation(libs.kotlin.logging.jvm)
     implementation(libs.bundles.ktor.client)
     implementation(libs.apache.commons.io)
+    implementation(libs.rabbitmq.amqp.client)
 
     // Terminal
     implementation(libs.bundles.jline)

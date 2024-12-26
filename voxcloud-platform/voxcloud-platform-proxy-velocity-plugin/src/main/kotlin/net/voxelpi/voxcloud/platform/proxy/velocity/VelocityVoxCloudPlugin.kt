@@ -10,8 +10,11 @@ import com.velocitypowered.api.plugin.Plugin
 import com.velocitypowered.api.plugin.PluginContainer
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
+import kotlinx.coroutines.runBlocking
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
+import net.voxelpi.voxcloud.network.link.RabbitMQClient
+import net.voxelpi.voxcloud.network.link.RabbitMQLinkService
 import net.voxelpi.voxcloud.platform.proxy.velocity.api.VoxCloudVelocityPlatform
 import net.voxelpi.voxcloud.platform.proxy.velocity.api.player.VelocityPlayerService
 import net.voxelpi.voxcloud.platform.proxy.velocity.player.VelocityPlayerServiceImpl
@@ -41,6 +44,10 @@ class VelocityVoxCloudPlugin @Inject constructor(
     override lateinit var platformPlayerService: VelocityPlayerService
         private set
 
+    lateinit var rabbitMQClient: RabbitMQClient
+
+    lateinit var linkService: RabbitMQLinkService
+
     @Subscribe(order = PostOrder.FIRST)
     fun handle(event: ProxyInitializeEvent) {
         // Register platform implementation.
@@ -49,12 +56,33 @@ class VelocityVoxCloudPlugin @Inject constructor(
         // Load plugin meta data.
         pluginContainer = proxy.pluginManager.fromInstance(this).get()
 
+        rabbitMQClient = RabbitMQClient(
+            "proxy",
+            RabbitMQClient.Config(),
+        )
+        rabbitMQClient.connect().onFailure {
+            logger.error("Failed to connect to RabbitMQ server")
+        }
+
+        linkService = RabbitMQLinkService(rabbitMQClient)
+        linkService.start().onFailure {
+            logger.error("Failed to start cloud link service")
+        }
+
+        runBlocking {
+            linkService.sendPacketToCloud("Hello, from the proxy".toByteArray(Charsets.UTF_8))
+            logger.info("Send message to cloud")
+        }
+
         // Load services
         platformPlayerService = VelocityPlayerServiceImpl(proxy)
     }
 
     @Subscribe(order = PostOrder.LAST)
     fun handle(event: ProxyShutdownEvent) {
+        linkService.stop()
+        rabbitMQClient.disconnect()
+
         // Unregister platform implementation.
         VoxCloudVelocityPlatform.unregister()
     }

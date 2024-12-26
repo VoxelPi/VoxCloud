@@ -13,6 +13,9 @@ dependencies {
 
     // Paper
     paperweight.paperDevBundle("1.21.3-R0.1-SNAPSHOT")
+
+    // Libraries
+    implementation(libs.rabbitmq.amqp.client)
 }
 
 paperweight.reobfArtifactConfiguration = ReobfArtifactConfiguration.MOJANG_PRODUCTION
