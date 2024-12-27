@@ -3,10 +3,10 @@ package net.voxelpi.voxcloud.platform.server.link
 import com.google.gson.JsonParser
 import com.rabbitmq.client.Channel
 import net.kyori.adventure.key.Key
+import net.voxelpi.voxcloud.network.api.NetworkId
 import net.voxelpi.voxcloud.network.api.link.protocol.LinkPacket
 import net.voxelpi.voxcloud.network.api.link.protocol.LinkPacketReceiver
 import net.voxelpi.voxcloud.network.api.link.protocol.serverbound.ServerBoundPacket
-import net.voxelpi.voxcloud.network.api.service.NetworkServiceId
 import net.voxelpi.voxcloud.network.link.RabbitMQClient
 import net.voxelpi.voxcloud.network.link.RabbitMQNetworkLink
 import org.slf4j.Logger
@@ -16,7 +16,7 @@ import kotlin.reflect.javaType
 
 class RabbitMQServerLink(
     client: RabbitMQClient,
-    private val serverId: NetworkServiceId,
+    private val serverId: NetworkId,
     private val logger: Logger,
 ) : RabbitMQNetworkLink(client), LinkPacketReceiver<ServerBoundPacket> {
 

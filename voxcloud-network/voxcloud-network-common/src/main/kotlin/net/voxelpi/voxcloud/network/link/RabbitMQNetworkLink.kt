@@ -4,15 +4,15 @@ import com.google.gson.FieldNamingPolicy
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
-import com.google.gson.TypeAdapter
 import com.rabbitmq.client.BuiltinExchangeType
 import com.rabbitmq.client.Channel
+import net.voxelpi.voxcloud.network.api.NetworkId
 import net.voxelpi.voxcloud.network.api.link.NetworkLink
 import net.voxelpi.voxcloud.network.api.link.protocol.LinkPacket
 import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundPacket
 import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundPacket
 import net.voxelpi.voxcloud.network.api.link.protocol.serverbound.ServerBoundPacket
-import net.voxelpi.voxcloud.network.api.service.NetworkServiceId
+import net.voxelpi.voxcloud.network.api.serialization.gson.registerVoxCloudNetworkTypeAdapters
 import java.io.IOException
 import kotlin.reflect.KType
 import kotlin.reflect.javaType
@@ -24,9 +24,11 @@ abstract class RabbitMQNetworkLink(
 
     protected var channel: Channel? = null
 
-    private val typeAdapters: MutableMap<KType, TypeAdapter<*>> = mutableMapOf()
+    private val typeAdapters: MutableMap<KType, Any> = mutableMapOf()
 
-    private val gsonBuilderActions: MutableList<(builder: GsonBuilder) -> Unit> = mutableListOf()
+    private val gsonBuilderActions: MutableList<(builder: GsonBuilder) -> Unit> = mutableListOf(
+        GsonBuilder::registerVoxCloudNetworkTypeAdapters,
+    )
 
     protected var gson: Gson = createGsonInstance()
 
@@ -41,11 +43,11 @@ abstract class RabbitMQNetworkLink(
         }.create()
     }
 
-    fun registerTypeAdapter(type: KType, adapter: TypeAdapter<*>) {
+    fun registerTypeAdapter(type: KType, adapter: Any) {
         typeAdapters[type] = adapter
     }
 
-    inline fun <reified T> registerTypeAdapter(adapter: TypeAdapter<T>) {
+    inline fun <reified T> registerTypeAdapter(adapter: Any) {
         registerTypeAdapter(typeOf<T>(), adapter)
     }
 
@@ -141,7 +143,7 @@ abstract class RabbitMQNetworkLink(
         }
     }
 
-    override fun sendPacketToServer(packet: ServerBoundPacket, server: NetworkServiceId): Result<Unit> {
+    override fun sendPacketToServer(packet: ServerBoundPacket, server: NetworkId): Result<Unit> {
         // Create message.
         val fullPacket = JsonObject()
         fullPacket.addProperty("id", LinkPacket.packetIdentifier(packet::class).asString())
@@ -152,7 +154,7 @@ abstract class RabbitMQNetworkLink(
         return sendMessageToServer(message, server)
     }
 
-    private fun sendMessageToServer(packet: ByteArray, server: NetworkServiceId): Result<Unit> {
+    private fun sendMessageToServer(packet: ByteArray, server: NetworkId): Result<Unit> {
         if (channel == null) {
             return Result.failure(IllegalStateException("RabbitMQ client is not connected"))
         }

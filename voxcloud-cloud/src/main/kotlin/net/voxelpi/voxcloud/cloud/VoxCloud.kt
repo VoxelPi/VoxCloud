@@ -75,7 +75,7 @@ object VoxCloud {
             networkLink.sendPacketToProxy(ProxyBoundMessagePacket("Hello, from the cloud!"))
         }
         networkLink.registerHandler { packet: CloudBoundServiceLifecycleUpdatePacket ->
-            logger.info { "Service ${packet.service.name} is now '${packet.lifecycle.id}'" }
+            logger.info { "Service '${packet.service.name}' is now '${packet.lifecycle.id}'" }
         }
         networkLink.start().onFailure {
             logger.error(it) { "Failed to start network link" }

@@ -1,3 +1,3 @@
-package net.voxelpi.voxcloud.network
+package net.voxelpi.voxcloud.network.api
 
 interface Network

@@ -14,10 +14,10 @@ import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerialize
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.platform.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
+import net.voxelpi.voxcloud.network.api.NetworkId
 import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundMessagePacket
 import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundServiceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundMessagePacket
-import net.voxelpi.voxcloud.network.api.service.NetworkServiceId
 import net.voxelpi.voxcloud.network.api.service.ServiceLifecycle
 import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
 import net.voxelpi.voxcloud.network.link.RabbitMQClient
@@ -27,7 +27,6 @@ import net.voxelpi.voxcloud.platform.proxy.velocity.player.VelocityPlayerService
 import org.slf4j.Logger
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 import java.nio.file.Path
-import java.util.UUID
 import kotlin.io.path.notExists
 
 @Plugin(
@@ -52,6 +51,8 @@ class VelocityVoxCloudPlugin @Inject constructor(
     lateinit var pluginContainer: PluginContainer
         private set
 
+    lateinit var serviceId: NetworkId
+
     override val service: NetworkProxy
         get() = TODO("Not yet implemented")
 
@@ -69,8 +70,7 @@ class VelocityVoxCloudPlugin @Inject constructor(
         // Register platform implementation.
         VoxCloudVelocityPlatform.register(this)
 
-        val serviceUniqueId: UUID = UUID.fromString(System.getenv("voxcloud_service_uuid"))
-        val serviceId = NetworkServiceId.Simple(serviceUniqueId, NetworkProxy.SERVICE_NAME)
+        serviceId = NetworkId.fromQualifier(System.getenv("voxcloud_service_qualifier"))
 
         if (dataDirectory.resolve("config.json").notExists()) {
             logger.error("Config file does not exist")
@@ -122,6 +122,13 @@ class VelocityVoxCloudPlugin @Inject constructor(
 
     @Subscribe(order = PostOrder.LAST)
     fun handle(event: ProxyShutdownEvent) {
+        networkLink.sendPacketToCloud(
+            CloudBoundServiceLifecycleUpdatePacket(
+                serviceId,
+                ServiceLifecycle.STOPPING,
+            )
+        )
+
         networkLink.stop()
         rabbitMQClient.disconnect()
 

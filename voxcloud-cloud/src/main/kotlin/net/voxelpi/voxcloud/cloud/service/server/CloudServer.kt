@@ -2,7 +2,7 @@ package net.voxelpi.voxcloud.cloud.service.server
 
 import net.voxelpi.voxcloud.cloud.VoxCloud
 import net.voxelpi.voxcloud.cloud.service.CloudService
-import net.voxelpi.voxcloud.network.api.service.NetworkServiceId
+import net.voxelpi.voxcloud.network.api.NetworkId
 import net.voxelpi.voxcloud.network.api.service.server.NetworkServer
 import java.nio.file.Path
 import java.util.UUID
@@ -19,7 +19,7 @@ class CloudServer(
     override val name: String
         get() = serviceId.name
 
-    override val serviceId: NetworkServiceId = NetworkServiceId.Indexed(UUID.randomUUID(), template.id, index)
+    override val serviceId: NetworkId = NetworkId.Indexed(UUID.randomUUID(), template.id, index)
 
     override fun applicationPath(): Path {
         return directory.resolve("paper.jar") // TODO: Hardcoded for now.

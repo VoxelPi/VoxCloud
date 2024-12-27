@@ -5,7 +5,7 @@ import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxyConfig
 import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxyPlatform
 import net.voxelpi.voxcloud.cloud.service.server.CloudServer
-import net.voxelpi.voxcloud.network.api.service.NetworkServiceId
+import net.voxelpi.voxcloud.network.api.NetworkId
 import net.voxelpi.voxcloud.network.api.service.NetworkServiceService
 import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
 import net.voxelpi.voxcloud.network.api.service.server.NetworkServer
@@ -18,7 +18,7 @@ class CloudServiceService(
 
     private lateinit var proxy: CloudProxy
 
-    private val servers: Map<NetworkServiceId, CloudServer> = mutableMapOf()
+    private val servers: Map<NetworkId, CloudServer> = mutableMapOf()
 
     fun init() {
         proxy = createProxy()

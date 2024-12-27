@@ -12,4 +12,5 @@ dependencies {
     compileOnlyApi(libs.event)
     compileOnlyApi(libs.bundles.adventure)
     compileOnlyApi(libs.mclib.api)
+    compileOnlyApi(libs.gson)
 }

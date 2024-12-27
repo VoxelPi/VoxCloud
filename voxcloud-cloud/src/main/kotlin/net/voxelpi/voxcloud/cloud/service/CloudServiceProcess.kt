@@ -68,7 +68,7 @@ class CloudServiceProcess(
         }
 
         val environmentVariables: Map<String, String> = mapOf(
-            "voxcloud_service_uuid" to service.serviceId.uniqueId.toString(),
+            "voxcloud_service_qualifier" to service.serviceId.qualifier.toString(),
         )
         val command = generateCommand()
 

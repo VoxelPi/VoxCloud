@@ -1,6 +1,6 @@
 package net.voxelpi.voxcloud.network.api.link
 
-import net.voxelpi.voxcloud.network.api.service.NetworkServiceId
+import net.voxelpi.voxcloud.network.api.NetworkId
 
 interface LinkService {
 
@@ -8,5 +8,5 @@ interface LinkService {
 
     suspend fun sendPacketToProxy(packet: ByteArray): Result<Unit>
 
-    suspend fun sendPacketToServer(id: NetworkServiceId, packet: ByteArray): Result<Unit>
+    suspend fun sendPacketToServer(id: NetworkId, packet: ByteArray): Result<Unit>
 }
