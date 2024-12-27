@@ -67,13 +67,15 @@ class CloudServiceProcess(
             return
         }
 
-        val environmentVariables: Map<String, String> = emptyMap()
+        val environmentVariables: Map<String, String> = mapOf(
+            "voxcloud_service_uuid" to service.serviceId.uniqueId.toString(),
+        )
         val command = generateCommand()
 
         try {
             val processBuilder = ProcessBuilder(command).apply {
                 directory(service.directory.toFile())
-//                environment().putAll(environmentVariables)
+                environment().putAll(environmentVariables)
             }
 
             process = processBuilder.start().apply {

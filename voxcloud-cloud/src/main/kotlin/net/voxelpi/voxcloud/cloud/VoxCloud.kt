@@ -15,6 +15,7 @@ import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLink
 import net.voxelpi.voxcloud.cloud.service.CloudServiceService
 import net.voxelpi.voxcloud.cloud.service.CloudServiceTemplateService
 import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundMessagePacket
+import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundServiceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundMessagePacket
 import net.voxelpi.voxcloud.network.link.RabbitMQClient
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
@@ -72,6 +73,9 @@ object VoxCloud {
         networkLink.registerHandler { packet: CloudBoundMessagePacket ->
             logger.info { "Received message via link: '${packet.message}'" }
             networkLink.sendPacketToProxy(ProxyBoundMessagePacket("Hello, from the cloud!"))
+        }
+        networkLink.registerHandler { packet: CloudBoundServiceLifecycleUpdatePacket ->
+            logger.info { "Service ${packet.service.name} is now '${packet.lifecycle.id}'" }
         }
         networkLink.start().onFailure {
             logger.error(it) { "Failed to start network link" }

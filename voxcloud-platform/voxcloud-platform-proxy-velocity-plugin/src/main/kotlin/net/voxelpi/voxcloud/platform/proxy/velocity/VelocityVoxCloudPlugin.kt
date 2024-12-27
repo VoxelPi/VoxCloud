@@ -15,7 +15,10 @@ import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.platform.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundMessagePacket
+import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundServiceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundMessagePacket
+import net.voxelpi.voxcloud.network.api.service.NetworkServiceId
+import net.voxelpi.voxcloud.network.api.service.ServiceLifecycle
 import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
 import net.voxelpi.voxcloud.network.link.RabbitMQClient
 import net.voxelpi.voxcloud.platform.proxy.velocity.api.VoxCloudVelocityPlatform
@@ -24,6 +27,7 @@ import net.voxelpi.voxcloud.platform.proxy.velocity.player.VelocityPlayerService
 import org.slf4j.Logger
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 import java.nio.file.Path
+import java.util.UUID
 import kotlin.io.path.notExists
 
 @Plugin(
@@ -65,6 +69,9 @@ class VelocityVoxCloudPlugin @Inject constructor(
         // Register platform implementation.
         VoxCloudVelocityPlatform.register(this)
 
+        val serviceUniqueId: UUID = UUID.fromString(System.getenv("voxcloud_service_uuid"))
+        val serviceId = NetworkServiceId.Simple(serviceUniqueId, NetworkProxy.SERVICE_NAME)
+
         if (dataDirectory.resolve("config.json").notExists()) {
             logger.error("Config file does not exist")
             return
@@ -104,6 +111,13 @@ class VelocityVoxCloudPlugin @Inject constructor(
 
         // Load services
         platformPlayerService = VelocityPlayerServiceImpl(proxy)
+
+        networkLink.sendPacketToCloud(
+            CloudBoundServiceLifecycleUpdatePacket(
+                serviceId,
+                ServiceLifecycle.STARTED,
+            )
+        )
     }
 
     @Subscribe(order = PostOrder.LAST)
