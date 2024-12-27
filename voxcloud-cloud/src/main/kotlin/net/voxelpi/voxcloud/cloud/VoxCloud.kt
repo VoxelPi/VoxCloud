@@ -11,11 +11,12 @@ import net.voxelpi.voxcloud.cloud.application.CloudApplicationService
 import net.voxelpi.voxcloud.cloud.command.CloudCommandManager
 import net.voxelpi.voxcloud.cloud.console.CloudConsole
 import net.voxelpi.voxcloud.cloud.coroutine.CloudDispatcher
-import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLinkReceiver
+import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLink
 import net.voxelpi.voxcloud.cloud.service.CloudServiceService
 import net.voxelpi.voxcloud.cloud.service.CloudServiceTemplateService
+import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundMessagePacket
+import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundMessagePacket
 import net.voxelpi.voxcloud.network.link.RabbitMQClient
-import net.voxelpi.voxcloud.network.link.RabbitMQLinkService
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 import kotlin.system.exitProcess
 
@@ -51,8 +52,7 @@ object VoxCloud {
 
     val rabbitMQClient = RabbitMQClient("cloud", config.rabbitMQClient)
 
-    private val linkService = RabbitMQLinkService(rabbitMQClient)
-    private val linkReceiver = RabbitMQCloudLinkReceiver(rabbitMQClient)
+    val networkLink: RabbitMQCloudLink = RabbitMQCloudLink(rabbitMQClient)
 
     fun start() {
         console.start()
@@ -68,17 +68,14 @@ object VoxCloud {
             workspaceService.cleanup()
             exitProcess(1)
         }
-        linkService.start().onFailure {
-            logger.error(it) { "Failed to start cloud link service" }
 
-            rabbitMQClient.disconnect()
-            workspaceService.cleanup()
-            exitProcess(1)
+        networkLink.registerHandler { packet: CloudBoundMessagePacket ->
+            logger.info { "Received message via link: '${packet.message}'" }
+            networkLink.sendPacketToProxy(ProxyBoundMessagePacket("Hello, from the cloud!"))
         }
-        linkReceiver.start().onFailure {
-            logger.error(it) { "Failed to start cloud link receiver" }
+        networkLink.start().onFailure {
+            logger.error(it) { "Failed to start network link" }
 
-            linkService.stop()
             rabbitMQClient.disconnect()
             workspaceService.cleanup()
             exitProcess(1)
@@ -99,8 +96,7 @@ object VoxCloud {
     fun stop() {
         serviceService.proxy().stop()
         workspaceService.cleanup()
-        linkService.stop()
-        linkReceiver.stop()
+        networkLink.stop()
         rabbitMQClient.disconnect()
         logger.info { "Finished shutdown" }
         exitProcess(0)

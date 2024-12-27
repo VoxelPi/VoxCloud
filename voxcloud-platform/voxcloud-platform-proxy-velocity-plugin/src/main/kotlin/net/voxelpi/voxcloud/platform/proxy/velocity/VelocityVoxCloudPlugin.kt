@@ -10,13 +10,14 @@ import com.velocitypowered.api.plugin.Plugin
 import com.velocitypowered.api.plugin.PluginContainer
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
-import kotlinx.coroutines.runBlocking
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
+import net.voxelpi.platform.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
+import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundMessagePacket
+import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundMessagePacket
 import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
 import net.voxelpi.voxcloud.network.link.RabbitMQClient
-import net.voxelpi.voxcloud.network.link.RabbitMQLinkService
 import net.voxelpi.voxcloud.platform.proxy.velocity.api.VoxCloudVelocityPlatform
 import net.voxelpi.voxcloud.platform.proxy.velocity.api.player.VelocityPlayerService
 import net.voxelpi.voxcloud.platform.proxy.velocity.player.VelocityPlayerServiceImpl
@@ -55,7 +56,9 @@ class VelocityVoxCloudPlugin @Inject constructor(
 
     lateinit var rabbitMQClient: RabbitMQClient
 
-    lateinit var linkService: RabbitMQLinkService
+    lateinit var networkLink: RabbitMQProxyLink
+
+    private var sendTime: Long = 0
 
     @Subscribe(order = PostOrder.FIRST)
     fun handle(event: ProxyInitializeEvent) {
@@ -80,20 +83,24 @@ class VelocityVoxCloudPlugin @Inject constructor(
         // Load plugin meta data.
         pluginContainer = proxy.pluginManager.fromInstance(this).get()
 
+        // Start RabbitMQ client.
         rabbitMQClient = RabbitMQClient("proxy", config.rabbitMQClient)
         rabbitMQClient.connect().onFailure {
             logger.error("Failed to connect to RabbitMQ server")
         }
 
-        linkService = RabbitMQLinkService(rabbitMQClient)
-        linkService.start().onFailure {
-            logger.error("Failed to start cloud link service")
+        // Start network link.
+        networkLink = RabbitMQProxyLink(rabbitMQClient, logger)
+        networkLink.registerHandler { packet: ProxyBoundMessagePacket ->
+            logger.info("Received message via link: '${packet.message}'")
+            logger.info("Duration was ${(System.nanoTime() - sendTime) / 1000.0} microseconds")
         }
-
-        runBlocking {
-            linkService.sendPacketToCloud("Hello, from the proxy".toByteArray(Charsets.UTF_8))
-            logger.info("Send message to cloud")
+        networkLink.start().onFailure {
+            logger.error("Failed to start proxy network link")
         }
+        sendTime = System.nanoTime()
+        networkLink.sendPacketToCloud(CloudBoundMessagePacket("Hello, from the proxy!"))
+        logger.info("Send message to cloud")
 
         // Load services
         platformPlayerService = VelocityPlayerServiceImpl(proxy)
@@ -101,7 +108,7 @@ class VelocityVoxCloudPlugin @Inject constructor(
 
     @Subscribe(order = PostOrder.LAST)
     fun handle(event: ProxyShutdownEvent) {
-        linkService.stop()
+        networkLink.stop()
         rabbitMQClient.disconnect()
 
         // Unregister platform implementation.
