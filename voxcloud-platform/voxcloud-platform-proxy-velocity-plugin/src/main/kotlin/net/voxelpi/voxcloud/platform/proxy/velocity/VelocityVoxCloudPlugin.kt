@@ -10,6 +10,7 @@ import com.velocitypowered.api.plugin.Plugin
 import com.velocitypowered.api.plugin.PluginContainer
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
+import com.velocitypowered.api.proxy.server.ServerInfo
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.platform.proxy.link.RabbitMQProxyLink
@@ -18,6 +19,8 @@ import net.voxelpi.voxcloud.network.api.NetworkId
 import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundMessagePacket
 import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundServiceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundMessagePacket
+import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundRegisterServerPacket
+import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.network.api.service.ServiceLifecycle
 import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
 import net.voxelpi.voxcloud.network.link.RabbitMQClient
@@ -26,8 +29,10 @@ import net.voxelpi.voxcloud.platform.proxy.velocity.api.player.VelocityPlayerSer
 import net.voxelpi.voxcloud.platform.proxy.velocity.player.VelocityPlayerServiceImpl
 import org.slf4j.Logger
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
+import java.net.InetSocketAddress
 import java.nio.file.Path
 import kotlin.io.path.notExists
+import kotlin.jvm.optionals.getOrNull
 
 @Plugin(
     id = "voxcloud",
@@ -101,6 +106,32 @@ class VelocityVoxCloudPlugin @Inject constructor(
         networkLink.registerHandler { packet: ProxyBoundMessagePacket ->
             logger.info("Received message via link: '${packet.message}'")
             logger.info("Duration was ${(System.nanoTime() - sendTime) / 1000.0} microseconds")
+        }
+        networkLink.registerHandler { packet: ProxyBoundRegisterServerPacket ->
+            // Check if a server with that name already exists.
+            if (proxy.getServer(packet.server.name).isPresent) {
+                logger.warn("Trying to register already existing server ${packet.server.name}")
+                return@registerHandler
+            }
+
+            // Register the server.
+            val serverInfo = ServerInfo(
+                packet.server.name,
+                InetSocketAddress(proxy.boundAddress.address, packet.port),
+            )
+            proxy.registerServer(serverInfo)
+            logger.info("Registered server ${packet.server.name}")
+        }
+        networkLink.registerHandler { packet: ProxyBoundUnregisterServerPacket ->
+            // Check that a server with that name exists.
+            val server = proxy.getServer(packet.server.name).getOrNull() ?: run {
+                logger.warn("Trying to unregister non existent server ${packet.server.name}")
+                return@registerHandler
+            }
+
+            // Unregister the server.
+            proxy.unregisterServer(server.serverInfo)
+            logger.info("Unregistered server ${packet.server.name}")
         }
         networkLink.start().onFailure {
             logger.error("Failed to start proxy network link")

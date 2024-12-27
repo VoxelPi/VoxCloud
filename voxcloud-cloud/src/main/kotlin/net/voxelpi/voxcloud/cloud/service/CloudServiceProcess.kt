@@ -53,6 +53,7 @@ class CloudServiceProcess(
             is CloudProxyPlatform.Velocity -> {
                 args.add("-p")
                 args.add(service.port.toString())
+                args.add("--ignore-config-servers")
             }
             else -> {
                 logger.warn { "Can't generate application arguments. Unsupported platform: $platform" }
