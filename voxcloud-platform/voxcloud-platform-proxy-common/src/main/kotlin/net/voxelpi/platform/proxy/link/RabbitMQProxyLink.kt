@@ -51,11 +51,28 @@ class RabbitMQProxyLink(
                     return@basicConsume
                 }
                 val data = gson.fromJson<ProxyBoundPacket>(packet["data"], packetType.createType().javaType)
-                val handler = packetHandlers[id]!!
-                handler.invoke(data)
+                handlePacket(data)
             },
             { consumerTag -> }
         )
+    }
+
+    override fun sendPacketToProxy(packet: ProxyBoundPacket): Result<Unit> {
+        handlePacket(packet)
+        return Result.success(Unit)
+    }
+
+    private fun handlePacket(packet: ProxyBoundPacket) {
+        val id = LinkPacket.packetIdentifier(packet::class)
+        val handler = packetHandlers[id] ?: run {
+            logger.warn("Received unhandled packet '$id'")
+            return
+        }
+        try {
+            handler.invoke(packet)
+        } catch (exception: Exception) {
+            logger.error("Error while handling packed $id", exception)
+        }
     }
 
     companion object {

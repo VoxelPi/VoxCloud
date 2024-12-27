@@ -50,11 +50,28 @@ class RabbitMQCloudLink(
                     return@basicConsume
                 }
                 val data = gson.fromJson<CloudBoundPacket>(packet["data"], packetType.createType().javaType)
-                val handler = packetHandlers[id]!!
-                handler.invoke(data)
+                handlePacket(data)
             },
             { consumerTag -> }
         )
+    }
+
+    override fun sendPacketToCloud(packet: CloudBoundPacket): Result<Unit> {
+        handlePacket(packet)
+        return Result.success(Unit)
+    }
+
+    private fun handlePacket(packet: CloudBoundPacket) {
+        val id = LinkPacket.packetIdentifier(packet::class)
+        val handler = packetHandlers[id] ?: run {
+            logger.warn { "Received unhandled packet '$id'" }
+            return
+        }
+        try {
+            handler.invoke(packet)
+        } catch (exception: Exception) {
+            logger.error(exception) { "Error while handling packed $id" }
+        }
     }
 
     companion object {

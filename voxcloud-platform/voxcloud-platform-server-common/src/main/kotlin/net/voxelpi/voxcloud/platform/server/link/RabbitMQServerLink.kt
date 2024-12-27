@@ -55,13 +55,36 @@ class RabbitMQServerLink(
                     return@basicConsume
                 }
                 val data = gson.fromJson<ServerBoundPacket>(packet["data"], packetType.createType().javaType)
-                val handler = packetHandlers[id]!!
-                handler.invoke(data)
+                handlePacket(data)
             },
             { consumerTag -> }
         )
 
         this.queueName = queueName
+    }
+
+    override fun sendPacketToServer(packet: ServerBoundPacket, server: NetworkId): Result<Unit> {
+        // If the packet is sent to this server, handle the packet directly.
+        if (serverId.qualifier == server.qualifier) {
+            handlePacket(packet)
+            return Result.success(Unit)
+        }
+
+        // Send packet via link.
+        return super.sendPacketToServer(packet, server)
+    }
+
+    private fun handlePacket(packet: ServerBoundPacket) {
+        val id = LinkPacket.packetIdentifier(packet::class)
+        val handler = packetHandlers[id] ?: run {
+            logger.warn("Received unhandled packet '$id'")
+            return
+        }
+        try {
+            handler.invoke(packet)
+        } catch (exception: Exception) {
+            logger.error("Error while handling packed $id", exception)
+        }
     }
 
     override fun stop() {
