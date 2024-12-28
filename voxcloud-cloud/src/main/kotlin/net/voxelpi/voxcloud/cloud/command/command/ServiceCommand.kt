@@ -121,5 +121,31 @@ class ServiceCommand {
                 context.sender().sendMessage("Service stopped")
             }
         }
+
+        commandManager.buildAndRegister("service") {
+            required("service", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
+                    cloud.serviceService.services().map { it.serviceId.name }
+                }
+            }
+            literal("kill")
+
+            handler { context ->
+                val serviceName: String = context["service"]
+
+                val service = cloud.serviceService.serviceWithName(serviceName) ?: run {
+                    context.sender().sendMessage("Unknown service '$serviceName'")
+                    return@handler
+                }
+
+                if (!service.process.alive) {
+                    context.sender().sendMessage("Service is already stopped")
+                    return@handler
+                }
+
+                service.process.forceStop()
+                context.sender().sendMessage("Service killed")
+            }
+        }
     }
 }
