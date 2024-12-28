@@ -17,7 +17,6 @@ import net.voxelpi.voxcloud.cloud.service.CloudServiceTemplateService
 import net.voxelpi.voxcloud.cloud.service.server.CloudServer
 import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundMessagePacket
 import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundServiceLifecycleUpdatePacket
-import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundMessagePacket
 import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.network.api.service.ServiceLifecycle
@@ -68,7 +67,7 @@ object VoxCloud {
         workspaceService.setup()
 
         rabbitMQClient.connect().onFailure {
-            logger.error(it) { "Failed to connect to RabbitMQ server" }
+            logger.error { "Failed to connect to RabbitMQ server" }
 
             workspaceService.cleanup()
             exitProcess(1)
@@ -76,16 +75,14 @@ object VoxCloud {
 
         networkLink.registerHandler { packet: CloudBoundMessagePacket ->
             logger.info { "Received message via link: '${packet.message}'" }
-            networkLink.sendPacketToProxy(ProxyBoundMessagePacket("Hello, from the cloud!"))
         }
         networkLink.registerHandler { packet: CloudBoundServiceLifecycleUpdatePacket ->
-            logger.info { "Service '${packet.service.name}' is now '${packet.lifecycle.id}'" }
+            logger.info { "Service '${packet.service.name}' is now ${packet.lifecycle.id}" }
 
             // Register server on proxy.
             if (serviceService.proxy().process.alive) {
                 val server = serviceService.server(packet.service)
                 if (server != null) {
-                    logger.info { "Forwarding info to proxy" }
                     when (packet.lifecycle) {
                         ServiceLifecycle.STARTING -> {}
                         ServiceLifecycle.STARTED -> networkLink.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.serviceId, server.port))
