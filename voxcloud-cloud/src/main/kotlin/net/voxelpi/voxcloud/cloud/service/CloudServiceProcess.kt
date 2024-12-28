@@ -8,6 +8,7 @@ import net.voxelpi.voxcloud.network.api.service.server.NetworkServer
 import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 
 class CloudServiceProcess(
     val service: CloudService,
@@ -108,8 +109,14 @@ class CloudServiceProcess(
 
         // Try stopping the service.
         try {
+            // Try reading process output
+            thread(start = true, isDaemon = true) {
+                process.inputStream.bufferedReader().readText()
+                process.errorStream.bufferedReader().readText()
+            }
+
             // Wait for process to exit. Exit is handled by onExit handler.
-            if (process.waitFor(15, TimeUnit.SECONDS)) {
+            if (process.waitFor(5, TimeUnit.SECONDS)) {
                 return
             }
         } catch (_: IllegalThreadStateException) {
