@@ -12,9 +12,7 @@ class CloudProxy(
     override val config: CloudProxyConfig,
     template: CloudProxyTemplate,
     directory: Path,
-) : CloudService(cloud, template, directory), NetworkProxy {
-
-    override val serviceId: NetworkId = NetworkId.Simple(UUID.randomUUID(), NetworkProxy.SERVICE_NAME)
+) : CloudService(cloud, NetworkId.Simple(UUID.randomUUID(), NetworkProxy.SERVICE_NAME), template, directory), NetworkProxy {
 
     override val platform: CloudProxyPlatform
         get() = this.config.platform

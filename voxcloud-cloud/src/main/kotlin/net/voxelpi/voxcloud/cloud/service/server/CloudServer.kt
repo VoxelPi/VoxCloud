@@ -14,12 +14,10 @@ class CloudServer(
     index: Int,
     directory: Path,
     port: Int,
-) : CloudService(cloud, template, directory), NetworkServer {
+) : CloudService(cloud, NetworkId.Indexed(UUID.randomUUID(), template.id, index), template, directory), NetworkServer {
 
     override val name: String
         get() = serviceId.name
-
-    override val serviceId: NetworkId = NetworkId.Indexed(UUID.randomUUID(), template.id, index)
 
     override fun applicationPath(): Path {
         return directory.resolve("paper.jar") // TODO: Hardcoded for now.

@@ -3,11 +3,12 @@ package net.voxelpi.voxcloud.cloud.command.command
 import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.cloud.command.CommandsRegistrationEvent
 import org.incendo.cloud.kotlin.extension.buildAndRegister
+import org.incendo.cloud.kotlin.extension.getOrNull
 import org.incendo.cloud.kotlin.extension.suggestionProvider
+import org.incendo.cloud.parser.standard.BooleanParser.booleanParser
 import org.incendo.cloud.parser.standard.StringParser.greedyStringParser
 import org.incendo.cloud.parser.standard.StringParser.stringParser
 import org.incendo.cloud.suggestion.SuggestionProvider
-import kotlin.concurrent.thread
 
 class ServiceCommand {
 
@@ -54,6 +55,7 @@ class ServiceCommand {
                 }
             }
             literal("logs")
+            optional("value", booleanParser()) {}
 
             handler { context ->
                 val serviceName: String = context["service"]
@@ -63,16 +65,8 @@ class ServiceCommand {
                     return@handler
                 }
 
-                var line: String?
-                val reader = service.process.outputStream?.bufferedReader(Charsets.UTF_8) ?: run {
-                    context.sender().sendMessage("Service is not running.")
-                    return@handler
-                }
-                thread(start = true, isDaemon = true) {
-                    while (reader.readLine().also { line = it } != null) {
-                        context.sender().sendMessage(line ?: "")
-                    }
-                }
+                val value: Boolean = context.getOrNull("value") ?: !service.process.logOutput
+                service.process.logOutput = value
             }
         }
 

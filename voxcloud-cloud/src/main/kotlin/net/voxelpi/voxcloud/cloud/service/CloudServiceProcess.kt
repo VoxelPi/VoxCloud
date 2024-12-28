@@ -6,7 +6,6 @@ import net.voxelpi.voxcloud.cloud.service.server.CloudServerPlatform
 import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
 import net.voxelpi.voxcloud.network.api.service.server.NetworkServer
 import java.io.IOException
-import java.io.InputStream
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
@@ -22,10 +21,16 @@ class CloudServiceProcess(
     /**
      * The logger.
      */
-    private val logger = KotlinLogging.logger {}
+    private val logger = KotlinLogging.logger(service.serviceId.name)
+
+    private val outputLines: MutableList<String> = mutableListOf()
+
+    private var thread: Thread? = null
 
     public val alive: Boolean
         get() = process?.isAlive == true
+
+    var logOutput: Boolean = false
 
     private fun generateCommand(): List<String> {
         val args = mutableListOf("java")
@@ -73,17 +78,21 @@ class CloudServiceProcess(
             return
         }
 
+        outputLines.clear()
+
         val environmentVariables: Map<String, String> = mapOf(
             "voxcloud_service_qualifier" to service.serviceId.qualifier.toString(),
         )
         val command = generateCommand()
 
-        try {
-            val processBuilder = ProcessBuilder(command).apply {
-                directory(service.directory.toFile())
-                environment().putAll(environmentVariables)
-            }
+        val processBuilder = ProcessBuilder(command).apply {
+            directory(service.directory.toFile())
+            environment().putAll(environmentVariables)
+            redirectErrorStream(true) // Errors should be redirected to process output.
+        }
 
+        // Start the process
+        try {
             process = processBuilder.start().apply {
                 onExit().whenComplete { result, exception ->
                     onExit(result, exception)
@@ -91,6 +100,19 @@ class CloudServiceProcess(
             }
         } catch (exception: Exception) {
             logger.error(exception) { "Unable to start the process of service ${service.serviceId}" }
+        }
+
+        // Read the thread log
+        thread = thread(start = true, isDaemon = true) {
+            val reader = process!!.inputStream.bufferedReader(Charsets.UTF_8)
+            reader.useLines { line ->
+                line.forEach { line ->
+                    outputLines.add(line)
+                    if (logOutput) {
+                        logger.info { line }
+                    }
+                }
+            }
         }
     }
 
@@ -109,12 +131,6 @@ class CloudServiceProcess(
 
         // Try stopping the service.
         try {
-            // Try reading process output
-            thread(start = true, isDaemon = true) {
-                process.inputStream.bufferedReader().readText()
-                process.errorStream.bufferedReader().readText()
-            }
-
             // Wait for process to exit. Exit is handled by onExit handler.
             if (process.waitFor(5, TimeUnit.SECONDS)) {
                 return
@@ -136,12 +152,17 @@ class CloudServiceProcess(
         val exitValue = process.exitValue()
         if (exitValue != 0) {
             logger.warn { "Process of service ${service.serviceId} exited with value $exitValue." }
-            logger.info { process.inputStream.bufferedReader().readText() }
-            logger.info { process.errorStream.bufferedReader().readText() }
+        }
+
+        // Wait for log thread to exit.
+        thread?.join(1000)
+        if (thread?.isAlive == true) {
+            thread?.interrupt()
         }
 
         // Reset the process
         this.process = null
+        this.thread = null
     }
 
     fun sendCommand(command: String) {
@@ -159,12 +180,9 @@ class CloudServiceProcess(
         return process?.isAlive == true
     }
 
-    fun output(): String? {
-        return process?.inputReader(Charsets.UTF_8)?.readText()
+    fun output(): List<String> {
+        return outputLines
     }
-
-    val outputStream: InputStream?
-        get() = process?.inputStream
 
     fun executeCommand(command: String) {
         // Check that process is already created.

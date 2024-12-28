@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.cloud.service
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.VoxCloud
+import net.voxelpi.voxcloud.network.api.NetworkId
 import net.voxelpi.voxcloud.network.api.service.NetworkService
 import org.apache.commons.io.file.PathUtils
 import java.nio.file.Path
@@ -12,6 +13,7 @@ import kotlin.io.path.notExists
 
 abstract class CloudService(
     protected val cloud: VoxCloud,
+    override val serviceId: NetworkId,
     val template: CloudServiceTemplate,
     val directory: Path,
 ) : NetworkService {
