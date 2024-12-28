@@ -27,7 +27,7 @@ velocity="3.4.0-SNAPSHOT"
 
 # Plugins
 blossom = "2.1.0"
-dokka = "2.0.0-Beta"
+dokka = "2.0.0"
 indra = "3.1.3"
 ktlint = "12.1.2"
 paperweight = "1.7.7"
