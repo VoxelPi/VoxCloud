@@ -16,13 +16,11 @@ import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerialize
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.platform.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
-import net.voxelpi.voxcloud.network.api.NetworkId
 import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundServiceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundMessagePacket
 import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.network.api.service.ServiceLifecycle
-import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
 import net.voxelpi.voxcloud.network.link.RabbitMQClient
 import net.voxelpi.voxcloud.platform.proxy.velocity.api.VoxCloudVelocityPlatform
 import net.voxelpi.voxcloud.platform.proxy.velocity.api.player.VelocityPlayerService
@@ -56,10 +54,8 @@ class VelocityVoxCloudPlugin @Inject constructor(
     lateinit var pluginContainer: PluginContainer
         private set
 
-    lateinit var serviceId: NetworkId
-
-    override val service: NetworkProxy
-        get() = TODO("Not yet implemented")
+    override lateinit var service: VelocityPlatformProxyImpl
+        private set
 
     override lateinit var platformPlayerService: VelocityPlayerService
         private set
@@ -73,7 +69,7 @@ class VelocityVoxCloudPlugin @Inject constructor(
         // Register platform implementation.
         VoxCloudVelocityPlatform.register(this)
 
-        serviceId = NetworkId.fromQualifier(System.getenv("voxcloud_service_qualifier"))
+        service = VelocityPlatformProxyImpl(proxy)
 
         if (dataDirectory.resolve("config.json").notExists()) {
             logger.error("Config file does not exist")
@@ -139,7 +135,7 @@ class VelocityVoxCloudPlugin @Inject constructor(
 
         networkLink.sendPacketToCloud(
             CloudBoundServiceLifecycleUpdatePacket(
-                serviceId,
+                service.serviceId,
                 ServiceLifecycle.STARTED,
             )
         )
@@ -149,7 +145,7 @@ class VelocityVoxCloudPlugin @Inject constructor(
     fun handle(event: ProxyShutdownEvent) {
         networkLink.sendPacketToCloud(
             CloudBoundServiceLifecycleUpdatePacket(
-                serviceId,
+                service.serviceId,
                 ServiceLifecycle.STOPPING,
             )
         )

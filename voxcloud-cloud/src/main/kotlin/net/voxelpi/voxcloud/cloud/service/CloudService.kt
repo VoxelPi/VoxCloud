@@ -12,7 +12,7 @@ import kotlin.io.path.notExists
 
 abstract class CloudService(
     protected val cloud: VoxCloud,
-    override val template: CloudServiceTemplate,
+    val template: CloudServiceTemplate,
     val directory: Path,
 ) : NetworkService {
 

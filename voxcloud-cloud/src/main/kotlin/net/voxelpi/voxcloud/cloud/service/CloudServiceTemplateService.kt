@@ -8,14 +8,13 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.VoxCloud
 import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxyTemplate
 import net.voxelpi.voxcloud.cloud.service.server.CloudServerTemplate
-import net.voxelpi.voxcloud.network.api.service.NetworkServiceGroupService
 import java.io.FileNotFoundException
 import kotlin.io.path.bufferedReader
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.notExists
 
-class CloudServiceTemplateService(private val cloud: VoxCloud) : NetworkServiceGroupService {
+class CloudServiceTemplateService(private val cloud: VoxCloud) {
 
     private val logger = KotlinLogging.logger {}
 
@@ -52,11 +51,11 @@ class CloudServiceTemplateService(private val cloud: VoxCloud) : NetworkServiceG
         return Result.success(Unit)
     }
 
-    override fun proxyTemplate(): CloudProxyTemplate {
+    fun proxyTemplate(): CloudProxyTemplate {
         return proxyTemplate
     }
 
-    override fun serverTemplate(id: String): CloudServerTemplate? {
+    fun serverTemplate(id: String): CloudServerTemplate? {
         return serverTemplates[id]
     }
 }

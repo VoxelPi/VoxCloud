@@ -10,7 +10,7 @@ import java.util.UUID
 class CloudServer(
     cloud: VoxCloud,
     override val config: CloudServerConfig,
-    override val template: CloudServerTemplate,
+    template: CloudServerTemplate,
     index: Int,
     directory: Path,
     port: Int,

@@ -10,7 +10,7 @@ import java.util.UUID
 class CloudProxy(
     cloud: VoxCloud,
     override val config: CloudProxyConfig,
-    override val template: CloudProxyTemplate,
+    template: CloudProxyTemplate,
     directory: Path,
 ) : CloudService(cloud, template, directory), NetworkProxy {
 
