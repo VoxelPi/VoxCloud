@@ -7,6 +7,7 @@ import org.incendo.cloud.kotlin.extension.suggestionProvider
 import org.incendo.cloud.parser.standard.StringParser.greedyStringParser
 import org.incendo.cloud.parser.standard.StringParser.stringParser
 import org.incendo.cloud.suggestion.SuggestionProvider
+import kotlin.concurrent.thread
 
 class ServiceCommand {
 
@@ -62,14 +63,16 @@ class ServiceCommand {
                     return@handler
                 }
 
-                context.sender().sendMessage("LOG START:")
-//                context.sender().sendMessage(service.process.output() ?: "Service has no logs")
                 var line: String?
-                val reader = service.process.outputStream?.bufferedReader(Charsets.UTF_8)!!
-                while (reader.readLine().also { line = it } != null) {
-                    context.sender().sendMessage(line ?: "")
+                val reader = service.process.outputStream?.bufferedReader(Charsets.UTF_8) ?: run {
+                    context.sender().sendMessage("Service is not running.")
+                    return@handler
                 }
-                context.sender().sendMessage("LOG END.")
+                thread(start = true, isDaemon = true) {
+                    while (reader.readLine().also { line = it } != null) {
+                        context.sender().sendMessage(line ?: "")
+                    }
+                }
             }
         }
 

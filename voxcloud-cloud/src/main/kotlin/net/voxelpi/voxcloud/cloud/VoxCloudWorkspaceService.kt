@@ -15,6 +15,8 @@ class VoxCloudWorkspaceService {
 
     val configDirectory = mainDirectory.resolve("config")
 
+    val templatesDirectory = configDirectory.resolve("templates")
+
     val dataDirectory = mainDirectory.resolve("data")
 
     val includesDirectory = dataDirectory.resolve("includes")
@@ -35,6 +37,7 @@ class VoxCloudWorkspaceService {
 
             mainDirectory.createDirectories()
             configDirectory.createDirectories()
+            templatesDirectory.createDirectories()
             dataDirectory.createDirectories()
             includesDirectory.createDirectories()
             applicationDirectory.createDirectories()

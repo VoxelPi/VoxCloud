@@ -48,6 +48,10 @@ class CloudServiceProcess(
 
         when (platform) {
             is CloudServerPlatform.Paper -> {
+                args.add("-p")
+                args.add(service.port.toString())
+                args.add("-o") // Disable online mode (handled by proxy)
+                args.add("false")
                 args.add("--nogui")
             }
             is CloudProxyPlatform.Velocity -> {
@@ -105,7 +109,7 @@ class CloudServiceProcess(
         // Try stopping the service.
         try {
             // Wait for process to exit. Exit is handled by onExit handler.
-            if (process.waitFor(5L, TimeUnit.SECONDS)) {
+            if (process.waitFor(15, TimeUnit.SECONDS)) {
                 return
             }
         } catch (_: IllegalThreadStateException) {
@@ -125,6 +129,8 @@ class CloudServiceProcess(
         val exitValue = process.exitValue()
         if (exitValue != 0) {
             logger.warn { "Process of service ${service.serviceId} exited with value $exitValue." }
+            logger.info { process.inputStream.bufferedReader().readText() }
+            logger.info { process.errorStream.bufferedReader().readText() }
         }
 
         // Reset the process

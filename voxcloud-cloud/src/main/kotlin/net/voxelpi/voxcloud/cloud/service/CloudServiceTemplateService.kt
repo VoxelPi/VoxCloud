@@ -9,18 +9,19 @@ import net.voxelpi.voxcloud.cloud.VoxCloud
 import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxyTemplate
 import net.voxelpi.voxcloud.cloud.service.server.CloudServerTemplate
 import net.voxelpi.voxcloud.network.api.service.NetworkServiceGroupService
-import net.voxelpi.voxcloud.network.api.service.server.NetworkServerGroup
 import java.io.FileNotFoundException
 import kotlin.io.path.bufferedReader
+import kotlin.io.path.isRegularFile
+import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.notExists
 
 class CloudServiceTemplateService(private val cloud: VoxCloud) : NetworkServiceGroupService {
 
     private val logger = KotlinLogging.logger {}
 
-    private lateinit var proxyGroup: CloudProxyTemplate
+    private lateinit var proxyTemplate: CloudProxyTemplate
 
-    private val serverGroups: MutableMap<String, CloudServerTemplate> = mutableMapOf()
+    private val serverTemplates: MutableMap<String, CloudServerTemplate> = mutableMapOf()
 
     fun load(): Result<Unit> {
         val gson = GsonBuilder().apply {
@@ -28,24 +29,34 @@ class CloudServiceTemplateService(private val cloud: VoxCloud) : NetworkServiceG
             setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
         }.create()
 
-        // Check that the proxy group config exists.
-        val proxyGroupConfig = cloud.workspaceService.configDirectory.resolve("proxy.json")
-        if (proxyGroupConfig.notExists()) {
+        // Check that the proxy template config exists.
+        val proxyTemplateConfig = cloud.workspaceService.configDirectory.resolve("proxy.json")
+        if (proxyTemplateConfig.notExists()) {
             logger.error { "Proxy template config doesn't exist." }
             return Result.failure(FileNotFoundException("proxy.json"))
         }
 
-        this.proxyGroup = gson.fromJson(JsonParser.parseReader(JsonReader(proxyGroupConfig.bufferedReader())), CloudProxyTemplate::class.java)
-        logger.info { "Successfully loaded proxy group config." }
+        this.proxyTemplate = gson.fromJson(JsonParser.parseReader(JsonReader(proxyTemplateConfig.bufferedReader())), CloudProxyTemplate::class.java)
+        logger.info { "Loaded proxy template" }
+
+        for (templateFile in cloud.workspaceService.templatesDirectory.listDirectoryEntries("*.json")) {
+            if (!templateFile.isRegularFile()) {
+                continue
+            }
+
+            val templateConfig = gson.fromJson(JsonParser.parseReader(JsonReader(templateFile.bufferedReader())), CloudServerTemplate::class.java)
+            serverTemplates[templateConfig.id] = templateConfig
+            logger.info { "Loaded server template '${templateConfig.id}'" }
+        }
 
         return Result.success(Unit)
     }
 
     override fun proxyTemplate(): CloudProxyTemplate {
-        return proxyGroup
+        return proxyTemplate
     }
 
-    override fun serverGroup(id: String): NetworkServerGroup {
-        TODO("Not yet implemented")
+    override fun serverTemplate(id: String): CloudServerTemplate? {
+        return serverTemplates[id]
     }
 }

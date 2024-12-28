@@ -3,6 +3,7 @@ package net.voxelpi.voxcloud.platform.proxy.velocity
 import com.google.inject.Inject
 import com.velocitypowered.api.event.PostOrder
 import com.velocitypowered.api.event.Subscribe
+import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent
 import com.velocitypowered.api.plugin.Dependency
@@ -16,7 +17,6 @@ import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.platform.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import net.voxelpi.voxcloud.network.api.NetworkId
-import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundMessagePacket
 import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundServiceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundMessagePacket
 import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundRegisterServerPacket
@@ -68,8 +68,6 @@ class VelocityVoxCloudPlugin @Inject constructor(
 
     lateinit var networkLink: RabbitMQProxyLink
 
-    private var sendTime: Long = 0
-
     @Subscribe(order = PostOrder.FIRST)
     fun handle(event: ProxyInitializeEvent) {
         // Register platform implementation.
@@ -105,7 +103,6 @@ class VelocityVoxCloudPlugin @Inject constructor(
         networkLink = RabbitMQProxyLink(rabbitMQClient, logger)
         networkLink.registerHandler { packet: ProxyBoundMessagePacket ->
             logger.info("Received message via link: '${packet.message}'")
-            logger.info("Duration was ${(System.nanoTime() - sendTime) / 1000.0} microseconds")
         }
         networkLink.registerHandler { packet: ProxyBoundRegisterServerPacket ->
             // Check if a server with that name already exists.
@@ -117,10 +114,10 @@ class VelocityVoxCloudPlugin @Inject constructor(
             // Register the server.
             val serverInfo = ServerInfo(
                 packet.server.name,
-                InetSocketAddress(proxy.boundAddress.address, packet.port),
+                InetSocketAddress("localhost", packet.port),
             )
             proxy.registerServer(serverInfo)
-            logger.info("Registered server ${packet.server.name}")
+            logger.info("Registered server ${packet.server.name}: $serverInfo")
         }
         networkLink.registerHandler { packet: ProxyBoundUnregisterServerPacket ->
             // Check that a server with that name exists.
@@ -136,9 +133,6 @@ class VelocityVoxCloudPlugin @Inject constructor(
         networkLink.start().onFailure {
             logger.error("Failed to start proxy network link")
         }
-        sendTime = System.nanoTime()
-        networkLink.sendPacketToCloud(CloudBoundMessagePacket("Hello, from the proxy!"))
-        logger.info("Send message to cloud")
 
         // Load services
         platformPlayerService = VelocityPlayerServiceImpl(proxy)
@@ -165,5 +159,11 @@ class VelocityVoxCloudPlugin @Inject constructor(
 
         // Unregister platform implementation.
         VoxCloudVelocityPlatform.unregister()
+    }
+
+    @Subscribe
+    fun handle(event: PlayerChooseInitialServerEvent) {
+        val lobby = proxy.getServer("lobby#1").getOrNull()
+        event.setInitialServer(lobby)
     }
 }

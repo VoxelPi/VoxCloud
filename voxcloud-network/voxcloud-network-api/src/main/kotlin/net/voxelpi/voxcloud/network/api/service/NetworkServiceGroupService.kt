@@ -7,5 +7,5 @@ interface NetworkServiceGroupService {
 
     fun proxyTemplate(): NetworkProxyGroup
 
-    fun serverGroup(id: String): NetworkServerGroup
+    fun serverTemplate(id: String): NetworkServerGroup?
 }
