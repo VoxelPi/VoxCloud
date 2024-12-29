@@ -3,6 +3,7 @@ package net.voxelpi.voxcloud.cloud.service
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.service.proxy.CloudProxyPlatform
 import net.voxelpi.voxcloud.cloud.service.server.CloudServerPlatform
+import net.voxelpi.voxcloud.network.api.service.ServiceLifecycle
 import net.voxelpi.voxcloud.network.api.service.proxy.NetworkProxy
 import net.voxelpi.voxcloud.network.api.service.server.NetworkServer
 import java.io.IOException
@@ -10,6 +11,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 class CloudServiceProcess(
+    val serviceService: CloudServiceService,
     val service: CloudService,
 ) {
 
@@ -98,6 +100,7 @@ class CloudServiceProcess(
                     onExit(result, exception)
                 }
             }
+            serviceService.updateServiceLifecycle(service.serviceId, ServiceLifecycle.STARTING)
         } catch (exception: Exception) {
             logger.error(exception) { "Unable to start the process of service ${service.serviceId}" }
         }
@@ -144,6 +147,7 @@ class CloudServiceProcess(
     }
 
     private fun onExit(process: Process, exception: Throwable?) {
+        serviceService.updateServiceLifecycle(service.serviceId, ServiceLifecycle.STOPPED)
         if (exception != null) {
             logger.warn(exception) { "Process of service ${service.serviceId} exited with exception $exception." }
         }

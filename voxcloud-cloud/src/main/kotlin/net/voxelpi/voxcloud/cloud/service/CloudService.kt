@@ -4,6 +4,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.VoxCloud
 import net.voxelpi.voxcloud.network.api.NetworkId
 import net.voxelpi.voxcloud.network.api.service.NetworkService
+import net.voxelpi.voxcloud.network.api.service.ServiceLifecycle
 import org.apache.commons.io.file.PathUtils
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
@@ -19,7 +20,7 @@ abstract class CloudService(
 ) : NetworkService {
 
     private val logger = KotlinLogging.logger {}
-    val process: CloudServiceProcess = CloudServiceProcess(this)
+    val process: CloudServiceProcess = CloudServiceProcess(cloud.serviceService, this)
 
     abstract fun applicationPath(): Path
 
@@ -30,6 +31,8 @@ abstract class CloudService(
 
     val port: Int
         get() = this.config.port
+
+    var lifecycleState: ServiceLifecycle = ServiceLifecycle.STOPPED
 
     fun prepare() {
         directory.createDirectories()
@@ -57,11 +60,9 @@ abstract class CloudService(
 
     fun start() {
         process.start()
-        logger.info { "Started service '${serviceId.name}'" }
     }
 
     fun stop() {
         process.stop()
-        logger.info { "Stopped service '${serviceId.name}'" }
     }
 }

@@ -92,7 +92,6 @@ class ServiceCommand {
                 }
 
                 service.process.start()
-                context.sender().sendMessage("Service started")
             }
         }
 
@@ -118,7 +117,6 @@ class ServiceCommand {
                 }
 
                 service.process.stop()
-                context.sender().sendMessage("Service stopped")
             }
         }
 

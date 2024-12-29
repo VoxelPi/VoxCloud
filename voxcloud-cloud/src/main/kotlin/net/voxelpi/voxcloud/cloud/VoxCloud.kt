@@ -16,10 +16,6 @@ import net.voxelpi.voxcloud.cloud.service.CloudServiceService
 import net.voxelpi.voxcloud.cloud.service.CloudServiceTemplateService
 import net.voxelpi.voxcloud.cloud.service.server.CloudServer
 import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundMessagePacket
-import net.voxelpi.voxcloud.network.api.link.protocol.cloudbound.CloudBoundServiceLifecycleUpdatePacket
-import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundRegisterServerPacket
-import net.voxelpi.voxcloud.network.api.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
-import net.voxelpi.voxcloud.network.api.service.ServiceLifecycle
 import net.voxelpi.voxcloud.network.link.RabbitMQClient
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 import kotlin.system.exitProcess
@@ -75,22 +71,6 @@ object VoxCloud {
 
         networkLink.registerHandler { packet: CloudBoundMessagePacket ->
             logger.info { "Received message via link: '${packet.message}'" }
-        }
-        networkLink.registerHandler { packet: CloudBoundServiceLifecycleUpdatePacket ->
-            logger.info { "Service '${packet.service.name}' is now ${packet.lifecycle.id}" }
-
-            // Register server on proxy.
-            if (serviceService.proxy().process.alive) {
-                val server = serviceService.server(packet.service)
-                if (server != null) {
-                    when (packet.lifecycle) {
-                        ServiceLifecycle.STARTING -> {}
-                        ServiceLifecycle.STARTED -> networkLink.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.serviceId, server.port))
-                        ServiceLifecycle.STOPPING -> networkLink.sendPacketToProxy(ProxyBoundUnregisterServerPacket(server.serviceId))
-                        ServiceLifecycle.STOPPED -> {}
-                    }
-                }
-            }
         }
         networkLink.start().onFailure {
             logger.error(it) { "Failed to start network link" }
