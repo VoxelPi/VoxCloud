@@ -46,9 +46,9 @@ object CloudControllerImpl : CloudController {
 
     val applicationService = CloudApplicationService(this)
 
-    val serviceGroupService = ControllerInstanceTemplateService(this)
+    val instanceTemplateService = ControllerInstanceTemplateService(this)
 
-    val serviceService = ControllerInstanceService(this, serviceGroupService)
+    val instanceService = ControllerInstanceService(this, instanceTemplateService)
 
     private val commandManager = CloudCommandManager(this)
 
@@ -84,11 +84,11 @@ object CloudControllerImpl : CloudController {
             exitProcess(1)
         }
 
-        serviceGroupService.load().onFailure {
+        instanceTemplateService.load().onFailure {
             return
         }
 
-        serviceService.init()
+        instanceService.init()
 
         while (true) {
             coroutineDispatcher.executor.runTasks()
@@ -97,8 +97,8 @@ object CloudControllerImpl : CloudController {
     }
 
     fun stop() {
-        serviceService.proxy().stop()
-        serviceService.servers().forEach(ControllerServer::stop)
+        instanceService.proxy().stop()
+        instanceService.servers().forEach(ControllerServer::stop)
         workspaceService.cleanup()
         networkLink.stop()
         rabbitMQClient.disconnect()

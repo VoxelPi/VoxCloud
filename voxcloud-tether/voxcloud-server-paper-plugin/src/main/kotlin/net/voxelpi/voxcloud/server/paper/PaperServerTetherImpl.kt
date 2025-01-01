@@ -4,7 +4,7 @@ import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.server.paper.api.serialization.configurate.PaperMCLibConfigurateSerializers
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
-import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundServiceLifecycleUpdatePacket
+import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.server.ServerTetherImpl
@@ -71,7 +71,7 @@ class PaperServerTetherImpl(
 
         // Send lifecycle state update to cloud.
         networkLink.sendPacketToCloud(
-            CloudBoundServiceLifecycleUpdatePacket(
+            CloudBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STARTED,
             )
@@ -81,7 +81,7 @@ class PaperServerTetherImpl(
     internal fun destroy() {
         // Send lifecycle state update to cloud.
         networkLink.sendPacketToCloud(
-            CloudBoundServiceLifecycleUpdatePacket(
+            CloudBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STOPPING,
             )

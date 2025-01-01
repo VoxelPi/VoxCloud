@@ -4,7 +4,7 @@ import net.voxelpi.event.post
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.command.command.ApplicationCommand
 import net.voxelpi.voxcloud.controller.command.command.ClearCommand
-import net.voxelpi.voxcloud.controller.command.command.ServiceCommand
+import net.voxelpi.voxcloud.controller.command.command.InstanceCommand
 import net.voxelpi.voxcloud.controller.command.command.StopCommand
 import org.incendo.cloud.CommandManager
 import org.incendo.cloud.execution.ExecutionCoordinator
@@ -36,7 +36,7 @@ class CloudCommandManager(
         // Register command classes.
         registerCommand<ApplicationCommand>()
         registerCommand<ClearCommand>()
-        registerCommand<ServiceCommand>()
+        registerCommand<InstanceCommand>()
         registerCommand<StopCommand>()
     }
 

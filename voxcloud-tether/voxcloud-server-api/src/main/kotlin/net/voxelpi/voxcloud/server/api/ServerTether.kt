@@ -18,7 +18,7 @@ public interface ServerTether : Tether {
          * Returns the current VoxCloud platform instance.
          */
         public fun get(): ServerTether {
-            return instance ?: throw IllegalStateException("No implementation of the VoxCloud server platform api is loaded.")
+            return instance ?: throw IllegalStateException("No implementation of the VoxCloud server tether api is loaded.")
         }
 
         @ApiStatus.Internal

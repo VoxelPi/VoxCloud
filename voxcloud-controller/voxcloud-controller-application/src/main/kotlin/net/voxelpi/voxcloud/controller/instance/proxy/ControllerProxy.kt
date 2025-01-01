@@ -10,7 +10,7 @@ class ControllerProxy(
     override val config: ControllerProxyConfig,
     template: ControllerProxyTemplate,
     directory: Path,
-) : ControllerInstance(cloud, config.serviceId, template, directory), CloudProxy {
+) : ControllerInstance(cloud, config.id, template, directory), CloudProxy {
 
     override val platform: ControllerProxyPlatform
         get() = this.config.platform

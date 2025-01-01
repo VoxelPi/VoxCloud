@@ -4,12 +4,10 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
-import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundServiceLifecycleUpdatePacket
+import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
-import net.voxelpi.voxcloud.controller.CloudControllerImpl.networkLink
-import net.voxelpi.voxcloud.controller.CloudControllerImpl.serviceService
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxy
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyConfig
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyPlatform
@@ -29,8 +27,8 @@ class ControllerInstanceService(
     private val servers: MutableMap<CloudId, ControllerServer> = mutableMapOf()
 
     fun init() {
-        cloud.networkLink.registerHandler { packet: CloudBoundServiceLifecycleUpdatePacket ->
-            updateServiceLifecycle(packet.service, packet.lifecycle)
+        cloud.networkLink.registerHandler { packet: CloudBoundInstanceLifecycleUpdatePacket ->
+            updateInstanceLifecycle(packet.instanceId, packet.lifecycleState)
         }
 
         proxy = createProxy()
@@ -40,7 +38,7 @@ class ControllerInstanceService(
         }
 
         val lobbyTemplate = templateService.serverTemplate("lobby") ?: run {
-            logger.warn { "Can't start a lobby service, because template is missing" }
+            logger.warn { "Can't start a lobby instance, because template is missing" }
             return
         }
         val server = createServer(CloudId.Indexed(UUID.randomUUID(), lobbyTemplate.id, 1))
@@ -51,31 +49,31 @@ class ControllerInstanceService(
         }
     }
 
-    internal fun updateServiceLifecycle(serviceId: CloudId, lifecycleState: CloudInstanceLifecycleState) {
-        if (serviceId.qualifier == proxy.id.qualifier) {
+    internal fun updateInstanceLifecycle(instanceId: CloudId, lifecycleState: CloudInstanceLifecycleState) {
+        if (instanceId.qualifier == proxy.id.qualifier) {
             proxy.lifecycleState = lifecycleState
             logger.info { "Proxy is now ${lifecycleState.id}" }
             return
         }
 
-        val server = server(serviceId)
+        val server = server(instanceId)
         if (server != null) {
             server.lifecycleState = lifecycleState
-            logger.info { "Server '${serviceId.name}' is now ${lifecycleState.id}" }
+            logger.info { "Server '${instanceId.name}' is now ${lifecycleState.id}" }
 
             // Register server on proxy.
-            if (serviceService.proxy().process.alive) {
+            if (CloudControllerImpl.instanceService.proxy().process.alive) {
                 when (lifecycleState) {
                     CloudInstanceLifecycleState.STARTING -> {}
-                    CloudInstanceLifecycleState.STARTED -> networkLink.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.id, server.port))
-                    CloudInstanceLifecycleState.STOPPING -> networkLink.sendPacketToProxy(ProxyBoundUnregisterServerPacket(server.id))
+                    CloudInstanceLifecycleState.STARTED -> CloudControllerImpl.networkLink.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.id, server.port))
+                    CloudInstanceLifecycleState.STOPPING -> CloudControllerImpl.networkLink.sendPacketToProxy(ProxyBoundUnregisterServerPacket(server.id))
                     CloudInstanceLifecycleState.STOPPED -> {}
                 }
             }
             return
         }
 
-        logger.warn { "Received lifecycle update from unknown service '${serviceId.name}'" }
+        logger.warn { "Received lifecycle update from unknown instance '${instanceId.name}'" }
     }
 
     override fun proxy(): ControllerProxy {
@@ -94,15 +92,15 @@ class ControllerInstanceService(
         return servers.values.find { it.id.name == "$templateId#$index" }
     }
 
-    fun services(): Collection<ControllerInstance> {
+    fun instances(): Collection<ControllerInstance> {
         val services = mutableListOf<ControllerInstance>()
         services.addAll(servers.values)
         services.add(proxy)
         return services
     }
 
-    fun serviceWithName(serviceName: String): ControllerInstance? {
-        return services().find { it.id.name == serviceName }
+    fun instanceWithName(name: String): ControllerInstance? {
+        return instances().find { it.id.name == name }
     }
 
     private fun createServer(serverId: CloudId): ControllerServer {
@@ -117,7 +115,7 @@ class ControllerInstanceService(
             config,
             templateService.serverTemplate("lobby")!!,
             1,
-            cloud.workspaceService.tempServicesDirectory.resolve(serverId.name),
+            cloud.workspaceService.tempInstancesDirectory.resolve(serverId.name),
             18081,
         )
     }
@@ -132,7 +130,7 @@ class ControllerInstanceService(
             cloud,
             config,
             templateService.proxyTemplate(),
-            cloud.workspaceService.tempServicesDirectory.resolve(config.serviceId.name),
+            cloud.workspaceService.tempInstancesDirectory.resolve(config.id.name),
         )
     }
 

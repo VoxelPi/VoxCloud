@@ -8,12 +8,12 @@ import org.jetbrains.annotations.ApiStatus
 public interface Tether : CloudNode {
 
     /**
-     * The self instance.
+     * The instance of this tether.
      */
     public val instance: CloudInstance
 
     /**
-     * The platform player service.
+     * The instance player service.
      */
     public val instancePlayerService: InstancePlayerService
 
@@ -21,10 +21,10 @@ public interface Tether : CloudNode {
         private var instance: Tether? = null
 
         /**
-         * Returns the current VoxCloud platform instance.
+         * Returns the current VoxCloud tether instance.
          */
         public fun get(): Tether {
-            return instance ?: throw IllegalStateException("No implementation of the VoxCloud platform api is loaded.")
+            return instance ?: throw IllegalStateException("No implementation of the VoxCloud tether api is loaded.")
         }
 
         @ApiStatus.Internal

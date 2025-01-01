@@ -15,7 +15,7 @@ public interface PaperServerTether : ServerTether {
          * Returns the current VoxCloud platform instance.
          */
         public fun get(): PaperServerTether {
-            return instance ?: throw IllegalStateException("No implementation of the VoxCloud paper platform api is loaded.")
+            return instance ?: throw IllegalStateException("No implementation of the VoxCloud paper tether api is loaded.")
         }
 
         @ApiStatus.Internal

@@ -5,7 +5,7 @@ import net.voxelpi.voxcloud.controller.instance.ControllerInstanceConfig
 
 @JvmRecord
 data class ControllerServerConfig(
-    override val serviceId: CloudId,
+    override val id: CloudId,
     override val platform: ControllerServerPlatform,
     override val port: Int,
 ) : ControllerInstanceConfig

@@ -23,16 +23,16 @@ class CloudWorkspaceService {
 
     val applicationDirectory = dataDirectory.resolve("applications")
 
-    val servicesDirectory = mainDirectory.resolve("services")
+    val instancesDirectory = mainDirectory.resolve("instances")
 
-    val tempServicesDirectory = servicesDirectory.resolve("temp")
+    val tempInstancesDirectory = instancesDirectory.resolve("temp")
 
-    val persistentServicesDirectory = servicesDirectory.resolve("persistent")
+    val persistentInstancesDirectory = instancesDirectory.resolve("persistent")
 
     fun setup() {
         try {
-            if (tempServicesDirectory.exists()) {
-                PathUtils.deleteDirectory(tempServicesDirectory)
+            if (tempInstancesDirectory.exists()) {
+                PathUtils.deleteDirectory(tempInstancesDirectory)
             }
 
             mainDirectory.createDirectories()
@@ -41,9 +41,9 @@ class CloudWorkspaceService {
             dataDirectory.createDirectories()
             includesDirectory.createDirectories()
             applicationDirectory.createDirectories()
-            servicesDirectory.createDirectories()
-            tempServicesDirectory.createDirectories()
-            persistentServicesDirectory.createDirectories()
+            instancesDirectory.createDirectories()
+            tempInstancesDirectory.createDirectories()
+            persistentInstancesDirectory.createDirectories()
         } catch (exception: IOException) {
             logger.error(exception) { "Unable to create directories" }
             return
@@ -52,8 +52,8 @@ class CloudWorkspaceService {
 
     fun cleanup() {
         try {
-            if (tempServicesDirectory.exists()) {
-                PathUtils.deleteDirectory(tempServicesDirectory)
+            if (tempInstancesDirectory.exists()) {
+                PathUtils.deleteDirectory(tempInstancesDirectory)
             }
         } catch (exception: IOException) {
             logger.error(exception) { "Unable to cleanup directories" }

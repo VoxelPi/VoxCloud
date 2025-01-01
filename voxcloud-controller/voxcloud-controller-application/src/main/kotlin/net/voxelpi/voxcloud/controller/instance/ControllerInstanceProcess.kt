@@ -11,8 +11,8 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 class ControllerInstanceProcess(
-    val serviceService: ControllerInstanceService,
-    val service: ControllerInstance,
+    val instanceService: ControllerInstanceService,
+    val instance: ControllerInstance,
 ) {
 
     /**
@@ -23,7 +23,7 @@ class ControllerInstanceProcess(
     /**
      * The logger.
      */
-    private val logger = KotlinLogging.logger(service.id.name)
+    private val logger = KotlinLogging.logger(instance.id.name)
 
     private val outputLines: MutableList<String> = mutableListOf()
 
@@ -36,7 +36,7 @@ class ControllerInstanceProcess(
 
     private fun generateCommand(): List<String> {
         val args = mutableListOf("java")
-        val platform = service.platform
+        val platform = instance.platform
 
         when (platform) {
             is ControllerServerPlatform.Paper -> {
@@ -52,19 +52,19 @@ class ControllerInstanceProcess(
 
         // Specify application
         args.add("-jar")
-        args.add(service.applicationPath().toAbsolutePath().normalize().toString())
+        args.add(instance.applicationPath().toAbsolutePath().normalize().toString())
 
         when (platform) {
             is ControllerServerPlatform.Paper -> {
                 args.add("-p")
-                args.add(service.port.toString())
+                args.add(instance.port.toString())
                 args.add("-o") // Disable online mode (handled by proxy)
                 args.add("false")
                 args.add("--nogui")
             }
             is ControllerProxyPlatform.Velocity -> {
                 args.add("-p")
-                args.add(service.port.toString())
+                args.add(instance.port.toString())
                 args.add("--ignore-config-servers")
             }
             else -> {
@@ -83,12 +83,12 @@ class ControllerInstanceProcess(
         outputLines.clear()
 
         val environmentVariables: Map<String, String> = mapOf(
-            "VOXCLOUD_INSTANCE_ID" to service.id.qualifier.toString(),
+            "VOXCLOUD_INSTANCE_ID" to instance.id.qualifier.toString(),
         )
         val command = generateCommand()
 
         val processBuilder = ProcessBuilder(command).apply {
-            directory(service.directory.toFile())
+            directory(instance.directory.toFile())
             environment().putAll(environmentVariables)
             redirectErrorStream(true) // Errors should be redirected to process output.
         }
@@ -100,9 +100,9 @@ class ControllerInstanceProcess(
                     onExit(result, exception)
                 }
             }
-            serviceService.updateServiceLifecycle(service.id, CloudInstanceLifecycleState.STARTING)
+            instanceService.updateInstanceLifecycle(instance.id, CloudInstanceLifecycleState.STARTING)
         } catch (exception: Exception) {
-            logger.error(exception) { "Unable to start the process of service ${service.id}" }
+            logger.error(exception) { "Unable to start the process of service ${instance.id}" }
         }
 
         // Read the thread log
@@ -127,7 +127,7 @@ class ControllerInstanceProcess(
         }
 
         // Run the stop command of the service.
-        when (service) {
+        when (instance) {
             is CloudServer -> executeCommand("stop")
             is CloudProxy -> executeCommand("end")
         }
@@ -147,15 +147,15 @@ class ControllerInstanceProcess(
     }
 
     private fun onExit(process: Process, exception: Throwable?) {
-        serviceService.updateServiceLifecycle(service.id, CloudInstanceLifecycleState.STOPPED)
+        instanceService.updateInstanceLifecycle(instance.id, CloudInstanceLifecycleState.STOPPED)
         if (exception != null) {
-            logger.warn(exception) { "Process of service ${service.id} exited with exception $exception." }
+            logger.warn(exception) { "Process of service ${instance.id} exited with exception $exception." }
         }
 
         // Check the return value of the service process.
         val exitValue = process.exitValue()
         if (exitValue != 0) {
-            logger.warn { "Process of service ${service.id} exited with value $exitValue." }
+            logger.warn { "Process of service ${instance.id} exited with value $exitValue." }
         }
 
         // Wait for log thread to exit.
@@ -196,7 +196,7 @@ class ControllerInstanceProcess(
             process.outputStream.write("$command\n".toByteArray())
             process.outputStream.flush()
         } catch (exception: IOException) {
-            logger.error(exception) { "Unable to execute command \"$command\" on service ${service.id}" }
+            logger.error(exception) { "Unable to execute command \"$command\" on service ${instance.id}" }
         }
     }
 }

@@ -18,7 +18,7 @@ public interface VelocityProxyTether : ProxyTether {
          * Returns the current VoxCloud platform instance.
          */
         public fun get(): VelocityProxyTether {
-            return instance ?: throw IllegalStateException("No implementation of the VoxCloud velocity platform api is loaded.")
+            return instance ?: throw IllegalStateException("No implementation of the VoxCloud velocity tether api is loaded.")
         }
 
         @ApiStatus.Internal

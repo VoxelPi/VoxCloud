@@ -1,27 +1,27 @@
 package net.voxelpi.voxcloud.cloud.api.instance
 
 /**
- * The lifecycle states of a service.
+ * The lifecycle states of an instance.
  */
 public enum class CloudInstanceLifecycleState {
 
     /**
-     * The service process has been started, but the platform has not yet been full initialized.
+     * The instance has been started, but the tether has not yet been full initialized.
      */
     STARTING,
 
     /**
-     * The service is fully started, and ready for usage.
+     * The instance is fully started, and the tether is fully operational.
      */
     STARTED,
 
     /**
-     * The service has begun to shut down.
+     * The instance has begun to shut down, the tether is no longer fully operational.
      */
     STOPPING,
 
     /**
-     * The service fully stopped.
+     * The instance is stopped.
      */
     STOPPED,
     ;

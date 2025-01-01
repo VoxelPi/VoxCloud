@@ -5,7 +5,7 @@
     "tags": [],
     "properties": {},
     
-    "static_services": true,
+    "persistent": true,
     "min_server_count": 1,
 
     "templates": []

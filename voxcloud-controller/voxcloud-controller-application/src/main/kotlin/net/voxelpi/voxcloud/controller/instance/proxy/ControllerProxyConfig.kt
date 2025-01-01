@@ -8,5 +8,5 @@ data class ControllerProxyConfig(
     override val port: Int,
 ) : ControllerInstanceConfig {
 
-    override val serviceId: CloudId = CloudId.create(CloudId.PROXY_NAME)
+    override val id: CloudId = CloudId.create(CloudId.PROXY_NAME)
 }
