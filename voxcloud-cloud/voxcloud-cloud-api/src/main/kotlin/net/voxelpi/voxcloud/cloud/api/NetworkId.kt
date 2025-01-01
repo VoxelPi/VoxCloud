@@ -2,17 +2,17 @@ package net.voxelpi.voxcloud.cloud.api
 
 import java.util.UUID
 
-sealed interface NetworkId {
+public sealed interface NetworkId {
 
-    val uniqueId: UUID
+    public val uniqueId: UUID
 
-    val name: String
+    public val name: String
 
-    val qualifier: String
+    public val qualifier: String
 
-    companion object {
+    public companion object {
 
-        fun fromQualifier(qualifier: String): NetworkId {
+        public fun fromQualifier(qualifier: String): NetworkId {
             val parts = qualifier.split(":")
             if (parts.size != 2) {
                 throw IllegalArgumentException("The string '$qualifier' is not a valid identifier")
@@ -36,7 +36,7 @@ sealed interface NetworkId {
     }
 
     @JvmRecord
-    data class Simple(
+    public data class Simple(
         override val uniqueId: UUID,
         override val name: String,
     ) : NetworkId {
@@ -49,10 +49,10 @@ sealed interface NetworkId {
         }
     }
 
-    data class Indexed(
+    public data class Indexed(
         override val uniqueId: UUID,
-        val base: String,
-        val index: Int,
+        public val base: String,
+        public val index: Int,
     ) : NetworkId {
 
         override val name: String

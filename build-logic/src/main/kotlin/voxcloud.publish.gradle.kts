@@ -18,6 +18,10 @@ val sourcesJar by tasks.registering(Jar::class) {
     from(sourceSets.getByName("main").allSource)
 }
 
+kotlin {
+    explicitApi()
+}
+
 publishing {
     repositories {
         maven {

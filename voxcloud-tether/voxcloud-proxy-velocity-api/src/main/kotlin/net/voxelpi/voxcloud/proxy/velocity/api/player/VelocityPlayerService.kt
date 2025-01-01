@@ -4,7 +4,7 @@ import com.velocitypowered.api.proxy.Player
 import net.voxelpi.voxcloud.proxy.api.player.ProxyPlayerService
 import java.util.UUID
 
-interface VelocityPlayerService : ProxyPlayerService {
+public interface VelocityPlayerService : ProxyPlayerService {
 
     override fun player(uniqueId: UUID): VelocityPlayer?
 
@@ -13,5 +13,5 @@ interface VelocityPlayerService : ProxyPlayerService {
     /**
      * Returns the service player represented by the given [velocityPlayer].
      */
-    fun player(velocityPlayer: Player): VelocityPlayer
+    public fun player(velocityPlayer: Player): VelocityPlayer
 }

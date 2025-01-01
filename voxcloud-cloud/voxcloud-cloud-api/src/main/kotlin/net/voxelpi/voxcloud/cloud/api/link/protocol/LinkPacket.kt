@@ -7,14 +7,14 @@ import kotlin.reflect.full.findAnnotation
 /**
  * A packet that is sent over the network link.
  */
-interface LinkPacket {
+public interface LinkPacket {
 
-    companion object {
+    public companion object {
 
         /**
          * Returns the packet identifier from the given [packetClass].
          */
-        fun packetIdentifier(packetClass: KClass<out LinkPacket>): Key {
+        public fun packetIdentifier(packetClass: KClass<out LinkPacket>): Key {
             val annotation = packetClass.findAnnotation<PacketIdentifier>()
             require(annotation != null) { "The given packet class is missing the PacketIdentifier annotation (${packetClass}).)" }
             return Key.key(annotation.namespace, annotation.value)
@@ -23,7 +23,7 @@ interface LinkPacket {
         /**
          * Returns the packet identifier from the given packet class.
          */
-        inline fun <reified T : LinkPacket> packetIdentifier(): Key {
+        public inline fun <reified T : LinkPacket> packetIdentifier(): Key {
             return packetIdentifier(T::class)
         }
     }

@@ -3,11 +3,11 @@ package net.voxelpi.voxcloud.cloud.api.instance
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 
-interface CloudInstanceService {
+public interface CloudInstanceService {
 
-    fun proxy(): CloudProxy
+    public fun proxy(): CloudProxy
 
-    fun servers(): Collection<CloudServer>
+    public fun servers(): Collection<CloudServer>
 
-    fun server(groupId: String, index: Int): CloudServer?
+    public fun server(groupId: String, index: Int): CloudServer?
 }

@@ -6,7 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.link.protocol.PacketIdentifier
 
 @PacketIdentifier("voxcloud", "service/lifecycle/update")
 @JvmRecord
-data class CloudBoundServiceLifecycleUpdatePacket(
+public data class CloudBoundServiceLifecycleUpdatePacket(
     val service: NetworkId,
     val lifecycle: CloudInstanceLifecycleState,
 ) : CloudBoundPacket

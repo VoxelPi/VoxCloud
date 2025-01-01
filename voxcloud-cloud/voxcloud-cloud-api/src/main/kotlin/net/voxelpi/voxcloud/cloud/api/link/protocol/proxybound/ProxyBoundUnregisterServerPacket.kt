@@ -5,6 +5,6 @@ import net.voxelpi.voxcloud.cloud.api.link.protocol.PacketIdentifier
 
 @PacketIdentifier("voxcloud", "server/unregister")
 @JvmRecord
-data class ProxyBoundUnregisterServerPacket(
+public data class ProxyBoundUnregisterServerPacket(
     val server: NetworkId,
 ) : ProxyBoundPacket

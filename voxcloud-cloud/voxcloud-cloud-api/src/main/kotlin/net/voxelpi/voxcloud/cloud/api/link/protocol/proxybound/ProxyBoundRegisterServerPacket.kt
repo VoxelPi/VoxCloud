@@ -5,7 +5,7 @@ import net.voxelpi.voxcloud.cloud.api.link.protocol.PacketIdentifier
 
 @PacketIdentifier("voxcloud", "server/register")
 @JvmRecord
-data class ProxyBoundRegisterServerPacket(
+public data class ProxyBoundRegisterServerPacket(
     val server: NetworkId,
     val port: Int,
 ) : ProxyBoundPacket

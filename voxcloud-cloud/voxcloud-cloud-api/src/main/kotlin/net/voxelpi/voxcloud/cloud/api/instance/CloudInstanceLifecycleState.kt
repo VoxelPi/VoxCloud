@@ -3,7 +3,7 @@ package net.voxelpi.voxcloud.cloud.api.instance
 /**
  * The lifecycle states of a service.
  */
-enum class CloudInstanceLifecycleState {
+public enum class CloudInstanceLifecycleState {
 
     /**
      * The service process has been started, but the platform has not yet been full initialized.
@@ -26,11 +26,11 @@ enum class CloudInstanceLifecycleState {
     STOPPED,
     ;
 
-    val id: String
+    public val id: String
         get() = name.lowercase()
 
-    companion object {
-        fun fromId(id: String): CloudInstanceLifecycleState? {
+    public companion object {
+        public fun fromId(id: String): CloudInstanceLifecycleState? {
             return entries.find { it.id == id }
         }
     }

@@ -4,7 +4,7 @@ import net.voxelpi.voxcloud.server.api.player.ServerPlayerService
 import org.bukkit.entity.Player
 import java.util.UUID
 
-interface PaperPlayerService : ServerPlayerService {
+public interface PaperPlayerService : ServerPlayerService {
 
     override fun player(uniqueId: UUID): PaperPlayer?
 
@@ -13,5 +13,5 @@ interface PaperPlayerService : ServerPlayerService {
     /**
      * Returns the service player represented by the given [paperPlayer].
      */
-    fun player(paperPlayer: Player): PaperPlayer
+    public fun player(paperPlayer: Player): PaperPlayer
 }

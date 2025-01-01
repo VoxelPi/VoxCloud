@@ -3,32 +3,32 @@ package net.voxelpi.voxcloud.proxy.velocity.api
 import net.voxelpi.voxcloud.proxy.api.ProxyTether
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityPlayerService
 import net.voxelpi.voxcloud.proxy.velocity.api.server.VelocityProxyServerRegistry
-import org.jetbrains.annotations.ApiStatus.Internal
+import org.jetbrains.annotations.ApiStatus
 
-interface VelocityProxyTether : ProxyTether {
+public interface VelocityProxyTether : ProxyTether {
 
     override val instancePlayerService: VelocityPlayerService
 
     override val serverRegistry: VelocityProxyServerRegistry
 
-    companion object {
+    public companion object {
         private var instance: VelocityProxyTether? = null
 
         /**
          * Returns the current VoxCloud platform instance.
          */
-        fun get(): VelocityProxyTether {
+        public fun get(): VelocityProxyTether {
             return instance ?: throw IllegalStateException("No implementation of the VoxCloud velocity platform api is loaded.")
         }
 
-        @Internal
-        fun register(instance: VelocityProxyTether) {
+        @ApiStatus.Internal
+        public fun register(instance: VelocityProxyTether) {
             ProxyTether.register(instance)
             this.instance = instance
         }
 
-        @Internal
-        fun unregister() {
+        @ApiStatus.Internal
+        public fun unregister() {
             ProxyTether.unregister()
             this.instance = null
         }

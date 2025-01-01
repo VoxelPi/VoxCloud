@@ -5,20 +5,20 @@ import java.util.UUID
 /**
  * A user that has been at least once been online on the network.
  */
-interface NetworkUser {
+public interface NetworkUser {
 
     /**
      * The unique id of the user.
      */
-    val uniqueId: UUID
+    public val uniqueId: UUID
 
     /**
      * The username of the user.
      */
-    val username: String
+    public val username: String
 
     /**
      * A user that has been at least once been online on the network, but is currently offline.
      */
-    interface Offline : NetworkUser
+    public interface Offline : NetworkUser
 }

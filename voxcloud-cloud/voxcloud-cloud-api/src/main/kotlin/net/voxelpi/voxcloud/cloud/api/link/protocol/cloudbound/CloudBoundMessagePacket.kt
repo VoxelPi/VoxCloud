@@ -4,6 +4,6 @@ import net.voxelpi.voxcloud.cloud.api.link.protocol.PacketIdentifier
 
 @PacketIdentifier("voxcloud", "message")
 @JvmRecord
-data class CloudBoundMessagePacket(
+public data class CloudBoundMessagePacket(
     val message: String,
 ) : CloudBoundPacket
