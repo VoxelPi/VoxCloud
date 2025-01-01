@@ -21,8 +21,9 @@ import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundMessage
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
+import net.voxelpi.voxcloud.proxy.TetherProxyImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
-import net.voxelpi.voxcloud.proxy.velocity.api.CloudVelocityProxyNode
+import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityPlayerService
 import net.voxelpi.voxcloud.proxy.velocity.player.VelocityPlayerServiceImpl
 import org.slf4j.Logger
@@ -44,7 +45,7 @@ class VelocityVoxCloudPlugin @Inject constructor(
     val proxy: ProxyServer,
     val logger: Logger,
     @DataDirectory val dataDirectory: Path,
-) : CloudVelocityProxyNode {
+) : VelocityProxyTether {
 
     private lateinit var configWrapper: ConfigurationWrapper<VelocityVoxCloudConfiguration>
 
@@ -54,7 +55,7 @@ class VelocityVoxCloudPlugin @Inject constructor(
     lateinit var pluginContainer: PluginContainer
         private set
 
-    override lateinit var instance: VelocitySelfProxyImpl
+    override lateinit var instance: TetherProxyImpl
         private set
 
     override lateinit var instancePlayerService: VelocityPlayerService
@@ -67,9 +68,9 @@ class VelocityVoxCloudPlugin @Inject constructor(
     @Subscribe(order = PostOrder.FIRST)
     fun handle(event: ProxyInitializeEvent) {
         // Register platform implementation.
-        CloudVelocityProxyNode.register(this)
+        VelocityProxyTether.register(this)
 
-        instance = VelocitySelfProxyImpl(proxy)
+        instance = TetherProxyImpl()
 
         if (dataDirectory.resolve("config.json").notExists()) {
             logger.error("Config file does not exist")
@@ -154,7 +155,7 @@ class VelocityVoxCloudPlugin @Inject constructor(
         rabbitMQClient.disconnect()
 
         // Unregister platform implementation.
-        CloudVelocityProxyNode.unregister()
+        VelocityProxyTether.unregister()
     }
 
     @Subscribe

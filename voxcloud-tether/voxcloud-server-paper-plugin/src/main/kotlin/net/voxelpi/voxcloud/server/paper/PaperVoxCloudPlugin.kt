@@ -7,13 +7,14 @@ import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundMessage
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundServiceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
+import net.voxelpi.voxcloud.server.TetherServerImpl
 import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
-import net.voxelpi.voxcloud.server.paper.api.VoxCloudPaperPlatform
+import net.voxelpi.voxcloud.server.paper.api.PaperServerTether
 import net.voxelpi.voxcloud.server.paper.player.PaperPlayerServiceImpl
 import org.bukkit.plugin.java.JavaPlugin
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 
-class PaperVoxCloudPlugin : JavaPlugin(), VoxCloudPaperPlatform {
+class PaperVoxCloudPlugin : JavaPlugin(), PaperServerTether {
 
     private val configWrapper: ConfigurationWrapper<PaperVoxCloudConfiguration> = ConfigurationWrapper.create(
         dataPath.resolve("config.json"),
@@ -24,7 +25,7 @@ class PaperVoxCloudPlugin : JavaPlugin(), VoxCloudPaperPlatform {
     val config: PaperVoxCloudConfiguration
         get() = configWrapper.config
 
-    override lateinit var instance: PaperPlatformServerImpl
+    override lateinit var instance: TetherServerImpl
         private set
 
     override lateinit var instancePlayerService: PaperPlayerServiceImpl
@@ -36,9 +37,9 @@ class PaperVoxCloudPlugin : JavaPlugin(), VoxCloudPaperPlatform {
 
     override fun onEnable() {
         // Register platform implementation.
-        VoxCloudPaperPlatform.register(this)
+        PaperServerTether.register(this)
 
-        instance = PaperPlatformServerImpl(server)
+        instance = TetherServerImpl()
 
         // Start RabbitMQ client.
         rabbitMQClient = RabbitMQClient("server-${instance.serviceId}", config.rabbitMQClient)
@@ -88,7 +89,7 @@ class PaperVoxCloudPlugin : JavaPlugin(), VoxCloudPaperPlatform {
         rabbitMQClient.disconnect()
 
         // Unregister platform implementation.
-        VoxCloudPaperPlatform.unregister()
+        PaperServerTether.unregister()
 
         networkLink.sendPacketToCloud(
             CloudBoundMessagePacket("TEST1")
