@@ -18,13 +18,13 @@ allprojects {
 }
 
 dependencies {
-    dokka(projects.voxcloud.voxcloudCloud)
-    dokka(projects.voxcloud.voxcloudNetwork.voxcloudNetworkApi)
-    dokka(projects.voxcloud.voxcloudPlatform.voxcloudPlatformApi)
-    dokka(projects.voxcloud.voxcloudPlatform.voxcloudPlatformProxyApi)
-    dokka(projects.voxcloud.voxcloudPlatform.voxcloudPlatformProxyVelocityApi)
-    dokka(projects.voxcloud.voxcloudPlatform.voxcloudPlatformServerApi)
-    dokka(projects.voxcloud.voxcloudPlatform.voxcloudPlatformServerPaperApi)
+    dokka(projects.voxcloud.voxcloudCloud.voxcloudCloudApi)
+    dokka(projects.voxcloud.voxcloudController.voxcloudControllerApi)
+    dokka(projects.voxcloud.voxcloudTether.voxcloudTetherApi)
+    dokka(projects.voxcloud.voxcloudTether.voxcloudProxyApi)
+    dokka(projects.voxcloud.voxcloudTether.voxcloudProxyVelocityApi)
+    dokka(projects.voxcloud.voxcloudTether.voxcloudServerApi)
+    dokka(projects.voxcloud.voxcloudTether.voxcloudServerPaperApi)
 }
 
 dokka {

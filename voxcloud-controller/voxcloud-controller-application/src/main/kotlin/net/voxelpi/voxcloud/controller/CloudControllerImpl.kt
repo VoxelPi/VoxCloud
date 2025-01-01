@@ -1,0 +1,105 @@
+package net.voxelpi.voxcloud.controller
+
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import net.voxelpi.event.EventScope
+import net.voxelpi.event.eventScope
+import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
+import net.voxelpi.mclib.api.storage.ConfigurationWrapper
+import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundMessagePacket
+import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
+import net.voxelpi.voxcloud.controller.api.CloudController
+import net.voxelpi.voxcloud.controller.application.CloudApplicationService
+import net.voxelpi.voxcloud.controller.command.CloudCommandManager
+import net.voxelpi.voxcloud.controller.console.CloudConsole
+import net.voxelpi.voxcloud.controller.coroutine.CloudDispatcher
+import net.voxelpi.voxcloud.controller.instance.ControllerInstanceService
+import net.voxelpi.voxcloud.controller.instance.ControllerInstanceTemplateService
+import net.voxelpi.voxcloud.controller.instance.server.ControllerServer
+import net.voxelpi.voxcloud.controller.link.RabbitMQCloudLink
+import org.spongepowered.configurate.gson.GsonConfigurationLoader
+import kotlin.system.exitProcess
+
+object CloudControllerImpl : CloudController {
+
+    private val logger = KotlinLogging.logger {}
+
+    val workspaceService = CloudWorkspaceService()
+
+    private val configWrapper = ConfigurationWrapper.create<CloudControllerConfiguration>(
+        workspaceService.configDirectory.resolve("config.json"),
+        GsonConfigurationLoader.builder(),
+        listOf(MCLibConfigurateSerializers.serializers),
+    )
+
+    val config: CloudControllerConfiguration
+        get() = configWrapper.config
+
+    private val coroutineDispatcher = CloudDispatcher()
+    val coroutineScope = CoroutineScope(SupervisorJob() + coroutineDispatcher)
+
+    val eventScope: EventScope = eventScope()
+
+    val applicationService = CloudApplicationService(this)
+
+    val serviceGroupService = ControllerInstanceTemplateService(this)
+
+    val serviceService = ControllerInstanceService(this, serviceGroupService)
+
+    private val commandManager = CloudCommandManager(this)
+
+    val console = CloudConsole(this, commandManager)
+
+    val rabbitMQClient = RabbitMQClient("cloud", config.rabbitMQClient)
+
+    val networkLink: RabbitMQCloudLink = RabbitMQCloudLink(rabbitMQClient)
+
+    fun start() {
+        console.start()
+        console.printHeader()
+
+        logger.info { "Starting cloud..." }
+
+        workspaceService.setup()
+
+        rabbitMQClient.connect().onFailure {
+            logger.error { "Failed to connect to RabbitMQ server" }
+
+            workspaceService.cleanup()
+            exitProcess(1)
+        }
+
+        networkLink.registerHandler { packet: CloudBoundMessagePacket ->
+            logger.info { "Received message via link: '${packet.message}'" }
+        }
+        networkLink.start().onFailure {
+            logger.error(it) { "Failed to start network link" }
+
+            rabbitMQClient.disconnect()
+            workspaceService.cleanup()
+            exitProcess(1)
+        }
+
+        serviceGroupService.load().onFailure {
+            return
+        }
+
+        serviceService.init()
+
+        while (true) {
+            coroutineDispatcher.executor.runTasks()
+            Thread.sleep(10)
+        }
+    }
+
+    fun stop() {
+        serviceService.proxy().stop()
+        serviceService.servers().forEach(ControllerServer::stop)
+        workspaceService.cleanup()
+        networkLink.stop()
+        rabbitMQClient.disconnect()
+        logger.info { "Finished shutdown" }
+        exitProcess(0)
+    }
+}

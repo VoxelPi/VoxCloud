@@ -1,0 +1,20 @@
+name: "VoxCloud"
+version: "{{ version }}"
+description: "The VoxCloud platform implementation for Paper"
+
+main: net.voxelpi.voxcloud.server.paper.PaperVoxCloudPlugin
+bootstrapper: net.voxelpi.voxcloud.server.paper.PaperVoxCloudPluginBootstrap
+api-version: "1.21"
+
+dependencies:
+  bootstrap:
+    MCLib:
+      load: BEFORE
+      required: true
+  server:
+    MCLib:
+      load: BEFORE
+      required: true
+    LuckPerms:
+      load: BEFORE
+      required: false
