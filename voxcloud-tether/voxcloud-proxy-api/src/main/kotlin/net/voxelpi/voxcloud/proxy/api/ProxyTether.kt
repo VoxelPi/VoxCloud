@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.proxy.api
 
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.proxy.api.player.ProxyPlayerService
+import net.voxelpi.voxcloud.proxy.api.server.ProxyServerRegistry
 import net.voxelpi.voxcloud.tether.api.Tether
 import org.jetbrains.annotations.ApiStatus.Internal
 
@@ -10,6 +11,8 @@ interface ProxyTether : Tether {
     override val instance: CloudProxy
 
     override val instancePlayerService: ProxyPlayerService
+
+    val serverRegistry: ProxyServerRegistry
 
     companion object {
         private var instance: ProxyTether? = null
