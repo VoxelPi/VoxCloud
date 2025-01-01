@@ -47,7 +47,7 @@ tasks {
                 from(outputs.files.singleFile)
                 into(rootProject.layout.buildDirectory.dir("libs"))
 
-                rename { "voxcloud-platform-velocity-${version}.jar" }
+                rename { "voxcloud-tether-velocity-${version}.jar" }
             }
         }
     }

@@ -58,7 +58,7 @@ tasks {
                 from(outputs.files.singleFile)
                 into(rootProject.layout.buildDirectory.dir("libs"))
 
-                rename { "voxcloud-cloud-${version}.jar" }
+                rename { "voxcloud-controller-${version}.jar" }
             }
         }
     }
