@@ -4,7 +4,7 @@ import io.papermc.paper.plugin.bootstrap.BootstrapContext
 import io.papermc.paper.plugin.bootstrap.PluginBootstrap
 
 @Suppress("UnstableApiUsage")
-class PaperVoxCloudPluginBootstrap : PluginBootstrap {
+class PaperServerTetherPluginBootstrap : PluginBootstrap {
 
     override fun bootstrap(p0: BootstrapContext) {}
 }

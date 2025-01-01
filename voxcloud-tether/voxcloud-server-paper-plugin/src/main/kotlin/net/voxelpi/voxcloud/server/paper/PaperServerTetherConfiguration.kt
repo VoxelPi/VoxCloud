@@ -1,10 +1,11 @@
-package net.voxelpi.voxcloud.proxy.velocity
+package net.voxelpi.voxcloud.server.paper
 
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import org.spongepowered.configurate.objectmapping.meta.Setting
 
 @ConfigSerializable
-data class VelocityVoxCloudConfiguration(
+@JvmRecord
+data class PaperServerTetherConfiguration(
     @Setting("rabbit_mq_client") val rabbitMQClient: RabbitMQClient.Config,
 )
