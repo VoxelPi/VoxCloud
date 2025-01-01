@@ -7,6 +7,7 @@ import net.voxelpi.event.EventScope
 import net.voxelpi.event.eventScope
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.controller.api.CloudController
@@ -22,6 +23,8 @@ import org.spongepowered.configurate.gson.GsonConfigurationLoader
 import kotlin.system.exitProcess
 
 object CloudControllerImpl : CloudController {
+
+    override val id: CloudId = CloudId.create(CloudId.CLOUD_NAME)
 
     private val logger = KotlinLogging.logger {}
 

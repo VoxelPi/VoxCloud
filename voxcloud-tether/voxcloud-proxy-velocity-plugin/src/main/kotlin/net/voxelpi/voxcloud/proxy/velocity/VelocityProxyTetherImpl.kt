@@ -47,7 +47,7 @@ class VelocityProxyTetherImpl(
         // Register platform implementation.
         VelocityProxyTether.register(this)
 
-        instance = TetherProxyImpl()
+        instance = TetherProxyImpl(id)
 
         // Start RabbitMQ client.
         rabbitMQClient = RabbitMQClient("proxy", config.rabbitMQClient)
@@ -71,7 +71,7 @@ class VelocityProxyTetherImpl(
         // Send lifecycle state update to cloud.
         networkLink.sendPacketToCloud(
             CloudBoundServiceLifecycleUpdatePacket(
-                instance.serviceId,
+                instance.id,
                 CloudInstanceLifecycleState.STARTED,
             )
         )
@@ -81,7 +81,7 @@ class VelocityProxyTetherImpl(
         // Send lifecycle state update to cloud.
         networkLink.sendPacketToCloud(
             CloudBoundServiceLifecycleUpdatePacket(
-                instance.serviceId,
+                instance.id,
                 CloudInstanceLifecycleState.STOPPING,
             )
         )

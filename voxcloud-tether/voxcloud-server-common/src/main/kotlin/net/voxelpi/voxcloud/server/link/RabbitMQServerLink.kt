@@ -3,7 +3,7 @@ package net.voxelpi.voxcloud.server.link
 import com.google.gson.JsonParser
 import com.rabbitmq.client.Channel
 import net.kyori.adventure.key.Key
-import net.voxelpi.voxcloud.cloud.api.NetworkId
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacketReceiver
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundPacket
@@ -16,7 +16,7 @@ import kotlin.reflect.javaType
 
 class RabbitMQServerLink(
     client: RabbitMQClient,
-    private val serverId: NetworkId,
+    private val serverId: CloudId,
     private val logger: Logger,
 ) : RabbitMQNetworkLink(client), LinkPacketReceiver<ServerBoundPacket> {
 
@@ -63,7 +63,7 @@ class RabbitMQServerLink(
         this.queueName = queueName
     }
 
-    override fun sendPacketToServer(packet: ServerBoundPacket, server: NetworkId): Result<Unit> {
+    override fun sendPacketToServer(packet: ServerBoundPacket, server: CloudId): Result<Unit> {
         // If the packet is sent to this server, handle the packet directly.
         if (serverId.qualifier == server.qualifier) {
             handlePacket(packet)

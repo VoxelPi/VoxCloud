@@ -1,10 +1,9 @@
 package net.voxelpi.voxcloud.controller.instance
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import net.voxelpi.voxcloud.cloud.api.NetworkId
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
-import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundServiceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
@@ -27,7 +26,7 @@ class ControllerInstanceService(
 
     private lateinit var proxy: ControllerProxy
 
-    private val servers: MutableMap<NetworkId, ControllerServer> = mutableMapOf()
+    private val servers: MutableMap<CloudId, ControllerServer> = mutableMapOf()
 
     fun init() {
         cloud.networkLink.registerHandler { packet: CloudBoundServiceLifecycleUpdatePacket ->
@@ -44,16 +43,16 @@ class ControllerInstanceService(
             logger.warn { "Can't start a lobby service, because template is missing" }
             return
         }
-        val server = createServer(NetworkId.Indexed(UUID.randomUUID(), lobbyTemplate.id, 1))
-        servers[server.serviceId] = server
+        val server = createServer(CloudId.Indexed(UUID.randomUUID(), lobbyTemplate.id, 1))
+        servers[server.id] = server
         server.prepare()
         thread(start = true) {
             server.start()
         }
     }
 
-    internal fun updateServiceLifecycle(serviceId: NetworkId, lifecycleState: CloudInstanceLifecycleState) {
-        if (serviceId.qualifier == proxy.serviceId.qualifier) {
+    internal fun updateServiceLifecycle(serviceId: CloudId, lifecycleState: CloudInstanceLifecycleState) {
+        if (serviceId.qualifier == proxy.id.qualifier) {
             proxy.lifecycleState = lifecycleState
             logger.info { "Proxy is now ${lifecycleState.id}" }
             return
@@ -68,8 +67,8 @@ class ControllerInstanceService(
             if (serviceService.proxy().process.alive) {
                 when (lifecycleState) {
                     CloudInstanceLifecycleState.STARTING -> {}
-                    CloudInstanceLifecycleState.STARTED -> networkLink.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.serviceId, server.port))
-                    CloudInstanceLifecycleState.STOPPING -> networkLink.sendPacketToProxy(ProxyBoundUnregisterServerPacket(server.serviceId))
+                    CloudInstanceLifecycleState.STARTED -> networkLink.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.id, server.port))
+                    CloudInstanceLifecycleState.STOPPING -> networkLink.sendPacketToProxy(ProxyBoundUnregisterServerPacket(server.id))
                     CloudInstanceLifecycleState.STOPPED -> {}
                 }
             }
@@ -87,12 +86,12 @@ class ControllerInstanceService(
         return servers.values
     }
 
-    fun server(serverId: NetworkId): ControllerServer? {
+    fun server(serverId: CloudId): ControllerServer? {
         return servers[serverId]
     }
 
     override fun server(templateId: String, index: Int): ControllerServer? {
-        return servers.values.find { it.serviceId.name == "$templateId#$index" }
+        return servers.values.find { it.id.name == "$templateId#$index" }
     }
 
     fun services(): Collection<ControllerInstance> {
@@ -103,10 +102,10 @@ class ControllerInstanceService(
     }
 
     fun serviceWithName(serviceName: String): ControllerInstance? {
-        return services().find { it.serviceId.name == serviceName }
+        return services().find { it.id.name == serviceName }
     }
 
-    private fun createServer(serverId: NetworkId): ControllerServer {
+    private fun createServer(serverId: CloudId): ControllerServer {
         val config = ControllerServerConfig(
             serverId,
             ControllerServerPlatform.Paper,
@@ -133,7 +132,7 @@ class ControllerInstanceService(
             cloud,
             config,
             templateService.proxyTemplate(),
-            cloud.workspaceService.tempServicesDirectory.resolve(CloudProxy.SERVICE_NAME),
+            cloud.workspaceService.tempServicesDirectory.resolve(config.serviceId.name),
         )
     }
 

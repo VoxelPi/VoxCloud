@@ -1,9 +1,9 @@
 package net.voxelpi.voxcloud.controller.instance
 
-import net.voxelpi.voxcloud.cloud.api.NetworkId
+import net.voxelpi.voxcloud.cloud.api.CloudId
 
 interface ControllerInstanceConfig {
-    val serviceId: NetworkId
+    val serviceId: CloudId
 
     val platform: ControllerInstancePlatform
 

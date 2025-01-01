@@ -4,7 +4,7 @@ import com.google.common.collect.HashBiMap
 import com.velocitypowered.api.proxy.ProxyServer
 import com.velocitypowered.api.proxy.server.RegisteredServer
 import com.velocitypowered.api.proxy.server.ServerInfo
-import net.voxelpi.voxcloud.cloud.api.NetworkId
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
@@ -24,7 +24,7 @@ class VelocityProxyServerRegistryImpl(
         link.registerHandler(this::handleUnregisterServerPacket)
     }
 
-    private val serverNameMapping = HashBiMap.create<NetworkId, String>()
+    private val serverNameMapping = HashBiMap.create<CloudId, String>()
 
     private fun handleRegisterServerPacket(packet: ProxyBoundRegisterServerPacket) {
         // Check if a server with that name already exists.
@@ -56,12 +56,12 @@ class VelocityProxyServerRegistryImpl(
         logger.info("Unregistered server ${packet.server.name}")
     }
 
-    override fun networkIdOfServer(server: RegisteredServer): NetworkId {
+    override fun networkIdOfServer(server: RegisteredServer): CloudId {
         // Safe, because a registered server must exist in the mapping bimap.
         return serverNameMapping.inverse()[server.serverInfo.name]!!
     }
 
-    override fun isRegistered(id: NetworkId): Boolean {
+    override fun isRegistered(id: CloudId): Boolean {
         return id in serverNameMapping
     }
 }

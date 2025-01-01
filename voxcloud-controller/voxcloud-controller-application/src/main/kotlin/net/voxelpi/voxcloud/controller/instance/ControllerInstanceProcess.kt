@@ -23,7 +23,7 @@ class ControllerInstanceProcess(
     /**
      * The logger.
      */
-    private val logger = KotlinLogging.logger(service.serviceId.name)
+    private val logger = KotlinLogging.logger(service.id.name)
 
     private val outputLines: MutableList<String> = mutableListOf()
 
@@ -83,7 +83,7 @@ class ControllerInstanceProcess(
         outputLines.clear()
 
         val environmentVariables: Map<String, String> = mapOf(
-            "voxcloud_service_qualifier" to service.serviceId.qualifier.toString(),
+            "VOXCLOUD_INSTANCE_ID" to service.id.qualifier.toString(),
         )
         val command = generateCommand()
 
@@ -100,9 +100,9 @@ class ControllerInstanceProcess(
                     onExit(result, exception)
                 }
             }
-            serviceService.updateServiceLifecycle(service.serviceId, CloudInstanceLifecycleState.STARTING)
+            serviceService.updateServiceLifecycle(service.id, CloudInstanceLifecycleState.STARTING)
         } catch (exception: Exception) {
-            logger.error(exception) { "Unable to start the process of service ${service.serviceId}" }
+            logger.error(exception) { "Unable to start the process of service ${service.id}" }
         }
 
         // Read the thread log
@@ -147,15 +147,15 @@ class ControllerInstanceProcess(
     }
 
     private fun onExit(process: Process, exception: Throwable?) {
-        serviceService.updateServiceLifecycle(service.serviceId, CloudInstanceLifecycleState.STOPPED)
+        serviceService.updateServiceLifecycle(service.id, CloudInstanceLifecycleState.STOPPED)
         if (exception != null) {
-            logger.warn(exception) { "Process of service ${service.serviceId} exited with exception $exception." }
+            logger.warn(exception) { "Process of service ${service.id} exited with exception $exception." }
         }
 
         // Check the return value of the service process.
         val exitValue = process.exitValue()
         if (exitValue != 0) {
-            logger.warn { "Process of service ${service.serviceId} exited with value $exitValue." }
+            logger.warn { "Process of service ${service.id} exited with value $exitValue." }
         }
 
         // Wait for log thread to exit.
@@ -196,7 +196,7 @@ class ControllerInstanceProcess(
             process.outputStream.write("$command\n".toByteArray())
             process.outputStream.flush()
         } catch (exception: IOException) {
-            logger.error(exception) { "Unable to execute command \"$command\" on service ${service.serviceId}" }
+            logger.error(exception) { "Unable to execute command \"$command\" on service ${service.id}" }
         }
     }
 }

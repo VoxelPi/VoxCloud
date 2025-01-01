@@ -1,8 +1,8 @@
 package net.voxelpi.voxcloud.proxy.api.server
 
-import net.voxelpi.voxcloud.cloud.api.NetworkId
+import net.voxelpi.voxcloud.cloud.api.CloudId
 
 public interface ProxyServerRegistry {
 
-    public fun isRegistered(id: NetworkId): Boolean
+    public fun isRegistered(id: CloudId): Boolean
 }

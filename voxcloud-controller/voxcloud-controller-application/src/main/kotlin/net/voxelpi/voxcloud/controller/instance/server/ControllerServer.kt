@@ -1,6 +1,6 @@
 package net.voxelpi.voxcloud.controller.instance.server
 
-import net.voxelpi.voxcloud.cloud.api.NetworkId
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.instance.ControllerInstance
@@ -14,10 +14,7 @@ class ControllerServer(
     index: Int,
     directory: Path,
     port: Int,
-) : ControllerInstance(cloud, NetworkId.Indexed(UUID.randomUUID(), template.id, index), template, directory), CloudServer {
-
-    override val name: String
-        get() = serviceId.name
+) : ControllerInstance(cloud, CloudId.Indexed(UUID.randomUUID(), template.id, index), template, directory), CloudServer {
 
     override fun applicationPath(): Path {
         return directory.resolve("paper.jar") // TODO: Hardcoded for now.

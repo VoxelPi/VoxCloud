@@ -6,7 +6,7 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.rabbitmq.client.BuiltinExchangeType
 import com.rabbitmq.client.Channel
-import net.voxelpi.voxcloud.cloud.api.NetworkId
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.link.NetworkLink
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundPacket
@@ -143,7 +143,7 @@ abstract class RabbitMQNetworkLink(
         }
     }
 
-    override fun sendPacketToServer(packet: ServerBoundPacket, server: NetworkId): Result<Unit> {
+    override fun sendPacketToServer(packet: ServerBoundPacket, server: CloudId): Result<Unit> {
         // Create message.
         val fullPacket = JsonObject()
         fullPacket.addProperty("id", LinkPacket.packetIdentifier(packet::class).asString())
@@ -154,7 +154,7 @@ abstract class RabbitMQNetworkLink(
         return sendMessageToServer(message, server)
     }
 
-    private fun sendMessageToServer(packet: ByteArray, server: NetworkId): Result<Unit> {
+    private fun sendMessageToServer(packet: ByteArray, server: CloudId): Result<Unit> {
         if (channel == null) {
             return Result.failure(IllegalStateException("RabbitMQ client is not connected"))
         }

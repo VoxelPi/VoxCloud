@@ -6,16 +6,16 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonPrimitive
 import com.google.gson.JsonSerializationContext
 import com.google.gson.JsonSerializer
-import net.voxelpi.voxcloud.cloud.api.NetworkId
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import java.lang.reflect.Type
 
-public object NetworkIdSerializer : JsonSerializer<NetworkId>, JsonDeserializer<NetworkId> {
+public object NetworkIdSerializer : JsonSerializer<CloudId>, JsonDeserializer<CloudId> {
 
-    override fun serialize(src: NetworkId, typeOfSrc: Type, context: JsonSerializationContext): JsonElement {
+    override fun serialize(src: CloudId, typeOfSrc: Type, context: JsonSerializationContext): JsonElement {
         return JsonPrimitive(src.qualifier)
     }
 
-    override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): NetworkId {
-        return NetworkId.Companion.fromQualifier(json.asString)
+    override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): CloudId {
+        return CloudId.Companion.fromQualifier(json.asString)
     }
 }

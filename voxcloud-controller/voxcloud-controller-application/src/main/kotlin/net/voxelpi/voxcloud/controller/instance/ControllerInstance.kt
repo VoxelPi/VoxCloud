@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.controller.instance
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import net.voxelpi.voxcloud.cloud.api.NetworkId
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstance
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
@@ -14,7 +14,7 @@ import kotlin.io.path.notExists
 
 abstract class ControllerInstance(
     protected val cloud: CloudControllerImpl,
-    override val serviceId: NetworkId,
+    override val id: CloudId,
     val template: ControllerInstanceTemplate,
     val directory: Path,
 ) : CloudInstance {
@@ -55,7 +55,7 @@ abstract class ControllerInstance(
             }
         }
 
-        logger.info { "Prepared service '${serviceId.name}'" }
+        logger.info { "Prepared service '${id.name}'" }
     }
 
     fun start() {

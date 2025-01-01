@@ -49,16 +49,16 @@ class PaperServerTetherImpl(
         server.servicesManager.register(PaperServerTether::class.java, this, plugin, ServicePriority.Normal)
 
         // Create tether server instance.
-        instance = TetherServerImpl()
+        instance = TetherServerImpl(id)
 
         // Start RabbitMQ client.
-        rabbitMQClient = RabbitMQClient("server-${instance.serviceId}", config.rabbitMQClient)
+        rabbitMQClient = RabbitMQClient("server-${instance.id}", config.rabbitMQClient)
         rabbitMQClient.connect().onFailure {
             logger.error("Failed to connect to RabbitMQ server")
         }
 
         // Start network link.
-        networkLink = RabbitMQServerLink(rabbitMQClient, instance.serviceId, logger)
+        networkLink = RabbitMQServerLink(rabbitMQClient, instance.id, logger)
         networkLink.registerHandler { packet: ServerBoundMessagePacket ->
             logger.info("Received message via link: '${packet.message}'")
         }
@@ -72,7 +72,7 @@ class PaperServerTetherImpl(
         // Send lifecycle state update to cloud.
         networkLink.sendPacketToCloud(
             CloudBoundServiceLifecycleUpdatePacket(
-                instance.serviceId,
+                instance.id,
                 CloudInstanceLifecycleState.STARTED,
             )
         )
@@ -82,7 +82,7 @@ class PaperServerTetherImpl(
         // Send lifecycle state update to cloud.
         networkLink.sendPacketToCloud(
             CloudBoundServiceLifecycleUpdatePacket(
-                instance.serviceId,
+                instance.id,
                 CloudInstanceLifecycleState.STOPPING,
             )
         )

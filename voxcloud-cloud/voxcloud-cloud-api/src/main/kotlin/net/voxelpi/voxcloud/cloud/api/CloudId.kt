@@ -2,17 +2,56 @@ package net.voxelpi.voxcloud.cloud.api
 
 import java.util.UUID
 
-public sealed interface NetworkId {
+/**
+ * The id of a cloud node.
+ */
+public sealed interface CloudId {
 
+    /**
+     * A unique id identifying the node.
+     */
     public val uniqueId: UUID
 
+    /**
+     * The name of the node.
+     */
     public val name: String
 
+    /**
+     * The full qualifier of the node.
+     */
     public val qualifier: String
 
     public companion object {
 
-        public fun fromQualifier(qualifier: String): NetworkId {
+        /**
+         * The name of the cloud node.
+         */
+        public const val CLOUD_NAME: String = "cloud"
+
+        /**
+         * The name of the proxy node.
+         */
+        public const val PROXY_NAME: String = "proxy"
+
+        /**
+         * Creates a new simple cloud id with the given [uniqueId] and [name].
+         */
+        public fun create(name: String): Simple {
+            return Simple(UUID.randomUUID(), name)
+        }
+
+        /**
+         * Creates a new indexed cloud id with the given [uniqueId], [base] and [index].
+         */
+        public fun create(base: String, index: Int): Indexed {
+            return Indexed(UUID.randomUUID(), base, index)
+        }
+
+        /**
+         * Parses the given [qualifier] and constructs a cloud id from it.
+         */
+        public fun fromQualifier(qualifier: String): CloudId {
             val parts = qualifier.split(":")
             if (parts.size != 2) {
                 throw IllegalArgumentException("The string '$qualifier' is not a valid identifier")
@@ -35,11 +74,14 @@ public sealed interface NetworkId {
         }
     }
 
+    /**
+     * A cloud id that only consists of a name and a unique id.
+     */
     @JvmRecord
     public data class Simple(
         override val uniqueId: UUID,
         override val name: String,
-    ) : NetworkId {
+    ) : CloudId {
 
         override val qualifier: String
             get() = "$name:$uniqueId"
@@ -49,11 +91,16 @@ public sealed interface NetworkId {
         }
     }
 
+    /**
+     * A cloud id that is indexed.
+     * @property base The base name.
+     * @property index The index.
+     */
     public data class Indexed(
         override val uniqueId: UUID,
         public val base: String,
         public val index: Int,
-    ) : NetworkId {
+    ) : CloudId {
 
         override val name: String
             get() = "$base#$index"

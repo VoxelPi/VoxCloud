@@ -28,7 +28,7 @@ class ServiceCommand {
         commandManager.buildAndRegister("service") {
             required("service", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    cloud.serviceService.services().map { it.serviceId.name }
+                    cloud.serviceService.services().map { it.id.name }
                 }
             }
             literal("execute")
@@ -51,7 +51,7 @@ class ServiceCommand {
         commandManager.buildAndRegister("service") {
             required("service", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    cloud.serviceService.services().map { it.serviceId.name }
+                    cloud.serviceService.services().map { it.id.name }
                 }
             }
             literal("logs")
@@ -73,7 +73,7 @@ class ServiceCommand {
         commandManager.buildAndRegister("service") {
             required("service", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    cloud.serviceService.services().map { it.serviceId.name }
+                    cloud.serviceService.services().map { it.id.name }
                 }
             }
             literal("start")
@@ -98,7 +98,7 @@ class ServiceCommand {
         commandManager.buildAndRegister("service") {
             required("service", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    cloud.serviceService.services().map { it.serviceId.name }
+                    cloud.serviceService.services().map { it.id.name }
                 }
             }
             literal("stop")
@@ -123,7 +123,7 @@ class ServiceCommand {
         commandManager.buildAndRegister("service") {
             required("service", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    cloud.serviceService.services().map { it.serviceId.name }
+                    cloud.serviceService.services().map { it.id.name }
                 }
             }
             literal("kill")
