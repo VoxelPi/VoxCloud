@@ -5,7 +5,7 @@ import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundPacket
 
-public interface NetworkLink {
+public interface CloudLink {
 
     public fun sendPacketToCloud(packet: CloudBoundPacket): Result<Unit>
 

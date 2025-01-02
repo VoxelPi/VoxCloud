@@ -38,7 +38,7 @@ class PaperServerTetherImpl(
 
     val rabbitMQClient: RabbitMQClient
 
-    val networkLink: RabbitMQServerLink
+    override val cloudLink: RabbitMQServerLink
 
     val logger: Logger
         get() = plugin.slF4JLogger
@@ -58,11 +58,11 @@ class PaperServerTetherImpl(
         }
 
         // Start network link.
-        networkLink = RabbitMQServerLink(rabbitMQClient, instance.id, logger)
-        networkLink.registerHandler { packet: ServerBoundMessagePacket ->
+        cloudLink = RabbitMQServerLink(rabbitMQClient, instance.id, logger)
+        cloudLink.registerHandler { packet: ServerBoundMessagePacket ->
             logger.info("Received message via link: '${packet.message}'")
         }
-        networkLink.start().onFailure {
+        cloudLink.start().onFailure {
             logger.error("Failed to start server network link")
         }
 
@@ -70,7 +70,7 @@ class PaperServerTetherImpl(
         instancePlayerService = PaperPlayerServiceImpl(plugin)
 
         // Send lifecycle state update to cloud.
-        networkLink.sendPacketToCloud(
+        cloudLink.sendPacketToCloud(
             CloudBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STARTED,
@@ -80,7 +80,7 @@ class PaperServerTetherImpl(
 
     internal fun destroy() {
         // Send lifecycle state update to cloud.
-        networkLink.sendPacketToCloud(
+        cloudLink.sendPacketToCloud(
             CloudBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STOPPING,
@@ -88,7 +88,7 @@ class PaperServerTetherImpl(
         )
 
         // Stop services.
-        networkLink.stop()
+        cloudLink.stop()
         rabbitMQClient.disconnect()
 
         // Unregister platform implementation.

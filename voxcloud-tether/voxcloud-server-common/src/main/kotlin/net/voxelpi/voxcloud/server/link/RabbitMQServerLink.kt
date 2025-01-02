@@ -8,7 +8,7 @@ import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacketReceiver
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundPacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
-import net.voxelpi.voxcloud.cloud.link.RabbitMQNetworkLink
+import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLink
 import org.slf4j.Logger
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createType
@@ -18,7 +18,7 @@ class RabbitMQServerLink(
     client: RabbitMQClient,
     private val serverId: CloudId,
     private val logger: Logger,
-) : RabbitMQNetworkLink(client), LinkPacketReceiver<ServerBoundPacket> {
+) : RabbitMQCloudLink(client), LinkPacketReceiver<ServerBoundPacket> {
 
     private var queueName: String? = null
 

@@ -8,14 +8,14 @@ import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacketReceiver
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundPacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
-import net.voxelpi.voxcloud.cloud.link.RabbitMQNetworkLink
+import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLink
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createType
 import kotlin.reflect.javaType
 
 class RabbitMQCloudLink(
     client: RabbitMQClient,
-) : RabbitMQNetworkLink(client), LinkPacketReceiver<CloudBoundPacket> {
+) : RabbitMQCloudLink(client), LinkPacketReceiver<CloudBoundPacket> {
 
     val packetHandlers: MutableMap<Key, (CloudBoundPacket) -> Unit> = mutableMapOf()
     val packetTypes: MutableMap<Key, KClass<out CloudBoundPacket>> = mutableMapOf()

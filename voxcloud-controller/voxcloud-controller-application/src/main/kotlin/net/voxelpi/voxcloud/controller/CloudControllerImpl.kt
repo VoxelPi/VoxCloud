@@ -56,7 +56,7 @@ object CloudControllerImpl : CloudController {
 
     val rabbitMQClient = RabbitMQClient("cloud", config.rabbitMQClient)
 
-    val networkLink: RabbitMQCloudLink = RabbitMQCloudLink(rabbitMQClient)
+    override val cloudLink: RabbitMQCloudLink = RabbitMQCloudLink(rabbitMQClient)
 
     fun start() {
         console.start()
@@ -73,10 +73,10 @@ object CloudControllerImpl : CloudController {
             exitProcess(1)
         }
 
-        networkLink.registerHandler { packet: CloudBoundMessagePacket ->
+        cloudLink.registerHandler { packet: CloudBoundMessagePacket ->
             logger.info { "Received message via link: '${packet.message}'" }
         }
-        networkLink.start().onFailure {
+        cloudLink.start().onFailure {
             logger.error(it) { "Failed to start network link" }
 
             rabbitMQClient.disconnect()
@@ -100,7 +100,7 @@ object CloudControllerImpl : CloudController {
         instanceService.proxy().stop()
         instanceService.servers().forEach(ControllerServer::stop)
         workspaceService.cleanup()
-        networkLink.stop()
+        cloudLink.stop()
         rabbitMQClient.disconnect()
         logger.info { "Finished shutdown" }
         exitProcess(0)

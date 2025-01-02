@@ -27,7 +27,7 @@ class ControllerInstanceService(
     private val servers: MutableMap<CloudId, ControllerServer> = mutableMapOf()
 
     fun init() {
-        cloud.networkLink.registerHandler { packet: CloudBoundInstanceLifecycleUpdatePacket ->
+        cloud.cloudLink.registerHandler { packet: CloudBoundInstanceLifecycleUpdatePacket ->
             updateInstanceLifecycle(packet.instanceId, packet.lifecycleState)
         }
 
@@ -65,8 +65,8 @@ class ControllerInstanceService(
             if (CloudControllerImpl.instanceService.proxy().process.alive) {
                 when (lifecycleState) {
                     CloudInstanceLifecycleState.STARTING -> {}
-                    CloudInstanceLifecycleState.STARTED -> CloudControllerImpl.networkLink.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.id, server.port))
-                    CloudInstanceLifecycleState.STOPPING -> CloudControllerImpl.networkLink.sendPacketToProxy(ProxyBoundUnregisterServerPacket(server.id))
+                    CloudInstanceLifecycleState.STARTED -> CloudControllerImpl.cloudLink.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.id, server.port))
+                    CloudInstanceLifecycleState.STOPPING -> CloudControllerImpl.cloudLink.sendPacketToProxy(ProxyBoundUnregisterServerPacket(server.id))
                     CloudInstanceLifecycleState.STOPPED -> {}
                 }
             }

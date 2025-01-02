@@ -7,7 +7,7 @@ import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacketReceiver
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundPacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
-import net.voxelpi.voxcloud.cloud.link.RabbitMQNetworkLink
+import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLink
 import org.slf4j.Logger
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createType
@@ -16,7 +16,7 @@ import kotlin.reflect.javaType
 class RabbitMQProxyLink(
     client: RabbitMQClient,
     private val logger: Logger,
-) : RabbitMQNetworkLink(client), LinkPacketReceiver<ProxyBoundPacket> {
+) : RabbitMQCloudLink(client), LinkPacketReceiver<ProxyBoundPacket> {
 
     val packetHandlers: MutableMap<Key, (ProxyBoundPacket) -> Unit> = mutableMapOf()
     val packetTypes: MutableMap<Key, KClass<out ProxyBoundPacket>> = mutableMapOf()

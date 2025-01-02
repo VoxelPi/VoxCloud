@@ -7,7 +7,7 @@ import com.google.gson.JsonObject
 import com.rabbitmq.client.BuiltinExchangeType
 import com.rabbitmq.client.Channel
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.link.NetworkLink
+import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundPacket
@@ -18,9 +18,9 @@ import kotlin.reflect.KType
 import kotlin.reflect.javaType
 import kotlin.reflect.typeOf
 
-abstract class RabbitMQNetworkLink(
+abstract class RabbitMQCloudLink(
     protected val client: RabbitMQClient,
-) : NetworkLink {
+) : CloudLink {
 
     protected var channel: Channel? = null
 

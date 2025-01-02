@@ -39,7 +39,7 @@ class VelocityProxyTetherImpl(
 
     val rabbitMQClient: RabbitMQClient
 
-    val networkLink: RabbitMQProxyLink
+    override val cloudLink: RabbitMQProxyLink
 
     override val serverRegistry: VelocityProxyServerRegistryImpl
 
@@ -56,20 +56,20 @@ class VelocityProxyTetherImpl(
         }
 
         // Start network link.
-        networkLink = RabbitMQProxyLink(rabbitMQClient, logger)
-        networkLink.registerHandler { packet: ProxyBoundMessagePacket ->
+        cloudLink = RabbitMQProxyLink(rabbitMQClient, logger)
+        cloudLink.registerHandler { packet: ProxyBoundMessagePacket ->
             logger.info("Received message via link: '${packet.message}'")
         }
-        networkLink.start().onFailure {
+        cloudLink.start().onFailure {
             logger.error("Failed to start proxy network link")
         }
 
         // Load services
         instancePlayerService = VelocityPlayerServiceImpl(proxy)
-        serverRegistry = VelocityProxyServerRegistryImpl(proxy, networkLink, logger)
+        serverRegistry = VelocityProxyServerRegistryImpl(proxy, cloudLink, logger)
 
         // Send lifecycle state update to cloud.
-        networkLink.sendPacketToCloud(
+        cloudLink.sendPacketToCloud(
             CloudBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STARTED,
@@ -79,7 +79,7 @@ class VelocityProxyTetherImpl(
 
     internal fun destroy() {
         // Send lifecycle state update to cloud.
-        networkLink.sendPacketToCloud(
+        cloudLink.sendPacketToCloud(
             CloudBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STOPPING,
@@ -87,7 +87,7 @@ class VelocityProxyTetherImpl(
         )
 
         // Stop services.
-        networkLink.stop()
+        cloudLink.stop()
         rabbitMQClient.disconnect()
 
         // Unregister platform implementation.
