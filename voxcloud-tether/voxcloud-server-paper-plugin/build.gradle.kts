@@ -15,6 +15,8 @@ dependencies {
     paperweight.paperDevBundle("1.21.3-R0.1-SNAPSHOT")
 
     // Libraries
+    implementation(libs.hikaricp)
+    implementation(libs.postgresql)
     implementation(libs.rabbitmq.amqp.client)
 }
 

@@ -7,6 +7,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
+import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.server.ServerTetherImpl
 import net.voxelpi.voxcloud.server.TetherServerImpl
 import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
@@ -40,6 +41,8 @@ class PaperServerTetherImpl(
 
     override val cloudLink: RabbitMQServerLink
 
+    override val cloudVault: HikariCloudVault = HikariCloudVault()
+
     val logger: Logger
         get() = plugin.slF4JLogger
 
@@ -66,6 +69,11 @@ class PaperServerTetherImpl(
             logger.error("Failed to start server network link")
         }
 
+        // Connect to the cloud vault.
+        cloudVault.connect(config.vault).onFailure {
+            logger.error("Failed to connect to vault database ${it.message}", it)
+        }
+
         // Create instance services.
         instancePlayerService = PaperPlayerServiceImpl(plugin)
 
@@ -90,6 +98,7 @@ class PaperServerTetherImpl(
         // Stop services.
         cloudLink.stop()
         rabbitMQClient.disconnect()
+        cloudVault.disconnect()
 
         // Unregister platform implementation.
         PaperServerTether.unregister()

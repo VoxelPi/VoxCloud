@@ -8,6 +8,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
+import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.TetherProxyImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
@@ -41,6 +42,8 @@ class VelocityProxyTetherImpl(
 
     override val cloudLink: RabbitMQProxyLink
 
+    override val cloudVault: HikariCloudVault = HikariCloudVault()
+
     override val serverRegistry: VelocityProxyServerRegistryImpl
 
     init {
@@ -62,6 +65,11 @@ class VelocityProxyTetherImpl(
         }
         cloudLink.start().onFailure {
             logger.error("Failed to start proxy network link")
+        }
+
+        // Connect to the cloud vault.
+        cloudVault.connect(config.vault).onFailure {
+            logger.error("Failed to connect to vault database ${it.message}", it)
         }
 
         // Load services
@@ -89,6 +97,7 @@ class VelocityProxyTetherImpl(
         // Stop services.
         cloudLink.stop()
         rabbitMQClient.disconnect()
+        cloudVault.disconnect()
 
         // Unregister platform implementation.
         VelocityProxyTether.unregister()

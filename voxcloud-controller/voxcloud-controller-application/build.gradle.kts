@@ -19,6 +19,8 @@ dependencies {
     implementation(libs.bundles.configurate)
     implementation(libs.event)
     implementation(libs.gson)
+    implementation(libs.hikaricp)
+    implementation(libs.postgresql)
     implementation(libs.voxlib)
     implementation(libs.slf4j.api)
     implementation(libs.log4j.core)

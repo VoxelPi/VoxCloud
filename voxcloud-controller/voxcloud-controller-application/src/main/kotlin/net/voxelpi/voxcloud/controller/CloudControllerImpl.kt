@@ -10,6 +10,7 @@ import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
+import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.controller.api.CloudController
 import net.voxelpi.voxcloud.controller.application.CloudApplicationService
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
@@ -58,6 +59,8 @@ object CloudControllerImpl : CloudController {
 
     override val cloudLink: RabbitMQCloudLink = RabbitMQCloudLink(rabbitMQClient)
 
+    override val cloudVault: HikariCloudVault = HikariCloudVault()
+
     fun start() {
         console.start()
         console.printHeader()
@@ -84,6 +87,14 @@ object CloudControllerImpl : CloudController {
             exitProcess(1)
         }
 
+        // Connect to the cloud vault.
+        cloudVault.connect(config.vault).onFailure {
+            logger.error { "Failed to connect to vault database" }
+
+            workspaceService.cleanup()
+            exitProcess(1)
+        }
+
         instanceTemplateService.load().onFailure {
             return
         }
@@ -102,6 +113,7 @@ object CloudControllerImpl : CloudController {
         workspaceService.cleanup()
         cloudLink.stop()
         rabbitMQClient.disconnect()
+        cloudVault.disconnect()
         logger.info { "Finished shutdown" }
         exitProcess(0)
     }

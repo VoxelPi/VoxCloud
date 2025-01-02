@@ -22,4 +22,9 @@ public interface CloudNode {
      * The link of the cloud.
      */
     public val cloudLink: CloudLink
+
+    /**
+     * The vault of the cloud.
+     */
+    public val cloudVault: CloudVault
 }

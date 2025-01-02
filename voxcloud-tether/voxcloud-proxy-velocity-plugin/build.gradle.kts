@@ -18,6 +18,8 @@ dependencies {
     kapt(libs.velocity.api)
 
     // Libraries
+    implementation(libs.hikaricp)
+    implementation(libs.postgresql)
     implementation(libs.rabbitmq.amqp.client)
 }
 
@@ -28,7 +30,6 @@ interface Injected {
 
 tasks {
     shadowJar {
-
         dependencies {
             exclude(dependency("org.slf4j:slf4j-api:.*"))
             exclude(dependency("net.kyori:adventure-api:.*"))
