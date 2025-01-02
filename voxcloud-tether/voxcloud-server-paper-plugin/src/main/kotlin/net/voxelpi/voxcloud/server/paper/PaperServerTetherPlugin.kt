@@ -8,11 +8,18 @@ class PaperServerTetherPlugin : JavaPlugin() {
 
     override fun onEnable() {
         // Initialize the tether.
-        tether = PaperServerTetherImpl(this, server)
+        try {
+            tether = PaperServerTetherImpl(this, server)
+        } catch (exception: Exception) {
+            slF4JLogger.error("Failed to start proxy tether, stopping instance", exception)
+            server.shutdown()
+        }
     }
 
     override fun onDisable() {
         // Destroy the tether.
-        tether.destroy()
+        if (this::tether.isInitialized) {
+            tether.destroy()
+        }
     }
 }

@@ -109,7 +109,7 @@ object CloudControllerImpl : CloudController {
 
         // Connect to the cloud vault.
         cloudVault.connect(config.vault).onFailure {
-            logger.error { "Failed to connect to cloud vault database" }
+            logger.error { "Failed to connect to cloud vault database. ${it.message}" }
 
             cloudCache.shutdown()
             cloudLink.stop()

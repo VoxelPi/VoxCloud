@@ -41,13 +41,20 @@ class VelocityProxyTetherPlugin @Inject constructor(
         pluginContainer = proxy.pluginManager.fromInstance(this).get()
 
         // Initialize the tether.
-        tether = VelocityProxyTetherImpl(this, proxy, logger)
+        try {
+            tether = VelocityProxyTetherImpl(this, proxy, logger)
+        } catch (exception: Exception) {
+            logger.error("Failed to start proxy tether, stopping instance", exception)
+            proxy.shutdown()
+        }
     }
 
     @Subscribe(order = PostOrder.LAST)
     fun handle(event: ProxyShutdownEvent) {
         // Destroy the tether
-        tether.destroy()
+        if (this::tether.isInitialized) {
+            tether.destroy()
+        }
     }
 
     @Subscribe

@@ -61,6 +61,7 @@ class PaperServerTetherImpl(
         rabbitMQClient = RabbitMQClient("server-${instance.id}", config.rabbitMQClient)
         rabbitMQClient.connect().onFailure {
             logger.error("Failed to connect to RabbitMQ server")
+            throw it
         }
         logger.info("Connected to RabbitMQ server")
 
@@ -71,18 +72,21 @@ class PaperServerTetherImpl(
         }
         cloudLink.start().onFailure {
             logger.error("Failed to start server cloud link")
+            throw it
         }
         logger.info("Started cloud link")
 
         // Connect to the cloud cache.
         cloudCache.connect().onFailure {
             logger.error("Failed to connect to cache database")
+            throw it
         }
         logger.info("Connected to cloud cache database")
 
         // Connect to the cloud vault.
         cloudVault.connect(config.vault).onFailure {
-            logger.error("Failed to connect to vault database ${it.message}", it)
+            logger.error("Failed to connect to vault database. ${it.message}")
+            throw it
         }
         logger.info("Connected to cloud vault database")
 
