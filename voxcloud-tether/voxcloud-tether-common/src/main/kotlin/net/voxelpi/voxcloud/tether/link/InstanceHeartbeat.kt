@@ -31,7 +31,7 @@ abstract class InstanceHeartbeat(
     override fun setupChannel(channel: Channel) {
         // Declare a queue and bind it to the "cloud heartbeat" exchange.
         val queueName: String = channel.queueDeclare().queue
-        channel.queueBind(queueName, CLOUD_HEARTBEAT_EXCHANGE_ID, "")
+        channel.queueBind(queueName, CONTROLLER_HEARTBEAT_EXCHANGE_ID, "")
 
         // Listen to the created queue
         channel.basicConsume(

@@ -20,8 +20,6 @@ class RabbitMQServerLink(
     private val logger: Logger,
 ) : RabbitMQCloudLink(client), LinkPacketReceiver<ServerBoundPacket> {
 
-    private var queueName: String? = null
-
     val packetHandlers: MutableMap<Key, (ServerBoundPacket) -> Unit> = mutableMapOf()
     val packetTypes: MutableMap<Key, KClass<out ServerBoundPacket>> = mutableMapOf()
 
@@ -59,8 +57,6 @@ class RabbitMQServerLink(
             },
             { consumerTag -> }
         )
-
-        this.queueName = queueName
     }
 
     override fun sendPacketToServer(packet: ServerBoundPacket, server: CloudId): Result<Unit> {
@@ -85,10 +81,5 @@ class RabbitMQServerLink(
         } catch (exception: Exception) {
             logger.error("Error while handling packed $id", exception)
         }
-    }
-
-    override fun stop() {
-        super.stop()
-        this.queueName = null
     }
 }

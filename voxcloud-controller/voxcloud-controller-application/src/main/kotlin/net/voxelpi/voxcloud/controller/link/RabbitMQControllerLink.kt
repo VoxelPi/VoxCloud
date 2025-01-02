@@ -34,12 +34,12 @@ class RabbitMQControllerLink(
     @OptIn(ExperimentalStdlibApi::class)
     override fun setupChannel(channel: Channel) {
         // Declare a queue and bind it to the "cloud" exchange.
-        channel.queueDeclare(CLOUD_INBOX_QUEUE_ID, false, true, true, null)
-        channel.queueBind(CLOUD_INBOX_QUEUE_ID, CLOUD_EXCHANGE_ID, "")
+        val queueName = channel.queueDeclare().queue
+        channel.queueBind(queueName, CONTROLLER_EXCHANGE_ID, "")
 
         // Listen to the created queue
         channel.basicConsume(
-            CLOUD_INBOX_QUEUE_ID,
+            queueName,
             true,
             "controller-receiver",
             { consumerTag, message ->
@@ -76,7 +76,5 @@ class RabbitMQControllerLink(
 
     companion object {
         private val logger = KotlinLogging.logger {}
-
-        private const val CLOUD_INBOX_QUEUE_ID = "cloud_inbox"
     }
 }

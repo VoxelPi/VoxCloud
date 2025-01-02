@@ -69,7 +69,7 @@ abstract class RabbitMQCloudLink(
             val channel = connection.createChannel()
 
             // Declare exchanges.
-            channel.exchangeDeclare(CLOUD_EXCHANGE_ID, BuiltinExchangeType.FANOUT)
+            channel.exchangeDeclare(CONTROLLER_EXCHANGE_ID, BuiltinExchangeType.FANOUT)
             channel.exchangeDeclare(PROXY_EXCHANGE_ID, BuiltinExchangeType.FANOUT)
             channel.exchangeDeclare(SERVER_EXCHANGE_ID, BuiltinExchangeType.DIRECT)
 
@@ -104,7 +104,7 @@ abstract class RabbitMQCloudLink(
         }
         try {
             channel!!.basicPublish(
-                CLOUD_EXCHANGE_ID,
+                CONTROLLER_EXCHANGE_ID,
                 "",
                 null,
                 data,
@@ -177,7 +177,7 @@ abstract class RabbitMQCloudLink(
     }
 
     companion object {
-        const val CLOUD_EXCHANGE_ID = "cloud"
+        const val CONTROLLER_EXCHANGE_ID = "controller"
 
         const val PROXY_EXCHANGE_ID = "proxy"
 

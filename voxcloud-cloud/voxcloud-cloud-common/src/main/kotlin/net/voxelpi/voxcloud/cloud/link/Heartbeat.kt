@@ -21,7 +21,7 @@ abstract class Heartbeat(
             val channel = connection.createChannel()
 
             // Declare exchanges.
-            channel.exchangeDeclare(CLOUD_HEARTBEAT_EXCHANGE_ID, BuiltinExchangeType.FANOUT)
+            channel.exchangeDeclare(CONTROLLER_HEARTBEAT_EXCHANGE_ID, BuiltinExchangeType.FANOUT)
             channel.exchangeDeclare(INSTANCE_HEARTBEAT_EXCHANGE_ID, BuiltinExchangeType.FANOUT)
 
             // Run setup logic.
@@ -51,7 +51,7 @@ abstract class Heartbeat(
     )
 
     companion object {
-        const val CLOUD_HEARTBEAT_EXCHANGE_ID = "cloud_heartbeat"
+        const val CONTROLLER_HEARTBEAT_EXCHANGE_ID = "controller_heartbeat"
 
         const val INSTANCE_HEARTBEAT_EXCHANGE_ID = "instance_heartbeat"
     }

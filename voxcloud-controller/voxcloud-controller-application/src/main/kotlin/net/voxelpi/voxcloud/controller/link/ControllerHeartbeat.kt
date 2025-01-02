@@ -23,12 +23,12 @@ class ControllerHeartbeat(
     private var heartbeatMonitorTask: Timer? = null
 
     override fun setupChannel(channel: Channel) {
-        channel.queueDeclare(INSTANCE_HEARTBEAT_INBOX_QUEUE_ID, false, true, true, null)
-        channel.queueBind(INSTANCE_HEARTBEAT_INBOX_QUEUE_ID, INSTANCE_HEARTBEAT_EXCHANGE_ID, "")
+        val queueName = channel.queueDeclare().queue
+        channel.queueBind(queueName, INSTANCE_HEARTBEAT_EXCHANGE_ID, "")
 
         // Listen to the created queue
         channel.basicConsume(
-            INSTANCE_HEARTBEAT_INBOX_QUEUE_ID,
+            queueName,
             true,
             "controller-heartbeat-receiver",
             { consumerTag, message ->
@@ -90,7 +90,7 @@ class ControllerHeartbeat(
 
         // Send message.
         try {
-            channel!!.basicPublish(CLOUD_HEARTBEAT_EXCHANGE_ID, "", null, message)
+            channel!!.basicPublish(CONTROLLER_HEARTBEAT_EXCHANGE_ID, "", null, message)
             return Result.success(Unit)
         } catch (exception: Throwable) {
             return Result.failure(IOException("Failed to send heartbeat", exception))
@@ -103,8 +103,6 @@ class ControllerHeartbeat(
     }
 
     companion object {
-        private const val INSTANCE_HEARTBEAT_INBOX_QUEUE_ID = "instance_heartbeat_inbox"
-
         private val logger = KotlinLogging.logger {}
     }
 }

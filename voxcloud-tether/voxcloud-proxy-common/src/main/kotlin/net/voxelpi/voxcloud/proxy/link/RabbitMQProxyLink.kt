@@ -35,12 +35,12 @@ class RabbitMQProxyLink(
     @OptIn(ExperimentalStdlibApi::class)
     override fun setupChannel(channel: Channel) {
         // Declare a queue and bind it to the "proxy" exchange.
-        channel.queueDeclare(PROXY_INBOX_QUEUE_ID, false, true, true, null)
-        channel.queueBind(PROXY_INBOX_QUEUE_ID, PROXY_EXCHANGE_ID, "")
+        val queueName = channel.queueDeclare().queue
+        channel.queueBind(queueName, PROXY_EXCHANGE_ID, "")
 
         // Listen to the created queue
         channel.basicConsume(
-            PROXY_INBOX_QUEUE_ID,
+            queueName,
             true,
             "proxy-receiver",
             { consumerTag, message ->
@@ -73,9 +73,5 @@ class RabbitMQProxyLink(
         } catch (exception: Exception) {
             logger.error("Error while handling packed $id", exception)
         }
-    }
-
-    companion object {
-        private const val PROXY_INBOX_QUEUE_ID = "proxy_inbox"
     }
 }
