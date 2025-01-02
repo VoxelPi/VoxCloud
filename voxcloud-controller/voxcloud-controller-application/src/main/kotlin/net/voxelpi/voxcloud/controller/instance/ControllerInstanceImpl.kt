@@ -2,9 +2,9 @@ package net.voxelpi.voxcloud.controller.instance
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.instance.CloudInstance
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
+import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
 import org.apache.commons.io.file.PathUtils
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
@@ -12,12 +12,12 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.notExists
 
-abstract class ControllerInstance(
+abstract class ControllerInstanceImpl(
     protected val cloud: CloudControllerImpl,
     override val id: CloudId,
     val template: ControllerInstanceTemplate,
-    val directory: Path,
-) : CloudInstance {
+    override val directory: Path,
+) : ControllerInstance {
 
     private val logger = KotlinLogging.logger {}
     val process: ControllerInstanceProcess = ControllerInstanceProcess(cloud.instanceService, this)
@@ -28,9 +28,6 @@ abstract class ControllerInstance(
 
     open val platform: ControllerInstancePlatform
         get() = this.config.platform
-
-    val port: Int
-        get() = this.config.port
 
     var lifecycleState: CloudInstanceLifecycleState = CloudInstanceLifecycleState.STOPPED
 

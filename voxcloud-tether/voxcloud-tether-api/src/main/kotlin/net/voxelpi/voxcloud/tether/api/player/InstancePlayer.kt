@@ -1,5 +1,5 @@
 package net.voxelpi.voxcloud.tether.api.player
 
-import net.voxelpi.voxcloud.cloud.api.player.NetworkPlayer
+import net.voxelpi.voxcloud.cloud.api.player.CloudPlayer
 
-public interface InstancePlayer : NetworkPlayer
+public interface InstancePlayer : CloudPlayer

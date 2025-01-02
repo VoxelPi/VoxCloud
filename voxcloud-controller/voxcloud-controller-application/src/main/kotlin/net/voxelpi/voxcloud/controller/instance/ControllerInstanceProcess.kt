@@ -4,6 +4,8 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
+import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxy
+import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyPlatform
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerPlatform
 import java.io.IOException
@@ -11,8 +13,8 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 class ControllerInstanceProcess(
-    val instanceService: ControllerInstanceService,
-    val instance: ControllerInstance,
+    val instanceService: ControllerInstanceServiceImpl,
+    val instance: ControllerInstanceImpl,
 ) {
 
     /**
@@ -54,21 +56,32 @@ class ControllerInstanceProcess(
         args.add("-jar")
         args.add(instance.applicationPath().toAbsolutePath().normalize().toString())
 
-        when (platform) {
-            is ControllerServerPlatform.Paper -> {
-                args.add("-p")
-                args.add(instance.port.toString())
-                args.add("-o") // Disable online mode (handled by proxy)
-                args.add("false")
-                args.add("--nogui")
+        when (instance) {
+            is ControllerServer -> {
+                when (platform) {
+                    is ControllerServerPlatform.Paper -> {
+                        args.add("-p")
+                        args.add(instance.port.toString())
+                        args.add("-o") // Disable online mode (handled by proxy)
+                        args.add("false")
+                        args.add("--nogui")
+                    }
+                    else -> {
+                        logger.warn { "Can't generate application arguments. Unsupported platform: $platform" }
+                    }
+                }
             }
-            is ControllerProxyPlatform.Velocity -> {
-                args.add("-p")
-                args.add(instance.port.toString())
-                args.add("--ignore-config-servers")
-            }
-            else -> {
-                logger.warn { "Can't generate application arguments. Unsupported platform: $platform" }
+            is ControllerProxy -> {
+                when (platform) {
+                    is ControllerProxyPlatform.Velocity -> {
+                        args.add("-p")
+                        args.add(instance.port.toString())
+                        args.add("--ignore-config-servers")
+                    }
+                    else -> {
+                        logger.warn { "Can't generate application arguments. Unsupported platform: $platform" }
+                    }
+                }
             }
         }
 

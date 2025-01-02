@@ -6,4 +6,8 @@ import net.voxelpi.voxcloud.tether.TetherInstanceImpl
 
 class TetherProxyImpl(
     id: CloudId,
-) : TetherInstanceImpl(id), TetherProxy
+) : TetherInstanceImpl(id), TetherProxy {
+
+    override val port: Int
+        get() = TODO("Not yet implemented")
+}

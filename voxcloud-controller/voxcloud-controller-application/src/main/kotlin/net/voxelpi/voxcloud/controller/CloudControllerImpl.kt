@@ -17,9 +17,9 @@ import net.voxelpi.voxcloud.controller.application.CloudApplicationService
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.console.CloudConsole
 import net.voxelpi.voxcloud.controller.coroutine.CloudDispatcher
-import net.voxelpi.voxcloud.controller.instance.ControllerInstanceService
+import net.voxelpi.voxcloud.controller.instance.ControllerInstanceServiceImpl
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceTemplateService
-import net.voxelpi.voxcloud.controller.instance.server.ControllerServer
+import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.link.ControllerHeartbeat
 import net.voxelpi.voxcloud.controller.link.RabbitMQControllerLink
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
@@ -51,7 +51,7 @@ object CloudControllerImpl : CloudController {
 
     val instanceTemplateService = ControllerInstanceTemplateService(this)
 
-    val instanceService = ControllerInstanceService(this, instanceTemplateService)
+    override val instanceService: ControllerInstanceServiceImpl = ControllerInstanceServiceImpl(this, instanceTemplateService)
 
     private val commandManager = CloudCommandManager(this)
 
@@ -140,7 +140,7 @@ object CloudControllerImpl : CloudController {
 
     fun stop() {
         instanceService.proxy().stop()
-        instanceService.servers().forEach(ControllerServer::stop)
+        instanceService.servers().forEach(ControllerServerImpl::stop)
         heartbeat.stop()
         cloudLink.stop()
         rabbitMQClient.disconnect()

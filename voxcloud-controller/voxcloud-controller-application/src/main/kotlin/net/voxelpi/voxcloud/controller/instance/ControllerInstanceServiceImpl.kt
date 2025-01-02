@@ -3,28 +3,28 @@ package net.voxelpi.voxcloud.controller.instance
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
-import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
-import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxy
+import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyConfig
+import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyImpl
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyPlatform
-import net.voxelpi.voxcloud.controller.instance.server.ControllerServer
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerConfig
+import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerPlatform
 import java.util.UUID
 import kotlin.concurrent.thread
 
-class ControllerInstanceService(
+class ControllerInstanceServiceImpl(
     private val cloud: CloudControllerImpl,
     private val templateService: ControllerInstanceTemplateService,
-) : CloudInstanceService {
+) : ControllerInstanceService {
 
-    private lateinit var proxy: ControllerProxy
+    private lateinit var proxy: ControllerProxyImpl
 
-    private val servers: MutableMap<CloudId, ControllerServer> = mutableMapOf()
+    private val servers: MutableMap<UUID, ControllerServerImpl> = mutableMapOf()
 
     fun init() {
         cloud.cloudLink.registerHandler { packet: CloudBoundInstanceLifecycleUpdatePacket ->
@@ -42,7 +42,7 @@ class ControllerInstanceService(
             return
         }
         val server = createServer(CloudId.Indexed(UUID.randomUUID(), lobbyTemplate.id, 1))
-        servers[server.id] = server
+        servers[server.id.uniqueId] = server
         server.prepare()
         thread(start = true) {
             server.start()
@@ -78,64 +78,89 @@ class ControllerInstanceService(
         logger.warn { "Received lifecycle update from unknown instance '${instanceId.name}'" }
     }
 
-    override fun instance(id: CloudId): ControllerInstance? {
+    override fun instance(id: CloudId): ControllerInstanceImpl? {
         if (id == proxy.id) {
             return proxy
         }
         return server(id)
     }
 
-    override fun proxy(): ControllerProxy {
-        return proxy
+    override fun instance(uniqueId: UUID): ControllerInstanceImpl? {
+        if (uniqueId == proxy.id.uniqueId) {
+            return proxy
+        }
+        return server(uniqueId)
     }
 
-    override fun servers(): Collection<ControllerServer> {
-        return servers.values
+    override fun instance(name: String): ControllerInstanceImpl? {
+        return instances().find { it.id.name == name }
     }
 
-    fun server(serverId: CloudId): ControllerServer? {
-        return servers[serverId]
+    override fun instance(base: String, index: Int): ControllerInstanceImpl? {
+        return instance("$base#$index")
     }
 
-    override fun server(templateId: String, index: Int): ControllerServer? {
-        return servers.values.find { it.id.name == "$templateId#$index" }
-    }
-
-    fun instances(): Collection<ControllerInstance> {
-        val services = mutableListOf<ControllerInstance>()
+    override fun instances(): Collection<ControllerInstanceImpl> {
+        val services = mutableListOf<ControllerInstanceImpl>()
         services.addAll(servers.values)
         services.add(proxy)
         return services
     }
 
-    fun instanceWithName(name: String): ControllerInstance? {
-        return instances().find { it.id.name == name }
+    override fun instanceCount(): Int {
+        return servers.size + 1
     }
 
-    private fun createServer(serverId: CloudId): ControllerServer {
+    override fun proxy(): ControllerProxyImpl {
+        return proxy
+    }
+
+    override fun server(serverId: CloudId): ControllerServerImpl? {
+        return servers[serverId.uniqueId]
+    }
+
+    override fun server(uniqueId: UUID): ControllerServerImpl? {
+        return servers[uniqueId]
+    }
+
+    override fun server(name: String): ControllerServerImpl? {
+        return servers.values.find { it.name == name }
+    }
+
+    override fun server(base: String, index: Int): ControllerServerImpl? {
+        return server("$base#$index")
+    }
+
+    override fun servers(): Collection<ControllerServerImpl> {
+        return servers.values
+    }
+
+    override fun serverCount(): Int {
+        return servers.size
+    }
+
+    private fun createServer(serverId: CloudId): ControllerServerImpl {
         val config = ControllerServerConfig(
             serverId,
             ControllerServerPlatform.Paper,
             18081,
         )
 
-        return ControllerServer(
+        return ControllerServerImpl(
             cloud,
             config,
             templateService.serverTemplate("lobby")!!,
-            1,
             cloud.workspaceService.tempInstancesDirectory.resolve(serverId.name),
-            18081,
         )
     }
 
-    private fun createProxy(): ControllerProxy {
+    private fun createProxy(): ControllerProxyImpl {
         val config = ControllerProxyConfig(
             ControllerProxyPlatform.Velocity,
             cloud.config.port,
         )
 
-        return ControllerProxy(
+        return ControllerProxyImpl(
             cloud,
             config,
             templateService.proxyTemplate(),

@@ -8,7 +8,7 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.link.Heartbeat
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
-import net.voxelpi.voxcloud.controller.instance.ControllerInstanceService
+import net.voxelpi.voxcloud.controller.instance.ControllerInstanceServiceImpl
 import java.io.IOException
 import java.util.Timer
 import kotlin.concurrent.fixedRateTimer
@@ -16,7 +16,7 @@ import kotlin.concurrent.fixedRateTimer
 class ControllerHeartbeat(
     client: RabbitMQClient,
     config: Config,
-    private var instanceService: ControllerInstanceService,
+    private var instanceService: ControllerInstanceServiceImpl,
 ) : Heartbeat(client, config) {
 
     private var heartbeatSenderTask: Timer? = null

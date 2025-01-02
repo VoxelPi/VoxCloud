@@ -4,6 +4,7 @@ import com.velocitypowered.api.proxy.ProxyServer
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
+import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundMessagePacket
@@ -38,8 +39,6 @@ class VelocityProxyTetherImpl(
 
     override val instance: CloudProxy
 
-    override val instancePlayerService: VelocityPlayerService
-
     val rabbitMQClient: RabbitMQClient
 
     override val cloudLink: RabbitMQProxyLink
@@ -51,6 +50,11 @@ class VelocityProxyTetherImpl(
     override val heartbeat: VelocityProxyHeartbeat
 
     override val serverRegistry: VelocityProxyServerRegistryImpl
+
+    override val instancePlayerService: VelocityPlayerService
+
+    override val instanceService: CloudInstanceService
+        get() = TODO("Not yet implemented")
 
     init {
         // Register platform implementation.

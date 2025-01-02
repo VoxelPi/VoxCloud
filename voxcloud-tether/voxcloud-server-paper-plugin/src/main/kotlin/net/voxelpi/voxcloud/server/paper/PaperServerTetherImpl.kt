@@ -3,6 +3,7 @@ package net.voxelpi.voxcloud.server.paper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.server.paper.api.serialization.configurate.PaperMCLibConfigurateSerializers
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
+import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundMessagePacket
@@ -48,6 +49,9 @@ class PaperServerTetherImpl(
     override val heartbeat: PaperServerHeartbeat
 
     override val instancePlayerService: PaperPlayerService
+
+    override val instanceService: CloudInstanceService
+        get() = TODO("Not yet implemented")
 
     val logger: Logger
         get() = plugin.slF4JLogger

@@ -38,7 +38,7 @@ class InstanceCommand {
                 val instanceName: String = context["instance"]
                 val command: String = context["command"]
 
-                val instance = cloud.instanceService.instanceWithName(instanceName) ?: run {
+                val instance = cloud.instanceService.instance(instanceName) ?: run {
                     context.sender().sendMessage("Unknown instance '$instanceName'")
                     return@handler
                 }
@@ -60,7 +60,7 @@ class InstanceCommand {
             handler { context ->
                 val instanceName: String = context["instance"]
 
-                val instance = cloud.instanceService.instanceWithName(instanceName) ?: run {
+                val instance = cloud.instanceService.instance(instanceName) ?: run {
                     context.sender().sendMessage("Unknown instance '$instanceName'")
                     return@handler
                 }
@@ -81,7 +81,7 @@ class InstanceCommand {
             handler { context ->
                 val instanceName: String = context["instance"]
 
-                val instance = cloud.instanceService.instanceWithName(instanceName) ?: run {
+                val instance = cloud.instanceService.instance(instanceName) ?: run {
                     context.sender().sendMessage("Unknown instance '$instanceName'")
                     return@handler
                 }
@@ -106,7 +106,7 @@ class InstanceCommand {
             handler { context ->
                 val instanceName: String = context["instance"]
 
-                val instance = cloud.instanceService.instanceWithName(instanceName) ?: run {
+                val instance = cloud.instanceService.instance(instanceName) ?: run {
                     context.sender().sendMessage("Unknown instance '$instanceName'")
                     return@handler
                 }
@@ -131,7 +131,7 @@ class InstanceCommand {
             handler { context ->
                 val instanceName: String = context["instance"]
 
-                val instance = cloud.instanceService.instanceWithName(instanceName) ?: run {
+                val instance = cloud.instanceService.instance(instanceName) ?: run {
                     context.sender().sendMessage("Unknown instance '$instanceName'")
                     return@handler
                 }

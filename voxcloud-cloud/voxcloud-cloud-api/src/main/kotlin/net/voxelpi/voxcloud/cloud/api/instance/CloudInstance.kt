@@ -2,6 +2,9 @@ package net.voxelpi.voxcloud.cloud.api.instance
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
 
+/**
+ * An instance of the cloud.
+ */
 public interface CloudInstance {
 
     /**
