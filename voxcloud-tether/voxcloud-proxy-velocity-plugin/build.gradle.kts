@@ -19,6 +19,7 @@ dependencies {
 
     // Libraries
     implementation(libs.hikaricp)
+    implementation(libs.lettuce.core)
     implementation(libs.postgresql)
     implementation(libs.rabbitmq.amqp.client)
 }

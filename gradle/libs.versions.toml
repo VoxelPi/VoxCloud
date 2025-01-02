@@ -10,6 +10,7 @@ gson = "2.11.0"
 hikaricp = "6.2.1"
 jline = "3.28.0"
 junit = "5.11.3"
+lettuce = "6.5.2.RELEASE"
 log4j = "2.24.2"
 kotlin = "2.1.0"
 kotlin-logging = "7.0.3"
@@ -47,6 +48,7 @@ apache-commons-io = { module = "commons-io:commons-io", version.ref = "apache-co
 event = { module = "net.voxelpi.event:event", version.ref = "event" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikaricp" }
+lettuce-core = { module = "io.lettuce:lettuce-core", version.ref = "lettuce" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 rabbitmq-amqp-client = { module = "com.rabbitmq:amqp-client", version.ref = "rabbitmq" }
 voxlib = { module = "net.voxelpi.voxlib:voxlib", version.ref = "voxlib" }

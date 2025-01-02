@@ -13,6 +13,7 @@ dependencies {
     compileOnlyApi(libs.bundles.configurate)
     compileOnlyApi(libs.rabbitmq.amqp.client)
     compileOnlyApi(libs.hikaricp)
+    compileOnlyApi(libs.lettuce.core)
 }
 
 sourceSets {

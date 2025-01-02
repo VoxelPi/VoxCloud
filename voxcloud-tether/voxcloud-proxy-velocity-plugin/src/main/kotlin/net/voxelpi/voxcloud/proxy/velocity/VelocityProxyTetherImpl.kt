@@ -7,6 +7,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundMessagePacket
+import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
@@ -42,6 +43,8 @@ class VelocityProxyTetherImpl(
 
     override val cloudLink: RabbitMQProxyLink
 
+    override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
+
     override val cloudVault: HikariCloudVault = HikariCloudVault()
 
     override val serverRegistry: VelocityProxyServerRegistryImpl
@@ -57,20 +60,29 @@ class VelocityProxyTetherImpl(
         rabbitMQClient.connect().onFailure {
             logger.error("Failed to connect to RabbitMQ server")
         }
+        logger.info("Connected to RabbitMQ server")
 
-        // Start network link.
+        // Start cloud link.
         cloudLink = RabbitMQProxyLink(rabbitMQClient, logger)
         cloudLink.registerHandler { packet: ProxyBoundMessagePacket ->
             logger.info("Received message via link: '${packet.message}'")
         }
         cloudLink.start().onFailure {
-            logger.error("Failed to start proxy network link")
+            logger.error("Failed to start proxy cloud link")
         }
+        logger.info("Started cloud link")
+
+        // Connect to the cloud cache.
+        cloudCache.connect().onFailure {
+            logger.error("Failed to connect to cache database")
+        }
+        logger.info("Connected to cloud cache database")
 
         // Connect to the cloud vault.
         cloudVault.connect(config.vault).onFailure {
             logger.error("Failed to connect to vault database ${it.message}", it)
         }
+        logger.info("Connected to cloud vault database")
 
         // Load services
         instancePlayerService = VelocityPlayerServiceImpl(proxy)
@@ -97,6 +109,7 @@ class VelocityProxyTetherImpl(
         // Stop services.
         cloudLink.stop()
         rabbitMQClient.disconnect()
+        cloudCache.shutdown()
         cloudVault.disconnect()
 
         // Unregister platform implementation.

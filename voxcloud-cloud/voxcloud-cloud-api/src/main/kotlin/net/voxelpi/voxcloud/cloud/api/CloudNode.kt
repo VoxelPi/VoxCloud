@@ -1,6 +1,8 @@
 package net.voxelpi.voxcloud.cloud.api
 
+import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
+import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 
 /**
  * A node that is connected to the cloud.
@@ -27,4 +29,9 @@ public interface CloudNode {
      * The vault of the cloud.
      */
     public val cloudVault: CloudVault
+
+    /**
+     * The cache of the cloud.
+     */
+    public val cloudCache: CloudCache
 }

@@ -4,15 +4,19 @@ import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
+import java.io.IOException
 import javax.sql.DataSource
 
 class HikariCloudVault() : CloudVault {
 
     override val dataSource: DataSource
-        get() = TODO("Not yet implemented")
+        get() = hikariDataSource ?: throw IOException("Cloud vault is not connected")
 
     private var hikariDataSource: HikariDataSource? = null
 
+    /**
+     * Connect to the cloud vault.
+     */
     fun connect(config: Config): Result<Unit> {
         return runCatching {
             // Load driver
@@ -38,6 +42,9 @@ class HikariCloudVault() : CloudVault {
         }
     }
 
+    /**
+     * Disconnect from the cloud vault.
+     */
     fun disconnect() {
         hikariDataSource?.close()
         hikariDataSource = null

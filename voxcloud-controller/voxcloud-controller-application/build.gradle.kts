@@ -20,6 +20,7 @@ dependencies {
     implementation(libs.event)
     implementation(libs.gson)
     implementation(libs.hikaricp)
+    implementation(libs.lettuce.core)
     implementation(libs.postgresql)
     implementation(libs.voxlib)
     implementation(libs.slf4j.api)

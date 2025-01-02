@@ -6,6 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundMessagePacket
+import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.server.ServerTetherImpl
@@ -41,6 +42,8 @@ class PaperServerTetherImpl(
 
     override val cloudLink: RabbitMQServerLink
 
+    override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
+
     override val cloudVault: HikariCloudVault = HikariCloudVault()
 
     val logger: Logger
@@ -59,20 +62,29 @@ class PaperServerTetherImpl(
         rabbitMQClient.connect().onFailure {
             logger.error("Failed to connect to RabbitMQ server")
         }
+        logger.info("Connected to RabbitMQ server")
 
-        // Start network link.
+        // Start cloud link.
         cloudLink = RabbitMQServerLink(rabbitMQClient, instance.id, logger)
         cloudLink.registerHandler { packet: ServerBoundMessagePacket ->
             logger.info("Received message via link: '${packet.message}'")
         }
         cloudLink.start().onFailure {
-            logger.error("Failed to start server network link")
+            logger.error("Failed to start server cloud link")
         }
+        logger.info("Started cloud link")
+
+        // Connect to the cloud cache.
+        cloudCache.connect().onFailure {
+            logger.error("Failed to connect to cache database")
+        }
+        logger.info("Connected to cloud cache database")
 
         // Connect to the cloud vault.
         cloudVault.connect(config.vault).onFailure {
             logger.error("Failed to connect to vault database ${it.message}", it)
         }
+        logger.info("Connected to cloud vault database")
 
         // Create instance services.
         instancePlayerService = PaperPlayerServiceImpl(plugin)
@@ -98,6 +110,7 @@ class PaperServerTetherImpl(
         // Stop services.
         cloudLink.stop()
         rabbitMQClient.disconnect()
+        cloudCache.shutdown()
         cloudVault.disconnect()
 
         // Unregister platform implementation.

@@ -9,6 +9,7 @@ import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerialize
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundMessagePacket
+import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.controller.api.CloudController
@@ -59,6 +60,8 @@ object CloudControllerImpl : CloudController {
 
     override val cloudLink: RabbitMQCloudLink = RabbitMQCloudLink(rabbitMQClient)
 
+    override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
+
     override val cloudVault: HikariCloudVault = HikariCloudVault()
 
     fun start() {
@@ -69,31 +72,53 @@ object CloudControllerImpl : CloudController {
 
         workspaceService.setup()
 
+        // Start RabbitMQ client.
         rabbitMQClient.connect().onFailure {
             logger.error { "Failed to connect to RabbitMQ server" }
 
             workspaceService.cleanup()
             exitProcess(1)
         }
+        logger.info { "Connected to RabbitMQ server" }
 
+        // Start cloud link.
         cloudLink.registerHandler { packet: CloudBoundMessagePacket ->
             logger.info { "Received message via link: '${packet.message}'" }
         }
         cloudLink.start().onFailure {
-            logger.error(it) { "Failed to start network link" }
+            logger.error(it) { "Failed to start controller cloud link" }
 
             rabbitMQClient.disconnect()
             workspaceService.cleanup()
+            logger.info { "Finished shutdown" }
             exitProcess(1)
         }
+        logger.info { "Started cloud link" }
+
+        // Connect to the cloud cache.
+        cloudCache.connect().onFailure {
+            logger.error { "Failed to connect to cloud cache database" }
+
+            cloudLink.stop()
+            rabbitMQClient.disconnect()
+            workspaceService.cleanup()
+            logger.info { "Finished shutdown" }
+            exitProcess(1)
+        }
+        logger.info { "Connected to cloud cache database" }
 
         // Connect to the cloud vault.
         cloudVault.connect(config.vault).onFailure {
-            logger.error { "Failed to connect to vault database" }
+            logger.error { "Failed to connect to cloud vault database" }
 
+            cloudCache.shutdown()
+            cloudLink.stop()
+            rabbitMQClient.disconnect()
             workspaceService.cleanup()
+            logger.info { "Finished shutdown" }
             exitProcess(1)
         }
+        logger.info { "Connected to cloud vault database" }
 
         instanceTemplateService.load().onFailure {
             return
@@ -113,6 +138,7 @@ object CloudControllerImpl : CloudController {
         workspaceService.cleanup()
         cloudLink.stop()
         rabbitMQClient.disconnect()
+        cloudCache.shutdown()
         cloudVault.disconnect()
         logger.info { "Finished shutdown" }
         exitProcess(0)
