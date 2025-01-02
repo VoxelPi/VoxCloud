@@ -14,6 +14,7 @@ import net.voxelpi.voxcloud.server.TetherServerImpl
 import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
 import net.voxelpi.voxcloud.server.paper.api.PaperServerTether
 import net.voxelpi.voxcloud.server.paper.api.player.PaperPlayerService
+import net.voxelpi.voxcloud.server.paper.link.PaperServerHeartbeat
 import net.voxelpi.voxcloud.server.paper.player.PaperPlayerServiceImpl
 import org.bukkit.Server
 import org.bukkit.plugin.ServicePriority
@@ -36,8 +37,6 @@ class PaperServerTetherImpl(
 
     override val instance: CloudServer
 
-    override val instancePlayerService: PaperPlayerService
-
     val rabbitMQClient: RabbitMQClient
 
     override val cloudLink: RabbitMQServerLink
@@ -45,6 +44,10 @@ class PaperServerTetherImpl(
     override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
 
     override val cloudVault: HikariCloudVault = HikariCloudVault()
+
+    override val heartbeat: PaperServerHeartbeat
+
+    override val instancePlayerService: PaperPlayerService
 
     val logger: Logger
         get() = plugin.slF4JLogger
@@ -90,6 +93,10 @@ class PaperServerTetherImpl(
         }
         logger.info("Connected to cloud vault database")
 
+        // Start heartbeat.
+        heartbeat = PaperServerHeartbeat(rabbitMQClient, config.heartbeat, id, logger, server, plugin)
+        heartbeat.start()
+
         // Create instance services.
         instancePlayerService = PaperPlayerServiceImpl(plugin)
 
@@ -112,6 +119,7 @@ class PaperServerTetherImpl(
         )
 
         // Stop services.
+        heartbeat.stop()
         cloudLink.stop()
         rabbitMQClient.disconnect()
         cloudCache.shutdown()

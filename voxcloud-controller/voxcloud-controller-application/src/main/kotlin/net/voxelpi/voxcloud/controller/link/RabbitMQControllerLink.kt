@@ -13,7 +13,7 @@ import kotlin.reflect.KClass
 import kotlin.reflect.full.createType
 import kotlin.reflect.javaType
 
-class RabbitMQCloudLink(
+class RabbitMQControllerLink(
     client: RabbitMQClient,
 ) : RabbitMQCloudLink(client), LinkPacketReceiver<CloudBoundPacket> {
 
@@ -41,7 +41,7 @@ class RabbitMQCloudLink(
         channel.basicConsume(
             CLOUD_INBOX_QUEUE_ID,
             true,
-            "cloud-receiver",
+            "controller-receiver",
             { consumerTag, message ->
                 val packet = JsonParser.parseString(message.body.toString(Charsets.UTF_8)).asJsonObject
                 val id = Key.key(packet["id"].asString)

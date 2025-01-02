@@ -15,6 +15,7 @@ import net.voxelpi.voxcloud.proxy.TetherProxyImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityPlayerService
+import net.voxelpi.voxcloud.proxy.velocity.link.VelocityProxyHeartbeat
 import net.voxelpi.voxcloud.proxy.velocity.player.VelocityPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.velocity.server.VelocityProxyServerRegistryImpl
 import org.slf4j.Logger
@@ -46,6 +47,8 @@ class VelocityProxyTetherImpl(
     override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
 
     override val cloudVault: HikariCloudVault = HikariCloudVault()
+
+    override val heartbeat: VelocityProxyHeartbeat
 
     override val serverRegistry: VelocityProxyServerRegistryImpl
 
@@ -88,6 +91,10 @@ class VelocityProxyTetherImpl(
         }
         logger.info("Connected to cloud vault database")
 
+        // Start heartbeat.
+        heartbeat = VelocityProxyHeartbeat(rabbitMQClient, config.heartbeat, id, logger, proxy, plugin)
+        heartbeat.start()
+
         // Load services
         instancePlayerService = VelocityPlayerServiceImpl(proxy)
         serverRegistry = VelocityProxyServerRegistryImpl(proxy, cloudLink, logger)
@@ -111,6 +118,7 @@ class VelocityProxyTetherImpl(
         )
 
         // Stop services.
+        heartbeat.stop()
         cloudLink.stop()
         rabbitMQClient.disconnect()
         cloudCache.shutdown()

@@ -81,7 +81,7 @@ abstract class RabbitMQCloudLink(
 
             return Result.success(Unit)
         } catch (exception: Exception) {
-            return Result.failure(Exception("Failed to connect to RabbitMQ server", exception))
+            return Result.failure(Exception("Failed to start cloud link", exception))
         }
     }
 

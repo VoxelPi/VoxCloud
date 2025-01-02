@@ -34,6 +34,8 @@ abstract class ControllerInstance(
 
     var lifecycleState: CloudInstanceLifecycleState = CloudInstanceLifecycleState.STOPPED
 
+    var lastHeartbeatTime: Long = System.currentTimeMillis()
+
     fun prepare() {
         directory.createDirectories()
 

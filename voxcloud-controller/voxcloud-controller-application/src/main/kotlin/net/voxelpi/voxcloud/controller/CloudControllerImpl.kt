@@ -20,7 +20,8 @@ import net.voxelpi.voxcloud.controller.coroutine.CloudDispatcher
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceService
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceTemplateService
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServer
-import net.voxelpi.voxcloud.controller.link.RabbitMQCloudLink
+import net.voxelpi.voxcloud.controller.link.ControllerHeartbeat
+import net.voxelpi.voxcloud.controller.link.RabbitMQControllerLink
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 import kotlin.system.exitProcess
 
@@ -58,11 +59,13 @@ object CloudControllerImpl : CloudController {
 
     val rabbitMQClient = RabbitMQClient("cloud", config.rabbitMQClient)
 
-    override val cloudLink: RabbitMQCloudLink = RabbitMQCloudLink(rabbitMQClient)
+    override val cloudLink: RabbitMQControllerLink = RabbitMQControllerLink(rabbitMQClient)
 
     override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
 
     override val cloudVault: HikariCloudVault = HikariCloudVault()
+
+    val heartbeat: ControllerHeartbeat = ControllerHeartbeat(rabbitMQClient, config.heartbeat, instanceService)
 
     fun start() {
         console.start()
@@ -126,6 +129,9 @@ object CloudControllerImpl : CloudController {
 
         instanceService.init()
 
+        // Start heartbeat
+        heartbeat.start()
+
         while (true) {
             coroutineDispatcher.executor.runTasks()
             Thread.sleep(10)
@@ -135,11 +141,12 @@ object CloudControllerImpl : CloudController {
     fun stop() {
         instanceService.proxy().stop()
         instanceService.servers().forEach(ControllerServer::stop)
-        workspaceService.cleanup()
+        heartbeat.stop()
         cloudLink.stop()
         rabbitMQClient.disconnect()
         cloudCache.shutdown()
         cloudVault.disconnect()
+        workspaceService.cleanup()
         logger.info { "Finished shutdown" }
         exitProcess(0)
     }

@@ -52,6 +52,7 @@ class ControllerInstanceService(
     internal fun updateInstanceLifecycle(instanceId: CloudId, lifecycleState: CloudInstanceLifecycleState) {
         if (instanceId.qualifier == proxy.id.qualifier) {
             proxy.lifecycleState = lifecycleState
+            proxy.lastHeartbeatTime = System.currentTimeMillis()
             logger.info { "Proxy is now ${lifecycleState.id}" }
             return
         }
@@ -59,6 +60,7 @@ class ControllerInstanceService(
         val server = server(instanceId)
         if (server != null) {
             server.lifecycleState = lifecycleState
+            server.lastHeartbeatTime = System.currentTimeMillis()
             logger.info { "Server '${instanceId.name}' is now ${lifecycleState.id}" }
 
             // Register server on proxy.
@@ -74,6 +76,13 @@ class ControllerInstanceService(
         }
 
         logger.warn { "Received lifecycle update from unknown instance '${instanceId.name}'" }
+    }
+
+    override fun instance(id: CloudId): ControllerInstance? {
+        if (id == proxy.id) {
+            return proxy
+        }
+        return server(id)
     }
 
     override fun proxy(): ControllerProxy {
