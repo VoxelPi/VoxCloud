@@ -103,7 +103,7 @@ class VelocityProxyTetherImpl(
         heartbeat.start()
 
         // Load services
-        instancePlayerService = VelocityPlayerServiceImpl(proxy)
+        instancePlayerService = VelocityPlayerServiceImpl(proxy, plugin)
         serverRegistry = VelocityProxyServerRegistryImpl(proxy, cloudLink, logger)
 
         // Send lifecycle state update to cloud.
