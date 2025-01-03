@@ -2,7 +2,7 @@ package net.voxelpi.voxcloud.cloud.api.player
 
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
-import net.voxelpi.voxcloud.cloud.user.CloudUser
+import net.voxelpi.voxcloud.cloud.api.user.CloudUser
 
 public interface CloudPlayer : CloudUser {
 
