@@ -15,6 +15,9 @@ dependencies {
     implementation(libs.kotlin.stdlib)
     implementation(libs.kotlin.reflect)
     implementation(libs.bundles.kotlinx.coroutines)
+    implementation(libs.kotlinx.io.core) {
+        exclude(group = "org.slf4j")
+    }
     implementation(libs.bundles.adventure)
     implementation(libs.bundles.configurate)
     implementation(libs.event)
@@ -27,7 +30,9 @@ dependencies {
     implementation(libs.log4j.core)
     implementation(libs.log4j.slf4j.impl)
     implementation(libs.kotlin.logging.jvm)
-    implementation(libs.bundles.ktor.client)
+    implementation(libs.bundles.ktor.client) {
+        exclude(group = "org.slf4j")
+    }
     implementation(libs.apache.commons.io)
     implementation(libs.rabbitmq.amqp.client)
     implementation(libs.mclib.api)

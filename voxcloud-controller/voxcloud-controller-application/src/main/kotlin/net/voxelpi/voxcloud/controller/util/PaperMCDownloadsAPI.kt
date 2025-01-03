@@ -12,8 +12,8 @@ import io.ktor.client.request.prepareGet
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.gson.gson
 import io.ktor.utils.io.ByteReadChannel
-import io.ktor.utils.io.core.isNotEmpty
-import io.ktor.utils.io.core.readBytes
+import io.ktor.utils.io.readRemaining
+import kotlinx.io.readByteArray
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.util.HexFormat
@@ -99,8 +99,8 @@ object PaperMCDownloadsAPI {
             val channel: ByteReadChannel = response.body()
             while (!channel.isClosedForRead) {
                 val packet = channel.readRemaining(DEFAULT_BUFFER_SIZE.toLong())
-                while (packet.isNotEmpty) {
-                    val bytes = packet.readBytes()
+                while (packet.exhausted()) {
+                    val bytes = packet.readByteArray()
                     file.appendBytes(bytes)
                     digest.update(bytes)
                 }

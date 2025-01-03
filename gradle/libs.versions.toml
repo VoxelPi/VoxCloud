@@ -14,7 +14,8 @@ lettuce = "6.5.2.RELEASE"
 log4j = "2.24.2"
 kotlin = "2.1.0"
 kotlin-logging = "7.0.3"
-ktor = "2.3.12"
+kotlinx-io = "0.6.0"
+ktor = "3.0.3"
 mclib = "0.5.0-SNAPSHOT"
 postgresql = "42.7.4"
 rabbitmq = "5.24.0"
@@ -42,6 +43,7 @@ kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref =
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutine" }
 kotlinx-coroutines-jdk8 = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-jdk8", version.ref = "coroutine" }
 kotlinx-coroutines-reactive = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-reactive", version.ref = "coroutine" }
+kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
 
 # Libraries
 apache-commons-io = { module = "commons-io:commons-io", version.ref = "apache-commons-io" }
