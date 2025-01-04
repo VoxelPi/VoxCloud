@@ -2,9 +2,12 @@ package net.voxelpi.voxcloud.cloud.vault
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import java.io.IOException
+import java.sql.Connection
 import javax.sql.DataSource
 
 class HikariCloudVault() : CloudVault {
@@ -48,6 +51,14 @@ class HikariCloudVault() : CloudVault {
     fun disconnect() {
         hikariDataSource?.close()
         hikariDataSource = null
+    }
+
+    override suspend fun <R> runAction(action: (Connection) -> R): R {
+        return withContext(Dispatchers.IO) {
+            dataSource.connection.use { connection ->
+                action.invoke(connection)
+            }
+        }
     }
 
     @ConfigSerializable

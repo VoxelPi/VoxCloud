@@ -25,7 +25,7 @@ class MinecraftProfileProviderImpl(
     private val gson = Gson()
 
     suspend fun createTables() = withContext(Dispatchers.IO) {
-        vault.dataSource.connection?.use { connection ->
+        vault.runAction { connection ->
             connection.createStatement().use { statement ->
                 statement.executeUpdate(STATEMENT_CREATE_TABLE)
             }
@@ -36,18 +36,16 @@ class MinecraftProfileProviderImpl(
         val profile = profileSnapshot.profile
         val serializedProperties = gson.toJson(profile.properties)
 
-        withContext(Dispatchers.IO) {
-            vault.dataSource.connection.use { connection ->
-                connection.prepareStatement(STATEMENT_INSERT_PROFILE).use { statement ->
-                    statement.setObject(1, profile.uniqueId)
-                    statement.setString(2, profile.username)
-                    statement.setString(3, serializedProperties)
-                    statement.setLong(4, profileSnapshot.fetched.epochSecond)
-                    statement.setString(5, profileSnapshot.profile.username)
-                    statement.setString(6, serializedProperties)
-                    statement.setLong(7, profileSnapshot.fetched.epochSecond)
-                    statement.execute()
-                }
+        vault.runAction { connection ->
+            connection.prepareStatement(STATEMENT_INSERT_PROFILE).use { statement ->
+                statement.setObject(1, profile.uniqueId)
+                statement.setString(2, profile.username)
+                statement.setString(3, serializedProperties)
+                statement.setLong(4, profileSnapshot.fetched.epochSecond)
+                statement.setString(5, profileSnapshot.profile.username)
+                statement.setString(6, serializedProperties)
+                statement.setLong(7, profileSnapshot.fetched.epochSecond)
+                statement.execute()
             }
         }
     }
@@ -58,15 +56,16 @@ class MinecraftProfileProviderImpl(
 
         // Try to use the cache to find the profile.
         if (lookupStrategy.allowsVault) {
-            vault.dataSource.connection.use { connection ->
+            vault.runAction { connection ->
                 connection.prepareStatement(STATEMENT_SELECT_PROFILE_WITH_NAME).use { statement ->
                     statement.setString(1, username)
                     val resultSet = statement.executeQuery()
                     if (resultSet.next()) {
-                        return parseProfileFromResultSet(resultSet)
+                        return@runAction parseProfileFromResultSet(resultSet)
                     }
                 }
-            }
+                null
+            }?.let { return it }
         }
 
         // Try to use mojang api to find the profile.
@@ -88,15 +87,16 @@ class MinecraftProfileProviderImpl(
 
         // Try to use the cache to find the profile.
         if (lookupStrategy.allowsVault) {
-            vault.dataSource.connection.use { connection ->
+            vault.runAction { connection ->
                 connection.prepareStatement(STATEMENT_SELECT_PROFILE_WITH_UUID).use { statement ->
                     statement.setObject(1, uniqueId)
                     val resultSet = statement.executeQuery()
                     if (resultSet.next()) {
-                        return parseProfileFromResultSet(resultSet)
+                        return@runAction parseProfileFromResultSet(resultSet)
                     }
                 }
-            }
+                null
+            }?.let { return it }
         }
 
         // Try to use mojang api to find the profile.
@@ -118,15 +118,16 @@ class MinecraftProfileProviderImpl(
 
         // Try to use the cache to find the profile.
         if (lookupStrategy.allowsVault) {
-            vault.dataSource.connection.use { connection ->
+            vault.runAction { connection ->
                 connection.prepareStatement(STATEMENT_SELECT_UUID_WITH_NAME).use { statement ->
                     statement.setString(1, username)
                     val resultSet = statement.executeQuery()
                     if (resultSet.next()) {
-                        return UUID.fromString(resultSet.getString("profile_uuid"))
+                        return@runAction UUID.fromString(resultSet.getString("profile_uuid"))
                     }
                 }
-            }
+                null
+            }?.let { return it }
         }
 
         // Try to use mojang api to find the profile.
