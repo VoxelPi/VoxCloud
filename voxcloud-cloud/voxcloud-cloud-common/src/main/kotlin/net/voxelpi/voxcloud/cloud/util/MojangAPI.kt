@@ -13,6 +13,10 @@ import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import java.io.IOException
 import java.time.Instant
 import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+import kotlin.uuid.toJavaUuid
+import kotlin.uuid.toKotlinUuid
 
 /**
  * A wrapper for the MojangAPI. For more information see https://minecraft.wiki/w/Mojang_API.
@@ -114,17 +118,17 @@ object MojangAPI {
     /**
      * Converts the [UUID] to a string without dashes.
      */
+    @OptIn(ExperimentalUuidApi::class)
     private fun UUID.toStringWithoutDashes(): String {
-        return toString().replace("-", "")
+        return toKotlinUuid().toHexString()
     }
 
     /**
      * Converts the given [value] without dashes to a [UUID].
      */
+    @OptIn(ExperimentalUuidApi::class)
     private fun parseUUIDFromStringWithoutDashes(value: String): UUID {
-        val mostSignificantBits = value.substring(0..<16).toLong(16)
-        val leastSignificantBits = value.substring(16..<32).toLong(16)
-        return UUID(mostSignificantBits, leastSignificantBits)
+        return Uuid.parseHex(value).toJavaUuid()
     }
 
     /**
