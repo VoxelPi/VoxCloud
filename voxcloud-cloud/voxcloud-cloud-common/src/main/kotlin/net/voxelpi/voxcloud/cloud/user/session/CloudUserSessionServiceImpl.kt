@@ -162,7 +162,7 @@ class CloudUserSessionServiceImpl(
     @Suppress("ktlint:standard:max-line-length")
     companion object {
         @Language("PostgreSQL")
-        const val STATEMENT_CREATE_TABLE = "CREATE TABLE IF NOT EXISTS voxcloud_users_sessions (session_id SERIAL NOT NULL PRIMARY KEY, player_uuid UUID NOT NULL, session_begin TIMESTAMP NOT NULL, session_end TIMESTAMP NOT NULL, player_remote_address INET NOT NULL);"
+        const val STATEMENT_CREATE_TABLE = "CREATE TABLE IF NOT EXISTS voxcloud_users_sessions (session_id SERIAL NOT NULL PRIMARY KEY, player_uuid UUID NOT NULL REFERENCES voxcloud_users(player_uuid), session_begin TIMESTAMP NOT NULL, session_end TIMESTAMP NOT NULL, player_remote_address INET NOT NULL);"
 
         @Language("PostgreSQL")
         const val STATEMENT_INSERT_SESSION = "INSERT INTO voxcloud_users_sessions (player_uuid, session_begin, session_end, player_remote_address) VALUES (?, to_timestamp(?), to_timestamp(?), ?);"

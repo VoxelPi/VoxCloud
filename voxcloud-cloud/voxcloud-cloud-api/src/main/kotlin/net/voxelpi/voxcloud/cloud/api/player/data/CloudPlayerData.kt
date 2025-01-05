@@ -1,7 +1,7 @@
-package net.voxelpi.voxcloud.cloud.api.player
+package net.voxelpi.voxcloud.cloud.api.player.data
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.user.CloudUserData
+import net.voxelpi.voxcloud.cloud.api.user.data.CloudUserData
 
 /**
  * The data of a cloud player.

@@ -1,4 +1,4 @@
-package net.voxelpi.voxcloud.cloud.user
+package net.voxelpi.voxcloud.cloud.user.profile
 
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
@@ -6,7 +6,7 @@ import kotlinx.coroutines.withContext
 import net.voxelpi.mclib.api.profile.MinecraftProfile
 import net.voxelpi.mclib.api.profile.MinecraftProfileProperty
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
-import net.voxelpi.voxcloud.cloud.api.user.MinecraftProfileProvider
+import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import net.voxelpi.voxcloud.cloud.util.MojangAPI
 import org.intellij.lang.annotations.Language

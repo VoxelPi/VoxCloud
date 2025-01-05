@@ -1,4 +1,4 @@
-package net.voxelpi.voxcloud.cloud.api.user
+package net.voxelpi.voxcloud.cloud.api.user.profile
 
 import net.kyori.adventure.identity.Identified
 import net.kyori.adventure.identity.Identity

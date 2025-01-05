@@ -1,4 +1,4 @@
-package net.voxelpi.voxcloud.cloud.api.user
+package net.voxelpi.voxcloud.cloud.api.user.data
 
 import net.voxelpi.mclib.api.profile.MinecraftProfile
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
