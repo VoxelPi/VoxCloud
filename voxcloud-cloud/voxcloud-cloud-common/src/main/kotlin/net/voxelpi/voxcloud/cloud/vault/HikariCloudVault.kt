@@ -8,6 +8,7 @@ import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import java.io.IOException
 import java.sql.Connection
+import java.sql.PreparedStatement
 import javax.sql.DataSource
 
 class HikariCloudVault() : CloudVault {
@@ -53,10 +54,21 @@ class HikariCloudVault() : CloudVault {
         hikariDataSource = null
     }
 
-    override suspend fun <R> runAction(action: (Connection) -> R): R {
+    override suspend fun <R> runAction(action: suspend (Connection) -> R): R {
         return withContext(Dispatchers.IO) {
             dataSource.connection.use { connection ->
                 action.invoke(connection)
+            }
+        }
+    }
+
+    @Suppress("SqlSourceToSinkFlow")
+    override suspend fun <R> runPreparedStatement(statement: String, action: suspend (PreparedStatement) -> R): R {
+        return withContext(Dispatchers.IO) {
+            dataSource.connection.use { connection ->
+                connection.prepareStatement(statement).use {
+                    action.invoke(it)
+                }
             }
         }
     }
