@@ -59,6 +59,8 @@ class VelocityProxyTetherImpl(
 
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
 
+    private val pingService: PingService
+
     init {
         // Register platform implementation.
         VelocityProxyTether.register(this)
@@ -105,6 +107,8 @@ class VelocityProxyTetherImpl(
         // Load services
         instancePlayerService = VelocityPlayerServiceImpl(proxy, plugin)
         serverRegistry = VelocityProxyServerRegistryImpl(proxy, cloudLink, logger)
+
+        pingService = PingService(proxy, plugin)
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToCloud(
