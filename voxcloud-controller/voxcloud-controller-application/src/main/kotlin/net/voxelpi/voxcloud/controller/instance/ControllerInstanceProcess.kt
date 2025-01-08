@@ -4,6 +4,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
+import net.voxelpi.voxcloud.controller.api.CloudController
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxy
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyPlatform
@@ -13,6 +14,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 class ControllerInstanceProcess(
+    val controller: CloudController,
     val instanceService: ControllerInstanceServiceImpl,
     val instance: ControllerInstanceImpl,
 ) {
@@ -97,6 +99,7 @@ class ControllerInstanceProcess(
 
         val environmentVariables: Map<String, String> = mapOf(
             "VOXCLOUD_INSTANCE_ID" to instance.id.qualifier.toString(),
+            "VOXCLOUD_CONTROLLER_ID" to controller.id.qualifier.toString(),
         )
         val command = generateCommand()
 

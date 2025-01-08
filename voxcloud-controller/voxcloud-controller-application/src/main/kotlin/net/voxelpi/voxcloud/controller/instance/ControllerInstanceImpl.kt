@@ -20,7 +20,7 @@ abstract class ControllerInstanceImpl(
 ) : ControllerInstance {
 
     private val logger = KotlinLogging.logger {}
-    val process: ControllerInstanceProcess = ControllerInstanceProcess(cloud.instanceService, this)
+    val process: ControllerInstanceProcess = ControllerInstanceProcess(cloud, cloud.instanceService, this)
 
     abstract fun applicationPath(): Path
 
