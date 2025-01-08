@@ -14,6 +14,7 @@ import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyPlatform
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerConfig
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerPlatform
+import net.voxelpi.voxcloud.controller.instance.server.ServerPortAllocator
 import java.util.UUID
 import kotlin.concurrent.thread
 
@@ -25,6 +26,8 @@ class ControllerInstanceServiceImpl(
     private lateinit var proxy: ControllerProxyImpl
 
     private val servers: MutableMap<UUID, ControllerServerImpl> = mutableMapOf()
+
+    private val serverPortAllocator = ServerPortAllocator(cloud.config.serverPorts)
 
     fun init() {
         cloud.cloudLink.registerHandler { packet: CloudBoundInstanceLifecycleUpdatePacket ->
@@ -140,10 +143,15 @@ class ControllerInstanceServiceImpl(
     }
 
     private fun createServer(serverId: CloudId): ControllerServerImpl {
+        val port = serverPortAllocator.allocatePort() ?: run {
+            logger.error { "Unable to allocate server port" }
+            throw RuntimeException("Unable to allocate server port")
+        }
+
         val config = ControllerServerConfig(
             serverId,
             ControllerServerPlatform.Paper,
-            18081,
+            port,
         )
 
         return ControllerServerImpl(
