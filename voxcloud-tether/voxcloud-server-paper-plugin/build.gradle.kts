@@ -7,6 +7,10 @@ plugins {
     alias(libs.plugins.blossom)
 }
 
+repositories {
+    maven(url = "https://repo.dmulloy2.net/nexus/repository/public/")
+}
+
 dependencies {
     api(projects.voxcloudTether.voxcloudServerPaperApi)
     implementation(projects.voxcloudTether.voxcloudServerCommon)
@@ -19,6 +23,9 @@ dependencies {
     implementation(libs.lettuce.core)
     implementation(libs.postgresql)
     implementation(libs.rabbitmq.amqp.client)
+
+    // Plugins
+    compileOnly(libs.protocollib)
 }
 
 paperweight.reobfArtifactConfiguration = ReobfArtifactConfiguration.MOJANG_PRODUCTION

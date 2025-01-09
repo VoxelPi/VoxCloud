@@ -25,6 +25,7 @@ voxlib = "0.2.0-SNAPSHOT"
 
 # Paper platform
 paper = "1.21.4-R0.1-SNAPSHOT"
+protocollib = "5.3.0"
 
 # Velocity platform
 velocity="3.4.0-SNAPSHOT"
@@ -100,6 +101,7 @@ adventure-serializer-configurate4 = { module = "net.kyori:adventure-serializer-c
 
 # Paper platform
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
+protocollib = { module = "com.comphenix.protocol:ProtocolLib", version.ref = "protocollib" }
 
 # Velocity platform
 velocity-api = { module = "com.velocitypowered:velocity-api", version.ref = "velocity" }

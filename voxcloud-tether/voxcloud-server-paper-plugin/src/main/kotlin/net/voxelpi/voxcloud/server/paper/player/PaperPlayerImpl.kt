@@ -1,8 +1,13 @@
 package net.voxelpi.voxcloud.server.paper.player
 
+import net.minecraft.network.protocol.game.ClientboundEntityEventPacket
+import net.minecraft.server.level.ServerPlayer
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
+import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
 import net.voxelpi.voxcloud.server.paper.api.player.PaperPlayer
+import net.voxelpi.voxcloud.server.paper.util.entityEventFromPermissionLevel
+import org.bukkit.craftbukkit.entity.CraftPlayer
 import org.bukkit.entity.Player
 import java.util.UUID
 
@@ -21,4 +26,29 @@ class PaperPlayerImpl(
 
     override val server: CloudServer
         get() = TODO("Not yet implemented")
+
+    val minecraftPlayer: ServerPlayer
+        get() = (paperPlayer as CraftPlayer).handle
+
+    /**
+     * Update the op permission level of the players client, by sending an entity event packet.
+     * For more details about the packet see: https://minecraft.wiki/w/Minecraft_Wiki:Projects/wiki.vg_merge/Protocol#Entity_Event
+     */
+    fun updateClientPermissionLevel(level: Int = 4) {
+        // Check if the player has the permission.
+        if (!paperPlayer.hasPermission(VoxCloudPermissions.CLIENT_OP)) {
+            return
+        }
+
+        // Using NMS, send a packet to update the permission level on the player's client.
+        val minecraftPlayer = minecraftPlayer
+        val packet = ClientboundEntityEventPacket(minecraftPlayer, entityEventFromPermissionLevel(level)) // Set op permission level to 4
+        minecraftPlayer.connection.sendPacket(packet)
+
+        // Using ProtocolLib, send a packet to update the permission level on the player's client.
+        // val packet = PacketContainer(PacketType.Play.Server.ENTITY_STATUS)
+        // packet.integers.write(0, handle.entityId)
+        // packet.bytes.write(0, 28) // OP Level 4
+        // ProtocolLibrary.getProtocolManager().sendServerPacket(handle, packet, false)
+    }
 }
