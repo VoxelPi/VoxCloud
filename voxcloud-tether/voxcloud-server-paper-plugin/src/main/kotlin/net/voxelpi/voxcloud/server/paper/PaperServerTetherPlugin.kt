@@ -5,13 +5,14 @@ import org.bukkit.plugin.java.JavaPlugin
 class PaperServerTetherPlugin : JavaPlugin() {
 
     lateinit var tether: PaperServerTetherImpl
+        private set
 
     override fun onEnable() {
         // Initialize the tether.
         try {
             tether = PaperServerTetherImpl(this, server)
         } catch (exception: Exception) {
-            slF4JLogger.error("Failed to start proxy tether, stopping instance", exception)
+            slF4JLogger.error("Failed to start server tether, stopping instance", exception)
             server.shutdown()
         }
     }
