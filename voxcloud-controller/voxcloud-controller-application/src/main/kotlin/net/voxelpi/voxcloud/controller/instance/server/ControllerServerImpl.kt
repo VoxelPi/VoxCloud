@@ -16,6 +16,9 @@ class ControllerServerImpl(
         get() = config.port
 
     override fun applicationPath(): Path {
-        return directory.resolve("paper.jar") // TODO: Hardcoded for now.
+        return when (config.platform) {
+            ControllerServerPlatform.Fabric -> directory.resolve("fabric-server.jar")
+            ControllerServerPlatform.Paper -> directory.resolve("paper.jar")
+        }
     }
 }

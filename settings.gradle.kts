@@ -1,5 +1,6 @@
 pluginManagement {
     repositories {
+        maven("https://maven.fabricmc.net/") { name = "Fabric" }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -17,6 +18,8 @@ include("voxcloud-tether:voxcloud-proxy-velocity-api")
 include("voxcloud-tether:voxcloud-proxy-velocity-plugin")
 include("voxcloud-tether:voxcloud-server-api")
 include("voxcloud-tether:voxcloud-server-common")
+include("voxcloud-tether:voxcloud-server-fabric-api")
+include("voxcloud-tether:voxcloud-server-fabric-mod")
 include("voxcloud-tether:voxcloud-server-paper-api")
 include("voxcloud-tether:voxcloud-server-paper-plugin")
 include("voxcloud-tether:voxcloud-tether-api")

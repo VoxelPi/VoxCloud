@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kapt) apply false
     alias(libs.plugins.dokka)
     alias(libs.plugins.paperweight.userdev) apply false
+    alias(libs.plugins.fabric.loom) apply false
 }
 
 allprojects {

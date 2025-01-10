@@ -1,5 +1,6 @@
 [versions]
 adventure = "4.18.0"
+adventure-fabric = "6.2.0"
 apache-commons-io = "2.18.0"
 cloud-command = "2.0.0"
 cloud-command-minecraft = "2.0.0-beta.10"
@@ -27,6 +28,15 @@ voxlib = "0.2.0-SNAPSHOT"
 paper = "1.21.4-R0.1-SNAPSHOT"
 protocollib = "5.3.0"
 
+# Fabric platform
+minecraft = "1.21.4"
+yarn = "1.21.4+build.8"
+loom = "1.9-SNAPSHOT"
+fabric-api = "0.114.2+1.21.4"
+fabric-kotlin = "1.13.0+kotlin.2.1.0"
+fabric-loader = "0.16.10"
+fabric-permissions-api = "0.3.3"
+
 # Velocity platform
 velocity="3.4.0-SNAPSHOT"
 
@@ -35,7 +45,7 @@ blossom = "2.1.0"
 dokka = "2.0.0"
 indra = "3.1.3"
 ktlint = "12.1.2"
-paperweight = "2.0.0-beta.11"
+paperweight = "2.0.0-beta.12"
 shadow = "8.3.5"
 
 [libraries]
@@ -98,6 +108,15 @@ adventure-text-serializer-ansi = { module = "net.kyori:adventure-text-serializer
 adventure-text-serializer-gson = { module = "net.kyori:adventure-text-serializer-gson", version.ref = "adventure" }
 adventure-text-serializer-plain = { module = "net.kyori:adventure-text-serializer-plain", version.ref = "adventure" }
 adventure-serializer-configurate4 = { module = "net.kyori:adventure-serializer-configurate4", version.ref = "adventure" }
+adventure-platform-fabric = { module = "net.kyori:adventure-platform-fabric", version.ref = "adventure-fabric"}
+
+# Fabric platform
+minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft"}
+yarn = { module = "net.fabricmc:yarn", version.ref = "yarn"}
+fabric-api = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric-api"}
+fabric-language-kotlin = { module = "net.fabricmc:fabric-language-kotlin", version.ref = "fabric-kotlin"}
+fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-loader"}
+fabric-permission-api = { module = "me.lucko:fabric-permissions-api", version.ref = "fabric-permissions-api"}
 
 # Paper platform
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
@@ -143,6 +162,7 @@ kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 dooka-javadoc = { id = "org.jetbrains.dokka-javadoc", version.ref = "dokka" }
+fabric-loom = { id = "fabric-loom", version.ref = "loom" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
 blossom = { id = "net.kyori.blossom", version.ref = "blossom" }

@@ -46,6 +46,9 @@ class ControllerInstanceProcess(
             is ControllerServerPlatform.Paper -> {
                 args.add("-Dcom.mojang.eula.agree=true")
             }
+            is ControllerServerPlatform.Fabric -> {
+                args.add("-Dcom.mojang.eula.agree=true")
+            }
             is ControllerProxyPlatform.Velocity -> {
                 args.addAll(listOf("-Xms512M", "-Xmx512M", "-XX:+UseG1GC", "-XX:G1HeapRegionSize=4M", "-XX:+UnlockExperimentalVMOptions", "-XX:+ParallelRefProcEnabled", "-XX:+AlwaysPreTouch"))
             }
@@ -61,6 +64,11 @@ class ControllerInstanceProcess(
         when (instance) {
             is ControllerServer -> {
                 when (platform) {
+                    is ControllerServerPlatform.Fabric -> {
+                        args.add("--port")
+                        args.add(instance.port.toString())
+                        args.add("--nogui")
+                    }
                     is ControllerServerPlatform.Paper -> {
                         args.add("-p")
                         args.add(instance.port.toString())

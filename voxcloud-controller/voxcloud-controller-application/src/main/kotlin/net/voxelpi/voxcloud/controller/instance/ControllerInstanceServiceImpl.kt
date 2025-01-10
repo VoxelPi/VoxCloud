@@ -14,6 +14,7 @@ import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyPlatform
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerConfig
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerPlatform
+import net.voxelpi.voxcloud.controller.instance.server.ControllerServerTemplate
 import net.voxelpi.voxcloud.controller.instance.server.ServerPortAllocator
 import java.util.UUID
 import kotlin.concurrent.thread
@@ -44,11 +45,22 @@ class ControllerInstanceServiceImpl(
             logger.warn { "Can't start a lobby instance, because template is missing" }
             return
         }
-        val server = createServer(CloudId.Indexed(UUID.randomUUID(), lobbyTemplate.id, 1))
-        servers[server.id.uniqueId] = server
-        server.prepare()
+        val lobbyServer = createServer(CloudId.Indexed(UUID.randomUUID(), lobbyTemplate.id, 1), lobbyTemplate, ControllerServerPlatform.Paper)
+        servers[lobbyServer.id.uniqueId] = lobbyServer
+        lobbyServer.prepare()
         thread(start = true) {
-            server.start()
+            lobbyServer.start()
+        }
+
+        val survivalTemplate = templateService.serverTemplate("survival") ?: run {
+            logger.warn { "Can't start a survival instance, because template is missing" }
+            return
+        }
+        val survivalServer = createServer(CloudId.Indexed(UUID.randomUUID(), survivalTemplate.id, 1), survivalTemplate, ControllerServerPlatform.Fabric)
+        servers[survivalServer.id.uniqueId] = survivalServer
+        survivalServer.prepare()
+        thread(start = true) {
+            survivalServer.start()
         }
     }
 
@@ -142,7 +154,7 @@ class ControllerInstanceServiceImpl(
         return servers.size
     }
 
-    private fun createServer(serverId: CloudId): ControllerServerImpl {
+    private fun createServer(serverId: CloudId, template: ControllerServerTemplate, platform: ControllerServerPlatform): ControllerServerImpl {
         val port = serverPortAllocator.allocatePort() ?: run {
             logger.error { "Unable to allocate server port" }
             throw RuntimeException("Unable to allocate server port")
@@ -150,14 +162,14 @@ class ControllerInstanceServiceImpl(
 
         val config = ControllerServerConfig(
             serverId,
-            ControllerServerPlatform.Paper,
+            platform,
             port,
         )
 
         return ControllerServerImpl(
             cloud,
             config,
-            templateService.serverTemplate("lobby")!!,
+            template,
             cloud.workspaceService.tempInstancesDirectory.resolve(serverId.name),
         )
     }
