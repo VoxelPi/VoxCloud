@@ -60,7 +60,7 @@ class VelocityProxyTetherPlugin @Inject constructor(
     @Subscribe
     fun handle(event: PlayerChooseInitialServerEvent) {
         // TODO: This should be more generic.
-        val lobby = proxy.getServer("lobby#1").getOrNull()
+        val lobby = proxy.getServer("lobby-1").getOrNull()
         event.setInitialServer(lobby)
     }
 }
