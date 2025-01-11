@@ -17,7 +17,6 @@ import net.voxelpi.voxcloud.controller.instance.server.ControllerServerPlatform
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerTemplate
 import net.voxelpi.voxcloud.controller.instance.server.ServerPortAllocator
 import java.util.UUID
-import kotlin.concurrent.thread
 
 class ControllerInstanceServiceImpl(
     private val cloud: CloudControllerImpl,
@@ -37,9 +36,7 @@ class ControllerInstanceServiceImpl(
 
         proxy = createProxy()
         proxy.prepare()
-        thread(start = true) {
-            proxy.start()
-        }
+        proxy.start()
 
         val lobbyTemplate = templateService.serverTemplate("lobby") ?: run {
             logger.warn { "Can't start a lobby instance, because template is missing" }
@@ -48,9 +45,7 @@ class ControllerInstanceServiceImpl(
         val lobbyServer = createServer(CloudId.Indexed(UUID.randomUUID(), lobbyTemplate.id, 1), lobbyTemplate, ControllerServerPlatform.Paper)
         servers[lobbyServer.id.uniqueId] = lobbyServer
         lobbyServer.prepare()
-        thread(start = true) {
-            lobbyServer.start()
-        }
+        lobbyServer.start()
 
         val survivalTemplate = templateService.serverTemplate("survival") ?: run {
             logger.warn { "Can't start a survival instance, because template is missing" }
@@ -59,9 +54,7 @@ class ControllerInstanceServiceImpl(
         val survivalServer = createServer(CloudId.Indexed(UUID.randomUUID(), survivalTemplate.id, 1), survivalTemplate, ControllerServerPlatform.Fabric)
         servers[survivalServer.id.uniqueId] = survivalServer
         survivalServer.prepare()
-        thread(start = true) {
-            survivalServer.start()
-        }
+        survivalServer.start()
     }
 
     internal fun updateInstanceLifecycle(instanceId: CloudId, lifecycleState: CloudInstanceLifecycleState) {
