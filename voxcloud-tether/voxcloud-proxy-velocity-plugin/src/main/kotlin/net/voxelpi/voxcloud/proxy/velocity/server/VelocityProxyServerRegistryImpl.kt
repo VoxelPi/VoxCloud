@@ -60,7 +60,7 @@ class VelocityProxyServerRegistryImpl(
         logger.info("Unregistered server ${packet.server.name}")
     }
 
-    override fun networkIdOfServer(server: RegisteredServer): CloudId {
+    override fun cloudIdOfServer(server: RegisteredServer): CloudId {
         // Safe, because a registered server must exist in the mapping bimap.
         return serverNameMapping.inverse()[server.serverInfo.name]!!
     }

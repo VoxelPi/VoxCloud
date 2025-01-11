@@ -9,5 +9,5 @@ public interface VelocityProxyServerRegistry : ProxyServerRegistry {
     /**
      * Returns the network id of the given [server].
      */
-    public fun networkIdOfServer(server: RegisteredServer): CloudId
+    public fun cloudIdOfServer(server: RegisteredServer): CloudId
 }
