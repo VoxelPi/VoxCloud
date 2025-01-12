@@ -4,6 +4,7 @@ import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.server.paper.api.serialization.configurate.PaperMCLibConfigurateSerializers
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
+import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundMessagePacket
@@ -64,7 +65,7 @@ class PaperServerTetherImpl(
         server.servicesManager.register(PaperServerTether::class.java, this, plugin, ServicePriority.Normal)
 
         // Create tether server instance.
-        instance = TetherServerImpl(id)
+        instance = TetherServerImpl(id, InstancePlatform.Server.Paper)
 
         // Start RabbitMQ client.
         rabbitMQClient = RabbitMQClient("server-${instance.id}", config.rabbitMQClient)

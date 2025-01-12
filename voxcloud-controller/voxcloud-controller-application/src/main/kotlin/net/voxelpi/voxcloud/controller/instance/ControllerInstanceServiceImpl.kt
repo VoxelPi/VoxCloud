@@ -3,6 +3,7 @@ package net.voxelpi.voxcloud.controller.instance
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
+import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
@@ -10,10 +11,8 @@ import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyConfig
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyImpl
-import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyPlatform
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerConfig
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
-import net.voxelpi.voxcloud.controller.instance.server.ControllerServerPlatform
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerTemplate
 import net.voxelpi.voxcloud.controller.instance.server.ServerPortAllocator
 import java.util.UUID
@@ -34,7 +33,7 @@ class ControllerInstanceServiceImpl(
             updateInstanceLifecycle(packet.instanceId, packet.lifecycleState)
         }
 
-        proxy = createProxy()
+        proxy = createProxy(InstancePlatform.Proxy.Velocity)
         proxy.prepare()
         proxy.start()
 
@@ -42,7 +41,7 @@ class ControllerInstanceServiceImpl(
             logger.warn { "Can't start a lobby instance, because template is missing" }
             return
         }
-        val lobbyServer = createServer(CloudId.Indexed(UUID.randomUUID(), lobbyTemplate.id, 1), lobbyTemplate, ControllerServerPlatform.Paper)
+        val lobbyServer = createServer(CloudId.Indexed(UUID.randomUUID(), lobbyTemplate.id, 1), lobbyTemplate, InstancePlatform.Server.Paper)
         servers[lobbyServer.id.uniqueId] = lobbyServer
         lobbyServer.prepare()
         lobbyServer.start()
@@ -51,7 +50,7 @@ class ControllerInstanceServiceImpl(
             logger.warn { "Can't start a survival instance, because template is missing" }
             return
         }
-        val survivalServer = createServer(CloudId.Indexed(UUID.randomUUID(), survivalTemplate.id, 1), survivalTemplate, ControllerServerPlatform.Fabric)
+        val survivalServer = createServer(CloudId.Indexed(UUID.randomUUID(), survivalTemplate.id, 1), survivalTemplate, InstancePlatform.Server.Fabric)
         servers[survivalServer.id.uniqueId] = survivalServer
         survivalServer.prepare()
         survivalServer.start()
@@ -147,7 +146,7 @@ class ControllerInstanceServiceImpl(
         return servers.size
     }
 
-    private fun createServer(serverId: CloudId, template: ControllerServerTemplate, platform: ControllerServerPlatform): ControllerServerImpl {
+    private fun createServer(serverId: CloudId, template: ControllerServerTemplate, platform: InstancePlatform.Server): ControllerServerImpl {
         val port = serverPortAllocator.allocatePort() ?: run {
             logger.error { "Unable to allocate server port" }
             throw RuntimeException("Unable to allocate server port")
@@ -167,9 +166,9 @@ class ControllerInstanceServiceImpl(
         )
     }
 
-    private fun createProxy(): ControllerProxyImpl {
+    private fun createProxy(platform: InstancePlatform.Proxy): ControllerProxyImpl {
         val config = ControllerProxyConfig(
-            ControllerProxyPlatform.Velocity,
+            platform,
             cloud.config.port,
         )
 

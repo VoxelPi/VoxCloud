@@ -17,4 +17,9 @@ public interface CloudInstance {
      */
     public val name: String
         get() = id.name
+
+    /**
+     * The platform of the instance.
+     */
+    public val platform: InstancePlatform
 }

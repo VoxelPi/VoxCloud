@@ -5,6 +5,7 @@ import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerialize
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
+import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundMessagePacket
@@ -68,7 +69,7 @@ class VelocityProxyTetherImpl(
         // Register platform implementation.
         VelocityProxyTether.register(this)
 
-        instance = TetherProxyImpl(id)
+        instance = TetherProxyImpl(id, InstancePlatform.Proxy.Velocity)
 
         // Start RabbitMQ client.
         rabbitMQClient = RabbitMQClient("proxy", config.rabbitMQClient)

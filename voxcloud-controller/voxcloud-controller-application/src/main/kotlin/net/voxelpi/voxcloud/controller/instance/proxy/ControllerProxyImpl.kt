@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.controller.instance.proxy
 
+import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxy
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceImpl
@@ -15,7 +16,7 @@ class ControllerProxyImpl(
     override val port: Int
         get() = config.port
 
-    override val platform: ControllerProxyPlatform
+    override val platform: InstancePlatform.Proxy
         get() = this.config.platform
 
     override fun applicationPath(): Path {

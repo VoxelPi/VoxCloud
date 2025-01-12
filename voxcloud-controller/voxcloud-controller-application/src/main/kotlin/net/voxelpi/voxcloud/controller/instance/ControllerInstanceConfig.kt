@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.controller.instance
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
+import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 
 /**
  * The configuration of a controller instance.
@@ -15,7 +16,7 @@ interface ControllerInstanceConfig {
     /**
      * The platform of the instance.
      */
-    val platform: ControllerInstancePlatform
+    val platform: InstancePlatform
 
     /**
      * The port of the instance.

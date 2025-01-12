@@ -26,9 +26,6 @@ abstract class ControllerInstanceImpl(
 
     abstract val config: ControllerInstanceConfig
 
-    open val platform: ControllerInstancePlatform
-        get() = this.config.platform
-
     var lifecycleState: CloudInstanceLifecycleState = CloudInstanceLifecycleState.STOPPED
 
     var lastHeartbeatTime: Long = System.currentTimeMillis()

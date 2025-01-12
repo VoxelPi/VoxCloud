@@ -2,13 +2,12 @@ package net.voxelpi.voxcloud.controller.instance
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
+import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.controller.api.CloudController
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxy
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
-import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyPlatform
-import net.voxelpi.voxcloud.controller.instance.server.ControllerServerPlatform
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
@@ -43,17 +42,14 @@ class ControllerInstanceProcess(
         val platform = instance.platform
 
         when (platform) {
-            is ControllerServerPlatform.Paper -> {
+            is InstancePlatform.Server.Paper -> {
                 args.add("-Dcom.mojang.eula.agree=true")
             }
-            is ControllerServerPlatform.Fabric -> {
+            is InstancePlatform.Server.Fabric -> {
                 args.add("-Dcom.mojang.eula.agree=true")
             }
-            is ControllerProxyPlatform.Velocity -> {
+            is InstancePlatform.Proxy.Velocity -> {
                 args.addAll(listOf("-Xms512M", "-Xmx512M", "-XX:+UseG1GC", "-XX:G1HeapRegionSize=4M", "-XX:+UnlockExperimentalVMOptions", "-XX:+ParallelRefProcEnabled", "-XX:+AlwaysPreTouch"))
-            }
-            else -> {
-                logger.warn { "Can't generate jvm arguments. Unsupported platform: $platform" }
             }
         }
 
@@ -64,12 +60,12 @@ class ControllerInstanceProcess(
         when (instance) {
             is ControllerServer -> {
                 when (platform) {
-                    is ControllerServerPlatform.Fabric -> {
+                    is InstancePlatform.Server.Fabric -> {
                         args.add("--port")
                         args.add(instance.port.toString())
                         args.add("--nogui")
                     }
-                    is ControllerServerPlatform.Paper -> {
+                    is InstancePlatform.Server.Paper -> {
                         args.add("-p")
                         args.add(instance.port.toString())
                         args.add("-o") // Disable online mode (handled by proxy)
@@ -83,7 +79,7 @@ class ControllerInstanceProcess(
             }
             is ControllerProxy -> {
                 when (platform) {
-                    is ControllerProxyPlatform.Velocity -> {
+                    is InstancePlatform.Proxy.Velocity -> {
                         args.add("-p")
                         args.add(instance.port.toString())
                         args.add("--ignore-config-servers")
