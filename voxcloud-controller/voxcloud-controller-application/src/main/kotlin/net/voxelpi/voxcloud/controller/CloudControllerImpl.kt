@@ -24,6 +24,8 @@ import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.link.ControllerHeartbeat
 import net.voxelpi.voxcloud.controller.link.RabbitMQControllerLink
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
+import java.nio.channels.FileChannel
+import java.nio.file.StandardOpenOption
 import kotlin.system.exitProcess
 
 object CloudControllerImpl : CloudController {
@@ -74,7 +76,11 @@ object CloudControllerImpl : CloudController {
         console.start()
         console.printHeader()
 
-        logger.info { "Starting cloud..." }
+        // Lock the directory, so that no other controller instance can accidentally be started.
+        lock().onFailure {
+            logger.error { "Another instance of the cloud controller is already running is this directory." }
+            exitProcess(1)
+        }
 
         workspace.setup()
 
@@ -152,5 +158,17 @@ object CloudControllerImpl : CloudController {
         workspace.cleanup()
         logger.info { "Finished shutdown" }
         exitProcess(0)
+    }
+
+    fun lock(): Result<Unit> = runCatching {
+        val lockFile = workspace.mainDirectory.resolve("lock")
+
+        val channel = FileChannel.open(lockFile, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
+        val lock = channel.tryLock()
+        if (lock == null) {
+            throw RuntimeException("Another instance is already running")
+        }
+
+        lockFile.toFile().deleteOnExit()
     }
 }
