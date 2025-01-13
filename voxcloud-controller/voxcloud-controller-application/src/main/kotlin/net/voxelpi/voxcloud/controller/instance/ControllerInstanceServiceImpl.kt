@@ -162,7 +162,7 @@ class ControllerInstanceServiceImpl(
             cloud,
             config,
             template,
-            cloud.workspaceService.tempInstancesDirectory.resolve(serverId.name),
+            cloud.workspace.tempInstancesDirectory.resolve(serverId.name),
         )
     }
 
@@ -176,7 +176,7 @@ class ControllerInstanceServiceImpl(
             cloud,
             config,
             templateService.proxyTemplate(),
-            cloud.workspaceService.tempInstancesDirectory.resolve(config.id.name),
+            cloud.workspace.tempInstancesDirectory.resolve(config.id.name),
         )
     }
 

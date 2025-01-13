@@ -32,10 +32,10 @@ object CloudControllerImpl : CloudController {
 
     private val logger = KotlinLogging.logger {}
 
-    val workspaceService = CloudWorkspaceService()
+    val workspace = CloudWorkspace()
 
     private val configWrapper = ConfigurationWrapper.create<CloudControllerConfiguration>(
-        workspaceService.configDirectory.resolve("config.json"),
+        workspace.configDirectory.resolve("config.json"),
         GsonConfigurationLoader.builder(),
         listOf(MCLibConfigurateSerializers.serializers),
     )
@@ -76,13 +76,13 @@ object CloudControllerImpl : CloudController {
 
         logger.info { "Starting cloud..." }
 
-        workspaceService.setup()
+        workspace.setup()
 
         // Start RabbitMQ client.
         rabbitMQClient.connect().onFailure {
             logger.error { "Failed to connect to RabbitMQ server" }
 
-            workspaceService.cleanup()
+            workspace.cleanup()
             exitProcess(1)
         }
         logger.info { "Connected to RabbitMQ server" }
@@ -95,7 +95,7 @@ object CloudControllerImpl : CloudController {
             logger.error(it) { "Failed to start controller cloud link" }
 
             rabbitMQClient.disconnect()
-            workspaceService.cleanup()
+            workspace.cleanup()
             logger.info { "Finished shutdown" }
             exitProcess(1)
         }
@@ -107,7 +107,7 @@ object CloudControllerImpl : CloudController {
 
             cloudLink.stop()
             rabbitMQClient.disconnect()
-            workspaceService.cleanup()
+            workspace.cleanup()
             logger.info { "Finished shutdown" }
             exitProcess(1)
         }
@@ -120,7 +120,7 @@ object CloudControllerImpl : CloudController {
             cloudCache.shutdown()
             cloudLink.stop()
             rabbitMQClient.disconnect()
-            workspaceService.cleanup()
+            workspace.cleanup()
             logger.info { "Finished shutdown" }
             exitProcess(1)
         }
@@ -149,7 +149,7 @@ object CloudControllerImpl : CloudController {
         rabbitMQClient.disconnect()
         cloudCache.shutdown()
         cloudVault.disconnect()
-        workspaceService.cleanup()
+        workspace.cleanup()
         logger.info { "Finished shutdown" }
         exitProcess(0)
     }

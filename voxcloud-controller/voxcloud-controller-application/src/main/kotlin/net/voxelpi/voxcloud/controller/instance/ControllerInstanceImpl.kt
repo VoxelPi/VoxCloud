@@ -35,7 +35,7 @@ abstract class ControllerInstanceImpl(
 
         // Copy includes.
         for (include in template.includes) {
-            val sourcePath = cloud.workspaceService.includesDirectory.resolve(include)
+            val sourcePath = cloud.workspace.includesDirectory.resolve(include)
             if (sourcePath.notExists()) {
                 logger.warn { "Could not include '$include', because it doesn't exist" }
                 continue

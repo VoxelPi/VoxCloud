@@ -60,7 +60,7 @@ class CloudApplicationService(
 
     private fun projectDirectory(project: String): Path {
         require(project in SUPPORTED_PROJECTS) { "Project must not be empty" }
-        return cloud.workspaceService.applicationDirectory.resolve(project)
+        return cloud.workspace.applicationDirectory.resolve(project)
     }
 
     private fun projectVersionDirectory(project: String, version: String): Path {

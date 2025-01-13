@@ -29,7 +29,7 @@ class ControllerInstanceTemplateService(private val cloud: CloudControllerImpl) 
         }.create()
 
         // Check that the proxy template config exists.
-        val proxyTemplateConfig = cloud.workspaceService.configDirectory.resolve("proxy.json")
+        val proxyTemplateConfig = cloud.workspace.configDirectory.resolve("proxy.json")
         if (proxyTemplateConfig.notExists()) {
             logger.error { "Proxy template config doesn't exist." }
             return Result.failure(FileNotFoundException("proxy.json"))
@@ -38,7 +38,7 @@ class ControllerInstanceTemplateService(private val cloud: CloudControllerImpl) 
         this.proxyTemplate = gson.fromJson(JsonParser.parseReader(JsonReader(proxyTemplateConfig.bufferedReader())), ControllerProxyTemplate::class.java)
         logger.info { "Loaded proxy template" }
 
-        for (templateFile in cloud.workspaceService.templatesDirectory.listDirectoryEntries("*.json")) {
+        for (templateFile in cloud.workspace.templatesDirectory.listDirectoryEntries("*.json")) {
             if (!templateFile.isRegularFile()) {
                 continue
             }
