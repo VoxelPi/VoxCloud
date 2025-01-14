@@ -99,7 +99,7 @@ object PaperMCDownloadsAPI {
             val channel: ByteReadChannel = response.body()
             while (!channel.isClosedForRead) {
                 val packet = channel.readRemaining(DEFAULT_BUFFER_SIZE.toLong())
-                while (packet.exhausted()) {
+                while (!packet.exhausted()) {
                     val bytes = packet.readByteArray()
                     file.appendBytes(bytes)
                     digest.update(bytes)
