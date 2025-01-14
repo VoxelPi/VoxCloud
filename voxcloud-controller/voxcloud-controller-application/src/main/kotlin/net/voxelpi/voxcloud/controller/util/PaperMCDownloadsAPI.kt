@@ -116,12 +116,12 @@ object PaperMCDownloadsAPI {
         }
     }
 
-    suspend fun installLatestVersion(project: String, version: String, channels: Set<String> = setOf(Channels.STABLE), download: String, directory: Path) {
+    suspend fun installLatestVersion(project: String, version: String, channels: Set<String> = setOf(Channels.DEFAULT), download: String, directory: Path): ProjectVersionBuildInformation? {
         val builds = projectVersionBuilds(project, version)
         val latest = builds.filter { it.channel in channels }.maxByOrNull { it.build }
         if (latest == null) {
             logger.error { "No builds are available for $project $version in the channels $channels" }
-            return
+            return null
         }
 
         val buildFile = directory.resolve("build.json")
@@ -129,7 +129,7 @@ object PaperMCDownloadsAPI {
             directory.createDirectories()
             logger.info { "No existing build file found, downloading latest build of $project version $version." }
             installVersion(latest, download, directory)
-            return
+            return latest
         }
 
         // Load the existing build information from disk.
@@ -142,20 +142,20 @@ object PaperMCDownloadsAPI {
         } catch (exception: Exception) {
             logger.error { "Unable to read existing build info, downloading latest build of $project version $version." }
             installVersion(latest, download, directory)
-            return
+            return latest
         }
 
         // Check if the builds are of the same version.
         if (current.version != version) {
             logger.info { "Existing build is of a different version, downloading latest build of $project version $version. (Exising version: ${current.version})" }
             installVersion(latest, download, directory)
-            return
+            return latest
         }
 
         // Check if the latest build is already installed.
         if (current.build >= latest.build) {
             logger.info { "The latest build of $project version $version is already installed (build ${current.build}). Skipping download." }
-            return
+            return current
         }
 
         // Collect changes
@@ -172,6 +172,7 @@ object PaperMCDownloadsAPI {
             logger.info { "  - $change" }
         }
         installVersion(latest, download, directory)
+        return latest
     }
 
     @OptIn(ExperimentalPathApi::class)
@@ -262,7 +263,7 @@ object PaperMCDownloadsAPI {
     }
 
     object Channels {
-        const val STABLE = "default"
+        const val DEFAULT = "default"
         const val EXPERIMENTAL = "experimental"
     }
 
