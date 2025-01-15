@@ -22,7 +22,9 @@ abstract class ControllerInstanceImpl(
     private val logger = KotlinLogging.logger {}
     val process: ControllerInstanceProcess = ControllerInstanceProcess(cloud, cloud.instanceService, this)
 
-    abstract fun applicationPath(): Path
+    fun applicationPath(): Path {
+        return directory.resolve(template.application.filename)
+    }
 
     abstract val config: ControllerInstanceConfig
 
@@ -32,6 +34,9 @@ abstract class ControllerInstanceImpl(
 
     fun prepare() {
         directory.createDirectories()
+
+        // Copy application.
+        template.application.copyTo(applicationPath())
 
         // Copy includes.
         for (include in template.includes) {

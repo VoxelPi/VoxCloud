@@ -14,7 +14,7 @@ import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.controller.api.CloudController
-import net.voxelpi.voxcloud.controller.application.CloudApplicationService
+import net.voxelpi.voxcloud.controller.artifact.ArtifactServiceImpl
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.console.CloudConsole
 import net.voxelpi.voxcloud.controller.coroutine.CloudDispatcher
@@ -50,8 +50,6 @@ object CloudControllerImpl : CloudController {
 
     val eventScope: EventScope = eventScope()
 
-    val applicationService = CloudApplicationService(this)
-
     val instanceTemplateService = ControllerInstanceTemplateService(this)
 
     private val commandManager = CloudCommandManager(this)
@@ -65,6 +63,8 @@ object CloudControllerImpl : CloudController {
     override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
 
     override val cloudVault: HikariCloudVault = HikariCloudVault()
+
+    override val artifactService: ArtifactServiceImpl = ArtifactServiceImpl(this)
 
     override val instanceService: ControllerInstanceServiceImpl = ControllerInstanceServiceImpl(this, instanceTemplateService)
 
@@ -131,6 +131,9 @@ object CloudControllerImpl : CloudController {
             exitProcess(1)
         }
         logger.info { "Connected to cloud vault database" }
+
+        // Load artifact service.
+        artifactService.load()
 
         instanceTemplateService.load().onFailure {
             return

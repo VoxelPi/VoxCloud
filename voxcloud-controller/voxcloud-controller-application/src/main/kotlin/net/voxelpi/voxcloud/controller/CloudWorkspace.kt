@@ -15,13 +15,15 @@ class CloudWorkspace {
 
     val configDirectory = mainDirectory.resolve("config")
 
+    val artifactConfigDirectory = configDirectory.resolve("artifacts")
+
     val templatesDirectory = configDirectory.resolve("templates")
 
     val dataDirectory = mainDirectory.resolve("data")
 
     val includesDirectory = dataDirectory.resolve("includes")
 
-    val applicationDirectory = dataDirectory.resolve("applications")
+    val artifactsDataDirectory = dataDirectory.resolve("artifacts")
 
     val instancesDirectory = mainDirectory.resolve("instances")
 
@@ -37,10 +39,11 @@ class CloudWorkspace {
 
             mainDirectory.createDirectories()
             configDirectory.createDirectories()
+            artifactConfigDirectory.createDirectories()
             templatesDirectory.createDirectories()
             dataDirectory.createDirectories()
             includesDirectory.createDirectories()
-            applicationDirectory.createDirectories()
+            artifactsDataDirectory.createDirectories()
             instancesDirectory.createDirectories()
             tempInstancesDirectory.createDirectories()
             persistentInstancesDirectory.createDirectories()

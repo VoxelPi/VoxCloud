@@ -16,13 +16,5 @@ class ControllerServerImpl(
     override val port: Int
         get() = config.port
 
-    override val platform: InstancePlatform.Server
-        get() = config.platform
-
-    override fun applicationPath(): Path {
-        return when (platform) {
-            InstancePlatform.Server.Fabric -> directory.resolve("fabric-server.jar")
-            InstancePlatform.Server.Paper -> directory.resolve("paper.jar")
-        }
-    }
+    override val platform: InstancePlatform.Server = template.platform
 }

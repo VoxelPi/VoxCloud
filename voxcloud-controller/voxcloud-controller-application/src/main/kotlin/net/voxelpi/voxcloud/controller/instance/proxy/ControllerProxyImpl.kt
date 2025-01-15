@@ -16,10 +16,5 @@ class ControllerProxyImpl(
     override val port: Int
         get() = config.port
 
-    override val platform: InstancePlatform.Proxy
-        get() = this.config.platform
-
-    override fun applicationPath(): Path {
-        return directory.resolve("velocity.jar") // TODO: Hardcoded for now.
-    }
+    override val platform: InstancePlatform.Proxy = template.platform
 }
