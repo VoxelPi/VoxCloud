@@ -40,7 +40,7 @@ class PaperMCArtifactSource(
         return loadProject(artifact.config.project)?.versions ?: emptyList()
     }
 
-    override suspend fun installArtifactVariant(artifact: Artifact<PaperMCArtifactConfig>, version: String, experimental: Boolean): ArtifactVariant<PaperMCArtifactConfig> {
+    override suspend fun installArtifactVariant(artifact: Artifact<PaperMCArtifactConfig>, version: String, experimental: Boolean): ArtifactVariant<PaperMCArtifactConfig>? {
         val projectDirectory = dataDirectory.resolve(artifact.config.project)
         val versionDirectory = projectDirectory.resolve(version)
         versionDirectory.createDirectories()

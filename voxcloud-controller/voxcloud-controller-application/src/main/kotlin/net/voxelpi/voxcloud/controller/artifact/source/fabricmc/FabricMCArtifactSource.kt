@@ -54,7 +54,7 @@ class FabricMCArtifactSource(
         return emptyList()
     }
 
-    override suspend fun installArtifactVariant(artifact: Artifact<FabricMCArtifactConfig>, version: String, experimental: Boolean): ArtifactVariant<FabricMCArtifactConfig> {
+    override suspend fun installArtifactVariant(artifact: Artifact<FabricMCArtifactConfig>, version: String, experimental: Boolean): ArtifactVariant<FabricMCArtifactConfig>? {
         projectDirectory.createDirectories()
         val versionDirectory = projectDirectory.resolve(version)
         versionDirectory.createDirectories()

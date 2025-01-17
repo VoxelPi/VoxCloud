@@ -39,7 +39,7 @@ public data class Artifact<C : ArtifactConfig>(
     /**
      * Installs the given version of the artifact.
      */
-    public suspend fun installVariant(version: String, experimental: Boolean = false): ArtifactVariant<C> {
+    public suspend fun installVariant(version: String, experimental: Boolean = false): ArtifactVariant<C>? {
         return source.installArtifactVariant(this, version, experimental)
     }
 
