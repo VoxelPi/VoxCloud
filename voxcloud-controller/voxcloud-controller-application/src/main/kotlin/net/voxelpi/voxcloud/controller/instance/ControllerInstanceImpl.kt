@@ -3,6 +3,7 @@ package net.voxelpi.voxcloud.controller.instance
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
+import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
 import org.apache.commons.io.file.PathUtils
@@ -37,6 +38,18 @@ abstract class ControllerInstanceImpl(
 
         // Copy application.
         template.application.copyTo(applicationPath())
+
+        // Copy addons.
+        val addonsDirectoryName = when (platform) {
+            InstancePlatform.Proxy.Velocity -> "plugins"
+            InstancePlatform.Server.Fabric -> "mods"
+            InstancePlatform.Server.Paper -> "plugins"
+        }
+        val addonsDirectory = directory.resolve(addonsDirectoryName)
+        addonsDirectory.createDirectories()
+        for (addon in template.addons) {
+            addon.copyTo(addonsDirectory.resolve(addon.filename))
+        }
 
         // Copy includes.
         for (include in template.includes) {

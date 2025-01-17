@@ -29,7 +29,6 @@ interface ControllerInstanceTemplate {
      * All addons of the template.
      */
     val addons: List<ArtifactVariant<*>>
-        get() = emptyList() // TODO: Actually use artifacts.
 
     /**
      * The includes of the template.

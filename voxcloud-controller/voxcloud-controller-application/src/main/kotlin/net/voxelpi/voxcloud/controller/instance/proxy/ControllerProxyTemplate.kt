@@ -9,5 +9,6 @@ data class ControllerProxyTemplate(
     override val name: String,
     override val platform: InstancePlatform.Proxy,
     override val application: ArtifactVariant<*>,
+    override val addons: List<ArtifactVariant<*>>,
     override val includes: List<String>,
 ) : ControllerInstanceTemplate

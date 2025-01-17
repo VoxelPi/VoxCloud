@@ -126,9 +126,8 @@ class LocalArtifactSource(
                 return Result.failure(RuntimeException("Version '${artifactVariant.version}' of artifact '${artifact.id}' is not installed."))
             }
 
-            val dstPath = destination.resolve(variant.filename)
-            dstPath.createDirectories()
-            Files.copy(srcPath, dstPath, StandardCopyOption.REPLACE_EXISTING)
+            destination.createDirectories()
+            Files.copy(srcPath, destination, StandardCopyOption.REPLACE_EXISTING)
             return Result.success(Unit)
         }
     }
