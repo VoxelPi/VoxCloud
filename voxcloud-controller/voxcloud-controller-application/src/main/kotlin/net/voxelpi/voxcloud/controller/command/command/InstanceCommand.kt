@@ -14,21 +14,21 @@ class InstanceCommand {
 
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
-        val cloud = event.cloud
+        val controller = event.controller
         val commandManager = event.commandManager
 
         commandManager.buildAndRegister("instances") {
             literal("list")
 
             handler { context ->
-                context.sender().sendMessage("There are currently ${cloud.instanceService.servers().size} servers online")
+                context.sender().sendMessage("There are currently ${controller.instanceService.servers().size} servers online")
             }
         }
 
         commandManager.buildAndRegister("instance") {
             required("instance", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    cloud.instanceService.instances().map { it.id.name }
+                    controller.instanceService.instances().map { it.id.name }
                 }
             }
             literal("execute")
@@ -38,7 +38,7 @@ class InstanceCommand {
                 val instanceName: String = context["instance"]
                 val command: String = context["command"]
 
-                val instance = cloud.instanceService.instance(instanceName) ?: run {
+                val instance = controller.instanceService.instance(instanceName) ?: run {
                     context.sender().sendMessage("Unknown instance '$instanceName'")
                     return@handler
                 }
@@ -51,7 +51,7 @@ class InstanceCommand {
         commandManager.buildAndRegister("instance") {
             required("instance", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    cloud.instanceService.instances().map { it.id.name }
+                    controller.instanceService.instances().map { it.id.name }
                 }
             }
             literal("logs")
@@ -60,7 +60,7 @@ class InstanceCommand {
             handler { context ->
                 val instanceName: String = context["instance"]
 
-                val instance = cloud.instanceService.instance(instanceName) ?: run {
+                val instance = controller.instanceService.instance(instanceName) ?: run {
                     context.sender().sendMessage("Unknown instance '$instanceName'")
                     return@handler
                 }
@@ -73,7 +73,7 @@ class InstanceCommand {
         commandManager.buildAndRegister("instance") {
             required("instance", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    cloud.instanceService.instances().map { it.id.name }
+                    controller.instanceService.instances().map { it.id.name }
                 }
             }
             literal("start")
@@ -81,7 +81,7 @@ class InstanceCommand {
             handler { context ->
                 val instanceName: String = context["instance"]
 
-                val instance = cloud.instanceService.instance(instanceName) ?: run {
+                val instance = controller.instanceService.instance(instanceName) ?: run {
                     context.sender().sendMessage("Unknown instance '$instanceName'")
                     return@handler
                 }
@@ -98,7 +98,7 @@ class InstanceCommand {
         commandManager.buildAndRegister("instance") {
             required("instance", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    cloud.instanceService.instances().map { it.id.name }
+                    controller.instanceService.instances().map { it.id.name }
                 }
             }
             literal("stop")
@@ -106,7 +106,7 @@ class InstanceCommand {
             handler { context ->
                 val instanceName: String = context["instance"]
 
-                val instance = cloud.instanceService.instance(instanceName) ?: run {
+                val instance = controller.instanceService.instance(instanceName) ?: run {
                     context.sender().sendMessage("Unknown instance '$instanceName'")
                     return@handler
                 }
@@ -123,7 +123,7 @@ class InstanceCommand {
         commandManager.buildAndRegister("instance") {
             required("instance", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    cloud.instanceService.instances().map { it.id.name }
+                    controller.instanceService.instances().map { it.id.name }
                 }
             }
             literal("kill")
@@ -131,7 +131,7 @@ class InstanceCommand {
             handler { context ->
                 val instanceName: String = context["instance"]
 
-                val instance = cloud.instanceService.instance(instanceName) ?: run {
+                val instance = controller.instanceService.instance(instanceName) ?: run {
                     context.sender().sendMessage("Unknown instance '$instanceName'")
                     return@handler
                 }

@@ -9,12 +9,12 @@ class StopCommand {
 
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
-        val cloud = event.cloud
+        val controller = event.controller
         val commandManager = event.commandManager
 
         commandManager.buildAndRegister("stop", Description.description("Stops the cloud"), arrayOf("exit")) {
             handler { context ->
-                cloud.stop()
+                controller.stop()
             }
         }
     }

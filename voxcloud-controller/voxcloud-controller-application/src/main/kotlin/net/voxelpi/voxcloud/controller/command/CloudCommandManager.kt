@@ -12,20 +12,20 @@ import org.incendo.cloud.internal.CommandRegistrationHandler
 import kotlin.reflect.full.createInstance
 
 class CloudCommandManager(
-    private val cloud: CloudControllerImpl,
+    private val controller: CloudControllerImpl,
 ) : CommandManager<CloudCommandSender>(
         ExecutionCoordinator.simpleCoordinator(),
         CommandRegistrationHandler.nullCommandRegistrationHandler(),
     ) {
 
-    private val eventScope = cloud.eventScope.createSubScope()
+    private val eventScope = controller.eventScope.createSubScope()
 
     init {
         // Register all commands.
         registerCommands()
 
         // Post registration event.
-        eventScope.post(CommandsRegistrationEvent(cloud, this))
+        eventScope.post(CommandsRegistrationEvent(controller, this))
     }
 
     override fun hasPermission(sender: CloudCommandSender, permission: String): Boolean {

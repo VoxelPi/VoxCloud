@@ -20,7 +20,7 @@ import org.jline.utils.InfoCmp
 import kotlin.concurrent.thread
 
 class CloudConsole(
-    private val cloud: CloudControllerImpl,
+    private val controller: CloudControllerImpl,
     private val commandManager: CloudCommandManager,
 ) : SimpleTerminalConsole(), CloudCommandSender {
 
@@ -42,7 +42,7 @@ class CloudConsole(
     }
 
     override fun shutdown() {
-        cloud.stop()
+        controller.stop()
     }
 
     override fun isRunning(): Boolean {
@@ -60,7 +60,7 @@ class CloudConsole(
     }
 
     override fun runCommand(command: String) {
-        cloud.coroutineScope.launch {
+        controller.coroutineScope.launch {
             try {
                 commandManager.commandExecutor().executeCommand(this@CloudConsole, command).await()
             } catch (exception: NoSuchCommandException) {

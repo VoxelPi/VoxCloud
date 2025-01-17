@@ -19,7 +19,7 @@ import kotlin.io.path.name
 import kotlin.io.path.nameWithoutExtension
 import kotlin.io.path.notExists
 
-class ControllerInstanceTemplateService(private val cloud: CloudControllerImpl) {
+class ControllerInstanceTemplateService(private val controller: CloudControllerImpl) {
 
     private val logger = KotlinLogging.logger {}
 
@@ -34,7 +34,7 @@ class ControllerInstanceTemplateService(private val cloud: CloudControllerImpl) 
         }.create()
 
         // Check that the proxy template config exists.
-        val proxyTemplateConfig = cloud.workspace.configDirectory.resolve("proxy.json")
+        val proxyTemplateConfig = controller.workspace.configDirectory.resolve("proxy.json")
         if (proxyTemplateConfig.notExists()) {
             logger.error { "Proxy template config doesn't exist." }
         }
@@ -47,7 +47,7 @@ class ControllerInstanceTemplateService(private val cloud: CloudControllerImpl) 
             logger.error(proxyTemplateResult.exceptionOrNull()) { "Failed to load proxy template" }
         }
 
-        for (templateFile in cloud.workspace.templatesDirectory.listDirectoryEntries("*.json")) {
+        for (templateFile in controller.workspace.templatesDirectory.listDirectoryEntries("*.json")) {
             try {
                 if (!templateFile.isRegularFile()) {
                     continue
@@ -76,7 +76,7 @@ class ControllerInstanceTemplateService(private val cloud: CloudControllerImpl) 
         val applicationConfig = json["application"].asJsonObject
         val applicationId = applicationConfig["id"].asString
         val applicationVersion = applicationConfig["version"].asString
-        val application = cloud.artifactService.artifact(applicationId) ?: run {
+        val application = controller.artifactService.artifact(applicationId) ?: run {
             throw IllegalArgumentException("Unknown artifact '$applicationId'")
         }
         val applicationVariant = application.variant(applicationVersion) ?: run {
@@ -96,7 +96,7 @@ class ControllerInstanceTemplateService(private val cloud: CloudControllerImpl) 
                 if (addonConfig !is JsonObject) {
                     return@mapNotNull null
                 }
-                val artifact = cloud.artifactService.artifact(addonConfig["id"].asString) ?: return@mapNotNull null
+                val artifact = controller.artifactService.artifact(addonConfig["id"].asString) ?: return@mapNotNull null
                 artifact.variant(addonConfig["version"].asString)
             }
         } else {
@@ -121,7 +121,7 @@ class ControllerInstanceTemplateService(private val cloud: CloudControllerImpl) 
         val applicationConfig = json["application"].asJsonObject
         val applicationId = applicationConfig["id"].asString
         val applicationVersion = applicationConfig["version"].asString
-        val application = cloud.artifactService.artifact(applicationId) ?: run {
+        val application = controller.artifactService.artifact(applicationId) ?: run {
             throw IllegalArgumentException("Unknown artifact '$applicationId'")
         }
         val applicationVariant = application.variant(applicationVersion) ?: run {
@@ -141,7 +141,7 @@ class ControllerInstanceTemplateService(private val cloud: CloudControllerImpl) 
                 if (addonConfig !is JsonObject) {
                     return@mapNotNull null
                 }
-                val artifact = cloud.artifactService.artifact(addonConfig["id"].asString) ?: return@mapNotNull null
+                val artifact = controller.artifactService.artifact(addonConfig["id"].asString) ?: return@mapNotNull null
                 artifact.variant(addonConfig["version"].asString)
             }
         } else {

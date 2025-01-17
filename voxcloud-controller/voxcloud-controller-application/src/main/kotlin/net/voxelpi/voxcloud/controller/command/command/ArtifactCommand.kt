@@ -16,7 +16,7 @@ class ArtifactCommand {
     @OptIn(DelicateCoroutinesApi::class)
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
-        val controller = event.cloud
+        val controller = event.controller
         val commandManager = event.commandManager
 
         commandManager.buildAndRegister("artifact") {

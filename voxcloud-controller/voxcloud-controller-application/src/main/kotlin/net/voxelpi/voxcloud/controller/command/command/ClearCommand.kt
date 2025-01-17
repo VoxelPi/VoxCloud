@@ -9,13 +9,13 @@ class ClearCommand {
 
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
-        val cloud = event.cloud
+        val controller = event.controller
         val commandManager = event.commandManager
 
         commandManager.buildAndRegister("clear", Description.description("Clears the console")) {
             handler { _ ->
-                cloud.console.clear()
-                cloud.console.printHeader()
+                controller.console.clear()
+                controller.console.printHeader()
             }
         }
     }

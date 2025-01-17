@@ -19,7 +19,7 @@ import net.voxelpi.voxcloud.controller.instance.server.ServerPortAllocator
 import java.util.UUID
 
 class ControllerInstanceServiceImpl(
-    private val cloud: CloudControllerImpl,
+    private val controller: CloudControllerImpl,
     private val templateService: ControllerInstanceTemplateService,
 ) : ControllerInstanceService {
 
@@ -27,10 +27,10 @@ class ControllerInstanceServiceImpl(
 
     private val servers: MutableMap<UUID, ControllerServerImpl> = mutableMapOf()
 
-    private val serverPortAllocator = ServerPortAllocator(cloud.config.serverPorts)
+    private val serverPortAllocator = ServerPortAllocator(controller.config.serverPorts)
 
     fun init() {
-        cloud.cloudLink.registerHandler { packet: CloudBoundInstanceLifecycleUpdatePacket ->
+        controller.cloudLink.registerHandler { packet: CloudBoundInstanceLifecycleUpdatePacket ->
             updateInstanceLifecycle(packet.instanceId, packet.lifecycleState)
         }
 
@@ -196,10 +196,10 @@ class ControllerInstanceServiceImpl(
 
         return Result.success(
             ControllerServerImpl(
-                cloud,
+                controller,
                 config,
                 template,
-                cloud.workspace.tempInstancesDirectory.resolve(serverId.name),
+                controller.workspace.tempInstancesDirectory.resolve(serverId.name),
             )
         )
     }
@@ -212,15 +212,15 @@ class ControllerInstanceServiceImpl(
 
         val config = ControllerProxyConfig(
             platform,
-            cloud.config.port,
+            controller.config.port,
         )
 
         return Result.success(
             ControllerProxyImpl(
-                cloud,
+                controller,
                 config,
                 template,
-                cloud.workspace.tempInstancesDirectory.resolve(config.id.name),
+                controller.workspace.tempInstancesDirectory.resolve(config.id.name),
             )
         )
     }

@@ -14,14 +14,14 @@ import kotlin.io.path.isRegularFile
 import kotlin.io.path.notExists
 
 abstract class ControllerInstanceImpl(
-    protected val cloud: CloudControllerImpl,
+    protected val controller: CloudControllerImpl,
     override val id: CloudId,
     val template: ControllerInstanceTemplate,
     override val directory: Path,
 ) : ControllerInstance {
 
     private val logger = KotlinLogging.logger {}
-    val process: ControllerInstanceProcess = ControllerInstanceProcess(cloud, cloud.instanceService, this)
+    val process: ControllerInstanceProcess = ControllerInstanceProcess(controller, controller.instanceService, this)
 
     fun applicationPath(): Path {
         return directory.resolve(template.application.filename)
@@ -53,7 +53,7 @@ abstract class ControllerInstanceImpl(
 
         // Copy includes.
         for (include in template.includes) {
-            val sourcePath = cloud.workspace.includesDirectory.resolve(include)
+            val sourcePath = controller.workspace.includesDirectory.resolve(include)
             if (sourcePath.notExists()) {
                 logger.warn { "Could not include '$include', because it doesn't exist" }
                 continue
