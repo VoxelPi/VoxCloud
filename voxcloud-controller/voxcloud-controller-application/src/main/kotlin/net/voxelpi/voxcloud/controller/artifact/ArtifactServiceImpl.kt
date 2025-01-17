@@ -10,6 +10,7 @@ import net.voxelpi.voxcloud.controller.api.artifact.Artifact
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactConfig
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactService
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactSource
+import net.voxelpi.voxcloud.controller.artifact.source.external.ExternalArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.fabricmc.FabricMCArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.papermc.PaperMCArtifactSource
@@ -33,6 +34,7 @@ class ArtifactServiceImpl(
 
     init {
         // Register artifact sources.
+        registerArtifactSource(ExternalArtifactSource(dataDirectory))
         registerArtifactSource(LocalArtifactSource(dataDirectory))
         registerArtifactSource(PaperMCArtifactSource(dataDirectory))
         registerArtifactSource(FabricMCArtifactSource(dataDirectory))
