@@ -14,6 +14,8 @@ import net.voxelpi.voxcloud.controller.artifact.source.fabricmc.FabricMCArtifact
 import net.voxelpi.voxcloud.controller.artifact.source.papermc.PaperMCArtifactSource
 import kotlin.io.path.bufferedReader
 import kotlin.io.path.listDirectoryEntries
+import kotlin.reflect.jvm.javaType
+import kotlin.reflect.typeOf
 
 class ArtifactServiceImpl(
     private val controller: CloudControllerImpl,
@@ -59,8 +61,10 @@ class ArtifactServiceImpl(
             // Get the config of the artifact.
             val config = gson.fromJson<ArtifactConfig>(serializedArtifactConfig["config"], source.configClass.java)
 
+            val versionTags = gson.fromJson<MutableMap<String, String>>(serializedArtifactConfig["version_tags"], typeOf<MutableMap<String, String>>().javaType)
+
             // Create and register the artifact.
-            val artifact = Artifact(id, platform, source as ArtifactSource<ArtifactConfig>, config)
+            val artifact = Artifact(id, platform, source as ArtifactSource<ArtifactConfig>, config, versionTags)
             artifacts[id] = artifact
         }
 

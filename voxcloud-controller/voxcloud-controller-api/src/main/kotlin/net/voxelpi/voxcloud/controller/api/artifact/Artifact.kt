@@ -15,12 +15,17 @@ public data class Artifact<C : ArtifactConfig>(
     public val platform: InstancePlatform,
     public val source: ArtifactSource<C>,
     public val config: C,
+    public val versionTags: Map<String, String>,
 ) {
 
     /**
      * Returns the variant of the artifact for the given [version].
      */
     public fun variant(version: String): ArtifactVariant<C>? {
+        if (version.startsWith("#")) {
+            val tag = versionTags[version.substring(1)] ?: return null
+            return source.artifactVariant(this, tag)
+        }
         return source.artifactVariant(this, version)
     }
 
