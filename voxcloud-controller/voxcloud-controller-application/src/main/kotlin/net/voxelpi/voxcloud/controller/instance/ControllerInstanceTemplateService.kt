@@ -11,7 +11,6 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyTemplate
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerTemplate
-import java.io.FileNotFoundException
 import kotlin.io.path.bufferedReader
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
@@ -23,11 +22,11 @@ class ControllerInstanceTemplateService(private val cloud: CloudControllerImpl) 
 
     private val logger = KotlinLogging.logger {}
 
-    private lateinit var proxyTemplate: ControllerProxyTemplate
+    private var proxyTemplate: ControllerProxyTemplate? = null
 
     private val serverTemplates: MutableMap<String, ControllerServerTemplate> = mutableMapOf()
 
-    fun load(): Result<Unit> {
+    fun load() {
         val gson = GsonBuilder().apply {
             setPrettyPrinting()
             setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
@@ -37,14 +36,15 @@ class ControllerInstanceTemplateService(private val cloud: CloudControllerImpl) 
         val proxyTemplateConfig = cloud.workspace.configDirectory.resolve("proxy.json")
         if (proxyTemplateConfig.notExists()) {
             logger.error { "Proxy template config doesn't exist." }
-            return Result.failure(FileNotFoundException("proxy.json"))
         }
 
-        this.proxyTemplate = parseProxyTemplate(JsonParser.parseReader(JsonReader(proxyTemplateConfig.bufferedReader()))).getOrElse {
-            logger.error(it) { "Failed to load proxy template" }
-            return Result.failure(it)
+        val proxyTemplateResult = parseProxyTemplate(JsonParser.parseReader(JsonReader(proxyTemplateConfig.bufferedReader())))
+        if (proxyTemplateResult.isSuccess) {
+            this.proxyTemplate = proxyTemplateResult.getOrThrow()
+            logger.info { "Loaded proxy template" }
+        } else {
+            logger.error(proxyTemplateResult.exceptionOrNull()) { "Failed to load proxy template" }
         }
-        logger.info { "Loaded proxy template" }
 
         for (templateFile in cloud.workspace.templatesDirectory.listDirectoryEntries("*.json")) {
             try {
@@ -52,18 +52,18 @@ class ControllerInstanceTemplateService(private val cloud: CloudControllerImpl) 
                     continue
                 }
 
-                val templateConfig = parseServerTemplate(JsonParser.parseReader(JsonReader(templateFile.bufferedReader()))).getOrElse {
-                    logger.error(it) { "Failed to load server template '${templateFile.nameWithoutExtension}'" }
-                    return Result.failure(it)
+                val serverTemplateResult = parseServerTemplate(JsonParser.parseReader(JsonReader(templateFile.bufferedReader())))
+                if (serverTemplateResult.isSuccess) {
+                    val serverTemplate = serverTemplateResult.getOrThrow()
+                    serverTemplates[serverTemplate.id] = serverTemplate
+                } else {
+                    logger.error(serverTemplateResult.exceptionOrNull()) { "Failed to load server template '${templateFile.nameWithoutExtension}'" }
                 }
-                serverTemplates[templateConfig.id] = templateConfig
-                logger.info { "Loaded server template '${templateConfig.id}'" }
             } catch (exception: Exception) {
                 logger.error(exception) { "Failed to load server template '${templateFile.name}'" }
             }
         }
-
-        return Result.success(Unit)
+        logger.info { "Loaded ${serverTemplates.size} server templates: [${serverTemplates.keys.joinToString(", ")}]" }
     }
 
     private fun parseProxyTemplate(json: JsonElement): Result<ControllerProxyTemplate> = runCatching {
@@ -79,7 +79,7 @@ class ControllerInstanceTemplateService(private val cloud: CloudControllerImpl) 
             throw IllegalArgumentException("Unknown artifact '$applicationId'")
         }
         val applicationVariant = application.variant(applicationVersion) ?: run {
-            throw IllegalArgumentException("artifact artifact '$applicationId' version '$applicationVersion'")
+            throw IllegalArgumentException("Artifact '$applicationId' version '$applicationVersion' is not installed")
         }
 
         val includes = json["includes"].asJsonArray.map { it.asString }
@@ -116,7 +116,7 @@ class ControllerInstanceTemplateService(private val cloud: CloudControllerImpl) 
         return@runCatching ControllerServerTemplate(id, name, platform, applicationVariant, includes)
     }
 
-    fun proxyTemplate(): ControllerProxyTemplate {
+    fun proxyTemplate(): ControllerProxyTemplate? {
         return proxyTemplate
     }
 

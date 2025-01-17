@@ -30,8 +30,8 @@ class ArtifactServiceImpl(
 
     init {
         // Register artifact sources.
-        registerArtifactSource(PaperMCArtifactSource(dataDirectory.resolve("papermc")))
-        registerArtifactSource(FabricMCArtifactSource(dataDirectory.resolve("fabricmc")))
+        registerArtifactSource(PaperMCArtifactSource(dataDirectory))
+        registerArtifactSource(FabricMCArtifactSource(dataDirectory))
     }
 
     @Suppress("UNCHECKED_CAST")

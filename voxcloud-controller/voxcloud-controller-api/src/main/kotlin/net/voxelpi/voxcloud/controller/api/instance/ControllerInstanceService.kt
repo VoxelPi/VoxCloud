@@ -41,7 +41,7 @@ public interface ControllerInstanceService : CloudInstanceService {
     /**
      * Returns the proxy instance.
      */
-    public fun proxy(): ControllerProxy
+    public fun proxy(): ControllerProxy?
 
     /**
      * Returns the server with the given [id], or null if no such server exists.

@@ -1,7 +1,6 @@
 package net.voxelpi.voxcloud.controller.api.artifact
 
 import java.nio.file.Path
-import kotlin.io.path.createDirectories
 import kotlin.reflect.KClass
 
 /**
@@ -15,10 +14,6 @@ public abstract class ArtifactSource<C : ArtifactConfig>(
     public val configClass: KClass<C>,
     public val dataDirectory: Path,
 ) {
-
-    init {
-        dataDirectory.createDirectories()
-    }
 
     public open fun init() {}
 

@@ -11,6 +11,7 @@ import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyConfig
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyImpl
+import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyTemplate
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerConfig
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerTemplate
@@ -22,7 +23,7 @@ class ControllerInstanceServiceImpl(
     private val templateService: ControllerInstanceTemplateService,
 ) : ControllerInstanceService {
 
-    private lateinit var proxy: ControllerProxyImpl
+    private var proxy: ControllerProxyImpl? = null
 
     private val servers: MutableMap<UUID, ControllerServerImpl> = mutableMapOf()
 
@@ -33,31 +34,58 @@ class ControllerInstanceServiceImpl(
             updateInstanceLifecycle(packet.instanceId, packet.lifecycleState)
         }
 
-        proxy = createProxy(InstancePlatform.Proxy.Velocity)
-        proxy.prepare()
-        proxy.start()
+        val proxyTemplate = templateService.proxyTemplate()
+        if (proxyTemplate != null) {
+            createProxy(proxyTemplate)
+                .onSuccess {
+                    val proxy = it
+                    this.proxy = proxy
+                    proxy.prepare()
+                    proxy.start()
+                }
+                .onFailure {
+                    logger.error(it) { "Failed to start proxy. ${it.localizedMessage}" }
+                }
+        } else {
+            logger.warn { "Can't start a proxy instance, because template is missing" }
+        }
 
-        val lobbyTemplate = templateService.serverTemplate("lobby") ?: run {
+        val lobbyTemplate = templateService.serverTemplate("lobby")
+        if (lobbyTemplate != null) {
+            createServer(CloudId.Indexed(UUID.randomUUID(), lobbyTemplate.id, 1), lobbyTemplate)
+                .onSuccess {
+                    val lobbyServer = it
+                    servers[lobbyServer.id.uniqueId] = lobbyServer
+                    lobbyServer.prepare()
+                    lobbyServer.start()
+                }
+                .onFailure {
+                    logger.error(it) { "Failed to start lobby server. ${it.localizedMessage}" }
+                }
+        } else {
             logger.warn { "Can't start a lobby instance, because template is missing" }
-            return
         }
-        val lobbyServer = createServer(CloudId.Indexed(UUID.randomUUID(), lobbyTemplate.id, 1), lobbyTemplate, InstancePlatform.Server.Paper)
-        servers[lobbyServer.id.uniqueId] = lobbyServer
-        lobbyServer.prepare()
-        lobbyServer.start()
 
-        val survivalTemplate = templateService.serverTemplate("survival") ?: run {
+        val survivalTemplate = templateService.serverTemplate("survival")
+        if (survivalTemplate != null) {
+            createServer(CloudId.Indexed(UUID.randomUUID(), survivalTemplate.id, 1), survivalTemplate)
+                .onSuccess {
+                    val survivalServer = it
+                    servers[survivalServer.id.uniqueId] = survivalServer
+                    survivalServer.prepare()
+                    survivalServer.start()
+                }
+                .onFailure {
+                    logger.error(it) { "Failed to start survival server. ${it.localizedMessage}" }
+                }
+        } else {
             logger.warn { "Can't start a survival instance, because template is missing" }
-            return
         }
-        val survivalServer = createServer(CloudId.Indexed(UUID.randomUUID(), survivalTemplate.id, 1), survivalTemplate, InstancePlatform.Server.Fabric)
-        servers[survivalServer.id.uniqueId] = survivalServer
-        survivalServer.prepare()
-        survivalServer.start()
     }
 
     internal fun updateInstanceLifecycle(instanceId: CloudId, lifecycleState: CloudInstanceLifecycleState) {
-        if (instanceId.qualifier == proxy.id.qualifier) {
+        val proxy = this.proxy
+        if (proxy != null && instanceId.qualifier == proxy.id.qualifier) {
             proxy.lifecycleState = lifecycleState
             proxy.lastHeartbeatTime = System.currentTimeMillis()
             logger.info { "Proxy is now ${lifecycleState.id}" }
@@ -71,7 +99,7 @@ class ControllerInstanceServiceImpl(
             logger.info { "Server '${instanceId.name}' is now ${lifecycleState.id}" }
 
             // Register server on proxy.
-            if (CloudControllerImpl.instanceService.proxy().process.alive) {
+            if (proxy?.process?.alive == true) {
                 when (lifecycleState) {
                     CloudInstanceLifecycleState.STARTING -> {}
                     CloudInstanceLifecycleState.STARTED -> CloudControllerImpl.cloudLink.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.id, server.port))
@@ -86,14 +114,16 @@ class ControllerInstanceServiceImpl(
     }
 
     override fun instance(id: CloudId): ControllerInstanceImpl? {
-        if (id == proxy.id) {
+        val proxy = this.proxy
+        if (proxy != null && id == proxy.id) {
             return proxy
         }
         return server(id)
     }
 
     override fun instance(uniqueId: UUID): ControllerInstanceImpl? {
-        if (uniqueId == proxy.id.uniqueId) {
+        val proxy = this.proxy
+        if (proxy != null && uniqueId == proxy.id.uniqueId) {
             return proxy
         }
         return server(uniqueId)
@@ -110,7 +140,10 @@ class ControllerInstanceServiceImpl(
     override fun instances(): Collection<ControllerInstanceImpl> {
         val services = mutableListOf<ControllerInstanceImpl>()
         services.addAll(servers.values)
-        services.add(proxy)
+        val proxy = this.proxy
+        if (proxy != null) {
+            services.add(proxy)
+        }
         return services
     }
 
@@ -118,7 +151,7 @@ class ControllerInstanceServiceImpl(
         return servers.size + 1
     }
 
-    override fun proxy(): ControllerProxyImpl {
+    override fun proxy(): ControllerProxyImpl? {
         return proxy
     }
 
@@ -146,10 +179,13 @@ class ControllerInstanceServiceImpl(
         return servers.size
     }
 
-    private fun createServer(serverId: CloudId, template: ControllerServerTemplate, platform: InstancePlatform.Server): ControllerServerImpl {
+    private fun createServer(serverId: CloudId, template: ControllerServerTemplate): Result<ControllerServerImpl> {
         val port = serverPortAllocator.allocatePort() ?: run {
-            logger.error { "Unable to allocate server port" }
-            throw RuntimeException("Unable to allocate server port")
+            return Result.failure(Exception("Unable to allocate server port"))
+        }
+        val platform = template.application.artifact.platform
+        if (platform !is InstancePlatform.Server) {
+            return Result.failure(Exception("Unsupported server platform type: $platform"))
         }
 
         val config = ControllerServerConfig(
@@ -158,25 +194,34 @@ class ControllerInstanceServiceImpl(
             port,
         )
 
-        return ControllerServerImpl(
-            cloud,
-            config,
-            template,
-            cloud.workspace.tempInstancesDirectory.resolve(serverId.name),
+        return Result.success(
+            ControllerServerImpl(
+                cloud,
+                config,
+                template,
+                cloud.workspace.tempInstancesDirectory.resolve(serverId.name),
+            )
         )
     }
 
-    private fun createProxy(platform: InstancePlatform.Proxy): ControllerProxyImpl {
+    private fun createProxy(template: ControllerProxyTemplate): Result<ControllerProxyImpl> {
+        val platform = template.application.artifact.platform
+        if (platform !is InstancePlatform.Proxy) {
+            return Result.failure(Exception("Unsupported proxy platform type: $platform"))
+        }
+
         val config = ControllerProxyConfig(
             platform,
             cloud.config.port,
         )
 
-        return ControllerProxyImpl(
-            cloud,
-            config,
-            templateService.proxyTemplate(),
-            cloud.workspace.tempInstancesDirectory.resolve(config.id.name),
+        return Result.success(
+            ControllerProxyImpl(
+                cloud,
+                config,
+                template,
+                cloud.workspace.tempInstancesDirectory.resolve(config.id.name),
+            )
         )
     }
 

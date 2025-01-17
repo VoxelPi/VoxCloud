@@ -135,10 +135,7 @@ object CloudControllerImpl : CloudController {
         // Load artifact service.
         artifactService.load()
 
-        instanceTemplateService.load().onFailure {
-            return
-        }
-
+        instanceTemplateService.load()
         instanceService.init()
 
         // Start heartbeat
@@ -151,7 +148,7 @@ object CloudControllerImpl : CloudController {
     }
 
     fun stop() {
-        instanceService.proxy().stop()
+        instanceService.proxy()?.stop()
         instanceService.servers().forEach(ControllerServerImpl::stop)
         heartbeat.stop()
         cloudLink.stop()
