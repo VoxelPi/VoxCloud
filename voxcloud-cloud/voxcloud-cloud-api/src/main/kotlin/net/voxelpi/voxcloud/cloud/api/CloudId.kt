@@ -27,7 +27,7 @@ public sealed interface CloudId {
         /**
          * The name of the cloud node.
          */
-        public const val CLOUD_NAME: String = "cloud"
+        public const val CONTROLLER_NAME: String = "controller"
 
         /**
          * The name of the proxy node.
@@ -46,6 +46,20 @@ public sealed interface CloudId {
          */
         public fun create(base: String, index: Int): Indexed {
             return Indexed(UUID.randomUUID(), base, index)
+        }
+
+        /**
+         * Creates a new id for the controller node.
+         */
+        public fun createController(): CloudId {
+            return Simple(UUID.randomUUID(), CONTROLLER_NAME)
+        }
+
+        /**
+         * Creates a new id for the proxy node.
+         */
+        public fun createProxy(): CloudId {
+            return Simple(UUID.randomUUID(), PROXY_NAME)
         }
 
         /**

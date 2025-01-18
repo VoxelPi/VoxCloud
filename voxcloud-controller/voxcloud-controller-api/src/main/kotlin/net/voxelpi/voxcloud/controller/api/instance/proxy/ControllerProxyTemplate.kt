@@ -1,13 +1,15 @@
-package net.voxelpi.voxcloud.controller.instance.server
+package net.voxelpi.voxcloud.controller.api.instance.proxy
 
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVariant
-import net.voxelpi.voxcloud.controller.instance.ControllerInstanceTemplate
+import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceTemplate
 
-data class ControllerServerTemplate(
+@JvmRecord
+public data class ControllerProxyTemplate(
     override val id: String,
     override val name: String,
-    override val platform: InstancePlatform.Server,
+    override val tags: Set<String>,
+    override val platform: InstancePlatform.Proxy,
     override val application: ArtifactVariant<*>,
     override val addons: List<ArtifactVariant<*>>,
     override val includes: List<String>,

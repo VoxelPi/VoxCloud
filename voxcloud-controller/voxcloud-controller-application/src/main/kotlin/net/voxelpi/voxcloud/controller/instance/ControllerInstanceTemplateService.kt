@@ -10,8 +10,8 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVariant
-import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyTemplate
-import net.voxelpi.voxcloud.controller.instance.server.ControllerServerTemplate
+import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyTemplate
+import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerTemplate
 import kotlin.io.path.bufferedReader
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
@@ -72,6 +72,7 @@ class ControllerInstanceTemplateService(private val controller: CloudControllerI
 
         val id = json["id"].asString
         val name = json["name"].asString
+        val tags = json["tags"]?.asJsonArray?.map { it.asString }?.toSet() ?: emptySet()
 
         val applicationConfig = json["application"].asJsonObject
         val applicationId = applicationConfig["id"].asString
@@ -109,7 +110,7 @@ class ControllerInstanceTemplateService(private val controller: CloudControllerI
             throw IllegalArgumentException("Artifact is for a server platform, but a proxy platform is required")
         }
 
-        return@runCatching ControllerProxyTemplate(id, name, platform, applicationVariant, addons, includes)
+        return@runCatching ControllerProxyTemplate(id, name, tags, platform, applicationVariant, addons, includes)
     }
 
     private fun parseServerTemplate(json: JsonElement): Result<ControllerServerTemplate> = runCatching {
@@ -117,6 +118,8 @@ class ControllerInstanceTemplateService(private val controller: CloudControllerI
 
         val id = json["id"].asString
         val name = json["name"].asString
+        val tags = json["tags"]?.asJsonArray?.map { it.asString }?.toSet() ?: emptySet()
+        val persistent = json["persistent"]?.asBoolean == true
 
         val applicationConfig = json["application"].asJsonObject
         val applicationId = applicationConfig["id"].asString
@@ -154,7 +157,7 @@ class ControllerInstanceTemplateService(private val controller: CloudControllerI
             throw IllegalArgumentException("Artifact is for a proxy platform, but a server platform is required")
         }
 
-        return@runCatching ControllerServerTemplate(id, name, platform, applicationVariant, addons, includes)
+        return@runCatching ControllerServerTemplate(id, name, tags, persistent, platform, applicationVariant, addons, includes)
     }
 
     fun proxyTemplate(): ControllerProxyTemplate? {

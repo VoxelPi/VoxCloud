@@ -6,6 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
+import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceConfig
 import org.apache.commons.io.file.PathUtils
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
@@ -15,19 +16,20 @@ import kotlin.io.path.notExists
 
 abstract class ControllerInstanceImpl(
     protected val controller: CloudControllerImpl,
-    override val id: CloudId,
-    val template: ControllerInstanceTemplate,
+    config: ControllerInstanceConfig,
     override val directory: Path,
+    override val port: Int,
 ) : ControllerInstance {
 
     private val logger = KotlinLogging.logger {}
+
+    override val id: CloudId = config.id
+
     val process: ControllerInstanceProcess = ControllerInstanceProcess(controller, controller.instanceService, this)
 
     fun applicationPath(): Path {
-        return directory.resolve(template.application.filename)
+        return directory.resolve(config.application.filename)
     }
-
-    abstract val config: ControllerInstanceConfig
 
     var lifecycleState: CloudInstanceLifecycleState = CloudInstanceLifecycleState.STOPPED
 
@@ -37,7 +39,7 @@ abstract class ControllerInstanceImpl(
         directory.createDirectories()
 
         // Copy application.
-        template.application.copyTo(applicationPath())
+        config.application.copyTo(applicationPath())
 
         // Copy addons.
         val addonsDirectoryName = when (platform) {
@@ -47,12 +49,12 @@ abstract class ControllerInstanceImpl(
         }
         val addonsDirectory = directory.resolve(addonsDirectoryName)
         addonsDirectory.createDirectories()
-        for (addon in template.addons) {
+        for (addon in config.addons) {
             addon.copyTo(addonsDirectory.resolve(addon.filename))
         }
 
         // Copy includes.
-        for (include in template.includes) {
+        for (include in config.includes) {
             val sourcePath = controller.workspace.includesDirectory.resolve(include)
             if (sourcePath.notExists()) {
                 logger.warn { "Could not include '$include', because it doesn't exist" }

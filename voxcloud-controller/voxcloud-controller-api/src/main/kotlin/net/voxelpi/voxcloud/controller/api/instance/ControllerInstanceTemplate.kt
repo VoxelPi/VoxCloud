@@ -1,37 +1,42 @@
-package net.voxelpi.voxcloud.controller.instance
+package net.voxelpi.voxcloud.controller.api.instance
 
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVariant
 
-interface ControllerInstanceTemplate {
+public interface ControllerInstanceTemplate {
 
     /**
      * The id of the template.
      */
-    val id: String
+    public val id: String
 
     /**
      * The name of the template.
      */
-    val name: String
+    public val name: String
+
+    /**
+     * Tags of the template.
+     */
+    public val tags: Set<String>
 
     /**
      * The platform of the template.
      */
-    val platform: InstancePlatform
+    public val platform: InstancePlatform
 
     /**
      * The application of the template.
      */
-    val application: ArtifactVariant<*>
+    public val application: ArtifactVariant<*>
 
     /**
      * All addons of the template.
      */
-    val addons: List<ArtifactVariant<*>>
+    public val addons: List<ArtifactVariant<*>>
 
     /**
      * The includes of the template.
      */
-    val includes: List<String>
+    public val includes: List<String>
 }

@@ -6,7 +6,17 @@ import java.nio.file.Path
 public interface ControllerInstance : CloudInstance {
 
     /**
-     * The directory of this instance.
+     * The config of the instance.
+     */
+    public val config: ControllerInstanceConfig
+
+    /**
+     * The directory of the instance.
      */
     public val directory: Path
+
+    /**
+     * The port of the instance.
+     */
+    public val port: Int
 }

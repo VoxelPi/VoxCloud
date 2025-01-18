@@ -4,6 +4,7 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxy
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
+import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerTemplate
 import java.util.UUID
 
 public interface ControllerInstanceService : CloudInstanceService {
@@ -72,4 +73,10 @@ public interface ControllerInstanceService : CloudInstanceService {
      * Returns the number of currently registered servers.
      */
     public fun serverCount(): Int
+
+    /**
+     * Creates and registers a new server instance using the given [template].
+     * If [name] is non-null, that name is used for the cloud id of the server, otherwise the name is based on the template id.
+     */
+    public fun createServer(template: ControllerServerTemplate, name: String? = null): Result<ControllerServer>
 }

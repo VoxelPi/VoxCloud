@@ -3,20 +3,19 @@ package net.voxelpi.voxcloud.controller.instance
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
-import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
-import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyConfig
+import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyConfig
+import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerConfig
+import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerTemplate
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyImpl
-import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyTemplate
-import net.voxelpi.voxcloud.controller.instance.server.ControllerServerConfig
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
-import net.voxelpi.voxcloud.controller.instance.server.ControllerServerTemplate
 import net.voxelpi.voxcloud.controller.instance.server.ServerPortAllocator
 import java.util.UUID
+import kotlin.io.path.createDirectories
 
 class ControllerInstanceServiceImpl(
     private val controller: CloudControllerImpl,
@@ -34,30 +33,21 @@ class ControllerInstanceServiceImpl(
             updateInstanceLifecycle(packet.instanceId, packet.lifecycleState)
         }
 
-        val proxyTemplate = templateService.proxyTemplate()
-        if (proxyTemplate != null) {
-            createProxy(proxyTemplate)
-                .onSuccess {
-                    val proxy = it
-                    this.proxy = proxy
-                    proxy.prepare()
-                    proxy.start()
-                }
-                .onFailure {
-                    logger.error(it) { "Failed to start proxy. ${it.localizedMessage}" }
-                }
-        } else {
-            logger.warn { "Can't start a proxy instance, because template is missing" }
-        }
+        createProxy()
+            .onSuccess { proxy ->
+                proxy.prepare()
+                proxy.start()
+            }
+            .onFailure {
+                logger.error(it) { "Failed to start proxy. ${it.localizedMessage}" }
+            }
 
         val lobbyTemplate = templateService.serverTemplate("lobby")
         if (lobbyTemplate != null) {
-            createServer(CloudId.Indexed(UUID.randomUUID(), lobbyTemplate.id, 1), lobbyTemplate)
-                .onSuccess {
-                    val lobbyServer = it
-                    servers[lobbyServer.id.uniqueId] = lobbyServer
-                    lobbyServer.prepare()
-                    lobbyServer.start()
+            createServer(lobbyTemplate)
+                .onSuccess { server ->
+                    server.prepare()
+                    server.start()
                 }
                 .onFailure {
                     logger.error(it) { "Failed to start lobby server. ${it.localizedMessage}" }
@@ -68,12 +58,10 @@ class ControllerInstanceServiceImpl(
 
         val survivalTemplate = templateService.serverTemplate("survival")
         if (survivalTemplate != null) {
-            createServer(CloudId.Indexed(UUID.randomUUID(), survivalTemplate.id, 1), survivalTemplate)
-                .onSuccess {
-                    val survivalServer = it
-                    servers[survivalServer.id.uniqueId] = survivalServer
-                    survivalServer.prepare()
-                    survivalServer.start()
+            createServer(survivalTemplate)
+                .onSuccess { server ->
+                    server.prepare()
+                    server.start()
                 }
                 .onFailure {
                     logger.error(it) { "Failed to start survival server. ${it.localizedMessage}" }
@@ -179,50 +167,60 @@ class ControllerInstanceServiceImpl(
         return servers.size
     }
 
-    private fun createServer(serverId: CloudId, template: ControllerServerTemplate): Result<ControllerServerImpl> {
-        val port = serverPortAllocator.allocatePort() ?: run {
-            return Result.failure(Exception("Unable to allocate server port"))
-        }
-        val platform = template.application.artifact.platform
-        if (platform !is InstancePlatform.Server) {
-            return Result.failure(Exception("Unsupported server platform type: $platform"))
-        }
+    private fun createProxy(): Result<ControllerProxyImpl> {
+        // Create configuration.
+        val id = CloudId.createProxy()
+        val template = controller.instanceTemplateService.proxyTemplate() ?: return Result.failure(Exception("Proxy template is not configured"))
+        val config = ControllerProxyConfig.Template(id, template)
 
-        val config = ControllerServerConfig(
-            serverId,
-            platform,
-            port,
-        )
+        // Create instance directory.
+        val directory = controller.workspace.tempInstancesDirectory.resolve(id.name)
+        runCatching { directory.createDirectories() }.onFailure { return Result.failure(it) }
 
-        return Result.success(
-            ControllerServerImpl(
-                controller,
-                config,
-                template,
-                controller.workspace.tempInstancesDirectory.resolve(serverId.name),
-            )
-        )
+        // Get the proxy port.
+        val port = controller.config.port
+
+        // Create proxy instance.
+        val proxy = ControllerProxyImpl(controller, config, directory, port)
+        this.proxy = proxy
+        return Result.success(proxy)
     }
 
-    private fun createProxy(template: ControllerProxyTemplate): Result<ControllerProxyImpl> {
-        val platform = template.application.artifact.platform
-        if (platform !is InstancePlatform.Proxy) {
-            return Result.failure(Exception("Unsupported proxy platform type: $platform"))
+    override fun createServer(template: ControllerServerTemplate, name: String?): Result<ControllerServerImpl> {
+        // Create configuration.
+        val id = if (name != null) {
+            CloudId.create(name)
+        } else {
+            CloudId.create(template.id, nextServerTemplateIndex(template.id))
+        }
+        val config = ControllerServerConfig.Template(id, template.tags, template)
+
+        // Create instance directory.
+        val directory = (if (config.persistent) controller.workspace.persistentInstancesDirectory else controller.workspace.tempInstancesDirectory).resolve(id.name)
+        runCatching { directory.createDirectories() }.onFailure { return Result.failure(it) }
+
+        // Get an unused port.
+        val port = serverPortAllocator.allocatePort() ?: run {
+            return Result.failure(Exception("Unable to allocate a free server port"))
         }
 
-        val config = ControllerProxyConfig(
-            platform,
-            controller.config.port,
-        )
+        // Create server instance.
+        val server = ControllerServerImpl(controller, config, directory, port)
+        this.servers[server.id.uniqueId] = server
+        return Result.success(server)
+    }
 
-        return Result.success(
-            ControllerProxyImpl(
-                controller,
-                config,
-                template,
-                controller.workspace.tempInstancesDirectory.resolve(config.id.name),
-            )
-        )
+    private fun nextServerTemplateIndex(templateId: String): Int {
+        val usedIds = servers.values
+            .map(ControllerServerImpl::id)
+            .filterIsInstance<CloudId.Indexed>()
+            .filter { it.base == templateId }
+            .map(CloudId.Indexed::index)
+            .toSet()
+
+        val ids = (1..(usedIds.size + 1)).toSet()
+        val freeIds = ids - usedIds
+        return freeIds.min()
     }
 
     companion object {

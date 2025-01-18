@@ -30,7 +30,7 @@ import kotlin.system.exitProcess
 
 object CloudControllerImpl : CloudController {
 
-    override val id: CloudId = CloudId.create(CloudId.CLOUD_NAME)
+    override val id: CloudId = CloudId.create(CloudId.CONTROLLER_NAME)
 
     private val logger = KotlinLogging.logger {}
 
