@@ -4,30 +4,39 @@ import com.google.gson.JsonParser
 import com.rabbitmq.client.Channel
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.kyori.adventure.key.Key
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacketReceiver
 import net.voxelpi.voxcloud.cloud.api.link.protocol.controllerbound.ControllerBoundPacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLink
+import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundMessagePacket
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createType
 import kotlin.reflect.javaType
 
 class RabbitMQControllerLink(
+    nodeId: CloudId,
     client: RabbitMQClient,
-) : RabbitMQCloudLink(client), LinkPacketReceiver<ControllerBoundPacket> {
+) : RabbitMQCloudLink(nodeId, client), LinkPacketReceiver<ControllerBoundPacket> {
 
-    val packetHandlers: MutableMap<Key, (ControllerBoundPacket) -> Unit> = mutableMapOf()
+    val packetHandlers: MutableMap<Key, (ControllerBoundPacket, CloudId) -> Unit> = mutableMapOf()
     val packetTypes: MutableMap<Key, KClass<out ControllerBoundPacket>> = mutableMapOf()
 
+    init {
+        registerHandler { packet: ControllerBoundMessagePacket, sender: CloudId ->
+            logger.info { "[$sender] ${packet.message}" }
+        }
+    }
+
     @Suppress("UNCHECKED_CAST")
-    override fun <P : ControllerBoundPacket> registerHandler(type: KClass<P>, handler: (P) -> Unit) {
+    override fun <P : ControllerBoundPacket> registerHandler(type: KClass<P>, handler: (P, CloudId) -> Unit) {
         val id = LinkPacket.packetIdentifier(type)
-        packetHandlers[id] = handler as (ControllerBoundPacket) -> Unit
+        packetHandlers[id] = handler as (ControllerBoundPacket, CloudId) -> Unit
         packetTypes[id] = type
     }
 
-    inline fun <reified P : ControllerBoundPacket> registerHandler(noinline handler: (P) -> Unit) {
+    inline fun <reified P : ControllerBoundPacket> registerHandler(noinline handler: (P, CloudId) -> Unit) {
         registerHandler(P::class, handler)
     }
 
@@ -45,30 +54,31 @@ class RabbitMQControllerLink(
             { consumerTag, message ->
                 val packet = JsonParser.parseString(message.body.toString(Charsets.UTF_8)).asJsonObject
                 val id = Key.key(packet["id"].asString)
+                val sender = CloudId.fromQualifier(packet["sender"].asString)
                 val packetType = packetTypes[id] ?: run {
                     logger.warn { "Received packet with unknown id '$id'" }
                     return@basicConsume
                 }
                 val data = gson.fromJson<ControllerBoundPacket>(packet["data"], packetType.createType().javaType)
-                handlePacket(data)
+                handlePacket(data, sender)
             },
             { consumerTag -> }
         )
     }
 
     override fun sendPacketToController(packet: ControllerBoundPacket): Result<Unit> {
-        handlePacket(packet)
+        handlePacket(packet, nodeId)
         return Result.success(Unit)
     }
 
-    private fun handlePacket(packet: ControllerBoundPacket) {
+    private fun handlePacket(packet: ControllerBoundPacket, sender: CloudId) {
         val id = LinkPacket.packetIdentifier(packet::class)
         val handler = packetHandlers[id] ?: run {
             logger.warn { "Received unhandled packet '$id'" }
             return
         }
         try {
-            handler.invoke(packet)
+            handler.invoke(packet, sender)
         } catch (exception: Exception) {
             logger.error(exception) { "Error while handling packed $id" }
         }

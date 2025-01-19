@@ -10,7 +10,6 @@ import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
-import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.controller.api.CloudController
@@ -58,7 +57,7 @@ object CloudControllerImpl : CloudController {
 
     val rabbitMQClient = RabbitMQClient("cloud", config.rabbitMQClient)
 
-    override val cloudLink: RabbitMQControllerLink = RabbitMQControllerLink(rabbitMQClient)
+    override val cloudLink: RabbitMQControllerLink = RabbitMQControllerLink(id, rabbitMQClient)
 
     override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
 
@@ -94,9 +93,6 @@ object CloudControllerImpl : CloudController {
         logger.info { "Connected to RabbitMQ server" }
 
         // Start cloud link.
-        cloudLink.registerHandler { packet: ControllerBoundMessagePacket ->
-            logger.info { "Received message via link: '${packet.message}'" }
-        }
         cloudLink.start().onFailure {
             logger.error(it) { "Failed to start controller cloud link" }
 

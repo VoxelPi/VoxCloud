@@ -10,7 +10,6 @@ import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
-import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
@@ -80,10 +79,7 @@ class VelocityProxyTetherImpl(
         logger.info("Connected to RabbitMQ server")
 
         // Start cloud link.
-        cloudLink = RabbitMQProxyLink(rabbitMQClient, logger)
-        cloudLink.registerHandler { packet: ProxyBoundMessagePacket ->
-            logger.info("Received message via link: '${packet.message}'")
-        }
+        cloudLink = RabbitMQProxyLink(instance.id, rabbitMQClient, logger)
         cloudLink.start().onFailure {
             logger.error("Failed to start proxy cloud link")
             throw it

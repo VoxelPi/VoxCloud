@@ -11,11 +11,19 @@ public interface CloudLink {
 
     public fun sendPacketToCloud(packet: CloudBoundPacket): Result<Unit>
 
+    public fun sendMessageToCloud(message: String)
+
     public fun sendPacketToController(packet: ControllerBoundPacket): Result<Unit>
+
+    public fun sendMessageToController(message: String)
 
     public fun sendPacketToProxy(packet: ProxyBoundPacket): Result<Unit>
 
+    public fun sendMessageToProxy(message: String)
+
     public fun sendPacketToServer(packet: ServerBoundPacket, server: CloudId): Result<Unit>
 
-    public fun <P : CloudBoundPacket> registerCloudHandler(type: KClass<P>, handler: (P) -> Unit)
+    public fun sendMessageToServer(message: String, server: CloudId)
+
+    public fun <P : CloudBoundPacket> registerCloudHandler(type: KClass<P>, handler: (packet: P, sender: CloudId) -> Unit)
 }

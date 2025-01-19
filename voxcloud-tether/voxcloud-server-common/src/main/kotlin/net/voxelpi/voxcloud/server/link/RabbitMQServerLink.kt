@@ -9,28 +9,35 @@ import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacketReceiver
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundPacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLink
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundMessagePacket
 import org.slf4j.Logger
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createType
 import kotlin.reflect.javaType
 
 class RabbitMQServerLink(
+    nodeId: CloudId,
     client: RabbitMQClient,
-    private val serverId: CloudId,
     private val logger: Logger,
-) : RabbitMQCloudLink(client), LinkPacketReceiver<ServerBoundPacket> {
+) : RabbitMQCloudLink(nodeId, client), LinkPacketReceiver<ServerBoundPacket> {
 
-    val packetHandlers: MutableMap<Key, (ServerBoundPacket) -> Unit> = mutableMapOf()
+    val packetHandlers: MutableMap<Key, (ServerBoundPacket, CloudId) -> Unit> = mutableMapOf()
     val packetTypes: MutableMap<Key, KClass<out ServerBoundPacket>> = mutableMapOf()
 
+    init {
+        registerHandler { packet: ServerBoundMessagePacket, sender: CloudId ->
+            logger.info("[$sender] ${packet.message}")
+        }
+    }
+
     @Suppress("UNCHECKED_CAST")
-    override fun <P : ServerBoundPacket> registerHandler(type: KClass<P>, handler: (P) -> Unit) {
+    override fun <P : ServerBoundPacket> registerHandler(type: KClass<P>, handler: (P, CloudId) -> Unit) {
         val id = LinkPacket.packetIdentifier(type)
-        packetHandlers[id] = handler as (ServerBoundPacket) -> Unit
+        packetHandlers[id] = handler as (ServerBoundPacket, CloudId) -> Unit
         packetTypes[id] = type
     }
 
-    inline fun <reified P : ServerBoundPacket> registerHandler(noinline handler: (P) -> Unit) {
+    inline fun <reified P : ServerBoundPacket> registerHandler(noinline handler: (P, CloudId) -> Unit) {
         registerHandler(P::class, handler)
     }
 
@@ -38,22 +45,23 @@ class RabbitMQServerLink(
     override fun setupChannel(channel: Channel) {
         // Declare a queue and bind it to the "server" exchange.
         val queueName: String = channel.queueDeclare().queue
-        channel.queueBind(queueName, SERVER_EXCHANGE_ID, serverId.uniqueId.toString())
+        channel.queueBind(queueName, SERVER_EXCHANGE_ID, nodeId.uniqueId.toString())
 
         // Listen to the created queue
         channel.basicConsume(
             queueName,
             true,
-            "server-${serverId}-receiver",
+            "server-${nodeId}-receiver",
             { consumerTag, message ->
                 val packet = JsonParser.parseString(message.body.toString(Charsets.UTF_8)).asJsonObject
                 val id = Key.key(packet["id"].asString)
+                val sender = CloudId.fromQualifier(packet["sender"].asString)
                 val packetType = packetTypes[id] ?: run {
                     logger.warn("Received packet with unknown id '$id'")
                     return@basicConsume
                 }
                 val data = gson.fromJson<ServerBoundPacket>(packet["data"], packetType.createType().javaType)
-                handlePacket(data)
+                handlePacket(data, sender)
             },
             { consumerTag -> }
         )
@@ -61,8 +69,8 @@ class RabbitMQServerLink(
 
     override fun sendPacketToServer(packet: ServerBoundPacket, server: CloudId): Result<Unit> {
         // If the packet is sent to this server, handle the packet directly.
-        if (serverId.qualifier == server.qualifier) {
-            handlePacket(packet)
+        if (nodeId.qualifier == server.qualifier) {
+            handlePacket(packet, nodeId)
             return Result.success(Unit)
         }
 
@@ -70,14 +78,14 @@ class RabbitMQServerLink(
         return super.sendPacketToServer(packet, server)
     }
 
-    private fun handlePacket(packet: ServerBoundPacket) {
+    private fun handlePacket(packet: ServerBoundPacket, sender: CloudId) {
         val id = LinkPacket.packetIdentifier(packet::class)
         val handler = packetHandlers[id] ?: run {
             logger.warn("Received unhandled packet '$id'")
             return
         }
         try {
-            handler.invoke(packet)
+            handler.invoke(packet, sender)
         } catch (exception: Exception) {
             logger.error("Error while handling packed $id", exception)
         }

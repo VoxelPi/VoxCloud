@@ -16,6 +16,10 @@ import net.voxelpi.voxcloud.cloud.api.link.protocol.controllerbound.ControllerBo
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundPacket
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.registerVoxCloudNetworkTypeAdapters
+import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundMessagePacket
+import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundMessagePacket
+import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundMessagePacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundMessagePacket
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.io.IOException
@@ -26,6 +30,7 @@ import kotlin.reflect.jvm.javaType
 import kotlin.reflect.typeOf
 
 abstract class RabbitMQCloudLink(
+    protected val nodeId: CloudId,
     protected val client: RabbitMQClient,
 ) : CloudLink {
 
@@ -39,8 +44,14 @@ abstract class RabbitMQCloudLink(
 
     protected var gson: Gson = createGsonInstance()
 
-    private val cloudBoundPacketHandlers: MutableMap<Key, (CloudBoundPacket) -> Unit> = mutableMapOf()
+    private val cloudBoundPacketHandlers: MutableMap<Key, (CloudBoundPacket, CloudId) -> Unit> = mutableMapOf()
     private val cloudBoundPacketTypes: MutableMap<Key, KClass<out CloudBoundPacket>> = mutableMapOf()
+
+    init {
+        registerCloudHandler { packet: CloudBoundMessagePacket, sender: CloudId ->
+            logger.info("[$sender] ${packet.message}")
+        }
+    }
 
     @OptIn(ExperimentalStdlibApi::class)
     private fun createGsonInstance(): Gson {
@@ -96,12 +107,13 @@ abstract class RabbitMQCloudLink(
                 { consumerTag, message ->
                     val packet = JsonParser.parseString(message.body.toString(Charsets.UTF_8)).asJsonObject
                     val id = Key.key(packet["id"].asString)
+                    val sender = CloudId.fromQualifier(packet["sender"].asString)
                     val packetType = cloudBoundPacketTypes[id] ?: run {
                         logger.warn("Received packet with unknown id '$id'")
                         return@basicConsume
                     }
                     val data = gson.fromJson<CloudBoundPacket>(packet["data"], packetType.createType().javaType)
-                    handleCloudBoundPacket(data)
+                    handleCloudBoundPacket(data, sender)
                 },
                 { consumerTag -> }
             )
@@ -121,14 +133,7 @@ abstract class RabbitMQCloudLink(
     protected abstract fun setupChannel(channel: Channel)
 
     override fun sendPacketToCloud(packet: CloudBoundPacket): Result<Unit> {
-        // Create message.
-        val fullPacket = JsonObject()
-        fullPacket.addProperty("id", LinkPacket.packetIdentifier(packet::class).asString())
-        fullPacket.add("data", gson.toJsonTree(packet))
-        val message = gson.toJson(fullPacket).toByteArray(Charsets.UTF_8)
-
-        // Send message.
-        return sendMessageToCloud(message)
+        return sendMessageToCloud(buildMessage(packet))
     }
 
     private fun sendMessageToCloud(data: ByteArray): Result<Unit> {
@@ -148,15 +153,12 @@ abstract class RabbitMQCloudLink(
         }
     }
 
-    override fun sendPacketToController(packet: ControllerBoundPacket): Result<Unit> {
-        // Create message.
-        val fullPacket = JsonObject()
-        fullPacket.addProperty("id", LinkPacket.packetIdentifier(packet::class).asString())
-        fullPacket.add("data", gson.toJsonTree(packet))
-        val message = gson.toJson(fullPacket).toByteArray(Charsets.UTF_8)
+    override fun sendMessageToCloud(message: String) {
+        sendPacketToCloud(CloudBoundMessagePacket(message)).getOrThrow()
+    }
 
-        // Send message.
-        return sendMessageToController(message)
+    override fun sendPacketToController(packet: ControllerBoundPacket): Result<Unit> {
+        return sendMessageToController(buildMessage(packet))
     }
 
     private fun sendMessageToController(data: ByteArray): Result<Unit> {
@@ -176,15 +178,12 @@ abstract class RabbitMQCloudLink(
         }
     }
 
-    override fun sendPacketToProxy(packet: ProxyBoundPacket): Result<Unit> {
-        // Create message.
-        val fullPacket = JsonObject()
-        fullPacket.addProperty("id", LinkPacket.packetIdentifier(packet::class).asString())
-        fullPacket.add("data", gson.toJsonTree(packet))
-        val message = gson.toJson(fullPacket).toByteArray(Charsets.UTF_8)
+    override fun sendMessageToController(message: String) {
+        sendPacketToController(ControllerBoundMessagePacket(message)).getOrThrow()
+    }
 
-        // Send message.
-        return sendMessageToProxy(message)
+    override fun sendPacketToProxy(packet: ProxyBoundPacket): Result<Unit> {
+        return sendMessageToProxy(buildMessage(packet))
     }
 
     private fun sendMessageToProxy(data: ByteArray): Result<Unit> {
@@ -204,15 +203,12 @@ abstract class RabbitMQCloudLink(
         }
     }
 
-    override fun sendPacketToServer(packet: ServerBoundPacket, server: CloudId): Result<Unit> {
-        // Create message.
-        val fullPacket = JsonObject()
-        fullPacket.addProperty("id", LinkPacket.packetIdentifier(packet::class).asString())
-        fullPacket.add("data", gson.toJsonTree(packet))
-        val message = gson.toJson(fullPacket).toByteArray(Charsets.UTF_8)
+    override fun sendMessageToProxy(message: String) {
+        sendPacketToProxy(ProxyBoundMessagePacket(message)).getOrThrow()
+    }
 
-        // Send message.
-        return sendMessageToServer(message, server)
+    override fun sendPacketToServer(packet: ServerBoundPacket, server: CloudId): Result<Unit> {
+        return sendMessageToServer(buildMessage(packet), server)
     }
 
     private fun sendMessageToServer(packet: ByteArray, server: CloudId): Result<Unit> {
@@ -232,30 +228,42 @@ abstract class RabbitMQCloudLink(
         }
     }
 
+    override fun sendMessageToServer(message: String, server: CloudId) {
+        sendPacketToServer(ServerBoundMessagePacket(message), server).getOrThrow()
+    }
+
+    private fun buildMessage(packet: LinkPacket): ByteArray {
+        val json = JsonObject()
+        json.addProperty("id", LinkPacket.packetIdentifier(packet::class).asString())
+        json.addProperty("sender", nodeId.qualifier)
+        json.add("data", gson.toJsonTree(packet))
+        return gson.toJson(json).toByteArray(Charsets.UTF_8)
+    }
+
     open fun stop() {
         channel?.close()
         channel = null
     }
 
     @Suppress("UNCHECKED_CAST")
-    override fun <P : CloudBoundPacket> registerCloudHandler(type: KClass<P>, handler: (P) -> Unit) {
+    override fun <P : CloudBoundPacket> registerCloudHandler(type: KClass<P>, handler: (packet: P, sender: CloudId) -> Unit) {
         val id = LinkPacket.packetIdentifier(type)
-        cloudBoundPacketHandlers[id] = handler as (CloudBoundPacket) -> Unit
+        cloudBoundPacketHandlers[id] = handler as (CloudBoundPacket, CloudId) -> Unit
         cloudBoundPacketTypes[id] = type
     }
 
-    inline fun <reified P : CloudBoundPacket> registerCloudHandler(noinline handler: (P) -> Unit) {
+    inline fun <reified P : CloudBoundPacket> registerCloudHandler(noinline handler: (packet: P, sender: CloudId) -> Unit) {
         registerCloudHandler(P::class, handler)
     }
 
-    private fun handleCloudBoundPacket(packet: CloudBoundPacket) {
+    private fun handleCloudBoundPacket(packet: CloudBoundPacket, sender: CloudId) {
         val id = LinkPacket.packetIdentifier(packet::class)
         val handler = cloudBoundPacketHandlers[id] ?: run {
             logger.warn("Received unhandled packet '$id'")
             return
         }
         try {
-            handler.invoke(packet)
+            handler.invoke(packet, sender)
         } catch (exception: Exception) {
             logger.error("Error while handling packed $id", exception)
         }

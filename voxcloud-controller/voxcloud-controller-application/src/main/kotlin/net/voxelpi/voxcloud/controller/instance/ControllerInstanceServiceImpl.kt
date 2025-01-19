@@ -29,7 +29,7 @@ class ControllerInstanceServiceImpl(
     private val serverPortAllocator = ServerPortAllocator(controller.config.serverPorts)
 
     fun init() {
-        controller.cloudLink.registerHandler { packet: ControllerBoundInstanceLifecycleUpdatePacket ->
+        controller.cloudLink.registerHandler { packet: ControllerBoundInstanceLifecycleUpdatePacket, sender: CloudId ->
             updateInstanceLifecycle(packet.instanceId, packet.lifecycleState)
         }
 
