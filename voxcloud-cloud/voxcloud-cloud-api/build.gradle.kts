@@ -13,4 +13,5 @@ dependencies {
     compileOnlyApi(libs.bundles.adventure)
     compileOnlyApi(libs.mclib.api)
     compileOnlyApi(libs.gson)
+    compileOnlyApi(libs.lettuce.core)
 }

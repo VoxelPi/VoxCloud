@@ -13,7 +13,7 @@ class RedisCloudCache(
 
     val client: RedisClient
 
-    val connection: StatefulRedisConnection<String, String>
+    override val connection: StatefulRedisConnection<String, String>
         get() = _connection ?: throw IOException("Cloud cache is not connected")
 
     private var _connection: StatefulRedisConnection<String, String>? = null
