@@ -7,10 +7,10 @@ import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
-import net.voxelpi.voxcloud.cloud.api.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
-import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
+import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
+import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
