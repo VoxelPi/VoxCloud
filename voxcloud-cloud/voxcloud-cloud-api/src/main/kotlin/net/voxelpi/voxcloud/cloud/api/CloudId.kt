@@ -66,15 +66,15 @@ public sealed interface CloudId {
          * Parses the given [qualifier] and constructs a cloud id from it.
          */
         public fun fromQualifier(qualifier: String): CloudId {
-            val parts = qualifier.split(":")
+            val parts = qualifier.split('_')
             if (parts.size != 2) {
                 throw IllegalArgumentException("The string '$qualifier' is not a valid identifier")
             }
             val name = parts[0]
             val uniqueId = UUID.fromString(parts[1])
 
-            if ('#' in name) {
-                val nameParts = name.split("#")
+            if ('-' in name) {
+                val nameParts = name.split('-')
                 if (nameParts.size != 2) {
                     throw IllegalArgumentException("The string '$qualifier' is not a valid identifier")
                 }
@@ -98,7 +98,7 @@ public sealed interface CloudId {
     ) : CloudId {
 
         override val qualifier: String
-            get() = "$name:$uniqueId"
+            get() = "${name}_$uniqueId"
 
         override fun toString(): String {
             return name
@@ -117,10 +117,10 @@ public sealed interface CloudId {
     ) : CloudId {
 
         override val name: String
-            get() = "$base#$index"
+            get() = "$base-$index"
 
         override val qualifier: String
-            get() = "$base#$index:$uniqueId"
+            get() = "$base-${index}_$uniqueId"
 
         override fun toString(): String {
             return name

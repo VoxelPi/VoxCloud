@@ -27,7 +27,7 @@ class VelocityProxyServerRegistryImpl(
     private val serverNameMapping = HashBiMap.create<CloudId, String>()
 
     private fun handleRegisterServerPacket(packet: ProxyBoundRegisterServerPacket) {
-        val name = packet.server.name.replace('#', '-')
+        val name = packet.server.name
 
         // Check if a server with that name already exists.
         if (proxy.getServer(name).isPresent) {
@@ -46,7 +46,7 @@ class VelocityProxyServerRegistryImpl(
     }
 
     private fun handleUnregisterServerPacket(packet: ProxyBoundUnregisterServerPacket) {
-        val name = packet.server.name.replace('#', '-')
+        val name = packet.server.name
 
         // Check that a server with that name exists.
         val server = proxy.getServer(name).getOrNull() ?: run {
