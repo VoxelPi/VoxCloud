@@ -7,7 +7,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
-import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
+import net.voxelpi.voxcloud.cloud.api.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
@@ -117,7 +117,7 @@ class VelocityProxyTetherImpl(
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToCloud(
-            CloudBoundInstanceLifecycleUpdatePacket(
+            ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STARTED,
             )
@@ -127,7 +127,7 @@ class VelocityProxyTetherImpl(
     internal fun destroy() {
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToCloud(
-            CloudBoundInstanceLifecycleUpdatePacket(
+            ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STOPPING,
             )

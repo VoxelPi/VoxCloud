@@ -6,7 +6,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacketReceiver
-import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundPacket
+import net.voxelpi.voxcloud.cloud.api.link.protocol.controllerbound.ControllerBoundPacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLink
 import kotlin.reflect.KClass
@@ -15,19 +15,19 @@ import kotlin.reflect.javaType
 
 class RabbitMQControllerLink(
     client: RabbitMQClient,
-) : RabbitMQCloudLink(client), LinkPacketReceiver<CloudBoundPacket> {
+) : RabbitMQCloudLink(client), LinkPacketReceiver<ControllerBoundPacket> {
 
-    val packetHandlers: MutableMap<Key, (CloudBoundPacket) -> Unit> = mutableMapOf()
-    val packetTypes: MutableMap<Key, KClass<out CloudBoundPacket>> = mutableMapOf()
+    val packetHandlers: MutableMap<Key, (ControllerBoundPacket) -> Unit> = mutableMapOf()
+    val packetTypes: MutableMap<Key, KClass<out ControllerBoundPacket>> = mutableMapOf()
 
     @Suppress("UNCHECKED_CAST")
-    override fun <P : CloudBoundPacket> registerHandler(type: KClass<P>, handler: (P) -> Unit) {
+    override fun <P : ControllerBoundPacket> registerHandler(type: KClass<P>, handler: (P) -> Unit) {
         val id = LinkPacket.packetIdentifier(type)
-        packetHandlers[id] = handler as (CloudBoundPacket) -> Unit
+        packetHandlers[id] = handler as (ControllerBoundPacket) -> Unit
         packetTypes[id] = type
     }
 
-    inline fun <reified P : CloudBoundPacket> registerHandler(noinline handler: (P) -> Unit) {
+    inline fun <reified P : ControllerBoundPacket> registerHandler(noinline handler: (P) -> Unit) {
         registerHandler(P::class, handler)
     }
 
@@ -49,19 +49,19 @@ class RabbitMQControllerLink(
                     logger.warn { "Received packet with unknown id '$id'" }
                     return@basicConsume
                 }
-                val data = gson.fromJson<CloudBoundPacket>(packet["data"], packetType.createType().javaType)
+                val data = gson.fromJson<ControllerBoundPacket>(packet["data"], packetType.createType().javaType)
                 handlePacket(data)
             },
             { consumerTag -> }
         )
     }
 
-    override fun sendPacketToCloud(packet: CloudBoundPacket): Result<Unit> {
+    override fun sendPacketToCloud(packet: ControllerBoundPacket): Result<Unit> {
         handlePacket(packet)
         return Result.success(Unit)
     }
 
-    private fun handlePacket(packet: CloudBoundPacket) {
+    private fun handlePacket(packet: ControllerBoundPacket) {
         val id = LinkPacket.packetIdentifier(packet::class)
         val handler = packetHandlers[id] ?: run {
             logger.warn { "Received unhandled packet '$id'" }

@@ -9,7 +9,7 @@ import com.rabbitmq.client.Channel
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacket
-import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundPacket
+import net.voxelpi.voxcloud.cloud.api.link.protocol.controllerbound.ControllerBoundPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundPacket
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.registerVoxCloudNetworkTypeAdapters
@@ -87,7 +87,7 @@ abstract class RabbitMQCloudLink(
 
     protected abstract fun setupChannel(channel: Channel)
 
-    override fun sendPacketToCloud(packet: CloudBoundPacket): Result<Unit> {
+    override fun sendPacketToCloud(packet: ControllerBoundPacket): Result<Unit> {
         // Create message.
         val fullPacket = JsonObject()
         fullPacket.addProperty("id", LinkPacket.packetIdentifier(packet::class).asString())

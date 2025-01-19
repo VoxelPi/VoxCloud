@@ -8,7 +8,7 @@ import net.voxelpi.event.eventScope
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundMessagePacket
+import net.voxelpi.voxcloud.cloud.api.link.protocol.controllerbound.ControllerBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
@@ -94,7 +94,7 @@ object CloudControllerImpl : CloudController {
         logger.info { "Connected to RabbitMQ server" }
 
         // Start cloud link.
-        cloudLink.registerHandler { packet: CloudBoundMessagePacket ->
+        cloudLink.registerHandler { packet: ControllerBoundMessagePacket ->
             logger.info { "Received message via link: '${packet.message}'" }
         }
         cloudLink.start().onFailure {

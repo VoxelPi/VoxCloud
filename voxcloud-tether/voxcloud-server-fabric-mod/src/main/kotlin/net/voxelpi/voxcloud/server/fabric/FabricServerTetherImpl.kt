@@ -8,7 +8,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
-import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
+import net.voxelpi.voxcloud.cloud.api.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
@@ -108,7 +108,7 @@ class FabricServerTetherImpl(
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToCloud(
-            CloudBoundInstanceLifecycleUpdatePacket(
+            ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STARTED,
             )
@@ -118,7 +118,7 @@ class FabricServerTetherImpl(
     internal fun destroy() {
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToCloud(
-            CloudBoundInstanceLifecycleUpdatePacket(
+            ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STOPPING,
             )

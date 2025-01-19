@@ -3,7 +3,7 @@ package net.voxelpi.voxcloud.controller.instance
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
-import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundInstanceLifecycleUpdatePacket
+import net.voxelpi.voxcloud.cloud.api.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
@@ -29,7 +29,7 @@ class ControllerInstanceServiceImpl(
     private val serverPortAllocator = ServerPortAllocator(controller.config.serverPorts)
 
     fun init() {
-        controller.cloudLink.registerHandler { packet: CloudBoundInstanceLifecycleUpdatePacket ->
+        controller.cloudLink.registerHandler { packet: ControllerBoundInstanceLifecycleUpdatePacket ->
             updateInstanceLifecycle(packet.instanceId, packet.lifecycleState)
         }
 
