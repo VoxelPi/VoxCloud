@@ -108,7 +108,7 @@ class PaperServerTetherImpl(
         instancePlayerService = PaperPlayerServiceImpl(plugin)
 
         // Send lifecycle state update to cloud.
-        cloudLink.sendPacketToCloud(
+        cloudLink.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STARTED,
@@ -118,7 +118,7 @@ class PaperServerTetherImpl(
 
     internal fun destroy() {
         // Send lifecycle state update to cloud.
-        cloudLink.sendPacketToCloud(
+        cloudLink.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STOPPING,

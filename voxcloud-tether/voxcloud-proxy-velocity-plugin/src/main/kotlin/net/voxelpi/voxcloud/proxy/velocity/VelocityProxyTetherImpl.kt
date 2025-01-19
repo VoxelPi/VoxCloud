@@ -116,7 +116,7 @@ class VelocityProxyTetherImpl(
         commandService = VelocityVoxCloudCommandService(this, plugin.pluginContainer, proxy)
 
         // Send lifecycle state update to cloud.
-        cloudLink.sendPacketToCloud(
+        cloudLink.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STARTED,
@@ -126,7 +126,7 @@ class VelocityProxyTetherImpl(
 
     internal fun destroy() {
         // Send lifecycle state update to cloud.
-        cloudLink.sendPacketToCloud(
+        cloudLink.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STOPPING,

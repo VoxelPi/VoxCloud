@@ -107,7 +107,7 @@ class FabricServerTetherImpl(
         instancePlayerService = FabricPlayerServiceImpl()
 
         // Send lifecycle state update to cloud.
-        cloudLink.sendPacketToCloud(
+        cloudLink.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STARTED,
@@ -117,7 +117,7 @@ class FabricServerTetherImpl(
 
     internal fun destroy() {
         // Send lifecycle state update to cloud.
-        cloudLink.sendPacketToCloud(
+        cloudLink.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 CloudInstanceLifecycleState.STOPPING,

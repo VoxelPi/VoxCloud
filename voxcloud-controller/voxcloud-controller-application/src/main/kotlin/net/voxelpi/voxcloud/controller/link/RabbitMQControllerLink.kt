@@ -33,7 +33,7 @@ class RabbitMQControllerLink(
 
     @OptIn(ExperimentalStdlibApi::class)
     override fun setupChannel(channel: Channel) {
-        // Declare a queue and bind it to the "cloud" exchange.
+        // Declare a queue and bind it to the "controller" exchange.
         val queueName = channel.queueDeclare().queue
         channel.queueBind(queueName, CONTROLLER_EXCHANGE_ID, "")
 
@@ -56,7 +56,7 @@ class RabbitMQControllerLink(
         )
     }
 
-    override fun sendPacketToCloud(packet: ControllerBoundPacket): Result<Unit> {
+    override fun sendPacketToController(packet: ControllerBoundPacket): Result<Unit> {
         handlePacket(packet)
         return Result.success(Unit)
     }
