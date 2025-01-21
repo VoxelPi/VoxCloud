@@ -1,10 +1,13 @@
 package net.voxelpi.voxcloud.cloud.cache
 
+import io.lettuce.core.ClientOptions
 import io.lettuce.core.RedisClient
 import io.lettuce.core.RedisURI
 import io.lettuce.core.api.StatefulRedisConnection
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
+import net.voxelpi.voxcloud.cloud.api.cache.json.GsonJsonParser
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
+import reactor.core.publisher.Mono
 import java.io.IOException
 
 class RedisCloudCache(
@@ -26,6 +29,11 @@ class RedisCloudCache(
         }.build()
 
         client = RedisClient.create(redisUri)
+
+        val options = ClientOptions.builder().apply {
+            jsonParser(Mono.create { GsonJsonParser() })
+        }
+        client.options = options.build()
     }
 
     /**
