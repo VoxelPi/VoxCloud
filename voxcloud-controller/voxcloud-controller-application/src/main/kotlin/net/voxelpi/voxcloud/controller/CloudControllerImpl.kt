@@ -113,6 +113,8 @@ object CloudControllerImpl : CloudController {
             logger.info { "Finished shutdown" }
             exitProcess(1)
         }
+        cloudCache.connection.sync().configSet("notify-keyspace-events", "AK")
+        cloudCache.connection.sync().flushdb()
         logger.info { "Connected to cloud cache database" }
 
         // Connect to the cloud vault.
@@ -149,6 +151,7 @@ object CloudControllerImpl : CloudController {
         heartbeat.stop()
         cloudLink.stop()
         rabbitMQClient.disconnect()
+        cloudCache.connection.sync().flushdb()
         cloudCache.shutdown()
         cloudVault.disconnect()
         workspace.cleanup()

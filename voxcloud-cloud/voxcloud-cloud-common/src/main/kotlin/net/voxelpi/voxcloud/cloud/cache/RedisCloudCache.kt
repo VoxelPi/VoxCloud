@@ -4,6 +4,8 @@ import io.lettuce.core.ClientOptions
 import io.lettuce.core.RedisClient
 import io.lettuce.core.RedisURI
 import io.lettuce.core.api.StatefulRedisConnection
+import io.lettuce.core.pubsub.RedisPubSubAdapter
+import io.lettuce.core.pubsub.StatefulRedisPubSubConnection
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.cache.json.GsonJsonParser
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
@@ -20,6 +22,13 @@ class RedisCloudCache(
         get() = _connection ?: throw IOException("Cloud cache is not connected")
 
     private var _connection: StatefulRedisConnection<String, String>? = null
+
+    val pubSubConnection: StatefulRedisPubSubConnection<String, String>
+        get() = _pubSubConnection ?: throw IOException("Cloud cache is not connected")
+
+    private var _pubSubConnection: StatefulRedisPubSubConnection<String, String>? = null
+
+    private val keyspaceListener = KeyspaceListener()
 
     init {
         val redisUri = RedisURI.Builder.redis(config.host, config.port).apply {
@@ -42,6 +51,9 @@ class RedisCloudCache(
     fun connect(): Result<Unit> {
         return runCatching {
             _connection = client.connect()
+            _pubSubConnection = client.connectPubSub()
+            _pubSubConnection?.addListener(keyspaceListener)
+            _pubSubConnection?.sync()?.psubscribe(KEYSPACE_NOTIFICATION_CHANNEL_PATTERN)
         }
     }
 
@@ -60,6 +72,10 @@ class RedisCloudCache(
         client.shutdown()
     }
 
+    override fun watchKeys(keyPrefix: String, onUpdate: (String, String) -> Unit) {
+        keyspaceListener.keyWatchers.add(keyPrefix to onUpdate)
+    }
+
     @ConfigSerializable
     @JvmRecord
     data class Config(
@@ -68,4 +84,30 @@ class RedisCloudCache(
         val username: String?,
         val password: String?,
     )
+
+    private class KeyspaceListener : RedisPubSubAdapter<String, String>() {
+
+        val keyWatchers: MutableList<Pair<String, (String, String) -> Unit>> = mutableListOf()
+
+        override fun message(pattern: String, channel: String, message: String) {
+            // Only listen to keyspace notification channel.
+            if (pattern != KEYSPACE_NOTIFICATION_CHANNEL_PATTERN) {
+                return
+            }
+
+            // Get the modified key.
+            val key = channel.substring(KEYSPACE_NOTIFICATION_CHANNEL_PATTERN.length - 1)
+
+            // Call all relevant watchers.
+            for ((watchedKey, action) in keyWatchers) {
+                if (key.startsWith(watchedKey)) {
+                    action.invoke(key, message)
+                }
+            }
+        }
+    }
+
+    companion object {
+        private const val KEYSPACE_NOTIFICATION_CHANNEL_PATTERN = "__keyspace@0__:*"
+    }
 }
