@@ -14,4 +14,6 @@ public interface PaperPlayerService : ServerPlayerService {
      * Returns the service player represented by the given [paperPlayer].
      */
     public fun player(paperPlayer: Player): PaperPlayer
+
+    override fun players(): Collection<PaperPlayer>
 }

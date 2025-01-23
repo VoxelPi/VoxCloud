@@ -14,4 +14,6 @@ public interface VelocityPlayerService : ProxyPlayerService {
      * Returns the service player represented by the given [velocityPlayer].
      */
     public fun player(velocityPlayer: Player): VelocityPlayer
+
+    override fun players(): Collection<VelocityPlayer>
 }

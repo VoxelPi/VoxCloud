@@ -8,4 +8,6 @@ public interface FabricPlayerService : ServerPlayerService {
     override fun player(uniqueId: UUID): FabricPlayer?
 
     override fun player(username: String): FabricPlayer?
+
+    override fun players(): Collection<FabricPlayer>
 }

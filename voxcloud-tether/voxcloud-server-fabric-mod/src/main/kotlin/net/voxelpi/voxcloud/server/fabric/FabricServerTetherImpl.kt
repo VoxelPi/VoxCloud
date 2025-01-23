@@ -100,7 +100,7 @@ class FabricServerTetherImpl(
         heartbeat.start()
 
         // Create instance services.
-        instancePlayerService = FabricPlayerServiceImpl()
+        instancePlayerService = FabricPlayerServiceImpl(server)
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(

@@ -8,4 +8,6 @@ public interface ProxyPlayerService : InstancePlayerService {
     override fun player(uniqueId: UUID): ProxyPlayer?
 
     override fun player(username: String): ProxyPlayer?
+
+    override fun players(): Collection<ProxyPlayer>
 }

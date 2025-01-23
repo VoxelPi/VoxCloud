@@ -8,6 +8,7 @@ import net.voxelpi.mclib.server.paper.api.util.bukkitRunnable
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
 import net.voxelpi.voxcloud.server.paper.api.player.PaperPlayerService
 import net.voxelpi.voxcloud.server.paper.util.entityEventFromPermissionLevel
+import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
@@ -24,6 +25,9 @@ class PaperPlayerServiceImpl(
         registerClientOPPermissionLevelListener()
     }
 
+    override val maxPlayerCount: Int
+        get() = plugin.server.maxPlayers
+
     override fun player(uniqueId: UUID): PaperPlayerImpl? {
         val paperPlayer = plugin.server.getPlayer(uniqueId) ?: return null
         return PaperPlayerImpl(paperPlayer)
@@ -36,6 +40,10 @@ class PaperPlayerServiceImpl(
 
     override fun player(paperPlayer: Player): PaperPlayerImpl {
         return PaperPlayerImpl(paperPlayer)
+    }
+
+    override fun players(): Collection<PaperPlayerImpl> {
+        return Bukkit.getOnlinePlayers().map(this::player)
     }
 
     @EventHandler

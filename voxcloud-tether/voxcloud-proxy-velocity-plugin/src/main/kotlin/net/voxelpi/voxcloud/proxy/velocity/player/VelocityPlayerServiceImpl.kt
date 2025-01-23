@@ -9,7 +9,6 @@ import kotlinx.coroutines.runBlocking
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.mclib.proxy.velocity.api.util.minecraftProfile
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherPlugin
-import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityPlayer
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityPlayerService
 import java.time.Instant
 import java.util.UUID
@@ -24,18 +23,22 @@ class VelocityPlayerServiceImpl(
         proxy.eventManager.register(plugin, this)
     }
 
-    override fun player(uniqueId: UUID): VelocityPlayer? {
+    override fun player(uniqueId: UUID): VelocityPlayerImpl? {
         val velocityPlayer = proxy.getPlayer(uniqueId).getOrElse { return null }
         return VelocityPlayerImpl(velocityPlayer)
     }
 
-    override fun player(username: String): VelocityPlayer? {
+    override fun player(username: String): VelocityPlayerImpl? {
         val velocityPlayer = proxy.getPlayer(username).getOrElse { return null }
         return VelocityPlayerImpl(velocityPlayer)
     }
 
-    override fun player(velocityPlayer: Player): VelocityPlayer {
+    override fun player(velocityPlayer: Player): VelocityPlayerImpl {
         return VelocityPlayerImpl(velocityPlayer)
+    }
+
+    override fun players(): Collection<VelocityPlayerImpl> {
+        return proxy.allPlayers.map(this::player)
     }
 
     @Subscribe
