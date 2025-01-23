@@ -2,7 +2,7 @@ package net.voxelpi.voxcloud.controller.instance
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
@@ -31,7 +31,7 @@ abstract class ControllerInstanceImpl(
         return directory.resolve(config.application.filename)
     }
 
-    var lifecycleState: CloudInstanceLifecycleState = CloudInstanceLifecycleState.STOPPED
+    var lifecycleState: InstanceLifecycleState = InstanceLifecycleState.STOPPED
 
     var lastHeartbeatTime: Long = System.currentTimeMillis()
 

@@ -3,7 +3,7 @@ package net.voxelpi.voxcloud.cloud.api.instance
 /**
  * The lifecycle states of an instance.
  */
-public enum class CloudInstanceLifecycleState {
+public enum class InstanceLifecycleState {
 
     /**
      * The instance has been started, but the tether has not yet been full initialized.
@@ -30,7 +30,7 @@ public enum class CloudInstanceLifecycleState {
         get() = name.lowercase()
 
     public companion object {
-        public fun fromId(id: String): CloudInstanceLifecycleState? {
+        public fun fromId(id: String): InstanceLifecycleState? {
             return entries.find { it.id == id }
         }
     }

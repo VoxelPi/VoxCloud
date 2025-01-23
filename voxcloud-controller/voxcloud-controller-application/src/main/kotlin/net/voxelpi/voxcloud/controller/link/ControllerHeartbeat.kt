@@ -5,7 +5,7 @@ import com.google.gson.JsonParser
 import com.rabbitmq.client.Channel
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.link.Heartbeat
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceServiceImpl
@@ -54,7 +54,7 @@ class ControllerHeartbeat(
         }
         heartbeatMonitorTask = fixedRateTimer("heartbeat-receiver", daemon = true, period = config.interval * 450) {
             for (instance in instanceService.instances()) {
-                if (instance.lifecycleState != CloudInstanceLifecycleState.STARTED) {
+                if (instance.lifecycleState != InstanceLifecycleState.STARTED) {
                     continue
                 }
 

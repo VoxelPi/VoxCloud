@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.controller.instance
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
@@ -120,7 +120,7 @@ class ControllerInstanceProcess(
                     onExit(result, exception)
                 }
             }
-            instanceService.updateInstanceLifecycle(instance.id, CloudInstanceLifecycleState.STARTING)
+            instanceService.updateInstanceLifecycle(instance.id, InstanceLifecycleState.STARTING)
         } catch (exception: Exception) {
             logger.error(exception) { "Unable to start the process of service ${instance.id}" }
         }
@@ -167,7 +167,7 @@ class ControllerInstanceProcess(
     }
 
     private fun onExit(process: Process, exception: Throwable?) {
-        instanceService.updateInstanceLifecycle(instance.id, CloudInstanceLifecycleState.STOPPED)
+        instanceService.updateInstanceLifecycle(instance.id, InstanceLifecycleState.STOPPED)
         if (exception != null) {
             logger.warn(exception) { "Process of service ${instance.id} exited with exception $exception." }
         }

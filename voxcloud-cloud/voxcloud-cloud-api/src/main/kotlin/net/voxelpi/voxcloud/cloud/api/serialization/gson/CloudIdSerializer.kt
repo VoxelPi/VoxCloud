@@ -9,7 +9,7 @@ import com.google.gson.JsonSerializer
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import java.lang.reflect.Type
 
-public object NetworkIdSerializer : JsonSerializer<CloudId>, JsonDeserializer<CloudId> {
+public object CloudIdSerializer : JsonSerializer<CloudId>, JsonDeserializer<CloudId> {
 
     override fun serialize(src: CloudId, typeOfSrc: Type, context: JsonSerializationContext): JsonElement {
         return JsonPrimitive(src.qualifier)

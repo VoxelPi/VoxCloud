@@ -2,7 +2,7 @@ package net.voxelpi.voxcloud.controller.instance
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
@@ -71,7 +71,7 @@ class ControllerInstanceServiceImpl(
         }
     }
 
-    internal fun updateInstanceLifecycle(instanceId: CloudId, lifecycleState: CloudInstanceLifecycleState) {
+    internal fun updateInstanceLifecycle(instanceId: CloudId, lifecycleState: InstanceLifecycleState) {
         val proxy = this.proxy
         if (proxy != null && instanceId.qualifier == proxy.id.qualifier) {
             proxy.lifecycleState = lifecycleState
@@ -89,10 +89,10 @@ class ControllerInstanceServiceImpl(
             // Register server on proxy.
             if (proxy?.process?.alive == true) {
                 when (lifecycleState) {
-                    CloudInstanceLifecycleState.STARTING -> {}
-                    CloudInstanceLifecycleState.STARTED -> CloudControllerImpl.cloudLink.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.id, server.port))
-                    CloudInstanceLifecycleState.STOPPING -> CloudControllerImpl.cloudLink.sendPacketToProxy(ProxyBoundUnregisterServerPacket(server.id))
-                    CloudInstanceLifecycleState.STOPPED -> {}
+                    InstanceLifecycleState.STARTING -> {}
+                    InstanceLifecycleState.STARTED -> CloudControllerImpl.cloudLink.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.id, server.port))
+                    InstanceLifecycleState.STOPPING -> CloudControllerImpl.cloudLink.sendPacketToProxy(ProxyBoundUnregisterServerPacket(server.id))
+                    InstanceLifecycleState.STOPPED -> {}
                 }
             }
             return

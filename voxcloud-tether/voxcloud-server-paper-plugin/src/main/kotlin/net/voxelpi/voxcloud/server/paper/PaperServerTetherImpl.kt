@@ -2,7 +2,7 @@ package net.voxelpi.voxcloud.server.paper
 
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.server.paper.api.serialization.configurate.PaperMCLibConfigurateSerializers
-import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
@@ -107,7 +107,7 @@ class PaperServerTetherImpl(
         cloudLink.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
-                CloudInstanceLifecycleState.STARTED,
+                InstanceLifecycleState.STARTED,
             )
         )
     }
@@ -117,7 +117,7 @@ class PaperServerTetherImpl(
         cloudLink.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
-                CloudInstanceLifecycleState.STOPPING,
+                InstanceLifecycleState.STOPPING,
             )
         )
 

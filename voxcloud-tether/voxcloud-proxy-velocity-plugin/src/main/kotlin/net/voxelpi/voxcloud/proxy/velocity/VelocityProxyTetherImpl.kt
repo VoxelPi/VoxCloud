@@ -3,8 +3,8 @@ package net.voxelpi.voxcloud.proxy.velocity
 import com.velocitypowered.api.proxy.ProxyServer
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
-import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
@@ -115,7 +115,7 @@ class VelocityProxyTetherImpl(
         cloudLink.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
-                CloudInstanceLifecycleState.STARTED,
+                InstanceLifecycleState.STARTED,
             )
         )
     }
@@ -125,7 +125,7 @@ class VelocityProxyTetherImpl(
         cloudLink.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
-                CloudInstanceLifecycleState.STOPPING,
+                InstanceLifecycleState.STOPPING,
             )
         )
 

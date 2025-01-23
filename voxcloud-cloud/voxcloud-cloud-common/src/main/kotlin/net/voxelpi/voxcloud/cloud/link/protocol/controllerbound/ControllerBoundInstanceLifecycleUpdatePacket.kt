@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.cloud.link.protocol.controllerbound
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.link.protocol.PacketIdentifier
 import net.voxelpi.voxcloud.cloud.api.link.protocol.controllerbound.ControllerBoundPacket
 
@@ -9,5 +9,5 @@ import net.voxelpi.voxcloud.cloud.api.link.protocol.controllerbound.ControllerBo
 @JvmRecord
 data class ControllerBoundInstanceLifecycleUpdatePacket(
     val instanceId: CloudId,
-    val lifecycleState: CloudInstanceLifecycleState,
+    val lifecycleState: InstanceLifecycleState,
 ) : ControllerBoundPacket

@@ -4,8 +4,8 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger
 import net.minecraft.server.MinecraftServer
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
-import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
@@ -106,7 +106,7 @@ class FabricServerTetherImpl(
         cloudLink.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
-                CloudInstanceLifecycleState.STARTED,
+                InstanceLifecycleState.STARTED,
             )
         )
     }
@@ -116,7 +116,7 @@ class FabricServerTetherImpl(
         cloudLink.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
-                CloudInstanceLifecycleState.STOPPING,
+                InstanceLifecycleState.STOPPING,
             )
         )
 
