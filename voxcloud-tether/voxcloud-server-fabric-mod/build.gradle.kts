@@ -34,6 +34,7 @@ dependencies {
     implementationAndShadow(libs.lettuce.core)
     implementationAndShadow(libs.postgresql)
     implementationAndShadow(libs.rabbitmq.amqp.client)
+    implementationAndShadow(libs.kotlinx.coroutines.reactive)
 }
 
 fun DependencyHandlerScope.modImplementationAndInclude(dep: Any) {

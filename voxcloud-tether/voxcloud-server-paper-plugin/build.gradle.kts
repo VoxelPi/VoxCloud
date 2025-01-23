@@ -42,6 +42,15 @@ tasks {
 
     shadowJar {
         val injected = project.objects.newInstance<Injected>()
+        dependencies {
+            exclude(dependency("org.slf4j:slf4j-api:.*"))
+            exclude(dependency("net.kyori:adventure-api:.*"))
+            exclude(dependency("net.kyori:adventure-key:.*"))
+            exclude(dependency("net.kyori:examination-api:.*"))
+            exclude(dependency("net.kyori:examination-string:.*"))
+            exclude(dependency("com.google.code.gson:gson:.*"))
+            exclude(dependency("org.reactivestreams:reactive-streams:.*"))
+        }
 
         doLast {
             injected.fs.copy {

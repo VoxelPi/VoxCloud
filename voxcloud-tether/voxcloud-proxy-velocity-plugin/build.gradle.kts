@@ -38,6 +38,7 @@ tasks {
             exclude(dependency("net.kyori:examination-api:.*"))
             exclude(dependency("net.kyori:examination-string:.*"))
             exclude(dependency("com.google.code.gson:gson:.*"))
+            exclude(dependency("org.reactivestreams:reactive-streams:.*"))
         }
 
         relocate("io.netty", "net.voxelpi.voxcloud.lib.netty")
