@@ -5,12 +5,16 @@ import net.kyori.adventure.audience.ForwardingAudience
 import net.minecraft.server.network.ServerPlayerEntity
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
-import net.voxelpi.voxcloud.server.fabric.api.player.FabricPlayer
+import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.server.fabric.FabricServerTetherImpl
+import net.voxelpi.voxcloud.server.fabric.api.player.FabricTetherPlayer
 import java.util.UUID
 
-class FabricPlayerImpl(
+class FabricTetherPlayerImpl(
+    private val tether: FabricServerTetherImpl,
     private val minecraftPLayer: ServerPlayerEntity,
-) : FabricPlayer, ForwardingAudience.Single {
+    override val properties: MutableSyncedPropertyMap,
+) : FabricTetherPlayer, ForwardingAudience.Single {
 
     override val uniqueId: UUID
         get() = minecraftPLayer.uuid
@@ -20,10 +24,15 @@ class FabricPlayerImpl(
 
     override val proxy: CloudProxy
         get() = TODO("Not yet implemented")
+
     override val server: CloudServer
-        get() = TODO("Not yet implemented")
+        get() = tether.instance
 
     override fun audience(): Audience {
         return minecraftPLayer
+    }
+
+    fun cleanup() {
+        properties.cleanup()
     }
 }

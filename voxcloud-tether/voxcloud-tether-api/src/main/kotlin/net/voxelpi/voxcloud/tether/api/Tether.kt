@@ -2,7 +2,7 @@ package net.voxelpi.voxcloud.tether.api
 
 import net.voxelpi.voxcloud.cloud.api.CloudNode
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstance
-import net.voxelpi.voxcloud.tether.api.player.InstancePlayerService
+import net.voxelpi.voxcloud.tether.api.player.TetherPlayerService
 import org.jetbrains.annotations.ApiStatus
 
 public interface Tether : CloudNode {
@@ -15,7 +15,7 @@ public interface Tether : CloudNode {
     /**
      * The instance player service.
      */
-    public val instancePlayerService: InstancePlayerService
+    public val tetherPlayerService: TetherPlayerService
 
     public companion object {
         private var instance: Tether? = null

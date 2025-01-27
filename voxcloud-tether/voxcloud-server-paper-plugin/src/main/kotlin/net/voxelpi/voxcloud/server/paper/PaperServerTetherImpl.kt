@@ -14,7 +14,7 @@ import net.voxelpi.voxcloud.server.TetherServerImpl
 import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
 import net.voxelpi.voxcloud.server.paper.api.PaperServerTether
 import net.voxelpi.voxcloud.server.paper.link.PaperServerHeartbeat
-import net.voxelpi.voxcloud.server.paper.player.PaperPlayerServiceImpl
+import net.voxelpi.voxcloud.server.paper.player.PaperTetherPlayerServiceImpl
 import net.voxelpi.voxcloud.tether.api.instance.TetherInstanceService
 import org.bukkit.Server
 import org.bukkit.plugin.ServicePriority
@@ -47,7 +47,7 @@ class PaperServerTetherImpl(
 
     override val heartbeat: PaperServerHeartbeat
 
-    override val instancePlayerService: PaperPlayerServiceImpl
+    override val tetherPlayerService: PaperTetherPlayerServiceImpl
 
     override val instanceService: TetherInstanceService
         get() = TODO("Not yet implemented")
@@ -102,7 +102,7 @@ class PaperServerTetherImpl(
         logger.info("Initiated tether server instance")
 
         // Create instance services.
-        instancePlayerService = PaperPlayerServiceImpl(this, plugin)
+        tetherPlayerService = PaperTetherPlayerServiceImpl(this, plugin)
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(

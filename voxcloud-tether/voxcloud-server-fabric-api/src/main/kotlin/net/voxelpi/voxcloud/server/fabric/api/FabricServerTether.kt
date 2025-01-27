@@ -1,12 +1,12 @@
 package net.voxelpi.voxcloud.server.fabric.api
 
 import net.voxelpi.voxcloud.server.api.ServerTether
-import net.voxelpi.voxcloud.server.fabric.api.player.FabricPlayerService
+import net.voxelpi.voxcloud.server.fabric.api.player.FabricTetherPlayerService
 import org.jetbrains.annotations.ApiStatus
 
 public interface FabricServerTether : ServerTether {
 
-    override val instancePlayerService: FabricPlayerService
+    override val tetherPlayerService: FabricTetherPlayerService
 
     public companion object {
         private var instance: FabricServerTether? = null

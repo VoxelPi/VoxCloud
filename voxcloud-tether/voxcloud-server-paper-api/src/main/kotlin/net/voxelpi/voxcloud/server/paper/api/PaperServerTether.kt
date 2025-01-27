@@ -1,12 +1,12 @@
 package net.voxelpi.voxcloud.server.paper.api
 
 import net.voxelpi.voxcloud.server.api.ServerTether
-import net.voxelpi.voxcloud.server.paper.api.player.PaperPlayerService
+import net.voxelpi.voxcloud.server.paper.api.player.PaperTetherPlayerService
 import org.jetbrains.annotations.ApiStatus
 
 public interface PaperServerTether : ServerTether {
 
-    override val instancePlayerService: PaperPlayerService
+    override val tetherPlayerService: PaperTetherPlayerService
 
     public companion object {
         private var instance: PaperServerTether? = null

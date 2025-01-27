@@ -15,10 +15,10 @@ import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.TetherProxyImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
-import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityPlayerService
+import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityTetherPlayerService
 import net.voxelpi.voxcloud.proxy.velocity.command.VelocityVoxCloudCommandService
 import net.voxelpi.voxcloud.proxy.velocity.link.VelocityProxyHeartbeat
-import net.voxelpi.voxcloud.proxy.velocity.player.VelocityPlayerServiceImpl
+import net.voxelpi.voxcloud.proxy.velocity.player.VelocityTetherPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.velocity.server.VelocityProxyServerRegistryImpl
 import org.slf4j.Logger
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
@@ -52,7 +52,7 @@ class VelocityProxyTetherImpl(
 
     override val serverRegistry: VelocityProxyServerRegistryImpl
 
-    override val instancePlayerService: VelocityPlayerService
+    override val tetherPlayerService: VelocityTetherPlayerService
 
     override val instanceService: CloudInstanceService
         get() = TODO("Not yet implemented")
@@ -106,7 +106,7 @@ class VelocityProxyTetherImpl(
         logger.info("Initiated tether proxy instance")
 
         // Load services
-        instancePlayerService = VelocityPlayerServiceImpl(this, proxy, plugin)
+        tetherPlayerService = VelocityTetherPlayerServiceImpl(this, proxy, plugin)
         serverRegistry = VelocityProxyServerRegistryImpl(proxy, cloudLink, logger)
 
         pingService = PingService(proxy, plugin)

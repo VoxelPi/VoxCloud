@@ -5,15 +5,19 @@ import net.minecraft.server.level.ServerPlayer
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
-import net.voxelpi.voxcloud.server.paper.api.player.PaperPlayer
+import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl
+import net.voxelpi.voxcloud.server.paper.api.player.PaperTetherPlayer
 import net.voxelpi.voxcloud.server.paper.util.entityEventFromPermissionLevel
 import org.bukkit.craftbukkit.entity.CraftPlayer
 import org.bukkit.entity.Player
 import java.util.UUID
 
-class PaperPlayerImpl(
+class PaperTetherPlayerImpl(
+    private val tether: PaperServerTetherImpl,
     val paperPlayer: Player,
-) : PaperPlayer {
+    override val properties: MutableSyncedPropertyMap,
+) : PaperTetherPlayer {
 
     override val uniqueId: UUID
         get() = paperPlayer.uniqueId
@@ -25,7 +29,7 @@ class PaperPlayerImpl(
         get() = TODO("Not yet implemented")
 
     override val server: CloudServer
-        get() = TODO("Not yet implemented")
+        get() = tether.instance
 
     val minecraftPlayer: ServerPlayer
         get() = (paperPlayer as CraftPlayer).handle
@@ -50,5 +54,9 @@ class PaperPlayerImpl(
         // packet.integers.write(0, handle.entityId)
         // packet.bytes.write(0, 28) // OP Level 4
         // ProtocolLibrary.getProtocolManager().sendServerPacket(handle, packet, false)
+    }
+
+    fun cleanup() {
+        properties.cleanup()
     }
 }

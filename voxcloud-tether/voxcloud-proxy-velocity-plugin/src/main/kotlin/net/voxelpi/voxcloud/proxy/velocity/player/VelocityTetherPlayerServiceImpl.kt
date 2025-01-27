@@ -6,45 +6,49 @@ import com.velocitypowered.api.event.connection.DisconnectEvent
 import com.velocitypowered.api.event.connection.LoginEvent
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.ProxyServer
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.plus
 import kotlinx.coroutines.runBlocking
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.mclib.proxy.velocity.api.util.minecraftProfile
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
+import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherPlugin
-import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityPlayerService
+import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityTetherPlayerService
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import kotlin.jvm.optionals.getOrElse
 
-class VelocityPlayerServiceImpl(
+class VelocityTetherPlayerServiceImpl(
     private val tether: VelocityProxyTetherImpl,
     private val proxy: ProxyServer,
     private val plugin: VelocityProxyTetherPlugin,
-) : VelocityPlayerService {
+) : VelocityTetherPlayerService {
+
+    private val players: MutableMap<UUID, VelocityTetherPlayerImpl> = mutableMapOf()
 
     init {
         proxy.eventManager.register(plugin, this)
     }
 
-    override fun player(uniqueId: UUID): VelocityPlayerImpl? {
-        val velocityPlayer = proxy.getPlayer(uniqueId).getOrElse { return null }
-        return VelocityPlayerImpl(velocityPlayer)
+    override fun player(uniqueId: UUID): VelocityTetherPlayerImpl? {
+        return players[uniqueId]
     }
 
-    override fun player(username: String): VelocityPlayerImpl? {
+    override fun player(username: String): VelocityTetherPlayerImpl? {
         val velocityPlayer = proxy.getPlayer(username).getOrElse { return null }
-        return VelocityPlayerImpl(velocityPlayer)
+        return players[velocityPlayer.uniqueId]
     }
 
-    override fun player(velocityPlayer: Player): VelocityPlayerImpl {
-        return VelocityPlayerImpl(velocityPlayer)
+    override fun player(velocityPlayer: Player): VelocityTetherPlayerImpl {
+        return players[velocityPlayer.uniqueId]!!
     }
 
-    override fun players(): Collection<VelocityPlayerImpl> {
-        return proxy.allPlayers.map(this::player)
+    override fun players(): Collection<VelocityTetherPlayerImpl> {
+        return players.values
     }
 
     @Subscribe
@@ -52,14 +56,27 @@ class VelocityPlayerServiceImpl(
         proxy.scheduler.buildTask(plugin) { _ ->
             runBlocking {
                 try {
-                    plugin.tether.minecraftProfileProvider.saveProfileSnapshot(MinecraftProfileSnapshot(event.player.gameProfile.minecraftProfile(), Instant.now()))
-                } catch (exception: Exception) {
-                    plugin.logger.error("Unable to save player profile", exception)
-                } finally {
+                    // Create player data.
+                    // TODO: Load persistent player data from cloud vault.
+                    val uniqueId = event.player.uniqueId
+                    val profile = event.player.gameProfile.minecraftProfile()
+                    val profileSnapshot = MinecraftProfileSnapshot(profile, Instant.now())
+                    val properties = MutableSyncedPropertyMap.create(tether.cloudCache, "player:$uniqueId:properties") {}
+                    val player = VelocityTetherPlayerImpl(tether, event.player, properties)
+                    players[player.uniqueId] = player
+
+                    // Save player profile.
+                    plugin.tether.minecraftProfileProvider.saveProfileSnapshot(profileSnapshot)
+
                     continuation.resume()
+                } catch (exception: Exception) {
+                    tether.logger.error("Unable to create player cache data", exception)
+                    continuation.resumeWithException(exception)
                 }
             }
         }.schedule()
+
+        // Update instance data.
         proxy.scheduler.buildTask(plugin) { _ ->
             runBlocking {
                 tether.instance.properties[InstanceProperties.PLAYERS] = proxy.allPlayers.map { InstancePlayerInfo(it.uniqueId, it.username) }
@@ -69,6 +86,9 @@ class VelocityPlayerServiceImpl(
 
     @Subscribe
     fun handle(event: DisconnectEvent) {
+        players.remove(event.player.uniqueId)?.cleanup()
+        tether.cloudCache.connection.sync().del("player:${event.player.uniqueId}:properties")
+
         proxy.scheduler.buildTask(plugin) { _ ->
             runBlocking {
                 tether.instance.properties[InstanceProperties.PLAYERS] = proxy.allPlayers.map { InstancePlayerInfo(it.uniqueId, it.username) }

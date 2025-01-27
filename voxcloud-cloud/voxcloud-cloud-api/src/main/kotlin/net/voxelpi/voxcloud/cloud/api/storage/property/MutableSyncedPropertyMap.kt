@@ -153,5 +153,10 @@ public class MutableSyncedPropertyMap(
             propertyMap.load()
             return propertyMap
         }
+
+        public suspend fun uninitialized(cache: CloudCache, key: String, unwatchOnDelete: Boolean = true): MutableSyncedPropertyMap {
+            val propertyMap = MutableSyncedPropertyMap(cache, key, unwatchOnDelete)
+            return propertyMap
+        }
     }
 }

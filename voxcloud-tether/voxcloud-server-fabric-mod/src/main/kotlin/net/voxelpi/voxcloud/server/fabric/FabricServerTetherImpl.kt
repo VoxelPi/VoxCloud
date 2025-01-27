@@ -17,7 +17,7 @@ import net.voxelpi.voxcloud.server.ServerTetherImpl
 import net.voxelpi.voxcloud.server.TetherServerImpl
 import net.voxelpi.voxcloud.server.fabric.api.FabricServerTether
 import net.voxelpi.voxcloud.server.fabric.link.FabricServerHeartbeat
-import net.voxelpi.voxcloud.server.fabric.player.FabricPlayerServiceImpl
+import net.voxelpi.voxcloud.server.fabric.player.FabricTetherPlayerServiceImpl
 import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 
@@ -47,7 +47,7 @@ class FabricServerTetherImpl(
 
     override val heartbeat: FabricServerHeartbeat
 
-    override val instancePlayerService: FabricPlayerServiceImpl
+    override val tetherPlayerService: FabricTetherPlayerServiceImpl
 
     override val instanceService: CloudInstanceService
         get() = TODO("Not yet implemented")
@@ -101,7 +101,7 @@ class FabricServerTetherImpl(
         logger.info("Initiated tether server instance")
 
         // Create instance services.
-        instancePlayerService = FabricPlayerServiceImpl(this, server)
+        tetherPlayerService = FabricTetherPlayerServiceImpl(this, server)
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(

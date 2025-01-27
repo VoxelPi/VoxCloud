@@ -5,26 +5,41 @@ import com.comphenix.protocol.ProtocolLibrary
 import com.comphenix.protocol.events.PacketAdapter
 import com.comphenix.protocol.events.PacketEvent
 import kotlinx.coroutines.runBlocking
+import net.kyori.adventure.text.Component
+import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
+import net.voxelpi.mclib.server.paper.api.extension.minecraftProfile
 import net.voxelpi.mclib.server.paper.api.util.bukkitRunnable
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
+import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
 import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl
-import net.voxelpi.voxcloud.server.paper.api.player.PaperPlayerService
+import net.voxelpi.voxcloud.server.paper.api.player.PaperTetherPlayerService
 import net.voxelpi.voxcloud.server.paper.util.entityEventFromPermissionLevel
-import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.plugin.Plugin
+import java.time.Instant
 import java.util.UUID
 
-class PaperPlayerServiceImpl(
+class PaperTetherPlayerServiceImpl(
     private val tether: PaperServerTetherImpl,
     private val plugin: Plugin,
-) : PaperPlayerService, Listener {
+) : PaperTetherPlayerService, Listener {
+
+    /**
+     * A map that stores data for players that are currently in the login-process.
+     */
+    private val preJoinPlayers: MutableMap<UUID, PreJoinPlayer> = mutableMapOf()
+
+    /**
+     * A map that stores all currently online tether players.
+     */
+    private val players: MutableMap<UUID, PaperTetherPlayerImpl> = mutableMapOf()
 
     init {
         plugin.server.pluginManager.registerEvents(this, plugin)
@@ -34,43 +49,77 @@ class PaperPlayerServiceImpl(
     override val maxPlayerCount: Int
         get() = plugin.server.maxPlayers
 
-    override fun player(uniqueId: UUID): PaperPlayerImpl? {
-        val paperPlayer = plugin.server.getPlayer(uniqueId) ?: return null
-        return PaperPlayerImpl(paperPlayer)
+    override fun player(uniqueId: UUID): PaperTetherPlayerImpl? {
+        return players[uniqueId]
     }
 
-    override fun player(username: String): PaperPlayerImpl? {
+    override fun player(username: String): PaperTetherPlayerImpl? {
         val paperPlayer = plugin.server.getPlayerExact(username) ?: return null
-        return PaperPlayerImpl(paperPlayer)
+        return players[paperPlayer.uniqueId]
     }
 
-    override fun player(paperPlayer: Player): PaperPlayerImpl {
-        return PaperPlayerImpl(paperPlayer)
+    override fun player(paperPlayer: Player): PaperTetherPlayerImpl {
+        return players[paperPlayer.uniqueId]!!
     }
 
-    override fun players(): Collection<PaperPlayerImpl> {
-        return Bukkit.getOnlinePlayers().map(this::player)
+    override fun players(): Collection<PaperTetherPlayerImpl> {
+        return players.values
+    }
+
+    @EventHandler
+    fun handle(event: AsyncPlayerPreLoginEvent) {
+        // We are allowed to block the async thread to load player data.
+        runBlocking {
+            try {
+                val uniqueId = event.uniqueId
+                val profile = MinecraftProfileSnapshot(event.playerProfile.minecraftProfile(), Instant.now())
+                val properties = MutableSyncedPropertyMap.load(tether.cloudCache, "player:$uniqueId:properties")
+
+                val player = PreJoinPlayer(uniqueId, profile, properties)
+                preJoinPlayers.put(uniqueId, player)
+            } catch (exception: Exception) {
+                tether.logger.error("Failed to load cloud data of player ${event.name} (${event.uniqueId})", exception)
+                event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Component.text("Failed to load cloud data."))
+            }
+        }
     }
 
     @EventHandler
     fun handle(event: PlayerJoinEvent) {
-        val player = event.player
+        val paperPlayer = event.player
 
+        // Load the player data.
+        val preJoinPlayer = preJoinPlayers.remove(event.player.uniqueId) ?: run {
+            event.player.kick(Component.text("Missing prefetched player data."))
+            return
+        }
+
+        // Register the player.
+        val player = PaperTetherPlayerImpl(tether, paperPlayer, preJoinPlayer.properties)
+        players[player.uniqueId] = player
+
+        // Update instance data.
         bukkitRunnable {
             runBlocking {
                 tether.instance.properties[InstanceProperties.PLAYERS] = plugin.server.onlinePlayers.map { InstancePlayerInfo(it.uniqueId, it.name) }
             }
         }.runTaskAsynchronously(plugin)
 
+        // Update player client permission level.
         bukkitRunnable {
-            if (player.isOnline) {
-                player(player).updateClientPermissionLevel()
+            if (paperPlayer.isOnline) {
+                player(paperPlayer).updateClientPermissionLevel()
             }
         }.runTaskLater(plugin, 10L)
     }
 
     @EventHandler
     fun handle(event: PlayerQuitEvent) {
+        // Unregister the player.
+        preJoinPlayers.remove(event.player.uniqueId)?.cleanup()
+        players.remove(event.player.uniqueId)?.cleanup()
+
+        // Update instance data.
         bukkitRunnable {
             runBlocking {
                 tether.instance.properties[InstanceProperties.PLAYERS] = plugin.server.onlinePlayers.map { InstancePlayerInfo(it.uniqueId, it.name) }
@@ -112,5 +161,17 @@ class PaperPlayerServiceImpl(
                 }
             }
         )
+    }
+
+    @JvmRecord
+    private data class PreJoinPlayer(
+        val uniqueId: UUID,
+        val profile: MinecraftProfileSnapshot,
+        val properties: MutableSyncedPropertyMap,
+    ) {
+
+        fun cleanup() {
+            properties.cleanup()
+        }
     }
 }
