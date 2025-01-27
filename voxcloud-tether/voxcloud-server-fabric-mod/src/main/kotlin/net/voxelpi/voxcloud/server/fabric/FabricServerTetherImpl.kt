@@ -62,11 +62,8 @@ class FabricServerTetherImpl(
         // Register platform implementation.
         FabricServerTether.register(this)
 
-        // Create tether server instance.
-        instance = TetherServerImpl(id, InstancePlatform.Server.Fabric)
-
         // Start RabbitMQ client.
-        rabbitMQClient = RabbitMQClient("server-${instance.id}", config.rabbitMQClient)
+        rabbitMQClient = RabbitMQClient("server-$id", config.rabbitMQClient)
         rabbitMQClient.connect().onFailure {
             logger.error("Failed to connect to RabbitMQ server")
             throw it
@@ -74,7 +71,7 @@ class FabricServerTetherImpl(
         logger.info("Connected to RabbitMQ server")
 
         // Start cloud link.
-        cloudLink = RabbitMQServerLink(instance.id, rabbitMQClient, logger)
+        cloudLink = RabbitMQServerLink(id, rabbitMQClient, logger)
         cloudLink.start().onFailure {
             logger.error("Failed to start server cloud link")
             throw it
@@ -98,6 +95,11 @@ class FabricServerTetherImpl(
         // Start heartbeat.
         heartbeat = FabricServerHeartbeat(rabbitMQClient, config.heartbeat, id, logger, server)
         heartbeat.start()
+        logger.info("Started heartbeat")
+
+        // Create tether server instance.
+        instance = TetherServerImpl(id, cloudCache, InstancePlatform.Server.Fabric)
+        logger.info("Initiated tether instance")
 
         // Create instance services.
         instancePlayerService = FabricPlayerServiceImpl(server)
@@ -109,6 +111,7 @@ class FabricServerTetherImpl(
                 InstanceLifecycleState.STARTED,
             )
         )
+        logger.info("VoxCloud tether has been successfully started")
     }
 
     internal fun destroy() {

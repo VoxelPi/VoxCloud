@@ -1,4 +1,4 @@
-package net.voxelpi.voxcloud.cloud.api.storage
+package net.voxelpi.voxcloud.cloud.api.storage.property
 
 import net.kyori.adventure.key.Key
 
@@ -8,7 +8,7 @@ import net.kyori.adventure.key.Key
  * @property dataType The datatype of the stored value.
  */
 @JvmRecord
-public data class StorageKey<T>(
+public data class Property<T>(
     public val key: Key,
-    public val dataType: StorageDataType<T>,
+    public val dataType: PropertyDataType<T>,
 )

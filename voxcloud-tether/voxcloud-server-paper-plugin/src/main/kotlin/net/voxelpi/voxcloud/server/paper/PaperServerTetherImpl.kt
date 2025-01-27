@@ -2,7 +2,6 @@ package net.voxelpi.voxcloud.server.paper
 
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.server.paper.api.serialization.configurate.PaperMCLibConfigurateSerializers
-import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
@@ -17,6 +16,7 @@ import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
 import net.voxelpi.voxcloud.server.paper.api.PaperServerTether
 import net.voxelpi.voxcloud.server.paper.link.PaperServerHeartbeat
 import net.voxelpi.voxcloud.server.paper.player.PaperPlayerServiceImpl
+import net.voxelpi.voxcloud.tether.api.instance.TetherInstanceService
 import org.bukkit.Server
 import org.bukkit.plugin.ServicePriority
 import org.slf4j.Logger
@@ -50,7 +50,7 @@ class PaperServerTetherImpl(
 
     override val instancePlayerService: PaperPlayerServiceImpl
 
-    override val instanceService: CloudInstanceService
+    override val instanceService: TetherInstanceService
         get() = TODO("Not yet implemented")
 
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
@@ -63,11 +63,8 @@ class PaperServerTetherImpl(
         PaperServerTether.register(this)
         server.servicesManager.register(PaperServerTether::class.java, this, plugin, ServicePriority.Normal)
 
-        // Create tether server instance.
-        instance = TetherServerImpl(id, InstancePlatform.Server.Paper)
-
         // Start RabbitMQ client.
-        rabbitMQClient = RabbitMQClient("server-${instance.id}", config.rabbitMQClient)
+        rabbitMQClient = RabbitMQClient("server-$id", config.rabbitMQClient)
         rabbitMQClient.connect().onFailure {
             logger.error("Failed to connect to RabbitMQ server")
             throw it
@@ -75,7 +72,7 @@ class PaperServerTetherImpl(
         logger.info("Connected to RabbitMQ server")
 
         // Start cloud link.
-        cloudLink = RabbitMQServerLink(instance.id, rabbitMQClient, logger)
+        cloudLink = RabbitMQServerLink(id, rabbitMQClient, logger)
         cloudLink.start().onFailure {
             logger.error("Failed to start server cloud link")
             throw it
@@ -99,6 +96,11 @@ class PaperServerTetherImpl(
         // Start heartbeat.
         heartbeat = PaperServerHeartbeat(rabbitMQClient, config.heartbeat, id, logger, server, plugin)
         heartbeat.start()
+        logger.info("Started heartbeat")
+
+        // Create tether server instance.
+        instance = TetherServerImpl(id, cloudCache, InstancePlatform.Server.Paper)
+        logger.info("Initiated tether instance")
 
         // Create instance services.
         instancePlayerService = PaperPlayerServiceImpl(plugin)
@@ -110,6 +112,7 @@ class PaperServerTetherImpl(
                 InstanceLifecycleState.STARTED,
             )
         )
+        logger.info("VoxCloud tether has been successfully started")
     }
 
     internal fun destroy() {

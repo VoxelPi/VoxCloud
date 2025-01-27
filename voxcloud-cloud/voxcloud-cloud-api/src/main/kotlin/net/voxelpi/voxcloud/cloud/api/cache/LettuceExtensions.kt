@@ -14,8 +14,12 @@ import io.lettuce.core.json.arguments.JsonSetArgs
 import net.voxelpi.voxcloud.cloud.api.cache.json.GsonJsonArray
 import net.voxelpi.voxcloud.cloud.api.cache.json.GsonJsonObject
 import net.voxelpi.voxcloud.cloud.api.cache.json.GsonJsonValue
+import net.voxelpi.voxcloud.cloud.api.cache.json.UnprocessedJsonValue
 
 public fun JsonValue.gsonElement(): JsonElement {
+    if (this is UnprocessedJsonValue) {
+        return (this.get() as GsonJsonValue).json
+    }
     return (this as GsonJsonValue).json
 }
 
