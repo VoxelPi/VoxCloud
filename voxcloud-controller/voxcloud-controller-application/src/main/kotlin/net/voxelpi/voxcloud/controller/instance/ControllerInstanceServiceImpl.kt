@@ -1,8 +1,11 @@
 package net.voxelpi.voxcloud.controller.instance
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
@@ -76,6 +79,9 @@ class ControllerInstanceServiceImpl(
         if (proxy != null && instanceId.qualifier == proxy.id.qualifier) {
             proxy.lifecycleState = lifecycleState
             proxy.lastHeartbeatTime = System.currentTimeMillis()
+            GlobalScope.launch {
+                proxy.properties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
+            }
             logger.info { "Proxy is now ${lifecycleState.id}" }
             return
         }
@@ -84,6 +90,9 @@ class ControllerInstanceServiceImpl(
         if (server != null) {
             server.lifecycleState = lifecycleState
             server.lastHeartbeatTime = System.currentTimeMillis()
+            GlobalScope.launch {
+                server.properties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
+            }
             logger.info { "Server '${instanceId.name}' is now ${lifecycleState.id}" }
 
             // Register server on proxy.

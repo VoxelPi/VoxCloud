@@ -21,11 +21,15 @@ class TetherServerImpl(
         get() = TODO("Not yet implemented")
 
     override val properties: MutablePropertyMap = runBlocking {
-        MutableSyncedPropertyMap.create(cache, "server:${id.uniqueId}:properties") {
-            this[ServerProperties.OPEN] = true
-        }
+        MutableSyncedPropertyMap.load(cache, "server:${id.uniqueId}:properties")
     }
 
     override val tags: MutableTagSet
         get() = TODO("Not yet implemented")
+
+    init {
+        runBlocking {
+            properties[ServerProperties.OPEN] = true
+        }
+    }
 }

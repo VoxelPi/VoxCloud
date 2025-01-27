@@ -4,6 +4,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceConfig
@@ -26,6 +27,8 @@ abstract class ControllerInstanceImpl(
     override val id: CloudId = config.id
 
     val process: ControllerInstanceProcess = ControllerInstanceProcess(controller, controller.instanceService, this)
+
+    abstract override val properties: MutableSyncedPropertyMap
 
     fun applicationPath(): Path {
         return directory.resolve(config.application.filename)
@@ -80,5 +83,9 @@ abstract class ControllerInstanceImpl(
 
     fun stop() {
         process.stop()
+    }
+
+    open fun cleanup() {
+        properties.cleanup()
     }
 }

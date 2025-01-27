@@ -4,7 +4,6 @@ import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.server.paper.api.serialization.configurate.PaperMCLibConfigurateSerializers
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
@@ -36,7 +35,7 @@ class PaperServerTetherImpl(
     val config: PaperServerTetherConfiguration
         get() = configWrapper.config
 
-    override val instance: CloudServer
+    override val instance: TetherServerImpl
 
     val rabbitMQClient: RabbitMQClient
 
@@ -100,10 +99,10 @@ class PaperServerTetherImpl(
 
         // Create tether server instance.
         instance = TetherServerImpl(id, cloudCache, InstancePlatform.Server.Paper)
-        logger.info("Initiated tether instance")
+        logger.info("Initiated tether server instance")
 
         // Create instance services.
-        instancePlayerService = PaperPlayerServiceImpl(plugin)
+        instancePlayerService = PaperPlayerServiceImpl(this, plugin)
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(

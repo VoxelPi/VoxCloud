@@ -19,7 +19,6 @@ import net.voxelpi.voxcloud.cloud.api.serialization.gson.registerVoxCloudNetwork
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapPatch
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.PropertyMapState
-import org.slf4j.LoggerFactory
 
 @OptIn(ExperimentalLettuceCoroutinesApi::class, DelicateCoroutinesApi::class)
 public class MutableSyncedPropertyMap(
@@ -64,8 +63,7 @@ public class MutableSyncedPropertyMap(
         get() = watcher.active
 
     public suspend fun load(): Result<Unit> {
-        logger.info("Loading property map $key")
-        val fullJson = cache.connection.coroutines().gsonGet(key, JsonPath.ROOT_PATH).firstOrNull()
+        val fullJson = cache.connection.coroutines().gsonGet(key, JsonPath.ROOT_PATH).firstOrNull()?.asJsonArray?.firstOrNull()
             ?: return Result.failure(RuntimeException("Key '$key' not found in the cloud cache"))
 
         if (fullJson !is JsonObject) {
@@ -150,6 +148,10 @@ public class MutableSyncedPropertyMap(
             return create(cache, key, initialData, unwatchOnDelete)
         }
 
-        private val logger = LoggerFactory.getLogger(this::class.java)
+        public suspend fun load(cache: CloudCache, key: String, unwatchOnDelete: Boolean = true): MutableSyncedPropertyMap {
+            val propertyMap = MutableSyncedPropertyMap(cache, key, unwatchOnDelete)
+            propertyMap.load()
+            return propertyMap
+        }
     }
 }

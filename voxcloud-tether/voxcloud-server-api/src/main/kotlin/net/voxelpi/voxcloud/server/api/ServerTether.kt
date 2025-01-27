@@ -1,13 +1,12 @@
 package net.voxelpi.voxcloud.server.api
 
-import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.server.api.player.ServerPlayerService
 import net.voxelpi.voxcloud.tether.api.Tether
 import org.jetbrains.annotations.ApiStatus
 
 public interface ServerTether : Tether {
 
-    override val instance: CloudServer
+    override val instance: TetherServer
 
     override val instancePlayerService: ServerPlayerService
 

@@ -4,8 +4,12 @@ import com.comphenix.protocol.PacketType
 import com.comphenix.protocol.ProtocolLibrary
 import com.comphenix.protocol.events.PacketAdapter
 import com.comphenix.protocol.events.PacketEvent
+import kotlinx.coroutines.runBlocking
 import net.voxelpi.mclib.server.paper.api.util.bukkitRunnable
+import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
+import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl
 import net.voxelpi.voxcloud.server.paper.api.player.PaperPlayerService
 import net.voxelpi.voxcloud.server.paper.util.entityEventFromPermissionLevel
 import org.bukkit.Bukkit
@@ -13,10 +17,12 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
+import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.plugin.Plugin
 import java.util.UUID
 
 class PaperPlayerServiceImpl(
+    private val tether: PaperServerTetherImpl,
     private val plugin: Plugin,
 ) : PaperPlayerService, Listener {
 
@@ -49,11 +55,27 @@ class PaperPlayerServiceImpl(
     @EventHandler
     fun handle(event: PlayerJoinEvent) {
         val player = event.player
+
+        bukkitRunnable {
+            runBlocking {
+                tether.instance.properties[InstanceProperties.PLAYERS] = plugin.server.onlinePlayers.map { InstancePlayerInfo(it.uniqueId, it.name) }
+            }
+        }.runTaskAsynchronously(plugin)
+
         bukkitRunnable {
             if (player.isOnline) {
                 player(player).updateClientPermissionLevel()
             }
         }.runTaskLater(plugin, 10L)
+    }
+
+    @EventHandler
+    fun handle(event: PlayerQuitEvent) {
+        bukkitRunnable {
+            runBlocking {
+                tether.instance.properties[InstanceProperties.PLAYERS] = plugin.server.onlinePlayers.map { InstancePlayerInfo(it.uniqueId, it.name) }
+            }
+        }.runTaskAsynchronously(plugin)
     }
 
     private fun registerClientOPPermissionLevelListener() {

@@ -1,6 +1,9 @@
 package net.voxelpi.voxcloud.controller.instance.server
 
+import kotlinx.coroutines.runBlocking
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
+import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerConfig
@@ -15,4 +18,20 @@ class ControllerServerImpl(
 ) : ControllerInstanceImpl(controller, config, directory, port), ControllerServer {
 
     override val platform: InstancePlatform.Server = config.platform
+
+    override val properties: MutableSyncedPropertyMap = runBlocking {
+        MutableSyncedPropertyMap.create(controller.cloudCache, "server:${id.uniqueId}:properties") {
+            this[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
+            this[InstanceProperties.PLAYERS] = emptyList()
+        }
+    }
+
+    init {
+        controller.cloudCache.connection.sync().set("server:${id.uniqueId}:id", id.qualifier)
+    }
+
+    override fun cleanup() {
+        super.cleanup()
+        controller.cloudCache.connection.sync().del("server:${id.uniqueId}:properties", "server:${id.uniqueId}:id")
+    }
 }

@@ -53,7 +53,7 @@ public class MutableCachePropertyMap(
     }
 
     override suspend fun state(): MutablePropertyMapState {
-        val fullJson = cache.connection.coroutines().gsonGet(key, JsonPath.ROOT_PATH).firstOrNull()
+        val fullJson = cache.connection.coroutines().gsonGet(key, JsonPath.ROOT_PATH).firstOrNull()?.asJsonArray?.firstOrNull()
             ?: return MutablePropertyMapState()
 
         if (fullJson !is JsonObject) {

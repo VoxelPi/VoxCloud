@@ -6,7 +6,6 @@ import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
@@ -25,9 +24,9 @@ import org.slf4j.Logger
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 
 class VelocityProxyTetherImpl(
-    private val plugin: VelocityProxyTetherPlugin,
-    private val proxy: ProxyServer,
-    private val logger: Logger,
+    val plugin: VelocityProxyTetherPlugin,
+    val proxy: ProxyServer,
+    val logger: Logger,
 ) : ProxyTetherImpl(), VelocityProxyTether {
 
     private val configWrapper = ConfigurationWrapper.create<VelocityProxyTetherConfiguration>(
@@ -39,7 +38,7 @@ class VelocityProxyTetherImpl(
     val config: VelocityProxyTetherConfiguration
         get() = configWrapper.config
 
-    override val instance: CloudProxy
+    override val instance: TetherProxyImpl
 
     val rabbitMQClient: RabbitMQClient
 
@@ -68,8 +67,6 @@ class VelocityProxyTetherImpl(
         // Register platform implementation.
         VelocityProxyTether.register(this)
 
-        instance = TetherProxyImpl(id, InstancePlatform.Proxy.Velocity)
-
         // Start RabbitMQ client.
         rabbitMQClient = RabbitMQClient("proxy", config.rabbitMQClient)
         rabbitMQClient.connect().onFailure {
@@ -79,7 +76,7 @@ class VelocityProxyTetherImpl(
         logger.info("Connected to RabbitMQ server")
 
         // Start cloud link.
-        cloudLink = RabbitMQProxyLink(instance.id, rabbitMQClient, logger)
+        cloudLink = RabbitMQProxyLink(id, rabbitMQClient, logger)
         cloudLink.start().onFailure {
             logger.error("Failed to start proxy cloud link")
             throw it
@@ -104,8 +101,12 @@ class VelocityProxyTetherImpl(
         heartbeat = VelocityProxyHeartbeat(rabbitMQClient, config.heartbeat, id, logger, proxy, plugin)
         heartbeat.start()
 
+        // Create tether proxy instance.
+        instance = TetherProxyImpl(id, cloudCache, InstancePlatform.Proxy.Velocity)
+        logger.info("Initiated tether proxy instance")
+
         // Load services
-        instancePlayerService = VelocityPlayerServiceImpl(proxy, plugin)
+        instancePlayerService = VelocityPlayerServiceImpl(this, proxy, plugin)
         serverRegistry = VelocityProxyServerRegistryImpl(proxy, cloudLink, logger)
 
         pingService = PingService(proxy, plugin)
@@ -118,6 +119,7 @@ class VelocityProxyTetherImpl(
                 InstanceLifecycleState.STARTED,
             )
         )
+        logger.info("VoxCloud tether has been successfully started")
     }
 
     internal fun destroy() {

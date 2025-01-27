@@ -7,7 +7,6 @@ import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
@@ -36,7 +35,7 @@ class FabricServerTetherImpl(
     val config: FabricServerTetherConfiguration
         get() = configWrapper.config
 
-    override val instance: CloudServer
+    override val instance: TetherServerImpl
 
     val rabbitMQClient: RabbitMQClient
 
@@ -99,10 +98,10 @@ class FabricServerTetherImpl(
 
         // Create tether server instance.
         instance = TetherServerImpl(id, cloudCache, InstancePlatform.Server.Fabric)
-        logger.info("Initiated tether instance")
+        logger.info("Initiated tether server instance")
 
         // Create instance services.
-        instancePlayerService = FabricPlayerServiceImpl(server)
+        instancePlayerService = FabricPlayerServiceImpl(this, server)
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(

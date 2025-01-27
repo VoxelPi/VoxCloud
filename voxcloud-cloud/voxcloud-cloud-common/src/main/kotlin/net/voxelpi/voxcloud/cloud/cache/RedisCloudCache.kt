@@ -126,8 +126,13 @@ class RedisCloudCache(
             val key = channel.substring(KEYSPACE_NOTIFICATION_CHANNEL_PATTERN.length - 1)
 
             // Call all relevant watchers.
-            for ((watchedKey, action) in keyPrefixWatchers.values) {
-                if (key.startsWith(watchedKey)) {
+            for ((watchedKey, action) in keyWatchers.values.toList()) {
+                if (key == watchedKey) {
+                    action.invoke(message)
+                }
+            }
+            for ((watchedKeyPrefix, action) in keyPrefixWatchers.values.toList()) {
+                if (key.startsWith(watchedKeyPrefix)) {
                     action.invoke(key, message)
                 }
             }

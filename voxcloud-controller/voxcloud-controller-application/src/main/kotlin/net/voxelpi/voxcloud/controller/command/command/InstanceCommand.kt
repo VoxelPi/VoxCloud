@@ -145,5 +145,29 @@ class InstanceCommand {
                 context.sender().sendMessage("Instance killed")
             }
         }
+
+        commandManager.buildAndRegister("instance") {
+            required("instance", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
+                    controller.instanceService.instances().map { it.id.name }
+                }
+            }
+            literal("info")
+
+            handler { context ->
+                val instanceName: String = context["instance"]
+
+                val instance = controller.instanceService.instance(instanceName) ?: run {
+                    context.sender().sendMessage("Unknown instance '$instanceName'")
+                    return@handler
+                }
+
+                val propertiesState = instance.properties.state()
+                val propertiesMessage = propertiesState.data.toList().joinToString("\n") { "  - ${it.first}: ${it.second}" }
+                val message = "Info about instance ${instance.id}\nId: ${instance.id.qualifier}\nProperties: [${propertiesState.data.size}]\n$propertiesMessage"
+
+                context.sender().sendMessage(message)
+            }
+        }
     }
 }
