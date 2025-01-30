@@ -16,6 +16,6 @@ public object CloudIdSerializer : JsonSerializer<CloudId>, JsonDeserializer<Clou
     }
 
     override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): CloudId {
-        return CloudId.Companion.fromQualifier(json.asString)
+        return CloudId.fromQualifier(json.asString)
     }
 }
