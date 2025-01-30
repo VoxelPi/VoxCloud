@@ -1,9 +1,11 @@
 package net.voxelpi.voxcloud.proxy.velocity.player
 
 import com.velocitypowered.api.event.Continuation
+import com.velocitypowered.api.event.PostOrder
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.DisconnectEvent
 import com.velocitypowered.api.event.connection.LoginEvent
+import com.velocitypowered.api.event.player.ServerPostConnectEvent
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.ProxyServer
 import kotlinx.coroutines.runBlocking
@@ -62,6 +64,7 @@ class VelocityTetherPlayerServiceImpl(
                     val profileSnapshot = MinecraftProfileSnapshot(profile, Instant.now())
                     val properties = MutableSyncedPropertyMap.create(tether.cloudCache, "player:$uniqueId:properties") {
                         this[PlayerProperties.MINECRAFT_PROFILE] = profile
+                        this[PlayerProperties.PROXY] = tether.id
                     }
                     val player = VelocityTetherPlayerImpl(tether, event.player, properties)
                     players[player.uniqueId] = player
@@ -95,5 +98,15 @@ class VelocityTetherPlayerServiceImpl(
                 tether.instance.properties[InstanceProperties.PLAYERS] = proxy.allPlayers.map { InstancePlayerInfo(it.uniqueId, it.username) }
             }
         }.delay(Duration.ofMillis(50)).schedule()
+    }
+
+    @Suppress("UnstableApiUsage")
+    @Subscribe(order = PostOrder.FIRST)
+    fun handle(event: ServerPostConnectEvent) {
+        val player = tether.tetherPlayerService.player(event.player)
+        val serverId = tether.serverRegistry.cloudIdOfServer(event.player.currentServer.get().server)
+        runBlocking {
+            player.properties[PlayerProperties.SERVER] = serverId
+        }
     }
 }

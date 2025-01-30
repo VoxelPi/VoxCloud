@@ -68,4 +68,12 @@ class VelocityProxyServerRegistryImpl(
     override fun isRegistered(id: CloudId): Boolean {
         return id in serverNameMapping
     }
+
+    override fun serverIdFromName(name: String): CloudId? {
+        return serverNameMapping.inverse()[name]
+    }
+
+    override fun serverNameFromId(id: CloudId): String? {
+        return serverNameMapping[id]
+    }
 }
