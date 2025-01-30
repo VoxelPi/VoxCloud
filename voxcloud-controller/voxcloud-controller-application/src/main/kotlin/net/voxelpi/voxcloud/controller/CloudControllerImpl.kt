@@ -3,11 +3,14 @@ package net.voxelpi.voxcloud.controller
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
 import net.voxelpi.event.EventScope
 import net.voxelpi.event.eventScope
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.api.CloudId
+import net.voxelpi.voxcloud.cloud.api.controller.ControllerProperties
+import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
@@ -63,6 +66,9 @@ object CloudControllerImpl : CloudController {
 
     override val cloudVault: HikariCloudVault = HikariCloudVault()
 
+    override lateinit var properties: MutableSyncedPropertyMap
+        private set
+
     override val artifactService: ArtifactServiceImpl = ArtifactServiceImpl(this)
 
     override val instanceService: ControllerInstanceServiceImpl = ControllerInstanceServiceImpl(this, instanceTemplateService)
@@ -116,6 +122,12 @@ object CloudControllerImpl : CloudController {
         cloudCache.connection.sync().configSet("notify-keyspace-events", "AK")
         cloudCache.connection.sync().flushdb()
         logger.info { "Connected to cloud cache database" }
+
+        runBlocking {
+            properties = MutableSyncedPropertyMap.create(cloudCache, "controller:properties") {
+                this[ControllerProperties.ID] = id
+            }
+        }
 
         // Connect to the cloud vault.
         cloudVault.connect(config.vault).onFailure {
