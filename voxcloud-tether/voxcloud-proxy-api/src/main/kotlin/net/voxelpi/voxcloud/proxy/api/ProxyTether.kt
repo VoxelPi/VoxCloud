@@ -1,18 +1,26 @@
 package net.voxelpi.voxcloud.proxy.api
 
-import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
+import net.voxelpi.voxcloud.proxy.api.cloud.instance.ProxyInstanceService
 import net.voxelpi.voxcloud.proxy.api.player.ProxyTetherPlayerService
-import net.voxelpi.voxcloud.proxy.api.server.ProxyServerRegistry
+import net.voxelpi.voxcloud.proxy.api.server.ProxyServerAdapterService
 import net.voxelpi.voxcloud.tether.api.Tether
 import org.jetbrains.annotations.ApiStatus
 
 public interface ProxyTether : Tether {
 
-    override val instance: CloudProxy
+    override val instance: TetherProxy
 
     override val tetherPlayerService: ProxyTetherPlayerService
 
-    public val serverRegistry: ProxyServerRegistry
+    /**
+     * Manages all cloud instances on the proxy.
+     */
+    public val instanceService: ProxyInstanceService<*, *>
+
+    /**
+     * Manages server registrations in the proxy.
+     */
+    public val serverAdapterService: ProxyServerAdapterService<*, *>
 
     public companion object {
         private var instance: ProxyTether? = null

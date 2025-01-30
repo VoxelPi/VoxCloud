@@ -25,7 +25,7 @@ class FabricTetherPlayerImpl(
     override val proxy: CloudProxy
         get() = TODO("Not yet implemented")
 
-    override val server: CloudServer
+    override val server: CloudServer?
         get() = tether.instance
 
     override fun audience(): Audience {

@@ -23,7 +23,7 @@ import kotlin.collections.component2
 public class MutableCachePropertyMap(
     private val cache: CloudCache,
     public val key: String,
-) : MutableRemotePropertyMap {
+) : MutableAsyncPropertyMap {
 
     private val gson = GsonBuilder().apply {
         setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)

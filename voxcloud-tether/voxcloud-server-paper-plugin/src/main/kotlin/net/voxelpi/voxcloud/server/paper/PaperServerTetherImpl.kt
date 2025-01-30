@@ -15,7 +15,6 @@ import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
 import net.voxelpi.voxcloud.server.paper.api.PaperServerTether
 import net.voxelpi.voxcloud.server.paper.link.PaperServerHeartbeat
 import net.voxelpi.voxcloud.server.paper.player.PaperTetherPlayerServiceImpl
-import net.voxelpi.voxcloud.tether.api.instance.TetherInstanceService
 import org.bukkit.Server
 import org.bukkit.plugin.ServicePriority
 import org.slf4j.Logger
@@ -48,9 +47,6 @@ class PaperServerTetherImpl(
     override val heartbeat: PaperServerHeartbeat
 
     override val tetherPlayerService: PaperTetherPlayerServiceImpl
-
-    override val instanceService: TetherInstanceService
-        get() = TODO("Not yet implemented")
 
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
 

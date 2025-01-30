@@ -104,9 +104,9 @@ class VelocityTetherPlayerServiceImpl(
     @Subscribe(order = PostOrder.FIRST)
     fun handle(event: ServerPostConnectEvent) {
         val player = tether.tetherPlayerService.player(event.player)
-        val serverId = tether.serverRegistry.cloudIdOfServer(event.player.currentServer.get().server)
+        val server = tether.serverAdapterService.adapter(event.player.currentServer.get().server).server
         runBlocking {
-            player.properties[PlayerProperties.SERVER] = serverId
+            player.properties[PlayerProperties.SERVER] = server.id
         }
     }
 }

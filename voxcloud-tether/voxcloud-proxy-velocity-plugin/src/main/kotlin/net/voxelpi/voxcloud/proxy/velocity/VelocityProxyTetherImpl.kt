@@ -1,9 +1,9 @@
 package net.voxelpi.voxcloud.proxy.velocity
 
 import com.velocitypowered.api.proxy.ProxyServer
+import com.velocitypowered.api.proxy.server.RegisteredServer
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
-import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
@@ -13,13 +13,15 @@ import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.TetherProxyImpl
+import net.voxelpi.voxcloud.proxy.cloud.instance.ProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityTetherPlayerService
 import net.voxelpi.voxcloud.proxy.velocity.command.VelocityVoxCloudCommandService
 import net.voxelpi.voxcloud.proxy.velocity.link.VelocityProxyHeartbeat
+import net.voxelpi.voxcloud.proxy.velocity.player.VelocityTetherPlayerImpl
 import net.voxelpi.voxcloud.proxy.velocity.player.VelocityTetherPlayerServiceImpl
-import net.voxelpi.voxcloud.proxy.velocity.server.VelocityProxyServerRegistryImpl
+import net.voxelpi.voxcloud.proxy.velocity.server.VelocityServerAdapterServiceImpl
 import org.slf4j.Logger
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 
@@ -50,12 +52,11 @@ class VelocityProxyTetherImpl(
 
     override val heartbeat: VelocityProxyHeartbeat
 
-    override val serverRegistry: VelocityProxyServerRegistryImpl
+    override val serverAdapterService: VelocityServerAdapterServiceImpl
 
     override val tetherPlayerService: VelocityTetherPlayerService
 
-    override val instanceService: CloudInstanceService
-        get() = TODO("Not yet implemented")
+    override val instanceService: ProxyInstanceServiceImpl<RegisteredServer, VelocityTetherPlayerImpl>
 
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
 
@@ -107,7 +108,8 @@ class VelocityProxyTetherImpl(
 
         // Load services
         tetherPlayerService = VelocityTetherPlayerServiceImpl(this, proxy, plugin)
-        serverRegistry = VelocityProxyServerRegistryImpl(proxy, cloudLink, logger)
+        instanceService = ProxyInstanceServiceImpl()
+        serverAdapterService = VelocityServerAdapterServiceImpl(this, proxy, instanceService, cloudLink, logger)
 
         pingService = PingService(proxy, plugin)
         commandService = VelocityVoxCloudCommandService(this, plugin.pluginContainer, proxy)

@@ -9,7 +9,7 @@ public interface CloudController : CloudNode {
 
     public val artifactService: ArtifactService
 
-    override val instanceService: ControllerInstanceService
+    public val instanceService: ControllerInstanceService
 
     public val properties: MutablePropertyMap
 }

@@ -4,7 +4,6 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger
 import net.minecraft.server.MinecraftServer
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
-import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
@@ -48,9 +47,6 @@ class FabricServerTetherImpl(
     override val heartbeat: FabricServerHeartbeat
 
     override val tetherPlayerService: FabricTetherPlayerServiceImpl
-
-    override val instanceService: CloudInstanceService
-        get() = TODO("Not yet implemented")
 
     override val minecraftProfileProvider: MinecraftProfileProvider = MinecraftProfileProviderImpl(cloudVault)
 

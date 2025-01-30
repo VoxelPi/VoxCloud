@@ -4,6 +4,7 @@ import kotlinx.coroutines.runBlocking
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.tag.MutableTagSet
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerConfig
@@ -25,6 +26,9 @@ class ControllerServerImpl(
             this[InstanceProperties.PLAYERS] = emptyList()
         }
     }
+
+    override val tags: MutableTagSet
+        get() = TODO("Not yet implemented")
 
     init {
         controller.cloudCache.connection.sync().set("server:${id.uniqueId}:id", id.qualifier)

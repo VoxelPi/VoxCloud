@@ -2,14 +2,14 @@ package net.voxelpi.voxcloud.proxy.velocity.api
 
 import net.voxelpi.voxcloud.proxy.api.ProxyTether
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityTetherPlayerService
-import net.voxelpi.voxcloud.proxy.velocity.api.server.VelocityProxyServerRegistry
+import net.voxelpi.voxcloud.proxy.velocity.api.server.VelocityServerAdapterService
 import org.jetbrains.annotations.ApiStatus
 
 public interface VelocityProxyTether : ProxyTether {
 
     override val tetherPlayerService: VelocityTetherPlayerService
 
-    override val serverRegistry: VelocityProxyServerRegistry
+    override val serverAdapterService: VelocityServerAdapterService
 
     public companion object {
         private var instance: VelocityProxyTether? = null

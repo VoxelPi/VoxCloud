@@ -1,7 +1,6 @@
 package net.voxelpi.voxcloud.cloud.api
 
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
-import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
@@ -36,11 +35,6 @@ public interface CloudNode {
      * The cache of the cloud.
      */
     public val cloudCache: CloudCache
-
-    /**
-     * The instance service.
-     */
-    public val instanceService: CloudInstanceService
 
     /**
      * The minecraft profile provider.

@@ -1,7 +1,6 @@
 package net.voxelpi.voxcloud.controller.api.instance
 
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstance
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutablePropertyMap
 import java.nio.file.Path
 
 public interface ControllerInstance : CloudInstance {
@@ -20,9 +19,4 @@ public interface ControllerInstance : CloudInstance {
      * The port of the instance.
      */
     public val port: Int
-
-    /**
-     * The properties of the instance.
-     */
-    public val properties: MutablePropertyMap
 }

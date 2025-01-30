@@ -14,5 +14,5 @@ public interface CloudPlayer : CloudUser {
     /**
      * The server the player is currently on.
      */
-    public val server: CloudServer
+    public val server: CloudServer?
 }

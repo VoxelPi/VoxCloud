@@ -7,17 +7,24 @@ import com.velocitypowered.api.proxy.server.ServerInfo
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
+import net.voxelpi.voxcloud.proxy.cloud.instance.ProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
-import net.voxelpi.voxcloud.proxy.velocity.api.server.VelocityProxyServerRegistry
+import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
+import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityTetherPlayer
+import net.voxelpi.voxcloud.proxy.velocity.api.server.VelocityServerAdapterService
+import net.voxelpi.voxcloud.proxy.velocity.player.VelocityTetherPlayerImpl
 import org.slf4j.Logger
 import java.net.InetSocketAddress
+import java.util.UUID
 import kotlin.jvm.optionals.getOrNull
 
-class VelocityProxyServerRegistryImpl(
+class VelocityServerAdapterServiceImpl(
+    private val tether: VelocityProxyTetherImpl,
     private val proxy: ProxyServer,
+    private val instanceService: ProxyInstanceServiceImpl<RegisteredServer, VelocityTetherPlayerImpl>,
     link: RabbitMQProxyLink,
     private val logger: Logger,
-) : VelocityProxyServerRegistry {
+) : VelocityServerAdapterService {
 
     init {
         link.registerHandler(this::handleRegisterServerPacket)
@@ -25,6 +32,8 @@ class VelocityProxyServerRegistryImpl(
     }
 
     private val serverNameMapping = HashBiMap.create<CloudId, String>()
+
+    private val adapters: MutableMap<UUID, VelocityServerAdapterImpl> = mutableMapOf()
 
     private fun handleRegisterServerPacket(packet: ProxyBoundRegisterServerPacket, sender: CloudId) {
         val name = packet.server.name
@@ -35,13 +44,21 @@ class VelocityProxyServerRegistryImpl(
             return
         }
 
+        // Get the cloud server.
+        val cloudServer = instanceService.server(packet.server) ?: run {
+            logger.warn("Trying to register unknown server ${packet.server.qualifier}")
+            return
+        }
+
         // Register the server.
         val serverInfo = ServerInfo(
             name,
             InetSocketAddress("localhost", packet.port),
         )
-        val server = proxy.registerServer(serverInfo)
-        serverNameMapping[packet.server] = server.serverInfo.name
+        val velocityServer = proxy.registerServer(serverInfo)
+        val adapter = VelocityServerAdapterImpl(tether, cloudServer, velocityServer)
+        serverNameMapping[packet.server] = velocityServer.serverInfo.name
+        adapters[cloudServer.id.uniqueId] = adapter
         logger.info("Registered server ${packet.server.name}: $serverInfo")
     }
 
@@ -57,23 +74,28 @@ class VelocityProxyServerRegistryImpl(
         // Unregister the server.
         proxy.unregisterServer(server.serverInfo)
         serverNameMapping.remove(packet.server)
+        adapters.remove(packet.server.uniqueId)
         logger.info("Unregistered server ${packet.server.name}")
     }
 
-    override fun cloudIdOfServer(server: RegisteredServer): CloudId {
-        // Safe, because a registered server must exist in the mapping bimap.
-        return serverNameMapping.inverse()[server.serverInfo.name]!!
+    override fun adapter(server: net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer<RegisteredServer, VelocityTetherPlayer>): VelocityServerAdapterImpl? {
+        return adapters[server.id.uniqueId]
     }
 
-    override fun isRegistered(id: CloudId): Boolean {
+    override fun adapter(velocityServer: RegisteredServer): VelocityServerAdapterImpl {
+        // Safe, because a registered server must exist in the mapping bimap.
+        return adapters[serverNameMapping.inverse()[velocityServer.serverInfo.name]!!.uniqueId]!!
+    }
+
+    fun isRegistered(id: CloudId): Boolean {
         return id in serverNameMapping
     }
 
-    override fun serverIdFromName(name: String): CloudId? {
+    fun serverIdFromName(name: String): CloudId? {
         return serverNameMapping.inverse()[name]
     }
 
-    override fun serverNameFromId(id: CloudId): String? {
+    fun serverNameFromId(id: CloudId): String? {
         return serverNameMapping[id]
     }
 }
