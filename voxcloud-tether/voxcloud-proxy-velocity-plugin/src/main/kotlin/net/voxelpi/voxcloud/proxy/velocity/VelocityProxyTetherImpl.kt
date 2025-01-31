@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.proxy.velocity
 
+import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.ProxyServer
 import com.velocitypowered.api.proxy.server.RegisteredServer
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
@@ -19,7 +20,6 @@ import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityTetherPlayerService
 import net.voxelpi.voxcloud.proxy.velocity.command.VelocityVoxCloudCommandService
 import net.voxelpi.voxcloud.proxy.velocity.link.VelocityProxyHeartbeat
-import net.voxelpi.voxcloud.proxy.velocity.player.VelocityTetherPlayerImpl
 import net.voxelpi.voxcloud.proxy.velocity.player.VelocityTetherPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.velocity.server.VelocityServerAdapterServiceImpl
 import org.slf4j.Logger
@@ -56,7 +56,7 @@ class VelocityProxyTetherImpl(
 
     override val tetherPlayerService: VelocityTetherPlayerService
 
-    override val instanceService: ProxyInstanceServiceImpl<RegisteredServer, VelocityTetherPlayerImpl>
+    override val instanceService: ProxyInstanceServiceImpl<RegisteredServer, Player>
 
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
 

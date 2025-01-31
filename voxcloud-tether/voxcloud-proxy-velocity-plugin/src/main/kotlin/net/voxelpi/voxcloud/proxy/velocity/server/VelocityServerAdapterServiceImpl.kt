@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.proxy.velocity.server
 
 import com.google.common.collect.HashBiMap
+import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.ProxyServer
 import com.velocitypowered.api.proxy.server.RegisteredServer
 import com.velocitypowered.api.proxy.server.ServerInfo
@@ -10,9 +11,7 @@ import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterS
 import net.voxelpi.voxcloud.proxy.cloud.instance.ProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
-import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityTetherPlayer
 import net.voxelpi.voxcloud.proxy.velocity.api.server.VelocityServerAdapterService
-import net.voxelpi.voxcloud.proxy.velocity.player.VelocityTetherPlayerImpl
 import org.slf4j.Logger
 import java.net.InetSocketAddress
 import java.util.UUID
@@ -21,7 +20,7 @@ import kotlin.jvm.optionals.getOrNull
 class VelocityServerAdapterServiceImpl(
     private val tether: VelocityProxyTetherImpl,
     private val proxy: ProxyServer,
-    private val instanceService: ProxyInstanceServiceImpl<RegisteredServer, VelocityTetherPlayerImpl>,
+    private val instanceService: ProxyInstanceServiceImpl<RegisteredServer, Player>,
     link: RabbitMQProxyLink,
     private val logger: Logger,
 ) : VelocityServerAdapterService {
@@ -74,11 +73,11 @@ class VelocityServerAdapterServiceImpl(
         // Unregister the server.
         proxy.unregisterServer(server.serverInfo)
         serverNameMapping.remove(packet.server)
-        adapters.remove(packet.server.uniqueId)
+        adapters.remove(packet.server.uniqueId)?.cleanup()
         logger.info("Unregistered server ${packet.server.name}")
     }
 
-    override fun adapter(server: net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer<RegisteredServer, VelocityTetherPlayer>): VelocityServerAdapterImpl? {
+    override fun adapter(server: net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer<RegisteredServer, Player>): VelocityServerAdapterImpl? {
         return adapters[server.id.uniqueId]
     }
 

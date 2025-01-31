@@ -1,9 +1,8 @@
 package net.voxelpi.voxcloud.proxy.api.server
 
 import net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer
-import net.voxelpi.voxcloud.proxy.api.player.ProxyTetherPlayer
 
-public interface ProxyServerAdapterService<S : Any, P : ProxyTetherPlayer> {
+public interface ProxyServerAdapterService<S : Any, P : Any> {
 
     /**
      * Returns the registration of the given [server].

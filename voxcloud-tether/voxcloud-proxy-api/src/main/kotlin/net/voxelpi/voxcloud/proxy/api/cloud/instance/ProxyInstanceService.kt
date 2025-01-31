@@ -4,10 +4,9 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.proxy.api.TetherProxy
 import net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer
-import net.voxelpi.voxcloud.proxy.api.player.ProxyTetherPlayer
 import java.util.UUID
 
-public interface ProxyInstanceService<S : Any, P : ProxyTetherPlayer> : CloudInstanceService {
+public interface ProxyInstanceService<S : Any, P : Any> : CloudInstanceService {
 
     override fun instance(id: CloudId): ProxyInstance?
 

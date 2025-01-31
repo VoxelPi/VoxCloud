@@ -10,7 +10,7 @@ public interface ProxyTether : Tether {
 
     override val instance: TetherProxy
 
-    override val tetherPlayerService: ProxyTetherPlayerService
+    override val tetherPlayerService: ProxyTetherPlayerService<*>
 
     /**
      * Manages all cloud instances on the proxy.

@@ -4,7 +4,7 @@ import com.velocitypowered.api.proxy.Player
 import net.voxelpi.voxcloud.proxy.api.player.ProxyTetherPlayerService
 import java.util.UUID
 
-public interface VelocityTetherPlayerService : ProxyTetherPlayerService {
+public interface VelocityTetherPlayerService : ProxyTetherPlayerService<Player> {
 
     override fun player(uniqueId: UUID): VelocityTetherPlayer?
 

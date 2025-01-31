@@ -12,18 +12,18 @@ import kotlin.jvm.optionals.getOrNull
 
 class VelocityTetherPlayerImpl(
     override val tether: VelocityProxyTetherImpl,
-    val velocityPlayer: Player,
+    override val platformPlayer: Player,
     override val properties: MutableSyncedPropertyMap,
-) : ProxyTetherPlayerImpl(), VelocityTetherPlayer {
+) : ProxyTetherPlayerImpl<Player>(), VelocityTetherPlayer {
 
     override val uniqueId: UUID
-        get() = velocityPlayer.uniqueId
+        get() = platformPlayer.uniqueId
 
     override val username: String
-        get() = velocityPlayer.username
+        get() = platformPlayer.username
 
-    override val server: ProxyServerImpl<RegisteredServer, VelocityTetherPlayerImpl>?
-        get() = velocityPlayer.currentServer.getOrNull()?.let { tether.serverAdapterService.adapter(it.server).server }
+    override val server: ProxyServerImpl<RegisteredServer, Player>?
+        get() = platformPlayer.currentServer.getOrNull()?.let { tether.serverAdapterService.adapter(it.server).server }
 
     fun cleanup() {
         properties.cleanup()
