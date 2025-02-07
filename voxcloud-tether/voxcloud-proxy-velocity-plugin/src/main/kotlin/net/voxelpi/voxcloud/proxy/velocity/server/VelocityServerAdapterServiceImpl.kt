@@ -1,7 +1,6 @@
 package net.voxelpi.voxcloud.proxy.velocity.server
 
 import com.google.common.collect.HashBiMap
-import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.ProxyServer
 import com.velocitypowered.api.proxy.server.RegisteredServer
 import com.velocitypowered.api.proxy.server.ServerInfo
@@ -20,7 +19,7 @@ import kotlin.jvm.optionals.getOrNull
 class VelocityServerAdapterServiceImpl(
     private val tether: VelocityProxyTetherImpl,
     private val proxy: ProxyServer,
-    private val instanceService: ProxyInstanceServiceImpl<RegisteredServer, Player>,
+    private val instanceService: ProxyInstanceServiceImpl,
     link: RabbitMQProxyLink,
     private val logger: Logger,
 ) : VelocityServerAdapterService {
@@ -77,7 +76,7 @@ class VelocityServerAdapterServiceImpl(
         logger.info("Unregistered server ${packet.server.name}")
     }
 
-    override fun adapter(server: net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer<RegisteredServer, Player>): VelocityServerAdapterImpl? {
+    override fun adapter(server: net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer): VelocityServerAdapterImpl? {
         return adapters[server.id.uniqueId]
     }
 

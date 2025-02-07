@@ -131,7 +131,7 @@ class ControllerInstanceServiceImpl(
     }
 
     override fun instance(base: String, index: Int): ControllerInstanceImpl? {
-        return instance("$base#$index")
+        return instance("$base-$index")
     }
 
     override fun instances(): Collection<ControllerInstanceImpl> {
@@ -165,7 +165,7 @@ class ControllerInstanceServiceImpl(
     }
 
     override fun server(base: String, index: Int): ControllerServerImpl? {
-        return server("$base#$index")
+        return server("$base-$index")
     }
 
     override fun servers(): Collection<ControllerServerImpl> {

@@ -5,9 +5,9 @@ import net.voxelpi.voxcloud.proxy.api.cloud.instance.ProxyInstance
 import net.voxelpi.voxcloud.proxy.api.player.ProxyTetherPlayer
 import net.voxelpi.voxcloud.proxy.api.server.ProxyServerAdapter
 
-public interface ProxyServer<S : Any, P : Any> : ProxyInstance, CloudServer {
+public interface ProxyServer : ProxyInstance, CloudServer {
 
-    public val adapter: ProxyServerAdapter<S, P>?
+    public val adapter: ProxyServerAdapter?
 
-    public fun players(): Collection<ProxyTetherPlayer<P>>
+    public fun players(): Collection<ProxyTetherPlayer>
 }

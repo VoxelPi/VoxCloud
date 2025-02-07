@@ -17,9 +17,6 @@ class TetherServerImpl(
     override val platform: InstancePlatform.Server,
 ) : TetherInstanceImpl(id), TetherServer {
 
-    override val port: Int
-        get() = TODO("Not yet implemented")
-
     override val properties: MutablePropertyMap = runBlocking {
         MutableSyncedPropertyMap.load(cache, "server:${id.uniqueId}:properties")
     }

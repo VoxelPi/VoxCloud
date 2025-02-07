@@ -15,12 +15,12 @@ public interface ProxyTether : Tether {
     /**
      * Manages all cloud instances on the proxy.
      */
-    public val instanceService: ProxyInstanceService<*, *>
+    public val instanceService: ProxyInstanceService
 
     /**
      * Manages server registrations in the proxy.
      */
-    public val serverAdapterService: ProxyServerAdapterService<*, *>
+    public val serverAdapterService: ProxyServerAdapterService
 
     public companion object {
         private var instance: ProxyTether? = null

@@ -8,10 +8,5 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
  */
 public interface CloudServer : CloudInstance {
 
-    /**
-     * The port of the server.
-     */
-    public val port: Int
-
     override val platform: InstancePlatform.Server
 }

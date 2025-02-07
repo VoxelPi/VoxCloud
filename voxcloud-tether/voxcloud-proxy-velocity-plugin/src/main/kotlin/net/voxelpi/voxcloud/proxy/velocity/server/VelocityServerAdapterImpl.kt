@@ -1,6 +1,5 @@
 package net.voxelpi.voxcloud.proxy.velocity.server
 
-import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.server.RegisteredServer
 import net.voxelpi.voxcloud.proxy.cloud.instance.server.ProxyServerImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
@@ -9,8 +8,8 @@ import net.voxelpi.voxcloud.proxy.velocity.api.server.VelocityServerAdapter
 
 class VelocityServerAdapterImpl(
     private val tether: VelocityProxyTetherImpl,
-    override val server: ProxyServerImpl<RegisteredServer, Player>,
-    override val platformServer: RegisteredServer,
+    override val server: ProxyServerImpl,
+    val platformServer: RegisteredServer,
 ) : VelocityServerAdapter {
 
     init {

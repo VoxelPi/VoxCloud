@@ -8,5 +8,5 @@ abstract class ProxyTetherImpl : ProxyTether, TetherImpl() {
 
     abstract override val instance: TetherProxyImpl
 
-    abstract override val instanceService: ProxyInstanceServiceImpl<*, *>
+    abstract override val instanceService: ProxyInstanceServiceImpl
 }

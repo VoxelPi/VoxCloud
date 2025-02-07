@@ -7,32 +7,25 @@ import net.voxelpi.voxcloud.cloud.api.storage.tag.MutableTagSet
 import net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer
 import net.voxelpi.voxcloud.proxy.api.player.ProxyTetherPlayer
 import net.voxelpi.voxcloud.proxy.api.server.ProxyServerAdapter
+import net.voxelpi.voxcloud.proxy.cloud.instance.ProxyInstanceImpl
 
-class ProxyServerImpl<S : Any, P : Any>(
+class ProxyServerImpl(
     override val id: CloudId,
     override val platform: InstancePlatform.Server,
-) : ProxyServer<S, P> {
+    override val properties: MutablePropertyMap,
+) : ProxyServer, ProxyInstanceImpl {
 
-//    override val adapter: ProxyServerAdapter<S, P>?
-//        get() = TODO("Not yet implemented")
-
-    override var adapter: ProxyServerAdapter<S, P>? = null
+    override var adapter: ProxyServerAdapter? = null
         private set
-
-    override val properties: MutablePropertyMap
-        get() = TODO("Not yet implemented")
 
     override val tags: MutableTagSet
         get() = TODO("Not yet implemented")
 
-    override val port: Int
-        get() = TODO("Not yet implemented")
-
-    override fun players(): Collection<ProxyTetherPlayer<P>> {
+    override fun players(): Collection<ProxyTetherPlayer> {
         return adapter?.players() ?: emptyList()
     }
 
-    fun registerAdapter(adapter: ProxyServerAdapter<S, P>) {
+    fun registerAdapter(adapter: ProxyServerAdapter) {
         this.adapter = adapter
     }
 

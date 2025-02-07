@@ -6,7 +6,7 @@ import net.voxelpi.voxcloud.proxy.api.TetherProxy
 import net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer
 import java.util.UUID
 
-public interface ProxyInstanceService<S : Any, P : Any> : CloudInstanceService {
+public interface ProxyInstanceService : CloudInstanceService {
 
     override fun instance(id: CloudId): ProxyInstance?
 
@@ -22,15 +22,15 @@ public interface ProxyInstanceService<S : Any, P : Any> : CloudInstanceService {
 
     override fun proxy(): TetherProxy?
 
-    override fun server(id: CloudId): ProxyServer<S, P>?
+    override fun server(id: CloudId): ProxyServer?
 
-    override fun server(uniqueId: UUID): ProxyServer<S, P>?
+    override fun server(uniqueId: UUID): ProxyServer?
 
-    override fun server(name: String): ProxyServer<S, P>?
+    override fun server(name: String): ProxyServer?
 
-    override fun server(base: String, index: Int): ProxyServer<S, P>?
+    override fun server(base: String, index: Int): ProxyServer?
 
-    override fun servers(): Collection<ProxyServer<S, P>>
+    override fun servers(): Collection<ProxyServer>
 
     override fun serverCount(): Int
 }

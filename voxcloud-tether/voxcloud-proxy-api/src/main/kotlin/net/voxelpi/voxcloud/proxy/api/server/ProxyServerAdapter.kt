@@ -3,20 +3,15 @@ package net.voxelpi.voxcloud.proxy.api.server
 import net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer
 import net.voxelpi.voxcloud.proxy.api.player.ProxyTetherPlayer
 
-public interface ProxyServerAdapter<S : Any, P : Any> {
+public interface ProxyServerAdapter {
 
     /**
      * The [ProxyServer] to which the adapter belongs.
      */
-    public val server: ProxyServer<S, P>
-
-    /**
-     * The platform server of the adapter.
-     */
-    public val platformServer: S
+    public val server: ProxyServer
 
     /**
      * Returns all players that are currently on the server.
      */
-    public fun players(): Collection<ProxyTetherPlayer<P>>
+    public fun players(): Collection<ProxyTetherPlayer>
 }

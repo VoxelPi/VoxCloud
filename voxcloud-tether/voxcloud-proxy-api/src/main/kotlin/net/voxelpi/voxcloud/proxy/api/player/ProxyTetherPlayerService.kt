@@ -5,9 +5,9 @@ import java.util.UUID
 
 public interface ProxyTetherPlayerService<P : Any> : TetherPlayerService {
 
-    override fun player(uniqueId: UUID): ProxyTetherPlayer<P>?
+    override fun player(uniqueId: UUID): ProxyTetherPlayer?
 
-    override fun player(username: String): ProxyTetherPlayer<P>?
+    override fun player(username: String): ProxyTetherPlayer?
 
-    override fun players(): Collection<ProxyTetherPlayer<P>>
+    override fun players(): Collection<ProxyTetherPlayer>
 }

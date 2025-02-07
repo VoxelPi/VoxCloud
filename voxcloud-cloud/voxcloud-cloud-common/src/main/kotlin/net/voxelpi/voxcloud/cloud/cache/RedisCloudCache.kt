@@ -13,6 +13,7 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import reactor.core.publisher.Mono
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 class RedisCloudCache(
     config: Config,
@@ -113,8 +114,8 @@ class RedisCloudCache(
 
     private class KeyspaceListener : RedisPubSubAdapter<String, String>() {
 
-        val keyPrefixWatchers: MutableMap<UUID, Pair<String, (String, String) -> Unit>> = mutableMapOf()
-        val keyWatchers: MutableMap<UUID, Pair<String, (String) -> Unit>> = mutableMapOf()
+        val keyPrefixWatchers: MutableMap<UUID, Pair<String, (String, String) -> Unit>> = ConcurrentHashMap()
+        val keyWatchers: MutableMap<UUID, Pair<String, (String) -> Unit>> = ConcurrentHashMap()
 
         override fun message(pattern: String, channel: String, message: String) {
             // Only listen to keyspace notification channel.
