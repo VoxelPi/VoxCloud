@@ -4,7 +4,7 @@ import kotlinx.coroutines.runBlocking
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MutableTagSet
+import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerConfig
@@ -27,7 +27,7 @@ class ControllerServerImpl(
         }
     }
 
-    override val tags: MutableTagSet
+    override val tags: TagSet
         get() = TODO("Not yet implemented")
 
     init {

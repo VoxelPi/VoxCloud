@@ -7,7 +7,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutablePropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MutableTagSet
+import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
 import net.voxelpi.voxcloud.server.api.TetherServer
 import net.voxelpi.voxcloud.tether.TetherInstanceImpl
 
@@ -21,7 +21,7 @@ class TetherServerImpl(
         MutableSyncedPropertyMap.load(cache, "server:${id.uniqueId}:properties")
     }
 
-    override val tags: MutableTagSet
+    override val tags: TagSet
         get() = TODO("Not yet implemented")
 
     init {

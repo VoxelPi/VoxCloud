@@ -6,7 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutablePropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MutableTagSet
+import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
 import net.voxelpi.voxcloud.proxy.api.TetherProxy
 import net.voxelpi.voxcloud.proxy.cloud.instance.ProxyInstanceImpl
 import net.voxelpi.voxcloud.proxy.cloud.instance.proxy.ProxyProxyImpl
@@ -25,7 +25,7 @@ class TetherProxyImpl(
         MutableSyncedPropertyMap.load(cache, "proxy:${id.uniqueId}:properties")
     }
 
-    override val tags: MutableTagSet
+    override val tags: TagSet
         get() = TODO("Not yet implemented")
 
     init {

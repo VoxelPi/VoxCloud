@@ -3,7 +3,7 @@ package net.voxelpi.voxcloud.proxy.cloud.instance.server
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutablePropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MutableTagSet
+import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
 import net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer
 import net.voxelpi.voxcloud.proxy.api.player.ProxyTetherPlayer
 import net.voxelpi.voxcloud.proxy.api.server.ProxyServerAdapter
@@ -18,7 +18,7 @@ class ProxyServerImpl(
     override var adapter: ProxyServerAdapter? = null
         private set
 
-    override val tags: MutableTagSet
+    override val tags: TagSet
         get() = TODO("Not yet implemented")
 
     override fun players(): Collection<ProxyTetherPlayer> {
