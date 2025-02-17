@@ -12,6 +12,7 @@ import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherImpl
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherMod
 import net.voxelpi.voxcloud.server.fabric.api.player.FabricTetherPlayerService
@@ -48,8 +49,9 @@ class FabricTetherPlayerServiceImpl(
                     val profileSnapshot = MinecraftProfileSnapshot(profile, Instant.now())
                     val uniqueId = profile.uniqueId
                     val properties = MutableSyncedPropertyMap.load(tether.cloudCache, "player:$uniqueId:properties")
+                    val tags = MonitoredTagSet.load(tether.cloudCache, "player:$uniqueId:tags", false)
 
-                    val player = PreJoinPlayer(uniqueId, profileSnapshot, properties)
+                    val player = PreJoinPlayer(uniqueId, profileSnapshot, properties, tags)
                     preJoinPlayers.put(uniqueId, player)
                 } catch (exception: Exception) {
                     tether.logger.error("Failed to load cloud data of player ${handler.connectionInfo}", exception)
@@ -68,7 +70,7 @@ class FabricTetherPlayerServiceImpl(
             }
 
             // Register the player.
-            val player = FabricTetherPlayerImpl(tether, minecraftPlayer, preJoinPlayer.properties)
+            val player = FabricTetherPlayerImpl(tether, minecraftPlayer, preJoinPlayer.properties, preJoinPlayer.tags)
             players[player.uniqueId] = player
 
             // Update instance data.
@@ -112,6 +114,7 @@ class FabricTetherPlayerServiceImpl(
         val uniqueId: UUID,
         val profile: MinecraftProfileSnapshot,
         val properties: MutableSyncedPropertyMap,
+        val tags: MonitoredTagSet,
     ) {
 
         fun cleanup() {

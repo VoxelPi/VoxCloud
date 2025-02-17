@@ -6,6 +6,7 @@ import net.minecraft.server.network.ServerPlayerEntity
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherImpl
 import net.voxelpi.voxcloud.server.fabric.api.player.FabricTetherPlayer
 import java.util.UUID
@@ -14,6 +15,7 @@ class FabricTetherPlayerImpl(
     private val tether: FabricServerTetherImpl,
     private val minecraftPLayer: ServerPlayerEntity,
     override val properties: MutableSyncedPropertyMap,
+    override val tags: MonitoredTagSet,
 ) : FabricTetherPlayer, ForwardingAudience.Single {
 
     override val uniqueId: UUID
@@ -34,5 +36,6 @@ class FabricTetherPlayerImpl(
 
     fun cleanup() {
         properties.cleanup()
+        tags.cleanup()
     }
 }

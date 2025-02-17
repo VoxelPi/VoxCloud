@@ -4,6 +4,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
+import net.kyori.adventure.key.Key
 import net.voxelpi.event.EventScope
 import net.voxelpi.event.eventScope
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
@@ -11,6 +12,7 @@ import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.controller.ControllerProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
@@ -67,6 +69,9 @@ object CloudControllerImpl : CloudController {
     override val cloudVault: HikariCloudVault = HikariCloudVault()
 
     override lateinit var properties: MutableSyncedPropertyMap
+        private set
+
+    override lateinit var tags: MonitoredTagSet
         private set
 
     override val artifactService: ArtifactServiceImpl = ArtifactServiceImpl(this)
@@ -127,6 +132,7 @@ object CloudControllerImpl : CloudController {
             properties = MutableSyncedPropertyMap.create(cloudCache, "controller:properties") {
                 this[ControllerProperties.ID] = id
             }
+            tags = MonitoredTagSet.create(cloudCache, "controller:tags", setOf(Key.key("voxcloud", "test")), false)
         }
 
         // Connect to the cloud vault.

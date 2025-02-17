@@ -1,10 +1,11 @@
 package net.voxelpi.voxcloud.controller.instance.server
 
 import kotlinx.coroutines.runBlocking
+import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
+import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerConfig
@@ -27,8 +28,9 @@ class ControllerServerImpl(
         }
     }
 
-    override val tags: TagSet
-        get() = TODO("Not yet implemented")
+    override val tags: MonitoredTagSet = runBlocking {
+        MonitoredTagSet.create(controller.cloudCache, "server:${id.uniqueId}:tags", setOf(Key.key("voxcloud", "test")))
+    }
 
     init {
         controller.cloudCache.connection.sync().set("server:${id.uniqueId}:id", id.qualifier)
@@ -36,6 +38,10 @@ class ControllerServerImpl(
 
     override fun cleanup() {
         super.cleanup()
-        controller.cloudCache.connection.sync().del("server:${id.uniqueId}:properties", "server:${id.uniqueId}:id")
+        controller.cloudCache.connection.sync().del(
+            "server:${id.uniqueId}:properties",
+            "server:${id.uniqueId}:tags",
+            "server:${id.uniqueId}:id",
+        )
     }
 }

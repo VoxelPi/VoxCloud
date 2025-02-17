@@ -13,6 +13,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl
 import net.voxelpi.voxcloud.server.paper.api.player.PaperTetherPlayerService
 import net.voxelpi.voxcloud.server.paper.util.entityEventFromPermissionLevel
@@ -74,8 +75,9 @@ class PaperTetherPlayerServiceImpl(
                 val uniqueId = event.uniqueId
                 val profile = MinecraftProfileSnapshot(event.playerProfile.minecraftProfile(), Instant.now())
                 val properties = MutableSyncedPropertyMap.load(tether.cloudCache, "player:$uniqueId:properties")
+                val tags = MonitoredTagSet.load(tether.cloudCache, "player:$uniqueId:tags", false)
 
-                val player = PreJoinPlayer(uniqueId, profile, properties)
+                val player = PreJoinPlayer(uniqueId, profile, properties, tags)
                 preJoinPlayers.put(uniqueId, player)
             } catch (exception: Exception) {
                 tether.logger.error("Failed to load cloud data of player ${event.name} (${event.uniqueId})", exception)
@@ -95,7 +97,7 @@ class PaperTetherPlayerServiceImpl(
         }
 
         // Register the player.
-        val player = PaperTetherPlayerImpl(tether, paperPlayer, preJoinPlayer.properties)
+        val player = PaperTetherPlayerImpl(tether, paperPlayer, preJoinPlayer.properties, preJoinPlayer.tags)
         players[player.uniqueId] = player
 
         // Update instance data.
@@ -168,6 +170,7 @@ class PaperTetherPlayerServiceImpl(
         val uniqueId: UUID,
         val profile: MinecraftProfileSnapshot,
         val properties: MutableSyncedPropertyMap,
+        val tags: MonitoredTagSet,
     ) {
 
         fun cleanup() {

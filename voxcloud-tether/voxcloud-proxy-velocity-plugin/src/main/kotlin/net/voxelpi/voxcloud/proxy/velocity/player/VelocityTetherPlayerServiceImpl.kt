@@ -9,12 +9,14 @@ import com.velocitypowered.api.event.player.ServerPostConnectEvent
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.ProxyServer
 import kotlinx.coroutines.runBlocking
+import net.kyori.adventure.key.Key
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.mclib.proxy.velocity.api.util.minecraftProfile
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.player.PlayerProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherPlugin
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityTetherPlayerService
@@ -66,7 +68,8 @@ class VelocityTetherPlayerServiceImpl(
                         this[PlayerProperties.MINECRAFT_PROFILE] = profile
                         this[PlayerProperties.PROXY] = tether.id
                     }
-                    val player = VelocityTetherPlayerImpl(tether, event.player, properties)
+                    val tags = MonitoredTagSet.create(tether.cloudCache, "player:$uniqueId:tags", setOf(Key.key("voxcloud", "test")), false)
+                    val player = VelocityTetherPlayerImpl(tether, event.player, properties, tags)
                     players[player.uniqueId] = player
 
                     // Save player profile.
@@ -91,7 +94,10 @@ class VelocityTetherPlayerServiceImpl(
     @Subscribe
     fun handle(event: DisconnectEvent) {
         players.remove(event.player.uniqueId)?.cleanup()
-        tether.cloudCache.connection.sync().del("player:${event.player.uniqueId}:properties")
+        tether.cloudCache.connection.sync().del(
+            "player:${event.player.uniqueId}:properties",
+            "player:${event.player.uniqueId}:tags",
+        )
 
         proxy.scheduler.buildTask(plugin) { _ ->
             runBlocking {

@@ -5,6 +5,7 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceConfig
@@ -29,6 +30,8 @@ abstract class ControllerInstanceImpl(
     val process: ControllerInstanceProcess = ControllerInstanceProcess(controller, controller.instanceService, this)
 
     abstract override val properties: MutableSyncedPropertyMap
+
+    abstract override val tags: MonitoredTagSet
 
     fun applicationPath(): Path {
         return directory.resolve(config.application.filename)
@@ -87,5 +90,6 @@ abstract class ControllerInstanceImpl(
 
     open fun cleanup() {
         properties.cleanup()
+        tags.cleanup()
     }
 }

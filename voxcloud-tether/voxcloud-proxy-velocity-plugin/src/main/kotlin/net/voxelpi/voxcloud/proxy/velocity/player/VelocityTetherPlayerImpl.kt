@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.proxy.velocity.player
 
 import com.velocitypowered.api.proxy.Player
 import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.proxy.cloud.instance.server.ProxyServerImpl
 import net.voxelpi.voxcloud.proxy.player.ProxyTetherPlayerImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
@@ -13,6 +14,7 @@ class VelocityTetherPlayerImpl(
     override val tether: VelocityProxyTetherImpl,
     val platformPlayer: Player,
     override val properties: MutableSyncedPropertyMap,
+    override val tags: MonitoredTagSet,
 ) : ProxyTetherPlayerImpl(), VelocityTetherPlayer {
 
     override val uniqueId: UUID
@@ -26,5 +28,6 @@ class VelocityTetherPlayerImpl(
 
     fun cleanup() {
         properties.cleanup()
+        tags.cleanup()
     }
 }
