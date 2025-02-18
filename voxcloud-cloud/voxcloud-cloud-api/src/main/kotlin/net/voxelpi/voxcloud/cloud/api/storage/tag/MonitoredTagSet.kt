@@ -3,6 +3,7 @@ package net.voxelpi.voxcloud.cloud.api.storage.tag
 import io.lettuce.core.ExperimentalLettuceCoroutinesApi
 import io.lettuce.core.api.coroutines
 import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toSet
@@ -32,7 +33,7 @@ public class MonitoredTagSet(
                 }
             }
             else -> {
-                GlobalScope.launch {
+                GlobalScope.launch(Dispatchers.IO) {
                     load()
                     onUpdate()
                 }

@@ -8,6 +8,7 @@ import io.lettuce.core.api.coroutines
 import io.lettuce.core.json.JsonPath
 import io.lettuce.core.json.arguments.JsonMsetArgs
 import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import net.kyori.adventure.key.Key
@@ -38,7 +39,7 @@ public class MutableSyncedPropertyMap(
                 }
             }
             else -> {
-                GlobalScope.launch {
+                GlobalScope.launch(Dispatchers.IO) {
                     load()
                     onUpdate()
                 }
