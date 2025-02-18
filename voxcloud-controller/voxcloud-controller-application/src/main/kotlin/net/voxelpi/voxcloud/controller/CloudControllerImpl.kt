@@ -3,6 +3,7 @@ package net.voxelpi.voxcloud.controller
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.key.Key
 import net.voxelpi.event.EventScope
@@ -50,7 +51,7 @@ object CloudControllerImpl : CloudController {
         get() = configWrapper.config
 
     private val coroutineDispatcher = CloudDispatcher()
-    val coroutineScope = CoroutineScope(SupervisorJob() + coroutineDispatcher)
+    override val coroutineScope = CoroutineScope(SupervisorJob() + coroutineDispatcher)
 
     val eventScope: EventScope = eventScope()
 
@@ -173,6 +174,7 @@ object CloudControllerImpl : CloudController {
         cloudCache.shutdown()
         cloudVault.disconnect()
         workspace.cleanup()
+        coroutineScope.cancel("Controller Shutdown")
         logger.info { "Finished shutdown" }
         exitProcess(0)
     }

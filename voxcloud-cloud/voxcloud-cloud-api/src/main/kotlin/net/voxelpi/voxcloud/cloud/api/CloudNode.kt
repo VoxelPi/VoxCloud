@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.cloud.api
 
+import kotlinx.coroutines.CoroutineScope
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
@@ -40,4 +41,9 @@ public interface CloudNode {
      * The minecraft profile provider.
      */
     public val minecraftProfileProvider: MinecraftProfileProvider
+
+    /**
+     * The coroutine scope of the node.
+     */
+    public val coroutineScope: CoroutineScope
 }

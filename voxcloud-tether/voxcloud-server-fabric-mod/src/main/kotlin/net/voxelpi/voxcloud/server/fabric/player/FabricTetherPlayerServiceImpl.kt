@@ -1,6 +1,6 @@
 package net.voxelpi.voxcloud.server.fabric.player
 
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents
@@ -43,7 +43,7 @@ class FabricTetherPlayerServiceImpl(
         ServerLoginConnectionEvents.QUERY_START.register { handler, server, sender, synchronizer ->
             val future = CompletableFuture<Unit>()
             synchronizer.waitFor(future)
-            GlobalScope.launch {
+            tether.coroutineScope.launch(Dispatchers.IO) {
                 try {
                     val profile = (handler as ServerLoginNetworkHandlerAccessor).gameProfile().minecraftProfile()
                     val profileSnapshot = MinecraftProfileSnapshot(profile, Instant.now())
@@ -74,7 +74,7 @@ class FabricTetherPlayerServiceImpl(
             players[player.uniqueId] = player
 
             // Update instance data.
-            GlobalScope.launch {
+            tether.coroutineScope.launch(Dispatchers.IO) {
                 delay(50)
                 tether.instance.properties[InstanceProperties.PLAYERS] = server.playerManager.playerList.map { InstancePlayerInfo(it.uuid, it.gameProfile.name) }
             }
@@ -85,7 +85,7 @@ class FabricTetherPlayerServiceImpl(
             players.remove(handler.player.uuid)?.cleanup()
 
             // Update instance data.
-            GlobalScope.launch {
+            tether.coroutineScope.launch(Dispatchers.IO) {
                 delay(50)
                 tether.instance.properties[InstanceProperties.PLAYERS] = server.playerManager.playerList.map { InstancePlayerInfo(it.uuid, it.gameProfile.name) }
             }

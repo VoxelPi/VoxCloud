@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.controller.instance
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
@@ -79,7 +79,7 @@ class ControllerInstanceServiceImpl(
         if (proxy != null && instanceId.qualifier == proxy.id.qualifier) {
             proxy.lifecycleState = lifecycleState
             proxy.lastHeartbeatTime = System.currentTimeMillis()
-            GlobalScope.launch {
+            controller.coroutineScope.launch(Dispatchers.IO) {
                 proxy.properties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
             }
             logger.info { "Proxy is now ${lifecycleState.id}" }
@@ -90,7 +90,7 @@ class ControllerInstanceServiceImpl(
         if (server != null) {
             server.lifecycleState = lifecycleState
             server.lastHeartbeatTime = System.currentTimeMillis()
-            GlobalScope.launch {
+            controller.coroutineScope.launch(Dispatchers.IO) {
                 server.properties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
             }
             logger.info { "Server '${instanceId.name}' is now ${lifecycleState.id}" }

@@ -1,5 +1,9 @@
 package net.voxelpi.voxcloud.server.fabric
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger
 import net.minecraft.server.MinecraftServer
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
@@ -24,6 +28,8 @@ class FabricServerTetherImpl(
     private val server: MinecraftServer,
     private val mod: FabricServerTetherMod,
 ) : ServerTetherImpl(), FabricServerTether {
+
+    override val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val configWrapper: ConfigurationWrapper<FabricServerTetherConfiguration> = ConfigurationWrapper.create(
         mod.configDirectory.resolve("config.json"),
@@ -124,6 +130,7 @@ class FabricServerTetherImpl(
         rabbitMQClient.disconnect()
         cloudCache.shutdown()
         cloudVault.disconnect()
+        coroutineScope.cancel("Server shutdown")
 
         // Unregister platform implementation.
         FabricServerTether.unregister()

@@ -8,20 +8,20 @@ base {
     archivesName.set("voxcloud-fabric-api")
 }
 
-repositories {
-    maven { url = uri("https://repo.papermc.io/repository/maven-public/") }
-}
-
 dependencies {
+    // Project
     api(projects.voxcloudTether.voxcloudServerApi)
 
     // Fabric
     minecraft(libs.minecraft)
     mappings(variantOf(libs.yarn) { classifier("v2") })
-    modImplementation(libs.fabric.loader)
-    modImplementation(libs.fabric.api)
-    modImplementation(libs.fabric.language.kotlin)
-    modImplementation(libs.fabric.permission.api)
+    modCompileOnly(libs.fabric.loader)
+    modCompileOnly(libs.fabric.api)
+    modCompileOnly(libs.fabric.language.kotlin)
+    modCompileOnly(libs.fabric.permission.api)
 
     // Libraries
+    compileOnly(libs.kotlin.stdlib)
+    modCompileOnlyApi(libs.mclib.server.fabric.api)
+    modCompileOnlyApi(libs.adventure.platform.fabric)
 }

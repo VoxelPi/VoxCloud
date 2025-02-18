@@ -1,8 +1,12 @@
 package net.voxelpi.voxcloud.proxy.velocity
 
 import com.velocitypowered.api.proxy.ProxyServer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
+import net.voxelpi.mclib.proxy.velocity.api.dispatcher.VelocityCoroutineDispatcher
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
@@ -28,6 +32,8 @@ class VelocityProxyTetherImpl(
     val proxy: ProxyServer,
     val logger: Logger,
 ) : ProxyTetherImpl(), VelocityProxyTether {
+
+    override val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + VelocityCoroutineDispatcher(proxy, plugin))
 
     private val configWrapper = ConfigurationWrapper.create<VelocityProxyTetherConfiguration>(
         plugin.dataDirectory.resolve("config.json"),
@@ -137,6 +143,7 @@ class VelocityProxyTetherImpl(
         rabbitMQClient.disconnect()
         cloudCache.shutdown()
         cloudVault.disconnect()
+        coroutineScope.cancel("Proxy shutdown")
 
         // Unregister platform implementation.
         VelocityProxyTether.unregister()

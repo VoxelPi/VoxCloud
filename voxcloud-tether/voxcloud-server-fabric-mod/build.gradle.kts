@@ -1,7 +1,7 @@
 plugins {
     id("voxcloud.build")
-    alias(libs.plugins.shadow)
     alias(libs.plugins.blossom)
+    alias(libs.plugins.shadow)
     alias(libs.plugins.fabric.loom)
 }
 
@@ -10,8 +10,7 @@ base {
 }
 
 dependencies {
-    compileOnly(libs.kotlin.stdlib)
-
+    // Project
     apiAndShadow(project(path = ":voxcloud-tether:voxcloud-server-fabric-api", configuration = "namedElements"))
     implementationAndShadow(projects.voxcloudTether.voxcloudServerCommon)
 
@@ -21,21 +20,11 @@ dependencies {
     modImplementation(libs.fabric.loader)
     modImplementation(libs.fabric.api)
     modImplementation(libs.fabric.language.kotlin)
-    modImplementationAndInclude(libs.fabric.permission.api)
+    modImplementation(libs.fabric.permission.api)
 
     // Libraries
-    implementationAndShadow(libs.mclib.api)
-    implementationAndShadow(libs.event)
-    implementationAndShadow(libs.voxlib)
-    modImplementationAndInclude(libs.adventure.platform.fabric)
-    implementationAndShadow(libs.adventure.serializer.configurate4)
-    implementationAndShadow(libs.bundles.configurate) {
-        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk8")
-        exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
-        exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-core")
-    }
-
-    // Libraries
+    compileOnly(libs.kotlin.stdlib)
+    modImplementation(libs.adventure.platform.fabric)
     implementationAndShadow(libs.hikaricp)
     implementationAndShadow(libs.lettuce.core) {
         exclude(group = "io.netty", module = "netty-common")
@@ -112,12 +101,6 @@ tasks {
             exclude(dependency("net.kyori:adventure-key:.*"))
             exclude(dependency("net.kyori:examination-api:.*"))
             exclude(dependency("net.kyori:examination-string:.*"))
-//            exclude(dependency("org.jetbrains.kotlinx:kotlinx-coroutines-core:.*"))
-            exclude(dependency("org.jetbrains.kotlin:kotlin-stdlib"))
-            exclude(dependency("org.jetbrains.kotlin:kotlin-stdlib-jre7"))
-            exclude(dependency("org.jetbrains.kotlin:kotlin-stdlib-jre8"))
-            exclude(dependency("org.jetbrains.kotlin:kotlin-stdlib-jdk7"))
-            exclude(dependency("org.jetbrains.kotlin:kotlin-stdlib-jdk8"))
         }
     }
 }

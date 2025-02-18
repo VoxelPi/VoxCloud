@@ -98,6 +98,7 @@ mclib-api = { module = "net.voxelpi.mclib:mclib-api", version.ref = "mclib" }
 mclib-proxy-api = { module = "net.voxelpi.mclib:mclib-proxy-api", version.ref = "mclib" }
 mclib-proxy-velocity-api = { module = "net.voxelpi.mclib:mclib-proxy-velocity-api", version.ref = "mclib" }
 mclib-server-api = { module = "net.voxelpi.mclib:mclib-server-api", version.ref = "mclib" }
+mclib-server-fabric-api = { module = "net.voxelpi.mclib:mclib-server-fabric-api", version.ref = "mclib" }
 mclib-server-paper-api = { module = "net.voxelpi.mclib:mclib-server-paper-api", version.ref = "mclib" }
 
 # Adventure library

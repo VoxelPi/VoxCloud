@@ -1,6 +1,10 @@
 package net.voxelpi.voxcloud.server.paper
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
+import net.voxelpi.mclib.server.paper.api.dispatcher.PaperAsyncCoroutineDispatcher
 import net.voxelpi.mclib.server.paper.api.serialization.configurate.PaperMCLibConfigurateSerializers
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
@@ -24,6 +28,8 @@ class PaperServerTetherImpl(
     private val plugin: PaperServerTetherPlugin,
     private val server: Server,
 ) : ServerTetherImpl(), PaperServerTether {
+
+    override val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + PaperAsyncCoroutineDispatcher(plugin))
 
     private val configWrapper: ConfigurationWrapper<PaperServerTetherConfiguration> = ConfigurationWrapper.create(
         plugin.dataPath.resolve("config.json"),
@@ -125,6 +131,7 @@ class PaperServerTetherImpl(
         rabbitMQClient.disconnect()
         cloudCache.shutdown()
         cloudVault.disconnect()
+        coroutineScope.cancel("Server shutdown")
 
         // Unregister platform implementation.
         PaperServerTether.unregister()

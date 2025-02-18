@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.controller.command.command
 
 import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.controller.api.artifact.Artifact
@@ -35,7 +35,7 @@ class ArtifactCommand {
                     return@handler
                 }
 
-                GlobalScope.launch {
+                controller.coroutineScope.launch(Dispatchers.IO) {
                     artifact.fetch()
                     context.sender().sendMessage("Fetched artifact ${artifact.id}")
                 }
@@ -70,7 +70,7 @@ class ArtifactCommand {
                 val version: String = context["version"]
                 val experimental: Boolean = context.flags().isPresent("experimental")
 
-                GlobalScope.launch {
+                controller.coroutineScope.launch(Dispatchers.IO) {
                     artifact.installVariant(version, experimental)
                     context.sender().sendMessage("Installed artifact '${artifact.id}' version $version")
                 }

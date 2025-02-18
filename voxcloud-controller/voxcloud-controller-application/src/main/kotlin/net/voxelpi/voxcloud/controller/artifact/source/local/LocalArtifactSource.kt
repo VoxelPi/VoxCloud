@@ -86,7 +86,7 @@ class LocalArtifactSource(
             val variant = gson.fromJson<Project>(it, Project::class.java).variants.find { it.version == version } ?: return null
             val srcPath = Path.of(artifact.config.source, variant.filename)
             val dstPath = projectDirectory.resolve(version).resolve(variant.filename)
-            dstPath.createDirectories()
+            dstPath.parent.createDirectories()
             Files.copy(srcPath, dstPath, StandardCopyOption.REPLACE_EXISTING)
             return ArtifactVariant(artifact, variant.version, variant.filename)
         }
