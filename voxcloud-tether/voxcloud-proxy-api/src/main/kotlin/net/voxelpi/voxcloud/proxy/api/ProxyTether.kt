@@ -40,8 +40,8 @@ public interface ProxyTether : Tether {
 
         @ApiStatus.Internal
         public fun unregister() {
-            Tether.unregister()
             this.instance = null
+            Tether.unregister()
         }
     }
 }

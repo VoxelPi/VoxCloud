@@ -5,6 +5,7 @@ import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
+import org.jetbrains.annotations.ApiStatus
 
 /**
  * A node that is connected to the cloud.
@@ -46,4 +47,25 @@ public interface CloudNode {
      * The coroutine scope of the node.
      */
     public val coroutineScope: CoroutineScope
+
+    public companion object {
+        private var instance: CloudNode? = null
+
+        /**
+         * Returns the current VoxCloud node instance.
+         */
+        public fun get(): CloudNode {
+            return instance ?: throw IllegalStateException("No implementation of the VoxCloud node API is loaded")
+        }
+
+        @ApiStatus.Internal
+        public fun register(instance: CloudNode) {
+            this.instance = instance
+        }
+
+        @ApiStatus.Internal
+        public fun unregister() {
+            this.instance = null
+        }
+    }
 }

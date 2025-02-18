@@ -26,8 +26,8 @@ public interface PaperServerTether : ServerTether {
 
         @ApiStatus.Internal
         public fun unregister() {
-            ServerTether.unregister()
             this.instance = null
+            ServerTether.unregister()
         }
     }
 }

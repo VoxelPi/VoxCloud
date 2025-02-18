@@ -29,8 +29,8 @@ public interface VelocityProxyTether : ProxyTether {
 
         @ApiStatus.Internal
         public fun unregister() {
-            ProxyTether.unregister()
             this.instance = null
+            ProxyTether.unregister()
         }
     }
 }

@@ -29,12 +29,14 @@ public interface Tether : CloudNode {
 
         @ApiStatus.Internal
         public fun register(instance: Tether) {
+            CloudNode.register(instance)
             this.instance = instance
         }
 
         @ApiStatus.Internal
         public fun unregister() {
             this.instance = null
+            CloudNode.unregister()
         }
     }
 }

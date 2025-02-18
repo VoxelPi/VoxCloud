@@ -28,8 +28,8 @@ public interface ServerTether : Tether {
 
         @ApiStatus.Internal
         public fun unregister() {
-            Tether.unregister()
             this.instance = null
+            Tether.unregister()
         }
     }
 }
