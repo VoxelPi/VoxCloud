@@ -22,11 +22,11 @@ import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapS
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.PropertyMapState
 
 @OptIn(ExperimentalLettuceCoroutinesApi::class, DelicateCoroutinesApi::class)
-public class MutableSyncedPropertyMap(
+public class MonitoredPropertyMap(
     private val cache: CloudCache,
     public val key: String,
     public val unwatchOnDelete: Boolean = true,
-) : MutablePropertyMap {
+) : PropertyMap {
 
     private val state: MutablePropertyMapState = MutablePropertyMapState()
 
@@ -136,27 +136,27 @@ public class MutableSyncedPropertyMap(
     }
 
     public companion object {
-        public suspend fun create(cache: CloudCache, key: String, initialData: PropertyMapState, unwatchOnDelete: Boolean = true): MutableSyncedPropertyMap {
+        public suspend fun create(cache: CloudCache, key: String, initialData: PropertyMapState, unwatchOnDelete: Boolean = true): MonitoredPropertyMap {
             cache.connection.coroutines().gsonSet(key, JsonPath.ROOT_PATH, initialData.toJson())
-            val propertyMap = MutableSyncedPropertyMap(cache, key, unwatchOnDelete)
+            val propertyMap = MonitoredPropertyMap(cache, key, unwatchOnDelete)
             propertyMap.load()
             return propertyMap
         }
 
-        public suspend fun create(cache: CloudCache, key: String, unwatchOnDelete: Boolean = true, builder: MutablePropertyMapState.() -> Unit): MutableSyncedPropertyMap {
+        public suspend fun create(cache: CloudCache, key: String, unwatchOnDelete: Boolean = true, builder: MutablePropertyMapState.() -> Unit): MonitoredPropertyMap {
             val initialData = MutablePropertyMapState()
             initialData.apply(builder)
             return create(cache, key, initialData, unwatchOnDelete)
         }
 
-        public suspend fun load(cache: CloudCache, key: String, unwatchOnDelete: Boolean = true): MutableSyncedPropertyMap {
-            val propertyMap = MutableSyncedPropertyMap(cache, key, unwatchOnDelete)
+        public suspend fun load(cache: CloudCache, key: String, unwatchOnDelete: Boolean = true): MonitoredPropertyMap {
+            val propertyMap = MonitoredPropertyMap(cache, key, unwatchOnDelete)
             propertyMap.load()
             return propertyMap
         }
 
-        public suspend fun uninitialized(cache: CloudCache, key: String, unwatchOnDelete: Boolean = true): MutableSyncedPropertyMap {
-            val propertyMap = MutableSyncedPropertyMap(cache, key, unwatchOnDelete)
+        public suspend fun uninitialized(cache: CloudCache, key: String, unwatchOnDelete: Boolean = true): MonitoredPropertyMap {
+            val propertyMap = MonitoredPropertyMap(cache, key, unwatchOnDelete)
             return propertyMap
         }
     }

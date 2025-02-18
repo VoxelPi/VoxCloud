@@ -12,7 +12,7 @@ import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerialize
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.controller.ControllerProperties
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
@@ -69,7 +69,7 @@ object CloudControllerImpl : CloudController {
 
     override val cloudVault: HikariCloudVault = HikariCloudVault()
 
-    override lateinit var properties: MutableSyncedPropertyMap
+    override lateinit var properties: MonitoredPropertyMap
         private set
 
     override lateinit var tags: MonitoredTagSet
@@ -130,7 +130,7 @@ object CloudControllerImpl : CloudController {
         logger.info { "Connected to cloud cache database" }
 
         runBlocking {
-            properties = MutableSyncedPropertyMap.create(cloudCache, "controller:properties") {
+            properties = MonitoredPropertyMap.create(cloudCache, "controller:properties") {
                 this[ControllerProperties.ID] = id
             }
             tags = MonitoredTagSet.create(cloudCache, "controller:tags", setOf(Key.key("voxcloud", "test")), false)

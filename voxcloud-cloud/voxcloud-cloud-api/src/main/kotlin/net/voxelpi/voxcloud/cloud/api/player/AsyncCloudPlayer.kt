@@ -1,8 +1,8 @@
 package net.voxelpi.voxcloud.cloud.api.player
 
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutableAsyncPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.AsyncPropertyMap
 
 public interface AsyncCloudPlayer {
 
-    public val properties: MutableAsyncPropertyMap
+    public val properties: AsyncPropertyMap
 }

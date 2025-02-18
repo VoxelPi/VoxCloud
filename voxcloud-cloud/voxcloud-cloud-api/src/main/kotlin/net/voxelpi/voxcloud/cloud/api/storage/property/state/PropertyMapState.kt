@@ -3,10 +3,10 @@ package net.voxelpi.voxcloud.cloud.api.storage.property.state
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import net.kyori.adventure.key.Key
-import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMapView
 import kotlin.collections.iterator
 
-public interface PropertyMapState : PropertyMap {
+public interface PropertyMapState : PropertyMapView {
 
     public val data: Map<Key, JsonElement>
 

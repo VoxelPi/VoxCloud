@@ -1,33 +1,35 @@
 package net.voxelpi.voxcloud.cloud.api.storage.property
 
 import net.kyori.adventure.key.Key
+import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapPatch
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
 
 /**
- * Stores the state of properties remote.
+ * A mutable storage for data of a cloud object.
  */
-public interface AsyncPropertyMap {
+public interface AsyncPropertyMap : AsyncPropertyMapView {
 
     /**
-     * Checks if the storages set data for the given [property].
+     * Stores the given [value] for the given [property].
      */
-    public suspend operator fun contains(property: Property<*>): Boolean
+    public suspend operator fun <T> set(property: Property<T>, value: T)
 
     /**
-     * Checks if the storage contains data for a property with the given [key].
+     * Removes the data that is stored for the given [property].
      */
-    public suspend operator fun contains(key: Key): Boolean
+    public suspend fun <T> remove(property: Property<T>) {
+        remove(property.key)
+    }
 
     /**
-     * Returns the data that is stored for the given [property].
-     * If no data is stored for that property, null is returned.
+     * Removes the data that is stored for the given [property].
      */
-    public suspend operator fun <T> get(property: Property<T>): T?
+    public suspend fun remove(property: Key)
 
     /**
-     * Gets the current state of the property mpa.
+     * Modifies the data of the map.
      */
-    public suspend fun state(): MutablePropertyMapState
+    public suspend fun modify(action: suspend MutablePropertyMapPatch.() -> Unit)
 
     public class SyncAdapter internal constructor(
         public val propertyMap: PropertyMap,
@@ -47,6 +49,18 @@ public interface AsyncPropertyMap {
 
         override suspend fun state(): MutablePropertyMapState {
             return propertyMap.state()
+        }
+
+        override suspend fun <T> set(property: Property<T>, value: T) {
+            propertyMap[property] = value
+        }
+
+        override suspend fun remove(property: Key) {
+            propertyMap.remove(property)
+        }
+
+        override suspend fun modify(action: suspend MutablePropertyMapPatch.() -> Unit) {
+            propertyMap.modify(action)
         }
     }
 

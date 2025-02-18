@@ -4,7 +4,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
@@ -29,7 +29,7 @@ abstract class ControllerInstanceImpl(
 
     val process: ControllerInstanceProcess = ControllerInstanceProcess(controller, controller.instanceService, this)
 
-    abstract override val properties: MutableSyncedPropertyMap
+    abstract override val properties: MonitoredPropertyMap
 
     abstract override val tags: MonitoredTagSet
 

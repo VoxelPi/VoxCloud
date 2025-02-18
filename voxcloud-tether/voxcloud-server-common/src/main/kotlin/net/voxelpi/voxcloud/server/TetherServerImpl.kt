@@ -5,8 +5,8 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutablePropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
 import net.voxelpi.voxcloud.server.api.TetherServer
 import net.voxelpi.voxcloud.tether.TetherInstanceImpl
@@ -17,8 +17,8 @@ class TetherServerImpl(
     override val platform: InstancePlatform.Server,
 ) : TetherInstanceImpl(id), TetherServer {
 
-    override val properties: MutablePropertyMap = runBlocking {
-        MutableSyncedPropertyMap.load(cache, "server:${id.uniqueId}:properties")
+    override val properties: PropertyMap = runBlocking {
+        MonitoredPropertyMap.load(cache, "server:${id.uniqueId}:properties")
     }
 
     override val tags: TagSet

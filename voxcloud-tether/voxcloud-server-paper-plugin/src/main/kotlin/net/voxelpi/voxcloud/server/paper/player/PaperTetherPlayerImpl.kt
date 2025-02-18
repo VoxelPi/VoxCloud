@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerPlayer
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl
 import net.voxelpi.voxcloud.server.paper.api.player.PaperTetherPlayer
@@ -17,7 +17,7 @@ import java.util.UUID
 class PaperTetherPlayerImpl(
     private val tether: PaperServerTetherImpl,
     val paperPlayer: Player,
-    override val properties: MutableSyncedPropertyMap,
+    override val properties: MonitoredPropertyMap,
     override val tags: MonitoredTagSet,
 ) : PaperTetherPlayer {
 

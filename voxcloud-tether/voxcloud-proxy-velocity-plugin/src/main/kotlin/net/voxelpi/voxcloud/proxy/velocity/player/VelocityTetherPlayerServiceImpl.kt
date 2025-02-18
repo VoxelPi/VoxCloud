@@ -15,7 +15,7 @@ import net.voxelpi.mclib.proxy.velocity.api.util.minecraftProfile
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.player.PlayerProperties
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherPlugin
@@ -64,7 +64,7 @@ class VelocityTetherPlayerServiceImpl(
                     val uniqueId = event.player.uniqueId
                     val profile = event.player.gameProfile.minecraftProfile()
                     val profileSnapshot = MinecraftProfileSnapshot(profile, Instant.now())
-                    val properties = MutableSyncedPropertyMap.create(tether.cloudCache, "player:$uniqueId:properties") {
+                    val properties = MonitoredPropertyMap.create(tether.cloudCache, "player:$uniqueId:properties") {
                         this[PlayerProperties.MINECRAFT_PROFILE] = profile
                         this[PlayerProperties.PROXY] = tether.id
                     }

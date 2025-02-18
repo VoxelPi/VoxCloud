@@ -2,6 +2,9 @@ package net.voxelpi.voxcloud.cloud.api.storage.tag
 
 import net.kyori.adventure.key.Key
 
+/**
+ * An immutable view of a set of tags.
+ */
 public interface TagSetView {
 
     /**

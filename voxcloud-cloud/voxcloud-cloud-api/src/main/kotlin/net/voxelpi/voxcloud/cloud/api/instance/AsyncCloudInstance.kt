@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.cloud.api.instance
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutableAsyncPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.AsyncPropertyMap
 
 /**
  * An async view of an instance of the cloud.
@@ -27,5 +27,5 @@ public interface AsyncCloudInstance {
     /**
      * The properties of the instance.
      */
-    public val properties: MutableAsyncPropertyMap
+    public val properties: AsyncPropertyMap
 }

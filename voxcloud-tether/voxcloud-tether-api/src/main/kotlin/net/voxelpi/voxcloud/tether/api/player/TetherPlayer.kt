@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.tether.api.player
 
 import net.voxelpi.voxcloud.cloud.api.player.CloudPlayer
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutablePropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
 
 public interface TetherPlayer : CloudPlayer {
@@ -9,7 +9,7 @@ public interface TetherPlayer : CloudPlayer {
     /**
      * The properties of the player.
      */
-    public val properties: MutablePropertyMap
+    public val properties: PropertyMap
 
     /**
      * The tags of the player.

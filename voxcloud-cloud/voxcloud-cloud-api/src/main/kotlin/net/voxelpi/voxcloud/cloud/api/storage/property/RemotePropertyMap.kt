@@ -20,10 +20,10 @@ import kotlin.collections.component1
 import kotlin.collections.component2
 
 @OptIn(ExperimentalLettuceCoroutinesApi::class)
-public class MutableCachePropertyMap(
+public class RemotePropertyMap(
     private val cache: CloudCache,
     public val key: String,
-) : MutableAsyncPropertyMap {
+) : AsyncPropertyMap {
 
     private val gson = GsonBuilder().apply {
         setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)

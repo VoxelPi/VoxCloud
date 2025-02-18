@@ -12,7 +12,7 @@ import net.voxelpi.mclib.server.paper.api.util.bukkitRunnable
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl
 import net.voxelpi.voxcloud.server.paper.api.player.PaperTetherPlayerService
@@ -74,7 +74,7 @@ class PaperTetherPlayerServiceImpl(
             try {
                 val uniqueId = event.uniqueId
                 val profile = MinecraftProfileSnapshot(event.playerProfile.minecraftProfile(), Instant.now())
-                val properties = MutableSyncedPropertyMap.load(tether.cloudCache, "player:$uniqueId:properties")
+                val properties = MonitoredPropertyMap.load(tether.cloudCache, "player:$uniqueId:properties")
                 val tags = MonitoredTagSet.load(tether.cloudCache, "player:$uniqueId:tags", false)
 
                 val player = PreJoinPlayer(uniqueId, profile, properties, tags)
@@ -169,7 +169,7 @@ class PaperTetherPlayerServiceImpl(
     private data class PreJoinPlayer(
         val uniqueId: UUID,
         val profile: MinecraftProfileSnapshot,
-        val properties: MutableSyncedPropertyMap,
+        val properties: MonitoredPropertyMap,
         val tags: MonitoredTagSet,
     ) {
 

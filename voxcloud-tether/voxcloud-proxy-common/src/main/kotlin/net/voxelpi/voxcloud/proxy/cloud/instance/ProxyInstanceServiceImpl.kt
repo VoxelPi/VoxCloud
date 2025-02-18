@@ -2,7 +2,7 @@ package net.voxelpi.voxcloud.proxy.cloud.instance
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.proxy.TetherProxyImpl
 import net.voxelpi.voxcloud.proxy.api.cloud.instance.ProxyInstanceService
@@ -36,7 +36,7 @@ class ProxyInstanceServiceImpl(
             }
 
             val id = CloudId.fromQualifier(cache.connection.sync().get("server:$uniqueId:id"))
-            val serverProperties = MutableSyncedPropertyMap(cache, "server:$uniqueId:properties")
+            val serverProperties = MonitoredPropertyMap(cache, "server:$uniqueId:properties")
             val platform = InstancePlatform.Server.Paper
             val server = ProxyServerImpl(id, platform, serverProperties)
             this.servers[server.id.uniqueId] = server

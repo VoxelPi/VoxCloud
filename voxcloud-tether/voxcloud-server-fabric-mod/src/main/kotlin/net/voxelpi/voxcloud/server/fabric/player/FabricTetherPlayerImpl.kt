@@ -5,7 +5,7 @@ import net.kyori.adventure.audience.ForwardingAudience
 import net.minecraft.server.network.ServerPlayerEntity
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherImpl
 import net.voxelpi.voxcloud.server.fabric.api.player.FabricTetherPlayer
@@ -14,7 +14,7 @@ import java.util.UUID
 class FabricTetherPlayerImpl(
     private val tether: FabricServerTetherImpl,
     override val platformPlayer: ServerPlayerEntity,
-    override val properties: MutableSyncedPropertyMap,
+    override val properties: MonitoredPropertyMap,
     override val tags: MonitoredTagSet,
 ) : FabricTetherPlayer, ForwardingAudience.Single {
 

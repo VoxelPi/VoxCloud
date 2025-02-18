@@ -4,7 +4,7 @@ import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutableSyncedPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.controller.CloudControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxy
@@ -22,8 +22,8 @@ class ControllerProxyImpl(
     override val platform: InstancePlatform.Proxy
         get() = config.platform
 
-    override val properties: MutableSyncedPropertyMap = runBlocking {
-        MutableSyncedPropertyMap.create(controller.cloudCache, "proxy:${id.uniqueId}:properties") {
+    override val properties: MonitoredPropertyMap = runBlocking {
+        MonitoredPropertyMap.create(controller.cloudCache, "proxy:${id.uniqueId}:properties") {
             this[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
             this[InstanceProperties.PLAYERS] = emptyList()
         }

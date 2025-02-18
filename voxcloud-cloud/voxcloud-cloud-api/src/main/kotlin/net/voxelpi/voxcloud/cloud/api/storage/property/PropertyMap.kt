@@ -1,31 +1,32 @@
 package net.voxelpi.voxcloud.cloud.api.storage.property
 
 import net.kyori.adventure.key.Key
-import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
+import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapPatch
 
 /**
- * Stores the state of properties.
+ * A mutable storage for data of a cloud object.
  */
-public interface PropertyMap {
+public interface PropertyMap : PropertyMapView {
 
     /**
-     * Checks if the storages set data for the given [property].
+     * Stores the given [value] for the given [property].
      */
-    public operator fun contains(property: Property<*>): Boolean
+    public suspend operator fun <T> set(property: Property<T>, value: T)
 
     /**
-     * Checks if the storage contains data for a property with the given [key].
+     * Removes the data that is stored for the given [property].
      */
-    public operator fun contains(key: Key): Boolean
+    public suspend fun <T> remove(property: Property<T>) {
+        remove(property.key)
+    }
 
     /**
-     * Returns the data that is stored for the given [property].
-     * If no data is stored for that property, null is returned.
+     * Removes the data that is stored for the given [property].
      */
-    public operator fun <T> get(property: Property<T>): T?
+    public suspend fun remove(property: Key)
 
     /**
-     * Gets the current state of the property mpa.
+     * Modifies the data of the map.
      */
-    public fun state(): MutablePropertyMapState
+    public suspend fun modify(action: suspend MutablePropertyMapPatch.() -> Unit)
 }

@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.cloud.api.instance
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.storage.property.MutablePropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
 
 /**
@@ -28,7 +28,7 @@ public interface CloudInstance {
     /**
      * The properties of the instance.
      */
-    public val properties: MutablePropertyMap
+    public val properties: PropertyMap
 
     /**
      * The tags of the instance.
