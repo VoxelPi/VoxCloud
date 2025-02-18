@@ -13,16 +13,16 @@ import java.util.UUID
 
 class FabricTetherPlayerImpl(
     private val tether: FabricServerTetherImpl,
-    private val minecraftPLayer: ServerPlayerEntity,
+    override val platformPlayer: ServerPlayerEntity,
     override val properties: MutableSyncedPropertyMap,
     override val tags: MonitoredTagSet,
 ) : FabricTetherPlayer, ForwardingAudience.Single {
 
     override val uniqueId: UUID
-        get() = minecraftPLayer.uuid
+        get() = platformPlayer.uuid
 
     override val username: String
-        get() = minecraftPLayer.gameProfile.name
+        get() = platformPlayer.gameProfile.name
 
     override val proxy: CloudProxy
         get() = TODO("Not yet implemented")
@@ -31,7 +31,7 @@ class FabricTetherPlayerImpl(
         get() = tether.instance
 
     override fun audience(): Audience {
-        return minecraftPLayer
+        return platformPlayer
     }
 
     fun cleanup() {

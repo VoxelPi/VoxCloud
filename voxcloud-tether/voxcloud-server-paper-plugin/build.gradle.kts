@@ -12,6 +12,8 @@ repositories {
 }
 
 dependencies {
+    compileOnly(libs.kotlin.stdlib)
+
     api(projects.voxcloudTether.voxcloudServerPaperApi)
     implementation(projects.voxcloudTether.voxcloudServerCommon)
 
