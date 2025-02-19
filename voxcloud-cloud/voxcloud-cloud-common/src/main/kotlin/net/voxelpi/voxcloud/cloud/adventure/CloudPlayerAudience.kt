@@ -13,22 +13,22 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.title.Title
 import net.kyori.adventure.title.TitlePart
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventureClearTitlePacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventureDeleteMessagePacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventureOpenBookPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventurePlaySoundAtPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventurePlaySoundPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventureResetTitlePacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventureSendActionBarPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventureSendMessagePacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventureSendPlayerListFooterPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventureSendPlayerListHeaderAndFooterPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventureSendPlayerListHeaderPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventureSendTitlePacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventureSendTitleSubtitlePacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventureSendTitleTimesPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventureSendTitleTitlePacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundAdventureStopSoundPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureClearTitlePacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureDeleteMessagePacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureOpenBookPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventurePlaySoundAtPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventurePlaySoundPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureResetTitlePacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureSendActionBarPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureSendMessagePacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureSendPlayerListFooterPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureSendPlayerListHeaderAndFooterPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureSendPlayerListHeaderPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureSendTitlePacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureSendTitleSubtitlePacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureSendTitleTimesPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureSendTitleTitlePacket
+import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureStopSoundPacket
 import java.util.UUID
 
 /**
@@ -39,7 +39,7 @@ interface CloudPlayerAudience : Audience, Identified {
     val cloudLink: CloudLink
 
     override fun sendMessage(message: Component) {
-        cloudLink.sendPacketToCloud(CloudBoundAdventureSendMessagePacket(identity().uuid(), message))
+        cloudLink.sendPacketToServers(ServerBoundAdventureSendMessagePacket(identity().uuid(), message))
     }
 
     override fun sendMessage(message: Component, boundChatType: ChatType.Bound) {
@@ -51,44 +51,44 @@ interface CloudPlayerAudience : Audience, Identified {
     }
 
     override fun deleteMessage(signature: SignedMessage.Signature) {
-        cloudLink.sendPacketToCloud(CloudBoundAdventureDeleteMessagePacket(identity().uuid(), signature))
+        cloudLink.sendPacketToServers(ServerBoundAdventureDeleteMessagePacket(identity().uuid(), signature))
     }
 
     override fun sendActionBar(message: Component) {
-        cloudLink.sendPacketToCloud(CloudBoundAdventureSendActionBarPacket(identity().uuid(), message))
+        cloudLink.sendPacketToServers(ServerBoundAdventureSendActionBarPacket(identity().uuid(), message))
     }
 
     override fun sendPlayerListHeader(header: Component) {
-        cloudLink.sendPacketToCloud(CloudBoundAdventureSendPlayerListHeaderPacket(identity().uuid(), header))
+        cloudLink.sendPacketToServers(ServerBoundAdventureSendPlayerListHeaderPacket(identity().uuid(), header))
     }
 
     override fun sendPlayerListFooter(footer: Component) {
-        cloudLink.sendPacketToCloud(CloudBoundAdventureSendPlayerListFooterPacket(identity().uuid(), footer))
+        cloudLink.sendPacketToServers(ServerBoundAdventureSendPlayerListFooterPacket(identity().uuid(), footer))
     }
 
     override fun sendPlayerListHeaderAndFooter(header: Component, footer: Component) {
-        cloudLink.sendPacketToCloud(CloudBoundAdventureSendPlayerListHeaderAndFooterPacket(identity().uuid(), header, footer))
+        cloudLink.sendPacketToServers(ServerBoundAdventureSendPlayerListHeaderAndFooterPacket(identity().uuid(), header, footer))
     }
 
     override fun <T> sendTitlePart(part: TitlePart<T?>, value: T) {
         when (part) {
-            TitlePart.TITLE -> cloudLink.sendPacketToCloud(CloudBoundAdventureSendTitleTitlePacket(identity().uuid(), value as Component))
-            TitlePart.SUBTITLE -> cloudLink.sendPacketToCloud(CloudBoundAdventureSendTitleSubtitlePacket(identity().uuid(), value as Component))
-            TitlePart.TIMES -> cloudLink.sendPacketToCloud(CloudBoundAdventureSendTitleTimesPacket(identity().uuid(), value as Title.Times))
+            TitlePart.TITLE -> cloudLink.sendPacketToServers(ServerBoundAdventureSendTitleTitlePacket(identity().uuid(), value as Component))
+            TitlePart.SUBTITLE -> cloudLink.sendPacketToServers(ServerBoundAdventureSendTitleSubtitlePacket(identity().uuid(), value as Component))
+            TitlePart.TIMES -> cloudLink.sendPacketToServers(ServerBoundAdventureSendTitleTimesPacket(identity().uuid(), value as Title.Times))
             else -> throw UnsupportedOperationException("This title part '${part}' is not supported")
         }
     }
 
     override fun showTitle(title: Title) {
-        cloudLink.sendPacketToCloud(CloudBoundAdventureSendTitlePacket(identity().uuid(), title))
+        cloudLink.sendPacketToServers(ServerBoundAdventureSendTitlePacket(identity().uuid(), title))
     }
 
     override fun clearTitle() {
-        cloudLink.sendPacketToCloud(CloudBoundAdventureClearTitlePacket(identity().uuid()))
+        cloudLink.sendPacketToServers(ServerBoundAdventureClearTitlePacket(identity().uuid()))
     }
 
     override fun resetTitle() {
-        cloudLink.sendPacketToCloud(CloudBoundAdventureResetTitlePacket(identity().uuid()))
+        cloudLink.sendPacketToServers(ServerBoundAdventureResetTitlePacket(identity().uuid()))
     }
 
     override fun showBossBar(bar: BossBar) {
@@ -100,11 +100,11 @@ interface CloudPlayerAudience : Audience, Identified {
     }
 
     override fun playSound(sound: Sound) {
-        cloudLink.sendPacketToCloud(CloudBoundAdventurePlaySoundPacket(identity().uuid(), sound))
+        cloudLink.sendPacketToServers(ServerBoundAdventurePlaySoundPacket(identity().uuid(), sound))
     }
 
     override fun playSound(sound: Sound, x: Double, y: Double, z: Double) {
-        cloudLink.sendPacketToCloud(CloudBoundAdventurePlaySoundAtPacket(identity().uuid(), sound, x, y, z))
+        cloudLink.sendPacketToServers(ServerBoundAdventurePlaySoundAtPacket(identity().uuid(), sound, x, y, z))
     }
 
     override fun playSound(sound: Sound, emitter: Sound.Emitter) {
@@ -112,11 +112,11 @@ interface CloudPlayerAudience : Audience, Identified {
     }
 
     override fun stopSound(stop: SoundStop) {
-        cloudLink.sendPacketToCloud(CloudBoundAdventureStopSoundPacket(identity().uuid(), stop))
+        cloudLink.sendPacketToServers(ServerBoundAdventureStopSoundPacket(identity().uuid(), stop))
     }
 
     override fun openBook(book: Book) {
-        cloudLink.sendPacketToCloud(CloudBoundAdventureOpenBookPacket(identity().uuid(), book))
+        cloudLink.sendPacketToServers(ServerBoundAdventureOpenBookPacket(identity().uuid(), book))
     }
 
     override fun sendResourcePacks(request: ResourcePackRequest) {

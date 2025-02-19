@@ -1,17 +1,17 @@
-package net.voxelpi.voxcloud.cloud.link.protocol.cloudbound
+package net.voxelpi.voxcloud.cloud.link.protocol.serverbound
 
 import net.kyori.adventure.chat.SignedMessage
 import net.voxelpi.voxcloud.cloud.api.link.protocol.PacketIdentifier
-import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundPacket
+import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundPacket
 import java.util.Base64
 import java.util.UUID
 
 @PacketIdentifier("audience", "delete_message")
 @JvmRecord
-data class CloudBoundAdventureDeleteMessagePacket(
+data class ServerBoundAdventureDeleteMessagePacket(
     val player: UUID,
     val base64signature: String,
-) : CloudBoundPacket {
+) : ServerBoundPacket {
 
     constructor(player: UUID, signature: SignedMessage.Signature) : this(
         player,

@@ -25,5 +25,9 @@ public interface CloudLink {
 
     public fun sendMessageToServer(message: String, server: CloudId)
 
+    public fun sendPacketToServers(packet: ServerBoundPacket): Result<Unit>
+
+    public fun sendMessageToServers(message: String)
+
     public fun <P : CloudBoundPacket> registerCloudHandler(type: KClass<P>, handler: (packet: P, sender: CloudId) -> Unit)
 }

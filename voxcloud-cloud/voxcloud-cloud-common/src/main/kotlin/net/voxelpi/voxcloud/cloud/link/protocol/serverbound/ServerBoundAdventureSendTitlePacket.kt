@@ -1,22 +1,22 @@
-package net.voxelpi.voxcloud.cloud.link.protocol.cloudbound
+package net.voxelpi.voxcloud.cloud.link.protocol.serverbound
 
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.title.Title
 import net.voxelpi.voxcloud.cloud.api.link.protocol.PacketIdentifier
-import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundPacket
+import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundPacket
 import java.time.Duration
 import java.util.UUID
 
 @PacketIdentifier("audience", "send_title")
 @JvmRecord
-data class CloudBoundAdventureSendTitlePacket(
+data class ServerBoundAdventureSendTitlePacket(
     val player: UUID,
     val title: Component,
     val subtitle: Component,
     val fadeIn: Long?,
     val stay: Long?,
     val fadeOut: Long?,
-) : CloudBoundPacket {
+) : ServerBoundPacket {
 
     constructor(player: UUID, title: Title) : this(
         player,

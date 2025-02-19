@@ -1,13 +1,13 @@
-package net.voxelpi.voxcloud.cloud.link.protocol.cloudbound
+package net.voxelpi.voxcloud.cloud.link.protocol.serverbound
 
 import net.kyori.adventure.text.Component
 import net.voxelpi.voxcloud.cloud.api.link.protocol.PacketIdentifier
-import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundPacket
+import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundPacket
 import java.util.UUID
 
 @PacketIdentifier("audience", "send_player_list_footer")
 @JvmRecord
-data class CloudBoundAdventureSendPlayerListFooterPacket(
+data class ServerBoundAdventureSendPlayerListFooterPacket(
     val player: UUID,
     val footer: Component,
-) : CloudBoundPacket
+) : ServerBoundPacket

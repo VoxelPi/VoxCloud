@@ -13,7 +13,7 @@ import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundMessagePa
 import org.slf4j.Logger
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createType
-import kotlin.reflect.javaType
+import kotlin.reflect.jvm.javaType
 
 class RabbitMQServerLink(
     nodeId: CloudId,
@@ -46,6 +46,7 @@ class RabbitMQServerLink(
         // Declare a queue and bind it to the "server" exchange.
         val queueName: String = channel.queueDeclare().queue
         channel.queueBind(queueName, SERVER_EXCHANGE_ID, nodeId.uniqueId.toString())
+        channel.queueBind(queueName, SERVERS_EXCHANGE_ID, "")
 
         // Listen to the created queue
         channel.basicConsume(
@@ -56,6 +57,7 @@ class RabbitMQServerLink(
                 val packet = JsonParser.parseString(message.body.toString(Charsets.UTF_8)).asJsonObject
                 val id = Key.key(packet["id"].asString)
                 val sender = CloudId.fromQualifier(packet["sender"].asString)
+                logger.info("TEST TEST TEST '$id'")
                 val packetType = packetTypes[id] ?: run {
                     logger.warn("Received packet with unknown id '$id'")
                     return@basicConsume

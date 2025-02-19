@@ -96,6 +96,7 @@ abstract class RabbitMQCloudLink(
             channel.exchangeDeclare(CONTROLLER_EXCHANGE_ID, BuiltinExchangeType.FANOUT)
             channel.exchangeDeclare(PROXY_EXCHANGE_ID, BuiltinExchangeType.FANOUT)
             channel.exchangeDeclare(SERVER_EXCHANGE_ID, BuiltinExchangeType.DIRECT)
+            channel.exchangeDeclare(SERVERS_EXCHANGE_ID, BuiltinExchangeType.FANOUT)
 
             // Declare a queue and bind it to the "cloud" exchange.
             val queueName = channel.queueDeclare().queue
@@ -234,6 +235,31 @@ abstract class RabbitMQCloudLink(
         sendPacketToServer(ServerBoundMessagePacket(message), server).getOrThrow()
     }
 
+    override fun sendMessageToServers(message: String) {
+        sendPacketToServers(ServerBoundMessagePacket(message)).getOrThrow()
+    }
+
+    override fun sendPacketToServers(packet: ServerBoundPacket): Result<Unit> {
+        return sendMessageToServers(buildMessage(packet))
+    }
+
+    private fun sendMessageToServers(packet: ByteArray): Result<Unit> {
+        if (channel == null) {
+            return Result.failure(IllegalStateException("RabbitMQ client is not connected"))
+        }
+        try {
+            channel!!.basicPublish(
+                SERVERS_EXCHANGE_ID,
+                "",
+                null,
+                packet,
+            )
+            return Result.success(Unit)
+        } catch (exception: Exception) {
+            return Result.failure(Exception("Failed to send packet to all servers", exception))
+        }
+    }
+
     private fun buildMessage(packet: LinkPacket): ByteArray {
         val json = JsonObject()
         json.addProperty("id", LinkPacket.packetIdentifier(packet::class).asString())
@@ -279,6 +305,8 @@ abstract class RabbitMQCloudLink(
         const val PROXY_EXCHANGE_ID = "proxy"
 
         const val SERVER_EXCHANGE_ID = "server"
+
+        const val SERVERS_EXCHANGE_ID = "servers"
 
         private val logger: Logger = LoggerFactory.getLogger(this::class.java)
     }

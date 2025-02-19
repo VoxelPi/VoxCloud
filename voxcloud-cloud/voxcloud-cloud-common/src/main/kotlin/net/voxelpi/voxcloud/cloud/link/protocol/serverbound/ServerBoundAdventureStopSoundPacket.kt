@@ -1,19 +1,19 @@
-package net.voxelpi.voxcloud.cloud.link.protocol.cloudbound
+package net.voxelpi.voxcloud.cloud.link.protocol.serverbound
 
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.sound.Sound
 import net.kyori.adventure.sound.SoundStop
 import net.voxelpi.voxcloud.cloud.api.link.protocol.PacketIdentifier
-import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundPacket
+import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundPacket
 import java.util.UUID
 
 @PacketIdentifier("audience", "stop_sound")
 @JvmRecord
-data class CloudBoundAdventureStopSoundPacket(
+data class ServerBoundAdventureStopSoundPacket(
     val player: UUID,
     val source: Sound.Source?,
     val sound: Key?,
-) : CloudBoundPacket {
+) : ServerBoundPacket {
 
     constructor(player: UUID, soundStop: SoundStop) : this(player, soundStop.source(), soundStop.sound())
 
