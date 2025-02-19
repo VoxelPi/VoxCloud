@@ -9,16 +9,19 @@ import net.kyori.adventure.key.Key
 import net.voxelpi.event.EventScope
 import net.voxelpi.event.eventScope
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
+import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
+import net.voxelpi.voxcloud.cloud.CloudNodeImpl
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.controller.ControllerProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
+import net.voxelpi.voxcloud.cloud.message.CloudMessageService
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
-import net.voxelpi.voxcloud.controller.api.CloudController
+import net.voxelpi.voxcloud.controller.api.Controller
 import net.voxelpi.voxcloud.controller.artifact.ArtifactServiceImpl
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.console.CloudConsole
@@ -33,22 +36,30 @@ import java.nio.channels.FileChannel
 import java.nio.file.StandardOpenOption
 import kotlin.system.exitProcess
 
-object CloudControllerImpl : CloudController {
+object ControllerImpl : CloudNodeImpl(), Controller {
 
     override val id: CloudId = CloudId.create(CloudId.CONTROLLER_NAME)
 
     private val logger = KotlinLogging.logger {}
 
-    val workspace = CloudWorkspace()
+    val workspace = ControllerWorkspace()
 
-    private val configWrapper = ConfigurationWrapper.create<CloudControllerConfiguration>(
+    private val configWrapper = ConfigurationWrapper.create<ControllerConfig>(
         workspace.configDirectory.resolve("config.json"),
         GsonConfigurationLoader.builder(),
         listOf(MCLibConfigurateSerializers.serializers),
     )
 
-    val config: CloudControllerConfiguration
+    override val config: ControllerConfig
         get() = configWrapper.config
+
+    override val lang: ConfigurateWrapper = ConfigurateWrapper.fromResource(
+        workspace.configDirectory.resolve("lang.json"),
+        this::class.java.getResourceAsStream("/lang.json")!!,
+        GsonConfigurationLoader.builder(),
+    )
+
+    override val messageService: CloudMessageService = createMessageService()
 
     private val coroutineDispatcher = CloudDispatcher()
     override val coroutineScope = CoroutineScope(SupervisorJob() + coroutineDispatcher)

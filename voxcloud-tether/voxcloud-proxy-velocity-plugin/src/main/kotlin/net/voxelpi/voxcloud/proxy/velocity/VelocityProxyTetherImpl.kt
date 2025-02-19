@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
+import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.proxy.velocity.api.dispatcher.VelocityCoroutineDispatcher
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
@@ -18,6 +19,7 @@ import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.TetherProxyImpl
 import net.voxelpi.voxcloud.proxy.cloud.instance.ProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
+import net.voxelpi.voxcloud.proxy.message.ProxyTetherMessageService
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
 import net.voxelpi.voxcloud.proxy.velocity.command.VelocityProxyCloudCommandService
 import net.voxelpi.voxcloud.proxy.velocity.link.VelocityProxyHeartbeat
@@ -34,14 +36,22 @@ class VelocityProxyTetherImpl(
 
     override val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + VelocityCoroutineDispatcher(proxy, plugin))
 
-    private val configWrapper = ConfigurationWrapper.create<VelocityProxyTetherConfiguration>(
+    private val configWrapper = ConfigurationWrapper.create<VelocityProxyTetherConfig>(
         plugin.dataDirectory.resolve("config.json"),
         GsonConfigurationLoader.builder(),
         listOf(MCLibConfigurateSerializers.serializers)
     )
 
-    val config: VelocityProxyTetherConfiguration
+    override val config: VelocityProxyTetherConfig
         get() = configWrapper.config
+
+    override val lang: ConfigurateWrapper = ConfigurateWrapper.fromResource(
+        plugin.dataDirectory.resolve("lang.json"),
+        this::class.java.getResourceAsStream("/lang.json")!!,
+        GsonConfigurationLoader.builder()
+    )
+
+    override val messageService: ProxyTetherMessageService = createMessageService()
 
     override val instance: TetherProxyImpl
 

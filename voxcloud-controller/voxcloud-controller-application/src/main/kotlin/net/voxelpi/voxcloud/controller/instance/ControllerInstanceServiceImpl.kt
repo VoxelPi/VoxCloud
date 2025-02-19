@@ -9,7 +9,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
-import net.voxelpi.voxcloud.controller.CloudControllerImpl
+import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyConfig
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerConfig
@@ -21,7 +21,7 @@ import java.util.UUID
 import kotlin.io.path.createDirectories
 
 class ControllerInstanceServiceImpl(
-    private val controller: CloudControllerImpl,
+    private val controller: ControllerImpl,
     private val templateService: ControllerInstanceTemplateService,
 ) : ControllerInstanceService {
 
@@ -99,8 +99,8 @@ class ControllerInstanceServiceImpl(
             if (proxy?.process?.alive == true) {
                 when (lifecycleState) {
                     InstanceLifecycleState.STARTING -> {}
-                    InstanceLifecycleState.STARTED -> CloudControllerImpl.cloudLink.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.id, server.port))
-                    InstanceLifecycleState.STOPPING -> CloudControllerImpl.cloudLink.sendPacketToProxy(ProxyBoundUnregisterServerPacket(server.id))
+                    InstanceLifecycleState.STARTED -> ControllerImpl.cloudLink.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.id, server.port))
+                    InstanceLifecycleState.STOPPING -> ControllerImpl.cloudLink.sendPacketToProxy(ProxyBoundUnregisterServerPacket(server.id))
                     InstanceLifecycleState.STOPPED -> {}
                 }
             }

@@ -7,7 +7,7 @@ import java.nio.file.Paths
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
 
-class CloudWorkspace {
+class ControllerWorkspace {
 
     private val logger = KotlinLogging.logger {}
 

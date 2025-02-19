@@ -5,7 +5,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
-import net.voxelpi.voxcloud.controller.api.CloudController
+import net.voxelpi.voxcloud.controller.api.Controller
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxy
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import java.io.IOException
@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 class ControllerInstanceProcess(
-    val controller: CloudController,
+    val controller: Controller,
     val instanceService: ControllerInstanceServiceImpl,
     val instance: ControllerInstanceImpl,
 ) {

@@ -27,6 +27,7 @@ class WhereAmICommand(
                 val proxyId = tether.id
                 val serverId = player.player.server?.id
 
+                player.sendMessage(tether.messageService.prefix())
                 if (fullInfo) {
                     player.sendRichMessage("You are on server: ${serverId?.qualifier} proxy: ${proxyId.qualifier}")
                 } else {

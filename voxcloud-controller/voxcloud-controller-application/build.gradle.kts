@@ -20,6 +20,7 @@ dependencies {
     }
     implementation(libs.bundles.adventure)
     implementation(libs.bundles.configurate)
+    implementation(libs.bundles.moonshine)
     implementation(libs.event)
     implementation(libs.gson)
     implementation(libs.hikaricp)

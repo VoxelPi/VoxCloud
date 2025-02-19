@@ -6,7 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
-import net.voxelpi.voxcloud.controller.CloudControllerImpl
+import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceConfig
 import org.apache.commons.io.file.PathUtils
@@ -17,7 +17,7 @@ import kotlin.io.path.isRegularFile
 import kotlin.io.path.notExists
 
 abstract class ControllerInstanceImpl(
-    protected val controller: CloudControllerImpl,
+    protected val controller: ControllerImpl,
     config: ControllerInstanceConfig,
     override val directory: Path,
     override val port: Int,

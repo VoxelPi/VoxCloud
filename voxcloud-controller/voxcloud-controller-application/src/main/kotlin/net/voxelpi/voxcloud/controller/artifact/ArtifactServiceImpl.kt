@@ -5,7 +5,7 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonParser
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.controller.CloudControllerImpl
+import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.api.artifact.Artifact
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactConfig
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactService
@@ -20,7 +20,7 @@ import kotlin.reflect.jvm.javaType
 import kotlin.reflect.typeOf
 
 class ArtifactServiceImpl(
-    private val controller: CloudControllerImpl,
+    private val controller: ControllerImpl,
 ) : ArtifactService {
 
     private val configurationDirectory = controller.workspace.artifactConfigDirectory

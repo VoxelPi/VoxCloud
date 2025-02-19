@@ -7,6 +7,7 @@ import kotlinx.coroutines.cancel
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger
 import net.minecraft.server.MinecraftServer
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
+import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
@@ -23,6 +24,7 @@ import net.voxelpi.voxcloud.server.fabric.api.FabricServerTether
 import net.voxelpi.voxcloud.server.fabric.link.FabricServerHeartbeat
 import net.voxelpi.voxcloud.server.fabric.player.FabricTetherPlayerServiceImpl
 import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
+import net.voxelpi.voxcloud.server.message.ServerTetherMessageService
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 
 class FabricServerTetherImpl(
@@ -32,14 +34,22 @@ class FabricServerTetherImpl(
 
     override val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private val configWrapper: ConfigurationWrapper<FabricServerTetherConfiguration> = ConfigurationWrapper.create(
+    private val configWrapper: ConfigurationWrapper<FabricServerTetherConfig> = ConfigurationWrapper.create(
         mod.configDirectory.resolve("config.json"),
         GsonConfigurationLoader.builder(),
         listOf(MCLibConfigurateSerializers.serializers),
     )
 
-    val config: FabricServerTetherConfiguration
+    override val config: FabricServerTetherConfig
         get() = configWrapper.config
+
+    override val lang: ConfigurateWrapper = ConfigurateWrapper.fromResource(
+        mod.configDirectory.resolve("lang.json"),
+        this::class.java.getResourceAsStream("/lang.json")!!,
+        GsonConfigurationLoader.builder(),
+    )
+
+    override val messageService: ServerTetherMessageService = createMessageService()
 
     override val instance: TetherServerImpl
 

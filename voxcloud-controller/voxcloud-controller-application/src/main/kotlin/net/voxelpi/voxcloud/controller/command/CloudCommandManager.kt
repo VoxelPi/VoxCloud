@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.controller.command
 
 import net.voxelpi.event.post
-import net.voxelpi.voxcloud.controller.CloudControllerImpl
+import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.command.command.ArtifactCommand
 import net.voxelpi.voxcloud.controller.command.command.ClearCommand
 import net.voxelpi.voxcloud.controller.command.command.InstanceCommand
@@ -12,7 +12,7 @@ import org.incendo.cloud.internal.CommandRegistrationHandler
 import kotlin.reflect.full.createInstance
 
 class CloudCommandManager(
-    private val controller: CloudControllerImpl,
+    private val controller: ControllerImpl,
 ) : CommandManager<CloudCommandSender>(
         ExecutionCoordinator.simpleCoordinator(),
         CommandRegistrationHandler.nullCommandRegistrationHandler(),

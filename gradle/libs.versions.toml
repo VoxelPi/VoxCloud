@@ -18,6 +18,7 @@ kotlin-logging = "7.0.4"
 kotlinx-io = "0.6.0"
 ktor = "3.0.3"
 mclib = "0.5.0-SNAPSHOT"
+moonshine = "2.0.4"
 postgresql = "42.7.5"
 rabbitmq = "5.24.0"
 slf4j = "1.7.36"
@@ -110,6 +111,8 @@ adventure-text-serializer-gson = { module = "net.kyori:adventure-text-serializer
 adventure-text-serializer-plain = { module = "net.kyori:adventure-text-serializer-plain", version.ref = "adventure" }
 adventure-serializer-configurate4 = { module = "net.kyori:adventure-serializer-configurate4", version.ref = "adventure" }
 adventure-platform-fabric = { module = "net.kyori:adventure-platform-fabric", version.ref = "adventure-fabric"}
+moonshine-standard = { module = "net.kyori.moonshine:moonshine-standard", version.ref = "moonshine" }
+moonshine-core = { module = "net.kyori.moonshine:moonshine-core", version.ref = "moonshine" }
 
 # Fabric platform
 minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft"}
@@ -149,6 +152,7 @@ configurate = ["configurate-core", "configurate-extra-kotlin", "configurate-gson
 jline = ["jline-terminal-core", "jline-terminal-jni", "jline-terminal-reader"]
 kotlinx-coroutines = ["kotlinx-coroutines-core", "kotlinx-coroutines-jdk8", "kotlinx-coroutines-reactive"]
 ktor-client = ["ktor-client-core", "ktor-client-cio", "ktor-serialization-gson", "ktor-client-content-negotiation"]
+moonshine = ["moonshine-standard", "moonshine-core"]
 build-plugins = [
     "blossom",
     "dokka-plugin",

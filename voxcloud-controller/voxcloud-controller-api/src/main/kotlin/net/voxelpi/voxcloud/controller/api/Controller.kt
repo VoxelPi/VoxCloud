@@ -7,7 +7,7 @@ import net.voxelpi.voxcloud.controller.api.artifact.ArtifactService
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
 import org.jetbrains.annotations.ApiStatus
 
-public interface CloudController : CloudNode {
+public interface Controller : CloudNode {
 
     public val artifactService: ArtifactService
 
@@ -18,17 +18,17 @@ public interface CloudController : CloudNode {
     public val tags: TagSet
 
     public companion object {
-        private var instance: CloudController? = null
+        private var instance: Controller? = null
 
         /**
          * Returns the current VoxCloud controller instance.
          */
-        public fun get(): CloudController {
+        public fun get(): Controller {
             return instance ?: throw IllegalStateException("No implementation of the VoxCloud controller API is loaded")
         }
 
         @ApiStatus.Internal
-        public fun register(instance: CloudController) {
+        public fun register(instance: Controller) {
             CloudNode.register(instance)
             this.instance = instance
         }

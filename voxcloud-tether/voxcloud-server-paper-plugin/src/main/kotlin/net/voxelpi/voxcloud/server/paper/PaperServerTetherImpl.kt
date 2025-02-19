@@ -3,6 +3,7 @@ package net.voxelpi.voxcloud.server.paper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.server.paper.api.dispatcher.PaperAsyncCoroutineDispatcher
 import net.voxelpi.mclib.server.paper.api.serialization.configurate.PaperMCLibConfigurateSerializers
@@ -17,6 +18,7 @@ import net.voxelpi.voxcloud.server.ServerTetherImpl
 import net.voxelpi.voxcloud.server.TetherServerImpl
 import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
 import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
+import net.voxelpi.voxcloud.server.message.ServerTetherMessageService
 import net.voxelpi.voxcloud.server.paper.api.PaperServerTether
 import net.voxelpi.voxcloud.server.paper.link.PaperServerHeartbeat
 import net.voxelpi.voxcloud.server.paper.player.PaperTetherPlayerServiceImpl
@@ -32,14 +34,22 @@ class PaperServerTetherImpl(
 
     override val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + PaperAsyncCoroutineDispatcher(plugin))
 
-    private val configWrapper: ConfigurationWrapper<PaperServerTetherConfiguration> = ConfigurationWrapper.create(
+    private val configWrapper: ConfigurationWrapper<PaperServerTetherConfig> = ConfigurationWrapper.create(
         plugin.dataPath.resolve("config.json"),
         GsonConfigurationLoader.builder(),
         listOf(PaperMCLibConfigurateSerializers.serializers),
     )
 
-    val config: PaperServerTetherConfiguration
+    override val config: PaperServerTetherConfig
         get() = configWrapper.config
+
+    override val lang: ConfigurateWrapper = ConfigurateWrapper.fromResource(
+        plugin.dataPath.resolve("lang.json"),
+        plugin.getResource("lang.json")!!,
+        GsonConfigurationLoader.builder()
+    )
+
+    override val messageService: ServerTetherMessageService = createMessageService()
 
     override val instance: TetherServerImpl
 

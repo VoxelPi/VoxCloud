@@ -8,7 +8,7 @@ import com.google.gson.JsonParser
 import com.google.gson.stream.JsonReader
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.controller.CloudControllerImpl
+import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVariant
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyTemplate
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerTemplate
@@ -19,7 +19,7 @@ import kotlin.io.path.name
 import kotlin.io.path.nameWithoutExtension
 import kotlin.io.path.notExists
 
-class ControllerInstanceTemplateService(private val controller: CloudControllerImpl) {
+class ControllerInstanceTemplateService(private val controller: ControllerImpl) {
 
     private val logger = KotlinLogging.logger {}
 
