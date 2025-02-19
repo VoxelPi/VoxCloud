@@ -11,9 +11,9 @@ import net.voxelpi.mclib.api.message.AudienceMessageSender
 import net.voxelpi.mclib.api.message.ConfigurateMessageSource
 import net.voxelpi.mclib.api.message.MCLibReceiverLocatorResolver
 import net.voxelpi.mclib.api.message.MiniMessageMessageRenderer
-import net.voxelpi.mclib.api.message.placeholder.weightedMCLibPlaceholderResolvers
 import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.voxcloud.cloud.api.CloudNode
+import net.voxelpi.voxcloud.cloud.api.message.placeholder.weightedVoxCloudPlaceholderResolvers
 import net.voxelpi.voxcloud.cloud.message.CloudMessageService
 
 abstract class CloudNodeImpl : CloudNode {
@@ -46,7 +46,7 @@ abstract class CloudNodeImpl : CloudNode {
             )
             .sent(AudienceMessageSender())
             .resolvingWithStrategy(StandardPlaceholderResolverStrategy(StandardSupertypeThenInterfaceSupertypeStrategy(true)))
-            .weightedMCLibPlaceholderResolvers(1)
+            .weightedVoxCloudPlaceholderResolvers(1)
             .create(this::class.java.classLoader)
     }
 }

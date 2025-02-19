@@ -14,25 +14,15 @@ class WhereAmICommand(
         manager.buildAndRegister("whereami") {
             permission = "voxcloud.command.whereami"
 
-            flag("full", aliases = arrayOf("f"))
-
             handler { context ->
                 val player = context.sender()
                 if (player !is ProxyCloudCommandSource.Player) {
                     return@handler
                 }
 
-                val fullInfo = context.flags().isPresent("full")
-
                 val proxyId = tether.id
                 val serverId = player.player.server?.id
-
-                player.sendMessage(tether.messageService.prefix())
-                if (fullInfo) {
-                    player.sendRichMessage("You are on server: ${serverId?.qualifier} proxy: ${proxyId.qualifier}")
-                } else {
-                    player.sendRichMessage("You are on server: ${serverId?.qualifier}")
-                }
+                tether.messageService.sendWhereAmI(player, proxyId, serverId)
             }
         }
     }

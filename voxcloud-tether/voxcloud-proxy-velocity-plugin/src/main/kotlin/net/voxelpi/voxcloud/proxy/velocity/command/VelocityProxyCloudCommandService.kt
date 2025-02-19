@@ -7,7 +7,6 @@ import com.velocitypowered.api.proxy.ProxyServer
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommandService
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommandSource
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
-import net.voxelpi.voxcloud.proxy.velocity.command.command.WhereAmI2Command
 import net.voxelpi.voxcloud.proxy.velocity.player.VelocityTetherPlayerImpl
 import org.incendo.cloud.SenderMapper
 import org.incendo.cloud.execution.ExecutionCoordinator
@@ -37,7 +36,7 @@ class VelocityProxyCloudCommandService(
         registerCommonCommands(tether)
 
         // Register platform specific commands.
-        WhereAmI2Command(tether).register(commandManager)
+        // WhereAmI2Command(tether).register(commandManager)
     }
 
     private fun mapPlatformCommandSource(platformSource: CommandSource): VelocityProxyCloudCommandSource {
