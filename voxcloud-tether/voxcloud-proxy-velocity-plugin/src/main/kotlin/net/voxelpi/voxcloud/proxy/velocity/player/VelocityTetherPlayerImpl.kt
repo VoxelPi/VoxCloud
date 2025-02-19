@@ -1,6 +1,8 @@
 package net.voxelpi.voxcloud.proxy.velocity.player
 
 import com.velocitypowered.api.proxy.Player
+import net.kyori.adventure.audience.Audience
+import net.kyori.adventure.audience.ForwardingAudience
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.proxy.cloud.instance.server.ProxyServerImpl
@@ -15,7 +17,7 @@ class VelocityTetherPlayerImpl(
     val platformPlayer: Player,
     override val properties: MonitoredPropertyMap,
     override val tags: MonitoredTagSet,
-) : ProxyTetherPlayerImpl(), VelocityTetherPlayer {
+) : ProxyTetherPlayerImpl(), VelocityTetherPlayer, ForwardingAudience.Single {
 
     override val uniqueId: UUID
         get() = platformPlayer.uniqueId
@@ -25,6 +27,10 @@ class VelocityTetherPlayerImpl(
 
     override val server: ProxyServerImpl?
         get() = platformPlayer.currentServer.getOrNull()?.let { tether.serverAdapterService.adapter(it.server).server }
+
+    override fun audience(): Audience {
+        return platformPlayer
+    }
 
     fun cleanup() {
         properties.cleanup()

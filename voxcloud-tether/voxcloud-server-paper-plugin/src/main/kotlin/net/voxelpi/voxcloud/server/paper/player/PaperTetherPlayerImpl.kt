@@ -1,5 +1,7 @@
 package net.voxelpi.voxcloud.server.paper.player
 
+import net.kyori.adventure.audience.Audience
+import net.kyori.adventure.audience.ForwardingAudience
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket
 import net.minecraft.server.level.ServerPlayer
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
@@ -19,7 +21,7 @@ class PaperTetherPlayerImpl(
     val paperPlayer: Player,
     override val properties: MonitoredPropertyMap,
     override val tags: MonitoredTagSet,
-) : PaperTetherPlayer {
+) : PaperTetherPlayer, ForwardingAudience.Single {
 
     override val uniqueId: UUID
         get() = paperPlayer.uniqueId
@@ -61,5 +63,9 @@ class PaperTetherPlayerImpl(
     fun cleanup() {
         properties.cleanup()
         tags.cleanup()
+    }
+
+    override fun audience(): Audience {
+        return paperPlayer
     }
 }

@@ -19,8 +19,7 @@ import net.voxelpi.voxcloud.proxy.TetherProxyImpl
 import net.voxelpi.voxcloud.proxy.cloud.instance.ProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
-import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityTetherPlayerService
-import net.voxelpi.voxcloud.proxy.velocity.command.VelocityVoxCloudCommandService
+import net.voxelpi.voxcloud.proxy.velocity.command.VelocityProxyCloudCommandService
 import net.voxelpi.voxcloud.proxy.velocity.link.VelocityProxyHeartbeat
 import net.voxelpi.voxcloud.proxy.velocity.player.VelocityTetherPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.velocity.server.VelocityServerAdapterServiceImpl
@@ -58,7 +57,7 @@ class VelocityProxyTetherImpl(
 
     override val serverAdapterService: VelocityServerAdapterServiceImpl
 
-    override val tetherPlayerService: VelocityTetherPlayerService
+    override val tetherPlayerService: VelocityTetherPlayerServiceImpl
 
     override val instanceService: ProxyInstanceServiceImpl
 
@@ -66,7 +65,7 @@ class VelocityProxyTetherImpl(
 
     private val pingService: PingService
 
-    private val commandService: VelocityVoxCloudCommandService
+    private val commandService: VelocityProxyCloudCommandService
 
     init {
         // Register platform implementation.
@@ -116,7 +115,7 @@ class VelocityProxyTetherImpl(
         serverAdapterService = VelocityServerAdapterServiceImpl(this, proxy, instanceService, cloudLink, logger)
 
         pingService = PingService(proxy, plugin)
-        commandService = VelocityVoxCloudCommandService(this, plugin.pluginContainer, proxy)
+        commandService = VelocityProxyCloudCommandService(this, plugin.pluginContainer, proxy)
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(

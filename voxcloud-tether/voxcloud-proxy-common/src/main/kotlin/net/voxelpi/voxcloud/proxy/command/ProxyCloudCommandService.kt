@@ -1,0 +1,14 @@
+package net.voxelpi.voxcloud.proxy.command
+
+import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
+import net.voxelpi.voxcloud.proxy.command.command.WhereAmICommand
+import org.incendo.cloud.CommandManager
+
+abstract class ProxyCloudCommandService {
+
+    abstract val commandManager: CommandManager<out ProxyCloudCommandSource<*, *>>
+
+    protected fun registerCommonCommands(tether: ProxyTetherImpl) {
+        WhereAmICommand(tether).register(commandManager)
+    }
+}
