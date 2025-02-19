@@ -69,7 +69,7 @@ class VelocityTetherPlayerServiceImpl(
                         this[PlayerProperties.PROXY] = tether.id
                     }
                     val tags = MonitoredTagSet.create(tether.cloudCache, "player:$uniqueId:tags", setOf(Key.key("voxcloud", "test")), false)
-                    val player = VelocityTetherPlayerImpl(tether, event.player, properties, tags)
+                    val player = VelocityTetherPlayerImpl(tether, event.player, properties, tags, tether.cloudLink)
                     players[player.uniqueId] = player
 
                     // Save player profile.

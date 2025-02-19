@@ -18,6 +18,7 @@ import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.server.ServerTetherImpl
 import net.voxelpi.voxcloud.server.TetherServerImpl
+import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
 import net.voxelpi.voxcloud.server.fabric.api.FabricServerTether
 import net.voxelpi.voxcloud.server.fabric.link.FabricServerHeartbeat
 import net.voxelpi.voxcloud.server.fabric.player.FabricTetherPlayerServiceImpl
@@ -55,6 +56,8 @@ class FabricServerTetherImpl(
     override val tetherPlayerService: FabricTetherPlayerServiceImpl
 
     override val minecraftProfileProvider: MinecraftProfileProvider = MinecraftProfileProviderImpl(cloudVault)
+
+    override val cloudPlayerAudienceHandler: CloudPlayerAudienceHandler
 
     val logger: ComponentLogger
         get() = mod.logger
@@ -104,6 +107,7 @@ class FabricServerTetherImpl(
 
         // Create instance services.
         tetherPlayerService = FabricTetherPlayerServiceImpl(this, server)
+        cloudPlayerAudienceHandler = CloudPlayerAudienceHandler(cloudLink, tetherPlayerService)
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(

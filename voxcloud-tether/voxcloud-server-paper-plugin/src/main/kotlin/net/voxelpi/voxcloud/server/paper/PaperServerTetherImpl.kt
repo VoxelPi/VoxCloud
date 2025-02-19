@@ -15,6 +15,7 @@ import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.server.ServerTetherImpl
 import net.voxelpi.voxcloud.server.TetherServerImpl
+import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
 import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
 import net.voxelpi.voxcloud.server.paper.api.PaperServerTether
 import net.voxelpi.voxcloud.server.paper.link.PaperServerHeartbeat
@@ -55,6 +56,8 @@ class PaperServerTetherImpl(
     override val tetherPlayerService: PaperTetherPlayerServiceImpl
 
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
+
+    override val cloudPlayerAudienceHandler: CloudPlayerAudienceHandler
 
     val logger: Logger
         get() = plugin.slF4JLogger
@@ -105,6 +108,7 @@ class PaperServerTetherImpl(
 
         // Create instance services.
         tetherPlayerService = PaperTetherPlayerServiceImpl(this, plugin)
+        cloudPlayerAudienceHandler = CloudPlayerAudienceHandler(cloudLink, tetherPlayerService)
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(

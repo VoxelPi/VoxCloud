@@ -3,6 +3,17 @@ package net.voxelpi.voxcloud.proxy.velocity.player
 import com.velocitypowered.api.proxy.Player
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.audience.ForwardingAudience
+import net.kyori.adventure.bossbar.BossBar
+import net.kyori.adventure.chat.ChatType
+import net.kyori.adventure.chat.SignedMessage
+import net.kyori.adventure.inventory.Book
+import net.kyori.adventure.resource.ResourcePackRequest
+import net.kyori.adventure.sound.Sound
+import net.kyori.adventure.sound.SoundStop
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.title.TitlePart
+import net.voxelpi.voxcloud.cloud.adventure.CloudPlayerAudience
+import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.proxy.cloud.instance.server.ProxyServerImpl
@@ -17,7 +28,8 @@ class VelocityTetherPlayerImpl(
     val platformPlayer: Player,
     override val properties: MonitoredPropertyMap,
     override val tags: MonitoredTagSet,
-) : ProxyTetherPlayerImpl(), VelocityTetherPlayer, ForwardingAudience.Single {
+    override val cloudLink: CloudLink,
+) : ProxyTetherPlayerImpl(), VelocityTetherPlayer, ForwardingAudience.Single, CloudPlayerAudience {
 
     override val uniqueId: UUID
         get() = platformPlayer.uniqueId
@@ -36,4 +48,92 @@ class VelocityTetherPlayerImpl(
         properties.cleanup()
         tags.cleanup()
     }
+
+    // region adventure
+
+    override fun sendMessage(message: Component) {
+        super<ForwardingAudience.Single>.sendMessage(message)
+    }
+
+    override fun sendMessage(message: Component, boundChatType: ChatType.Bound) {
+        super<ForwardingAudience.Single>.sendMessage(message, boundChatType)
+    }
+
+    override fun sendMessage(signedMessage: SignedMessage, boundChatType: ChatType.Bound) {
+        super<ForwardingAudience.Single>.sendMessage(signedMessage, boundChatType)
+    }
+
+    override fun deleteMessage(signature: SignedMessage.Signature) {
+        super<ForwardingAudience.Single>.deleteMessage(signature)
+    }
+
+    override fun sendActionBar(message: Component) {
+        super<ForwardingAudience.Single>.sendActionBar(message)
+    }
+
+    override fun sendPlayerListHeader(header: Component) {
+        super<ForwardingAudience.Single>.sendPlayerListHeader(header)
+    }
+
+    override fun sendPlayerListFooter(footer: Component) {
+        super<ForwardingAudience.Single>.sendPlayerListFooter(footer)
+    }
+
+    override fun sendPlayerListHeaderAndFooter(header: Component, footer: Component) {
+        super<ForwardingAudience.Single>.sendPlayerListHeaderAndFooter(header, footer)
+    }
+
+    override fun <T : Any?> sendTitlePart(part: TitlePart<T?>, value: T & Any) {
+        super<ForwardingAudience.Single>.sendTitlePart(part, value)
+    }
+
+    override fun clearTitle() {
+        super<ForwardingAudience.Single>.clearTitle()
+    }
+
+    override fun resetTitle() {
+        super<ForwardingAudience.Single>.resetTitle()
+    }
+
+    override fun showBossBar(bar: BossBar) {
+        super<ForwardingAudience.Single>.showBossBar(bar)
+    }
+
+    override fun hideBossBar(bar: BossBar) {
+        super<ForwardingAudience.Single>.hideBossBar(bar)
+    }
+
+    override fun playSound(sound: Sound) {
+        super<CloudPlayerAudience>.playSound(sound)
+    }
+
+    override fun playSound(sound: Sound, x: Double, y: Double, z: Double) {
+        super<CloudPlayerAudience>.playSound(sound, x, y, z)
+    }
+
+    override fun playSound(sound: Sound, emitter: Sound.Emitter) {
+        super<CloudPlayerAudience>.playSound(sound, emitter)
+    }
+
+    override fun stopSound(stop: SoundStop) {
+        super<CloudPlayerAudience>.stopSound(stop)
+    }
+
+    override fun openBook(book: Book) {
+        super<CloudPlayerAudience>.openBook(book)
+    }
+
+    override fun sendResourcePacks(request: ResourcePackRequest) {
+        super<ForwardingAudience.Single>.sendResourcePacks(request)
+    }
+
+    override fun removeResourcePacks(id: UUID, vararg others: UUID) {
+        super<ForwardingAudience.Single>.removeResourcePacks(id, *others)
+    }
+
+    override fun clearResourcePacks() {
+        super<ForwardingAudience.Single>.clearResourcePacks()
+    }
+
+    // endregion adventure
 }

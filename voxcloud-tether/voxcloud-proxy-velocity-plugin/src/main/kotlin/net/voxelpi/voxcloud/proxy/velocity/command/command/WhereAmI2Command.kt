@@ -1,6 +1,8 @@
 package net.voxelpi.voxcloud.proxy.velocity.command.command
 
 import io.leangen.geantyref.TypeToken
+import net.kyori.adventure.key.Key
+import net.kyori.adventure.sound.Sound
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.command.PlayerVelocityProxyCloudCommandSource
 import net.voxelpi.voxcloud.proxy.velocity.command.VelocityProxyCloudCommand
@@ -32,6 +34,8 @@ class WhereAmI2Command(
                 } else {
                     player.player.platformPlayer.sendRichMessage("You are on server: ${serverId?.qualifier}")
                 }
+
+                player.playSound(Sound.sound(Key.key("minecraft", "block.note_block.pling"), Sound.Source.MASTER, 1f, 1f))
             }
         }
     }

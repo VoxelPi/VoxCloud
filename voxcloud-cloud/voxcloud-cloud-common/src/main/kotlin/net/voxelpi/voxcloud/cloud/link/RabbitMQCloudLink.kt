@@ -8,6 +8,7 @@ import com.google.gson.JsonParser
 import com.rabbitmq.client.BuiltinExchangeType
 import com.rabbitmq.client.Channel
 import net.kyori.adventure.key.Key
+import net.voxelpi.mclib.api.serialization.gson.mcLibSerializers
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacket
@@ -57,6 +58,7 @@ abstract class RabbitMQCloudLink(
     private fun createGsonInstance(): Gson {
         return GsonBuilder().apply {
             setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+            mcLibSerializers()
             typeAdapters.forEach { type, adapter ->
                 registerTypeAdapter(type.javaType, adapter)
             }
