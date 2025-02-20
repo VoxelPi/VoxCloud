@@ -107,33 +107,22 @@ object ControllerImpl : CloudNodeImpl(), Controller {
             exitProcess(1)
         }
 
+        // Setup to workspace directory.
         workspace.setup()
 
         // Start RabbitMQ client.
         rabbitMQClient.connect().onFailure {
-            logger.error { "Failed to connect to RabbitMQ server" }
+            logger.error { "Failed to connect to cloud messaging broker" }
 
             workspace.cleanup()
             exitProcess(1)
         }
-        logger.info { "Connected to RabbitMQ server" }
-
-        // Start cloud link.
-        cloudLink.start().onFailure {
-            logger.error(it) { "Failed to start controller cloud link" }
-
-            rabbitMQClient.disconnect()
-            workspace.cleanup()
-            logger.info { "Finished shutdown" }
-            exitProcess(1)
-        }
-        logger.info { "Started cloud link" }
+        logger.info { "Connected to cloud messaging broker" }
 
         // Connect to the cloud cache.
         cloudCache.connect().onFailure {
             logger.error { "Failed to connect to cloud cache database" }
 
-            cloudLink.stop()
             rabbitMQClient.disconnect()
             workspace.cleanup()
             logger.info { "Finished shutdown" }
@@ -143,6 +132,19 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         cloudCache.connection.sync().flushdb()
         logger.info { "Connected to cloud cache database" }
 
+        // Connect to the cloud vault.
+        cloudVault.connect(config.vault).onFailure {
+            logger.error { "Failed to connect to cloud vault database. ${it.message}" }
+
+            cloudCache.shutdown()
+            rabbitMQClient.disconnect()
+            workspace.cleanup()
+            logger.info { "Finished shutdown" }
+            exitProcess(1)
+        }
+        logger.info { "Connected to cloud vault database" }
+
+        // Setup controller cache data.
         runBlocking {
             properties = MonitoredPropertyMap.create(cloudCache, "controller:properties") {
                 this[ControllerProperties.ID] = id
@@ -150,18 +152,18 @@ object ControllerImpl : CloudNodeImpl(), Controller {
             tags = MonitoredTagSet.create(cloudCache, "controller:tags", setOf(Key.key("voxcloud", "test")), false)
         }
 
-        // Connect to the cloud vault.
-        cloudVault.connect(config.vault).onFailure {
-            logger.error { "Failed to connect to cloud vault database. ${it.message}" }
+        // Start cloud link.
+        cloudLink.start().onFailure {
+            logger.error(it) { "Failed to start controller cloud link" }
 
+            cloudVault.disconnect()
             cloudCache.shutdown()
-            cloudLink.stop()
             rabbitMQClient.disconnect()
             workspace.cleanup()
             logger.info { "Finished shutdown" }
             exitProcess(1)
         }
-        logger.info { "Connected to cloud vault database" }
+        logger.info { "Started cloud link" }
 
         // Load artifact service.
         artifactService.load()

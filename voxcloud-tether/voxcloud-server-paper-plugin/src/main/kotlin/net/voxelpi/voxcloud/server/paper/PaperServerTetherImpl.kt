@@ -80,18 +80,10 @@ class PaperServerTetherImpl(
         // Start RabbitMQ client.
         rabbitMQClient = RabbitMQClient("server-$id", config.rabbitMQClient)
         rabbitMQClient.connect().onFailure {
-            logger.error("Failed to connect to RabbitMQ server")
+            logger.error("Failed to connect to cloud messaging broker")
             throw it
         }
-        logger.info("Connected to RabbitMQ server")
-
-        // Start cloud link.
-        cloudLink = RabbitMQServerLink(id, rabbitMQClient, logger)
-        cloudLink.start().onFailure {
-            logger.error("Failed to start server cloud link")
-            throw it
-        }
-        logger.info("Started cloud link")
+        logger.info("Connected to cloud messaging broker")
 
         // Connect to the cloud cache.
         cloudCache.connect().onFailure {
@@ -106,6 +98,14 @@ class PaperServerTetherImpl(
             throw it
         }
         logger.info("Connected to cloud vault database")
+
+        // Start cloud link.
+        cloudLink = RabbitMQServerLink(id, rabbitMQClient, logger)
+        cloudLink.start().onFailure {
+            logger.error("Failed to start server cloud link")
+            throw it
+        }
+        logger.info("Started cloud link")
 
         // Start heartbeat.
         heartbeat = PaperServerHeartbeat(rabbitMQClient, config.heartbeat, id, logger, server, plugin)

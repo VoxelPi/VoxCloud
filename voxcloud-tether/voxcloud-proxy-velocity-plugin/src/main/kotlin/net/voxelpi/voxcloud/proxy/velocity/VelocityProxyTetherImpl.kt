@@ -84,18 +84,10 @@ class VelocityProxyTetherImpl(
         // Start RabbitMQ client.
         rabbitMQClient = RabbitMQClient("proxy", config.rabbitMQClient)
         rabbitMQClient.connect().onFailure {
-            logger.error("Failed to connect to RabbitMQ server")
+            logger.error("Failed to connect to cloud messaging broker")
             throw it
         }
-        logger.info("Connected to RabbitMQ server")
-
-        // Start cloud link.
-        cloudLink = RabbitMQProxyLink(id, rabbitMQClient, logger)
-        cloudLink.start().onFailure {
-            logger.error("Failed to start proxy cloud link")
-            throw it
-        }
-        logger.info("Started cloud link")
+        logger.info("Connected to cloud messaging broker")
 
         // Connect to the cloud cache.
         cloudCache.connect().onFailure {
@@ -111,9 +103,18 @@ class VelocityProxyTetherImpl(
         }
         logger.info("Connected to cloud vault database")
 
+        // Start cloud link.
+        cloudLink = RabbitMQProxyLink(id, rabbitMQClient, logger)
+        cloudLink.start().onFailure {
+            logger.error("Failed to start proxy cloud link")
+            throw it
+        }
+        logger.info("Started cloud link")
+
         // Start heartbeat.
         heartbeat = VelocityProxyHeartbeat(rabbitMQClient, config.heartbeat, id, logger, proxy, plugin)
         heartbeat.start()
+        logger.info("Started heartbeat")
 
         // Create tether proxy instance.
         instance = TetherProxyImpl(id, cloudCache, InstancePlatform.Proxy.Velocity)
