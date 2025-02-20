@@ -94,13 +94,16 @@ object ControllerImpl : CloudNodeImpl(), Controller {
 
     val heartbeat: ControllerHeartbeat = ControllerHeartbeat(rabbitMQClient, config.heartbeat, instanceService)
 
-    fun start() {
+    fun start(options: ControllerOptions) {
         console.start()
         console.printHeader()
+        if (options.saveMode) {
+            logger.warn { "Controller is starting in save mode" }
+        }
 
         // Lock the directory, so that no other controller instance can accidentally be started.
         lock().onFailure {
-            logger.error { "Another instance of the cloud controller is already running is this directory." }
+            logger.error { "Another instance of the cloud controller is already running is this directory" }
             exitProcess(1)
         }
 
@@ -164,7 +167,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         artifactService.load()
 
         instanceTemplateService.load()
-        instanceService.init()
+        instanceService.init(options.saveMode)
 
         // Start heartbeat
         heartbeat.start()

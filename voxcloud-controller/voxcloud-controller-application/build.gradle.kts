@@ -34,6 +34,7 @@ dependencies {
     implementation(libs.bundles.ktor.client) {
         exclude(group = "org.slf4j")
     }
+    implementation(libs.apache.commons.cli)
     implementation(libs.apache.commons.io)
     implementation(libs.rabbitmq.amqp.client)
     implementation(libs.mclib.api)

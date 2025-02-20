@@ -1,6 +1,7 @@
 [versions]
 adventure = "4.18.0"
 adventure-fabric = "6.2.0"
+apache-commons-cli = "1.9.0"
 apache-commons-io = "2.18.0"
 cloud-command = "2.0.0"
 cloud-command-minecraft = "2.0.0-beta.10"
@@ -58,6 +59,7 @@ kotlinx-coroutines-reactive = { module = "org.jetbrains.kotlinx:kotlinx-coroutin
 kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
 
 # Libraries
+apache-commons-cli = { module = "commons-cli:commons-cli", version.ref = "apache-commons-cli" }
 apache-commons-io = { module = "commons-io:commons-io", version.ref = "apache-commons-io" }
 event = { module = "net.voxelpi.event:event", version.ref = "event" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }

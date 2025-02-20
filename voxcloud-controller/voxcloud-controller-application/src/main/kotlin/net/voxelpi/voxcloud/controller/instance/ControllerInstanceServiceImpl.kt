@@ -31,9 +31,14 @@ class ControllerInstanceServiceImpl(
 
     private val serverPortAllocator = ServerPortAllocator(controller.config.serverPorts)
 
-    fun init() {
+    fun init(saveMode: Boolean) {
         controller.cloudLink.registerHandler { packet: ControllerBoundInstanceLifecycleUpdatePacket, sender: CloudId ->
             updateInstanceLifecycle(packet.instanceId, packet.lifecycleState)
+        }
+
+        // Skip instance startup if controller is in save mode.
+        if (saveMode) {
+            return
         }
 
         createProxy()
