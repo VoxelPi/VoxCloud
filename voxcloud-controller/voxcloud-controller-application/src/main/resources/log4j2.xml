@@ -10,6 +10,9 @@
         <Logger name="net.voxelpi.voxcloud" level="debug" additivity="false">
             <AppenderRef ref="LogToConsole"/>
         </Logger>
+        <Logger name="com.zaxxer.hikari" level="warn" additivity="false">
+            <AppenderRef ref="LogToConsole"/>
+        </Logger>
         <Root level="info">
             <AppenderRef ref="LogToConsole"/>
         </Root>
