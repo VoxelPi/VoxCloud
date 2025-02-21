@@ -15,6 +15,7 @@ import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
+import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.TetherProxyImpl
@@ -73,6 +74,8 @@ class VelocityProxyTetherImpl(
     override val instanceService: ProxyInstanceServiceImpl
 
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
+
+    override val userSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
 
     private val userDataStorage: CloudUserDataStorage
 

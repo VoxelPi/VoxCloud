@@ -21,6 +21,7 @@ import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.message.CloudMessageService
 import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
+import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.controller.api.Controller
 import net.voxelpi.voxcloud.controller.artifact.ArtifactServiceImpl
@@ -92,6 +93,8 @@ object ControllerImpl : CloudNodeImpl(), Controller {
     override val instanceService: ControllerInstanceServiceImpl = ControllerInstanceServiceImpl(this, instanceTemplateService)
 
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
+
+    override val userSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
 
     val heartbeat: ControllerHeartbeat = ControllerHeartbeat(rabbitMQClient, config.heartbeat, instanceService)
 
@@ -165,6 +168,9 @@ object ControllerImpl : CloudNodeImpl(), Controller {
             exitProcess(1)
         }
         logger.info { "Started cloud link" }
+
+        // Load user sessions.
+        runBlocking { userSessionService.createTables() }
 
         // Load users.
         val userStorage = CloudUserDataStorage(cloudVault, minecraftProfileProvider)

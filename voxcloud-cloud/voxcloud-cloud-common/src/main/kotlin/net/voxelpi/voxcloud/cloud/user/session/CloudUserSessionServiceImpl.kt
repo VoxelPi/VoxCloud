@@ -15,8 +15,13 @@ import java.util.UUID
 
 class CloudUserSessionServiceImpl(
     private val vault: CloudVault,
-    private val activeUserSessionProvider: ActiveUserSessionProvider,
 ) : CloudUserSessionService {
+
+    private var activeUserSessionProvider: ActiveUserSessionProvider = ActiveUserSessionProvider.None
+
+    fun registerActiveUserSessionProvider(activeUserSessionProvider: ActiveUserSessionProvider) {
+        this.activeUserSessionProvider = activeUserSessionProvider
+    }
 
     suspend fun createTables() = withContext<Unit>(Dispatchers.IO) {
         vault.dataSource.connection?.use { connection ->
@@ -157,6 +162,13 @@ class CloudUserSessionServiceImpl(
          * Returns the active session of the player corresponding to the given [user].
          */
         suspend fun activeSession(user: CloudUser): CloudUserSession.Active?
+
+        data object None : ActiveUserSessionProvider {
+
+            override suspend fun activeSession(user: CloudUser): CloudUserSession.Active? {
+                return null
+            }
+        }
     }
 
     @Suppress("ktlint:standard:max-line-length")

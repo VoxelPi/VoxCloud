@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.cloud
 
 import io.leangen.geantyref.TypeToken
+import kotlinx.coroutines.CoroutineScope
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.minimessage.MiniMessage
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
@@ -15,6 +16,7 @@ import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.voxcloud.cloud.api.CloudNode
 import net.voxelpi.voxcloud.cloud.api.message.placeholder.weightedVoxCloudPlaceholderResolvers
 import net.voxelpi.voxcloud.cloud.message.CloudMessageService
+import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
 
 abstract class CloudNodeImpl : CloudNode {
 
@@ -32,6 +34,13 @@ abstract class CloudNodeImpl : CloudNode {
      * The message service.
      */
     abstract val messageService: CloudMessageService
+
+    /**
+     * The coroutine scope of the node.
+     */
+    abstract val coroutineScope: CoroutineScope
+
+    abstract override val userSessionService: CloudUserSessionServiceImpl
 
     protected inline fun <reified M : CloudMessageService> createMessageService(): M {
         return Moonshine.builder<M, Audience>(TypeToken.get(M::class.java))

@@ -1,9 +1,9 @@
 package net.voxelpi.voxcloud.cloud.api
 
-import kotlinx.coroutines.CoroutineScope
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
+import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import org.jetbrains.annotations.ApiStatus
 
@@ -44,9 +44,9 @@ public interface CloudNode {
     public val minecraftProfileProvider: MinecraftProfileProvider
 
     /**
-     * The coroutine scope of the node.
+     * The cloud user session provider.
      */
-    public val coroutineScope: CoroutineScope
+    public val userSessionService: CloudUserSessionService
 
     public companion object {
         private var instance: CloudNode? = null
