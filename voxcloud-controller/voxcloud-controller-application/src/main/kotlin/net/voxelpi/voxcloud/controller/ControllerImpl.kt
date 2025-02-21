@@ -201,6 +201,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         cloudCache.connection.sync().flushdb()
         cloudCache.shutdown()
         cloudVault.disconnect()
+        console.cleanup()
         workspace.cleanup()
         coroutineScope.cancel("Controller Shutdown")
         logger.info { "Finished shutdown" }
