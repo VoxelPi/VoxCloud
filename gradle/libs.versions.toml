@@ -9,6 +9,7 @@ configurate = "4.1.2"
 coroutine = "1.10.1"
 event = "0.6.2"
 gson = "2.11.0"
+guava = "33.4.0-jre"
 hikaricp = "6.2.1"
 jline = "3.29.0"
 junit = "5.11.4"
@@ -63,6 +64,7 @@ apache-commons-cli = { module = "commons-cli:commons-cli", version.ref = "apache
 apache-commons-io = { module = "commons-io:commons-io", version.ref = "apache-commons-io" }
 event = { module = "net.voxelpi.event:event", version.ref = "event" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
 hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikaricp" }
 lettuce-core = { module = "io.lettuce:lettuce-core", version.ref = "lettuce" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }

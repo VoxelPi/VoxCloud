@@ -14,6 +14,7 @@ dependencies {
     compileOnlyApi(libs.rabbitmq.amqp.client)
     compileOnlyApi(libs.hikaricp)
     compileOnlyApi(libs.bundles.ktor.client)
+    compileOnlyApi(libs.guava)
 }
 
 sourceSets {

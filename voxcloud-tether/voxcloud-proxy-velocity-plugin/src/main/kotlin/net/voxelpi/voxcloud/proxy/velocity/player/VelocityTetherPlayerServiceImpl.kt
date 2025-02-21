@@ -17,6 +17,8 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.player.PlayerProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
+import net.voxelpi.voxcloud.cloud.api.user.data.CloudUserData
+import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherPlugin
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityTetherPlayerService
@@ -29,6 +31,7 @@ class VelocityTetherPlayerServiceImpl(
     private val tether: VelocityProxyTetherImpl,
     private val proxy: ProxyServer,
     private val plugin: VelocityProxyTetherPlugin,
+    private val userDataStorage: CloudUserDataStorage,
 ) : VelocityTetherPlayerService {
 
     private val players: MutableMap<UUID, VelocityTetherPlayerImpl> = mutableMapOf()
@@ -59,16 +62,24 @@ class VelocityTetherPlayerServiceImpl(
         proxy.scheduler.buildTask(plugin) { _ ->
             runBlocking {
                 try {
-                    // Create player data.
-                    // TODO: Load persistent player data from cloud vault.
+                    // Load user data.
                     val uniqueId = event.player.uniqueId
                     val profile = event.player.gameProfile.minecraftProfile()
                     val profileSnapshot = MinecraftProfileSnapshot(profile, Instant.now())
-                    val properties = MonitoredPropertyMap.create(tether.cloudCache, "player:$uniqueId:properties") {
-                        this[PlayerProperties.MINECRAFT_PROFILE] = profile
-                        this[PlayerProperties.PROXY] = tether.id
-                    }
-                    val tags = MonitoredTagSet.create(tether.cloudCache, "player:$uniqueId:tags", setOf(Key.key("voxcloud", "test")), false)
+                    val userData = userDataStorage.load(uniqueId) ?: CloudUserData.createNewUser(profileSnapshot)
+
+                    // Load properties.
+                    val propertiesData = userData.properties.mutableCopy()
+                    propertiesData[PlayerProperties.MINECRAFT_PROFILE] = profile
+                    propertiesData[PlayerProperties.PROXY] = tether.id
+                    val properties = MonitoredPropertyMap.create(tether.cloudCache, "player:$uniqueId:properties", propertiesData)
+
+                    // Load tags.
+                    val tagsData = userData.tags.toMutableSet()
+                    tagsData.add(Key.key("voxcloud", "test"))
+                    val tags = MonitoredTagSet.create(tether.cloudCache, "player:$uniqueId:tags", tagsData, false)
+
+                    // Create player data.
                     val player = VelocityTetherPlayerImpl(tether, event.player, properties, tags, tether.cloudLink)
                     players[player.uniqueId] = player
 

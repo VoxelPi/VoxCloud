@@ -23,6 +23,7 @@ dependencies {
     implementation(libs.bundles.moonshine)
     implementation(libs.event)
     implementation(libs.gson)
+    implementation(libs.guava)
     implementation(libs.hikaricp)
     implementation(libs.lettuce.core)
     implementation(libs.postgresql)

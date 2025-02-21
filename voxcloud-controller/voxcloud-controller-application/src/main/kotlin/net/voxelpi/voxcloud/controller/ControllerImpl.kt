@@ -19,6 +19,7 @@ import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.message.CloudMessageService
+import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.controller.api.Controller
@@ -164,6 +165,11 @@ object ControllerImpl : CloudNodeImpl(), Controller {
             exitProcess(1)
         }
         logger.info { "Started cloud link" }
+
+        // Load users.
+        val userStorage = CloudUserDataStorage(cloudVault, minecraftProfileProvider)
+        val identities = runBlocking { userStorage.loadUserIdentities() }
+        logger.info { "Loaded ${identities.size} users" }
 
         // Load artifact service.
         artifactService.load()

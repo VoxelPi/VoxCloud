@@ -16,7 +16,7 @@ import net.voxelpi.voxcloud.cloud.api.link.protocol.cloudbound.CloudBoundPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.controllerbound.ControllerBoundPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundPacket
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundPacket
-import net.voxelpi.voxcloud.cloud.api.serialization.gson.registerVoxCloudNetworkTypeAdapters
+import net.voxelpi.voxcloud.cloud.api.serialization.gson.registerVoxCloudTypeAdapters
 import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundMessagePacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundMessagePacket
@@ -40,7 +40,7 @@ abstract class RabbitMQCloudLink(
     private val typeAdapters: MutableMap<KType, Any> = mutableMapOf()
 
     private val gsonBuilderActions: MutableList<(builder: GsonBuilder) -> Unit> = mutableListOf(
-        GsonBuilder::registerVoxCloudNetworkTypeAdapters,
+        GsonBuilder::registerVoxCloudTypeAdapters,
     )
 
     protected var gson: Gson = createGsonInstance()

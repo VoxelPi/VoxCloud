@@ -4,7 +4,6 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMapView
-import kotlin.collections.iterator
 
 public interface PropertyMapState : PropertyMapView {
 
@@ -18,5 +17,9 @@ public interface PropertyMapState : PropertyMapView {
             json.add(key.asString(), value)
         }
         return json
+    }
+
+    public fun mutableCopy(): MutablePropertyMapState {
+        return MutablePropertyMapState(data.toMutableMap())
     }
 }

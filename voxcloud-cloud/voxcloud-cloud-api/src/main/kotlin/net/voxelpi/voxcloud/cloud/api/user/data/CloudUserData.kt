@@ -3,6 +3,8 @@ package net.voxelpi.voxcloud.cloud.api.user.data
 import net.kyori.adventure.key.Key
 import net.voxelpi.mclib.api.profile.MinecraftProfile
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
+import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
+import net.voxelpi.voxcloud.cloud.api.storage.property.state.PropertyMapState
 import java.util.UUID
 
 /**
@@ -28,9 +30,14 @@ public interface CloudUserData {
         get() = minecraftProfileSnapshot.profile
 
     /**
-     * Persistent properties of the user.
+     * Properties of the user.
      */
-    public val persistentProperties: Map<Key, String>
+    public val properties: PropertyMapState
+
+    /**
+     * Tags of the user.
+     */
+    public val tags: Set<Key>
 
     /**
      * Creates a mutable copy of this user data.
@@ -41,4 +48,14 @@ public interface CloudUserData {
      * Creates a modified copy of this user data.
      */
     public fun modify(block: MutableCloudUserData.() -> Unit): CloudUserData
+
+    public companion object {
+
+        /**
+         * Creates the user data for a new user.
+         */
+        public fun createNewUser(profileSnapshot: MinecraftProfileSnapshot): CloudUserData {
+            return MutableCloudUserData(profileSnapshot, MutablePropertyMapState(), mutableSetOf())
+        }
+    }
 }

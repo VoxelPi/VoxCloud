@@ -13,6 +13,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
+import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
@@ -73,6 +74,8 @@ class VelocityProxyTetherImpl(
 
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
 
+    private val userDataStorage: CloudUserDataStorage
+
     private val pingService: PingService
 
     private val commandService: VelocityProxyCloudCommandService
@@ -121,7 +124,8 @@ class VelocityProxyTetherImpl(
         logger.info("Initiated tether proxy instance")
 
         // Load services
-        tetherPlayerService = VelocityTetherPlayerServiceImpl(this, proxy, plugin)
+        userDataStorage = CloudUserDataStorage(cloudVault, minecraftProfileProvider)
+        tetherPlayerService = VelocityTetherPlayerServiceImpl(this, proxy, plugin, userDataStorage)
         instanceService = ProxyInstanceServiceImpl(cloudCache, instance)
         serverAdapterService = VelocityServerAdapterServiceImpl(this, proxy, instanceService, cloudLink, logger)
 

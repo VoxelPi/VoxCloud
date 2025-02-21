@@ -156,7 +156,7 @@ class CloudUserSessionServiceImpl(
         /**
          * Returns the active session of the player corresponding to the given [user].
          */
-        fun activeSession(user: CloudUser): CloudUserSession.Active?
+        suspend fun activeSession(user: CloudUser): CloudUserSession.Active?
     }
 
     @Suppress("ktlint:standard:max-line-length")

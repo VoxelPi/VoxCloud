@@ -16,7 +16,7 @@ import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.cache.gsonGet
 import net.voxelpi.voxcloud.cloud.api.cache.gsonSet
 import net.voxelpi.voxcloud.cloud.api.cache.redisJsonValue
-import net.voxelpi.voxcloud.cloud.api.serialization.gson.registerVoxCloudNetworkTypeAdapters
+import net.voxelpi.voxcloud.cloud.api.serialization.gson.registerVoxCloudTypeAdapters
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapPatch
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.PropertyMapState
@@ -49,7 +49,7 @@ public class MonitoredPropertyMap(
 
     private val gson = GsonBuilder().apply {
         setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-        registerVoxCloudNetworkTypeAdapters()
+        registerVoxCloudTypeAdapters()
     }.create()
 
     public var onUpdate: () -> Unit = {}

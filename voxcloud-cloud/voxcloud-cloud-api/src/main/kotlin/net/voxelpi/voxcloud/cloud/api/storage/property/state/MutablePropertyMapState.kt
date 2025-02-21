@@ -4,7 +4,7 @@ import com.google.gson.FieldNamingPolicy
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonElement
 import net.kyori.adventure.key.Key
-import net.voxelpi.voxcloud.cloud.api.serialization.gson.registerVoxCloudNetworkTypeAdapters
+import net.voxelpi.voxcloud.cloud.api.serialization.gson.registerVoxCloudTypeAdapters
 import net.voxelpi.voxcloud.cloud.api.storage.property.Property
 
 public data class MutablePropertyMapState(
@@ -13,7 +13,7 @@ public data class MutablePropertyMapState(
 
     private val gson = GsonBuilder().apply {
         setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-        registerVoxCloudNetworkTypeAdapters()
+        registerVoxCloudTypeAdapters()
     }.create()
 
     override fun contains(property: Property<*>): Boolean {
