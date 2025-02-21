@@ -110,14 +110,15 @@ class VelocityTetherPlayerServiceImpl(
             "player:${event.player.uniqueId}:tags",
         )
 
-        proxy.scheduler.buildTask(plugin) { _ ->
+        if (!proxy.isShuttingDown) {
             runBlocking {
-                tether.instance.properties[InstanceProperties.PLAYERS] = proxy.allPlayers.map { InstancePlayerInfo(it.uniqueId, it.username) }
+                tether.instance.properties[InstanceProperties.PLAYERS] = proxy.allPlayers
+                    .filter { it.uniqueId != event.player.uniqueId }
+                    .map { InstancePlayerInfo(it.uniqueId, it.username) }
             }
-        }.delay(Duration.ofMillis(50)).schedule()
+        }
     }
 
-    @Suppress("UnstableApiUsage")
     @Subscribe(order = PostOrder.FIRST)
     fun handle(event: ServerPostConnectEvent) {
         val player = tether.tetherPlayerService.player(event.player)
