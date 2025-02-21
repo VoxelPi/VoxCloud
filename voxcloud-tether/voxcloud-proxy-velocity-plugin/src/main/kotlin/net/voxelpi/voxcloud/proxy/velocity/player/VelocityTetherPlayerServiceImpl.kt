@@ -18,6 +18,7 @@ import net.voxelpi.voxcloud.cloud.api.player.PlayerProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.api.user.data.CloudUserData
+import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
 import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherPlugin
@@ -68,10 +69,14 @@ class VelocityTetherPlayerServiceImpl(
                     val profileSnapshot = MinecraftProfileSnapshot(profile, Instant.now())
                     val userData = userDataStorage.load(uniqueId) ?: CloudUserData.createNewUser(profileSnapshot)
 
+                    // Create session. // TODO: This should probably happen via a session service.
+                    val session = CloudUserSession.Active.create(event.player.remoteAddress.address)
+
                     // Load properties.
                     val propertiesData = userData.properties.mutableCopy()
                     propertiesData[PlayerProperties.MINECRAFT_PROFILE] = profile
                     propertiesData[PlayerProperties.PROXY] = tether.id
+                    propertiesData[PlayerProperties.SESSION] = session
                     val properties = MonitoredPropertyMap.create(tether.cloudCache, "player:$uniqueId:properties", propertiesData)
 
                     // Load tags.

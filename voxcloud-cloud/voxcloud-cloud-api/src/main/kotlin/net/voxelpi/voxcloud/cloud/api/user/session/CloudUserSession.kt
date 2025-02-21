@@ -1,7 +1,6 @@
 package net.voxelpi.voxcloud.cloud.api.user.session
 
 import java.net.InetAddress
-import java.net.InetSocketAddress
 import java.time.Duration
 import java.time.Instant
 
@@ -33,16 +32,14 @@ public sealed interface CloudUserSession {
     @JvmRecord
     public data class Active(
         override val begin: Instant,
-        val remoteSocketAddress: InetSocketAddress,
+        override val remoteAddress: InetAddress,
     ) : CloudUserSession {
-        override val remoteAddress: InetAddress
-            get() = remoteSocketAddress.address
 
         override val duration: Duration
             get() = Duration.between(begin, Instant.now())
 
         public companion object {
-            public fun create(remoteSocketAddress: InetSocketAddress): Active {
+            public fun create(remoteSocketAddress: InetAddress): Active {
                 return Active(Instant.now(), remoteSocketAddress)
             }
         }
