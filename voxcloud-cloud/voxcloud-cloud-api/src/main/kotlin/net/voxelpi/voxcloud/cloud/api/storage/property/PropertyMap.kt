@@ -29,4 +29,11 @@ public interface PropertyMap : PropertyMapView {
      * Modifies the data of the map.
      */
     public suspend fun modify(action: suspend MutablePropertyMapPatch.() -> Unit)
+
+    /**
+     * Returns an async api instance of this property map.
+     */
+    public fun async(): AsyncPropertyMap {
+        return AsyncSyncPropertyMapAdapter(this)
+    }
 }

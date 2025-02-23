@@ -5,6 +5,7 @@ import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactService
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
+import net.voxelpi.voxcloud.controller.api.player.ControllerCloudPlayerService
 import org.jetbrains.annotations.ApiStatus
 
 public interface Controller : CloudNode {
@@ -16,6 +17,11 @@ public interface Controller : CloudNode {
     public val properties: PropertyMap
 
     public val tags: TagSet
+
+    /**
+     * The controller player service.
+     */
+    public val cloudPlayerService: ControllerCloudPlayerService
 
     public companion object {
         private var instance: Controller? = null

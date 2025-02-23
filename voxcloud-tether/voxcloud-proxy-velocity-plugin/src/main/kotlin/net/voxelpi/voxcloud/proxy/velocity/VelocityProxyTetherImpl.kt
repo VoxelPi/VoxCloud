@@ -13,6 +13,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
+import net.voxelpi.voxcloud.cloud.user.CloudUserServiceImpl
 import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
@@ -25,7 +26,7 @@ import net.voxelpi.voxcloud.proxy.message.ProxyTetherMessageService
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
 import net.voxelpi.voxcloud.proxy.velocity.command.VelocityProxyCloudCommandService
 import net.voxelpi.voxcloud.proxy.velocity.link.VelocityProxyHeartbeat
-import net.voxelpi.voxcloud.proxy.velocity.player.VelocityTetherPlayerServiceImpl
+import net.voxelpi.voxcloud.proxy.velocity.player.VelocityCloudPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.velocity.server.VelocityServerAdapterServiceImpl
 import org.slf4j.Logger
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
@@ -69,15 +70,17 @@ class VelocityProxyTetherImpl(
 
     override val serverAdapterService: VelocityServerAdapterServiceImpl
 
-    override val tetherPlayerService: VelocityTetherPlayerServiceImpl
-
     override val instanceService: ProxyInstanceServiceImpl
 
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
 
-    override val userSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
+    override val cloudUserDataStorage: CloudUserDataStorage = CloudUserDataStorage(cloudVault, minecraftProfileProvider)
 
-    private val userDataStorage: CloudUserDataStorage
+    override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
+
+    override val cloudPlayerService: VelocityCloudPlayerServiceImpl = VelocityCloudPlayerServiceImpl(this, proxy, plugin, cloudUserDataStorage)
+
+    override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
     private val pingService: PingService
 
@@ -127,8 +130,6 @@ class VelocityProxyTetherImpl(
         logger.info("Initiated tether proxy instance")
 
         // Load services
-        userDataStorage = CloudUserDataStorage(cloudVault, minecraftProfileProvider)
-        tetherPlayerService = VelocityTetherPlayerServiceImpl(this, proxy, plugin, userDataStorage)
         instanceService = ProxyInstanceServiceImpl(cloudCache, instance)
         serverAdapterService = VelocityServerAdapterServiceImpl(this, proxy, instanceService, cloudLink, logger)
 

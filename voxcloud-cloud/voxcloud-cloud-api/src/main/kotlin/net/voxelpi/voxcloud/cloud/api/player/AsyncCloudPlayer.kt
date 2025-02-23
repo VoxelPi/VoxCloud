@@ -1,8 +1,62 @@
 package net.voxelpi.voxcloud.cloud.api.player
 
+import net.kyori.adventure.audience.Audience
+import net.kyori.adventure.identity.Identified
+import net.kyori.adventure.identity.Identity
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.minimessage.MiniMessage
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import net.voxelpi.voxcloud.cloud.api.storage.property.AsyncPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.tag.AsyncTagSet
+import java.util.UUID
 
-public interface AsyncCloudPlayer {
+/**
+ * Async API for A player that is currently online on the cloud network.
+ */
+public interface AsyncCloudPlayer : Audience, Identified {
 
+    /**
+     * The unique id of the player.
+     */
+    public val uniqueId: UUID
+
+    /**
+     * The username of the player.
+     */
+    public val username: String
+
+    /**
+     * The property map of the player.
+     */
     public val properties: AsyncPropertyMap
+
+    /**
+     * The tag set of the player.
+     */
+    public val tags: AsyncTagSet
+
+    /**
+     * Sends a message with the MiniMessage format to this source.
+     */
+    public fun sendRichMessage(message: String) {
+        this.sendMessage(MiniMessage.miniMessage().deserialize(message))
+    }
+
+    /**
+     * Sends a message with the MiniMessage format to this source.
+     */
+    public fun sendRichMessage(message: String, vararg resolvers: TagResolver) {
+        this.sendMessage(MiniMessage.miniMessage().deserialize(message, *resolvers))
+    }
+
+    /**
+     * Sends a plain message to this source.
+     */
+    public fun sendPlainMessage(message: String) {
+        this.sendMessage(Component.text(message))
+    }
+
+    override fun identity(): Identity {
+        return Identity.identity(uniqueId)
+    }
 }

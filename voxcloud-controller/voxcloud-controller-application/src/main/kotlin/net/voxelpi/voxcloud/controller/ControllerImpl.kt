@@ -19,6 +19,7 @@ import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.message.CloudMessageService
+import net.voxelpi.voxcloud.cloud.user.CloudUserServiceImpl
 import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
@@ -33,6 +34,7 @@ import net.voxelpi.voxcloud.controller.instance.ControllerInstanceTemplateServic
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.link.ControllerHeartbeat
 import net.voxelpi.voxcloud.controller.link.RabbitMQControllerLink
+import net.voxelpi.voxcloud.controller.player.ControllerCloudPlayerServiceImpl
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 import java.nio.channels.FileChannel
 import java.nio.file.StandardOpenOption
@@ -94,7 +96,13 @@ object ControllerImpl : CloudNodeImpl(), Controller {
 
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
 
-    override val userSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
+    override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
+
+    override val cloudUserDataStorage: CloudUserDataStorage = CloudUserDataStorage(cloudVault, minecraftProfileProvider)
+
+    override val cloudPlayerService: ControllerCloudPlayerServiceImpl = ControllerCloudPlayerServiceImpl()
+
+    override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
     val heartbeat: ControllerHeartbeat = ControllerHeartbeat(rabbitMQClient, config.heartbeat, instanceService)
 
@@ -170,11 +178,11 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         logger.info { "Started cloud link" }
 
         // Load user sessions.
-        runBlocking { userSessionService.createTables() }
+        runBlocking { cloudUserSessionService.createTables() }
 
         // Load users.
-        val userStorage = CloudUserDataStorage(cloudVault, minecraftProfileProvider)
-        val identities = runBlocking { userStorage.loadUserIdentities() }
+        runBlocking { cloudUserDataStorage.init() }
+        val identities = runBlocking { cloudUserDataStorage.loadUserIdentities() }
         logger.info { "Loaded ${identities.size} users" }
 
         // Load artifact service.

@@ -7,9 +7,9 @@ import net.kyori.adventure.identity.Identity
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
-import net.voxelpi.voxcloud.proxy.player.ProxyTetherPlayerImpl
+import net.voxelpi.voxcloud.proxy.player.ProxyCloudPlayerImpl
 
-sealed interface ProxyCloudCommandSource<out S : Any, out P : ProxyTetherPlayerImpl> : Audience {
+sealed interface ProxyCloudCommandSource<out S : Any, out P : ProxyCloudPlayerImpl> : Audience {
 
     val platformCommandSource: S
 
@@ -35,7 +35,7 @@ sealed interface ProxyCloudCommandSource<out S : Any, out P : ProxyTetherPlayerI
     }
 
     @JvmRecord
-    data class Player<out S : Any, out P : ProxyTetherPlayerImpl>(
+    data class Player<out S : Any, out P : ProxyCloudPlayerImpl>(
         override val platformCommandSource: S,
         val player: P,
     ) : ProxyCloudCommandSource<S, P>, ForwardingAudience.Single, Identified {
@@ -50,7 +50,7 @@ sealed interface ProxyCloudCommandSource<out S : Any, out P : ProxyTetherPlayerI
     }
 
     @JvmRecord
-    data class System<out S : Any, out P : ProxyTetherPlayerImpl>(
+    data class System<out S : Any, out P : ProxyCloudPlayerImpl>(
         override val platformCommandSource: S,
         private val consoleAudience: Audience,
     ) : ProxyCloudCommandSource<S, P>, ForwardingAudience.Single {

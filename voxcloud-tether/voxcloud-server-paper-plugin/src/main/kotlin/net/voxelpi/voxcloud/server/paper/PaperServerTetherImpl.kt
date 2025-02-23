@@ -12,17 +12,20 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
+import net.voxelpi.voxcloud.cloud.user.CloudUserServiceImpl
+import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.server.ServerTetherImpl
 import net.voxelpi.voxcloud.server.TetherServerImpl
 import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
+import net.voxelpi.voxcloud.server.cloud.ServerCloudPlayerServiceImpl
 import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
 import net.voxelpi.voxcloud.server.message.ServerTetherMessageService
 import net.voxelpi.voxcloud.server.paper.api.PaperServerTether
 import net.voxelpi.voxcloud.server.paper.link.PaperServerHeartbeat
-import net.voxelpi.voxcloud.server.paper.player.PaperTetherPlayerServiceImpl
+import net.voxelpi.voxcloud.server.paper.player.PaperServerPlayerServiceImpl
 import org.bukkit.Server
 import org.bukkit.plugin.ServicePriority
 import org.slf4j.Logger
@@ -64,11 +67,17 @@ class PaperServerTetherImpl(
 
     override val heartbeat: PaperServerHeartbeat
 
-    override val tetherPlayerService: PaperTetherPlayerServiceImpl
+    override val serverPlayerService: PaperServerPlayerServiceImpl = PaperServerPlayerServiceImpl(this, plugin)
 
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
 
-    override val userSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
+    override val cloudUserDataStorage: CloudUserDataStorage = CloudUserDataStorage(cloudVault, minecraftProfileProvider)
+
+    override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
+
+    override val cloudPlayerService: ServerCloudPlayerServiceImpl = ServerCloudPlayerServiceImpl(serverPlayerService)
+
+    override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
     override val cloudPlayerAudienceHandler: CloudPlayerAudienceHandler
 
@@ -120,8 +129,7 @@ class PaperServerTetherImpl(
         logger.info("Initiated tether server instance")
 
         // Create instance services.
-        tetherPlayerService = PaperTetherPlayerServiceImpl(this, plugin)
-        cloudPlayerAudienceHandler = CloudPlayerAudienceHandler(cloudLink, tetherPlayerService)
+        cloudPlayerAudienceHandler = CloudPlayerAudienceHandler(cloudLink, serverPlayerService)
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(

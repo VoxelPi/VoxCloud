@@ -5,7 +5,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
 import net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer
-import net.voxelpi.voxcloud.proxy.api.player.ProxyTetherPlayer
+import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayer
 import net.voxelpi.voxcloud.proxy.api.server.ProxyServerAdapter
 import net.voxelpi.voxcloud.proxy.cloud.instance.ProxyInstanceImpl
 
@@ -21,7 +21,7 @@ class ProxyServerImpl(
     override val tags: TagSet
         get() = TODO("Not yet implemented")
 
-    override fun players(): Collection<ProxyTetherPlayer> {
+    override fun players(): Collection<ProxyCloudPlayer> {
         return adapter?.players() ?: emptyList()
     }
 

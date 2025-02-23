@@ -7,7 +7,7 @@ import com.velocitypowered.api.proxy.ProxyServer
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommandService
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommandSource
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
-import net.voxelpi.voxcloud.proxy.velocity.player.VelocityTetherPlayerImpl
+import net.voxelpi.voxcloud.proxy.velocity.player.VelocityCloudPlayerImpl
 import org.incendo.cloud.SenderMapper
 import org.incendo.cloud.execution.ExecutionCoordinator
 import org.incendo.cloud.velocity.VelocityCommandManager
@@ -22,9 +22,9 @@ class VelocityProxyCloudCommandService(
         pluginContainer,
         proxy,
         ExecutionCoordinator.simpleCoordinator(),
-        SenderMapper.create<CommandSource, ProxyCloudCommandSource<CommandSource, VelocityTetherPlayerImpl>>(
+        SenderMapper.create<CommandSource, ProxyCloudCommandSource<CommandSource, VelocityCloudPlayerImpl>>(
             this::mapPlatformCommandSource,
-            ProxyCloudCommandSource<CommandSource, VelocityTetherPlayerImpl>::platformCommandSource,
+            ProxyCloudCommandSource<CommandSource, VelocityCloudPlayerImpl>::platformCommandSource,
         ),
     )
 
@@ -41,7 +41,7 @@ class VelocityProxyCloudCommandService(
 
     private fun mapPlatformCommandSource(platformSource: CommandSource): VelocityProxyCloudCommandSource {
         return when (platformSource) {
-            is Player -> ProxyCloudCommandSource.Player(platformSource, tether.tetherPlayerService.player(platformSource))
+            is Player -> ProxyCloudCommandSource.Player(platformSource, tether.cloudPlayerService.player(platformSource))
             else -> ProxyCloudCommandSource.System(platformSource, platformSource)
         }
     }

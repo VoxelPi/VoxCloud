@@ -35,4 +35,11 @@ public interface TagSet : TagSetView {
      * Clears the tag set.
      */
     public suspend fun clear()
+
+    /**
+     * Returns an async api instance of this tag set.
+     */
+    public fun async(): AsyncTagSet {
+        return AsyncSyncTagSetAdapter(this)
+    }
 }

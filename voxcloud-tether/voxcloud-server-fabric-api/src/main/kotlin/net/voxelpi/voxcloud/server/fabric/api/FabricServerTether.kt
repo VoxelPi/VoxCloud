@@ -6,7 +6,7 @@ import org.jetbrains.annotations.ApiStatus
 
 public interface FabricServerTether : ServerTether {
 
-    override val tetherPlayerService: FabricTetherPlayerService
+    override val serverPlayerService: FabricTetherPlayerService
 
     public companion object {
         private var instance: FabricServerTether? = null

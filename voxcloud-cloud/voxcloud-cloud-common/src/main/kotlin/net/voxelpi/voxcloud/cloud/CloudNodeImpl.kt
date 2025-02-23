@@ -16,6 +16,8 @@ import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.voxcloud.cloud.api.CloudNode
 import net.voxelpi.voxcloud.cloud.api.message.placeholder.weightedVoxCloudPlaceholderResolvers
 import net.voxelpi.voxcloud.cloud.message.CloudMessageService
+import net.voxelpi.voxcloud.cloud.user.CloudUserServiceImpl
+import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
 
 abstract class CloudNodeImpl : CloudNode {
@@ -40,7 +42,11 @@ abstract class CloudNodeImpl : CloudNode {
      */
     abstract val coroutineScope: CoroutineScope
 
-    abstract override val userSessionService: CloudUserSessionServiceImpl
+    abstract val cloudUserDataStorage: CloudUserDataStorage
+
+    abstract override val cloudUserSessionService: CloudUserSessionServiceImpl
+
+    abstract override val cloudUserService: CloudUserServiceImpl
 
     protected inline fun <reified M : CloudMessageService> createMessageService(): M {
         return Moonshine.builder<M, Audience>(TypeToken.get(M::class.java))

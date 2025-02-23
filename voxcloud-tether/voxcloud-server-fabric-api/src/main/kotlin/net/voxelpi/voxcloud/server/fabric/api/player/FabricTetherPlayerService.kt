@@ -1,9 +1,9 @@
 package net.voxelpi.voxcloud.server.fabric.api.player
 
-import net.voxelpi.voxcloud.server.api.player.ServerTetherPlayerService
+import net.voxelpi.voxcloud.server.api.player.ServerPlayerService
 import java.util.UUID
 
-public interface FabricTetherPlayerService : ServerTetherPlayerService {
+public interface FabricTetherPlayerService : ServerPlayerService {
 
     override fun player(uniqueId: UUID): FabricTetherPlayer?
 

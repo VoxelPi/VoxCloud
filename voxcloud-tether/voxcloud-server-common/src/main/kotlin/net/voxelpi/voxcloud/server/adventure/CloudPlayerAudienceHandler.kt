@@ -18,14 +18,14 @@ import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventure
 import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureSendTitleTitlePacket
 import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureStopSoundPacket
 import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
-import net.voxelpi.voxcloud.tether.api.player.TetherPlayerService
+import net.voxelpi.voxcloud.server.player.ServerPlayerServiceImpl
 
 /**
  * Listens to adventure packets and performs the actions on the player if the player is on the server.
  */
 class CloudPlayerAudienceHandler(
     cloudLink: RabbitMQServerLink,
-    private val playerService: TetherPlayerService,
+    private val playerService: ServerPlayerServiceImpl,
 ) {
 
     init {

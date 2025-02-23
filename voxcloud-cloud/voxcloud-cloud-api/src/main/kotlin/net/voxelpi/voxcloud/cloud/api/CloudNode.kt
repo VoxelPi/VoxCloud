@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.cloud.api
 
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
+import net.voxelpi.voxcloud.cloud.api.user.CloudUserService
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
@@ -46,7 +47,12 @@ public interface CloudNode {
     /**
      * The cloud user session provider.
      */
-    public val userSessionService: CloudUserSessionService
+    public val cloudUserSessionService: CloudUserSessionService
+
+    /**
+     * The cloud user service.
+     */
+    public val cloudUserService: CloudUserService
 
     public companion object {
         private var instance: CloudNode? = null

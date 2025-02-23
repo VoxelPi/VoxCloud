@@ -51,6 +51,16 @@ class CloudUserDataStorage(
         }
     }
 
+    suspend fun exists(username: String): Boolean {
+        return vault.runPreparedStatement(STATEMENT_SELECT_USER_WITH_NAME) { statement ->
+            statement.setString(1, username)
+            statement.executeQuery()
+
+            val resultSet = statement.executeQuery()
+            return@runPreparedStatement resultSet.next()
+        }
+    }
+
     suspend fun load(uniqueId: UUID): CloudUserData? {
         return vault.runPreparedStatement(STATEMENT_SELECT_USER_WITH_UUID) { statement ->
             statement.setObject(1, uniqueId)
