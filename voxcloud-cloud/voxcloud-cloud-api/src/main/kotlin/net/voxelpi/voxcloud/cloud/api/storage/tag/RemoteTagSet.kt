@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toSet
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
+import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 
 @OptIn(ExperimentalLettuceCoroutinesApi::class)
 public class RemoteTagSet(
@@ -21,8 +22,8 @@ public class RemoteTagSet(
         return cache.connection.coroutines().sismember(key, tag.asString()) == true
     }
 
-    override suspend fun state(): Set<Key> {
-        return cache.connection.coroutines().smembers(key).map(Key::key).toSet()
+    override suspend fun state(): MutableTagSetState {
+        return MutableTagSetState(cache.connection.coroutines().smembers(key).map(Key::key).toSet().toMutableSet())
     }
 
     override suspend fun add(tag: Key): Boolean {

@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.cloud.api.storage.tag
 
 import net.kyori.adventure.key.Key
+import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 
 /**
  * An async, immutable view of a set of tags.
@@ -20,5 +21,5 @@ public interface AsyncTagSetView {
     /**
      * Gets the current state of the tag set.
      */
-    public suspend fun state(): Set<Key>
+    public suspend fun state(): MutableTagSetState
 }

@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.cloud.api.storage.tag
 
 import net.kyori.adventure.key.Key
+import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 
 /**
  * An immutable view of a set of tags.
@@ -20,5 +21,5 @@ public interface TagSetView {
     /**
      * Gets the current state of the tag set.
      */
-    public fun state(): Set<Key>
+    public fun state(): MutableTagSetState
 }

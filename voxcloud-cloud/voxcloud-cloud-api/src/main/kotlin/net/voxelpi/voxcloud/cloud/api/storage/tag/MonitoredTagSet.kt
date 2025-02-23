@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.toSet
 import kotlinx.coroutines.launch
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
+import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 
 @OptIn(ExperimentalLettuceCoroutinesApi::class, DelicateCoroutinesApi::class)
 public class MonitoredTagSet(
@@ -22,7 +23,7 @@ public class MonitoredTagSet(
 
     public var onDelete: () -> Unit = {}
 
-    private val state: MutableSet<Key> = mutableSetOf()
+    private val data: MutableSet<Key> = mutableSetOf()
 
     private val watcher = cache.watchKey(key) { action ->
         when (action) {
@@ -42,8 +43,8 @@ public class MonitoredTagSet(
     }
 
     public suspend fun load() {
-        state.clear()
-        state.addAll(cache.connection.coroutines().smembers(key).map(Key::key).toSet())
+        data.clear()
+        data.addAll(cache.connection.coroutines().smembers(key).map(Key::key).toSet())
     }
 
     public fun cleanup() {
@@ -51,41 +52,41 @@ public class MonitoredTagSet(
     }
 
     override val size: Int
-        get() = state.size
+        get() = data.size
 
     override fun contains(tag: Key): Boolean {
-        return tag in state
+        return tag in data
     }
 
-    override fun state(): Set<Key> {
-        return state.toSet()
+    override fun state(): MutableTagSetState {
+        return MutableTagSetState(data.toMutableSet())
     }
 
     override suspend fun add(tag: Key): Boolean {
         cache.connection.coroutines().sadd(key, tag.asString())
-        return state.add(tag)
+        return data.add(tag)
     }
 
     override suspend fun remove(tag: Key): Boolean {
         cache.connection.coroutines().srem(key, tag.asString())
-        return state.remove(tag)
+        return data.remove(tag)
     }
 
     override suspend fun addAll(tags: Collection<Key>): Int {
         val changed = cache.connection.coroutines().sadd(key, *tags.map(Key::asString).toTypedArray())?.toInt() ?: 0
-        state.addAll(tags)
+        data.addAll(tags)
         return changed
     }
 
     override suspend fun removeAll(tags: Collection<Key>): Int {
         val changed = cache.connection.coroutines().srem(key, *tags.map(Key::asString).toTypedArray())?.toInt() ?: 0
-        state.removeAll(tags)
+        data.removeAll(tags)
         return changed
     }
 
     override suspend fun clear() {
         cache.connection.coroutines().del(key)
-        state.clear()
+        data.clear()
     }
 
     public companion object {
