@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.cloud.player
 
+import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.voxcloud.cloud.api.player.AsyncCloudPlayerService
 import net.voxelpi.voxcloud.cloud.api.player.CloudPlayerService
 import java.util.UUID
@@ -8,11 +9,11 @@ class AsyncSyncCloudPlayerServiceAdapter(
     private val service: CloudPlayerService,
 ) : AsyncCloudPlayerService, AsyncCloudPlayerServiceImpl {
 
-    override suspend fun isOnline(uniqueId: UUID): Boolean {
+    override fun isOnline(uniqueId: UUID): Boolean {
         return service.isOnline(uniqueId)
     }
 
-    override suspend fun isOnline(username: String): Boolean {
+    override fun isOnline(username: String): Boolean {
         return service.isOnline(username)
     }
 
@@ -22,5 +23,9 @@ class AsyncSyncCloudPlayerServiceAdapter(
 
     override suspend fun player(username: String): AsyncCloudPlayerImpl? {
         return service.player(username)?.let(::AsyncSyncCloudPlayerAdapter)
+    }
+
+    override fun playerIdentities(): Collection<MinecraftIdentity> {
+        return service.playerIdentities()
     }
 }

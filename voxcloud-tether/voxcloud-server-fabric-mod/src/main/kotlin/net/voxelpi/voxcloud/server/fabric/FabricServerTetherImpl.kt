@@ -72,7 +72,7 @@ class FabricServerTetherImpl(
 
     override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
 
-    override val cloudPlayerService: FabricServerCloudPlayerServiceImpl = FabricServerCloudPlayerServiceImpl(this, server)
+    override val cloudPlayerService: FabricServerCloudPlayerServiceImpl = FabricServerCloudPlayerServiceImpl(this, server, cloudCache)
 
     override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
@@ -127,6 +127,9 @@ class FabricServerTetherImpl(
         // Create instance services.
         cloudPlayerAudienceHandler = CloudPlayerAudienceHandler(cloudLink, cloudPlayerService)
 
+        // Initialize services.
+        cloudPlayerService.init()
+
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
@@ -147,6 +150,8 @@ class FabricServerTetherImpl(
         )
 
         // Stop services.
+        cloudUserService.cleanup()
+        cloudPlayerService.cleanup()
         heartbeat.stop()
         cloudLink.stop()
         rabbitMQClient.disconnect()

@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.cloud.api.player
 
+import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import java.util.UUID
 
 /**
@@ -31,4 +32,9 @@ public interface CloudPlayerService {
      * Returns all players that are currently online
      */
     public fun players(): Collection<CloudPlayer>
+
+    /**
+     * Returns the minecraft identities of all players that are currently online on the network.
+     */
+    public fun playerIdentities(): Collection<MinecraftIdentity>
 }

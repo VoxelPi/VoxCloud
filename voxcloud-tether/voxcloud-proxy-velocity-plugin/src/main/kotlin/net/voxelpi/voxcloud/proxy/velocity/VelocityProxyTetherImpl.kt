@@ -78,7 +78,7 @@ class VelocityProxyTetherImpl(
 
     override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
 
-    override val cloudPlayerService: VelocityCloudPlayerServiceImpl = VelocityCloudPlayerServiceImpl(this, proxy, plugin, cloudUserDataStorage)
+    override val cloudPlayerService: VelocityCloudPlayerServiceImpl = VelocityCloudPlayerServiceImpl(this, proxy, plugin, cloudCache, cloudUserDataStorage)
 
     override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
@@ -132,6 +132,7 @@ class VelocityProxyTetherImpl(
         // Load services
         instanceService = ProxyInstanceServiceImpl(cloudCache, instance)
         serverAdapterService = VelocityServerAdapterServiceImpl(this, proxy, instanceService, cloudLink, logger)
+        cloudPlayerService.init()
 
         pingService = PingService(proxy, plugin)
         commandService = VelocityProxyCloudCommandService(this, plugin.pluginContainer, proxy)
@@ -156,6 +157,8 @@ class VelocityProxyTetherImpl(
         )
 
         // Stop services.
+        cloudUserService.cleanup()
+        cloudPlayerService.cleanup()
         heartbeat.stop()
         cloudLink.stop()
         rabbitMQClient.disconnect()

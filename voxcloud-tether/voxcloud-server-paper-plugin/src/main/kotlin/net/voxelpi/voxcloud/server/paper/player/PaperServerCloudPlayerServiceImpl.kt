@@ -9,6 +9,7 @@ import net.kyori.adventure.text.Component
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.mclib.server.paper.api.extension.minecraftProfile
 import net.voxelpi.mclib.server.paper.api.util.bukkitRunnable
+import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
@@ -31,7 +32,8 @@ import java.util.UUID
 class PaperServerCloudPlayerServiceImpl(
     private val tether: PaperServerTetherImpl,
     private val plugin: Plugin,
-) : ServerCloudPlayerServiceImpl(), PaperServerCloudPlayerService, Listener {
+    cloudCache: CloudCache,
+) : ServerCloudPlayerServiceImpl(cloudCache, tether.coroutineScope), PaperServerCloudPlayerService, Listener {
 
     /**
      * A map that stores data for server players that are currently in the login-process.

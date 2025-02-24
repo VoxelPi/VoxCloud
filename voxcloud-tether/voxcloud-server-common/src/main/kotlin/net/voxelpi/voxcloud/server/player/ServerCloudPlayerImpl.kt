@@ -1,11 +1,16 @@
 package net.voxelpi.voxcloud.server.player
 
+import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.storage.property.AsyncPropertyMap
+import net.voxelpi.voxcloud.cloud.api.storage.property.RemotePropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.AsyncTagSet
+import net.voxelpi.voxcloud.cloud.api.storage.tag.RemoteTagSet
+import net.voxelpi.voxcloud.cloud.cache.VoxCloudCacheKeys
+import net.voxelpi.voxcloud.cloud.player.AsyncCloudPlayerImpl
 import net.voxelpi.voxcloud.server.api.player.ServerCloudPlayer
 import java.util.UUID
 
-sealed class ServerCloudPlayerImpl : ServerCloudPlayer {
+sealed class ServerCloudPlayerImpl : AsyncCloudPlayerImpl, ServerCloudPlayer {
 
     class Local(
         val player: ServerPlayerImpl,
@@ -24,18 +29,14 @@ sealed class ServerCloudPlayerImpl : ServerCloudPlayer {
             get() = player.tags.async()
     }
 
-    class Remote() : ServerCloudPlayerImpl() {
+    class Remote(
+        override val uniqueId: UUID,
+        override val username: String,
+        private val cache: CloudCache,
+    ) : ServerCloudPlayerImpl() {
 
-        override val uniqueId: UUID
-            get() = TODO("Not yet implemented")
+        override val properties: AsyncPropertyMap = RemotePropertyMap(cache, VoxCloudCacheKeys.playerProperties(uniqueId))
 
-        override val username: String
-            get() = TODO("Not yet implemented")
-
-        override val properties: AsyncPropertyMap
-            get() = TODO("Not yet implemented")
-
-        override val tags: AsyncTagSet
-            get() = TODO("Not yet implemented")
+        override val tags: AsyncTagSet = RemoteTagSet(cache, VoxCloudCacheKeys.playerTags(uniqueId))
     }
 }

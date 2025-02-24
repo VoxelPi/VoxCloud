@@ -6,6 +6,7 @@ import net.kyori.adventure.identity.Identity
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
+import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.voxcloud.cloud.api.storage.property.AsyncPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.AsyncTagSet
 import java.util.UUID
@@ -24,6 +25,11 @@ public interface AsyncCloudPlayer : Audience, Identified {
      * The username of the player.
      */
     public val username: String
+
+    /**
+     * The [MinecraftIdentity] of the player.
+     */
+    public val minecraftIdentity: MinecraftIdentity
 
     /**
      * The property map of the player.

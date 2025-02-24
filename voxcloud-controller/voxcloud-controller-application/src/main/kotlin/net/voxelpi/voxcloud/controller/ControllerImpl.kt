@@ -201,6 +201,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
     }
 
     fun stop() {
+        cloudUserService.cleanup()
         instanceService.proxy()?.stop()
         instanceService.servers().forEach(ControllerServerImpl::stop)
         heartbeat.stop()

@@ -6,56 +6,23 @@ import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSetView
 import net.voxelpi.voxcloud.cloud.api.user.CloudUser
 import java.util.UUID
 
-sealed class CloudUserImpl(
-    protected val userServiceImpl: CloudUserServiceImpl,
+class CloudUserImpl(
+    val userService: CloudUserServiceImpl,
+    override val uniqueId: UUID,
+    override val username: String,
 ) : CloudUser {
 
-    /**
-     * Cloud user implementation for online users (players).
-     */
-    class Online(
-        userServiceImpl: CloudUserServiceImpl,
-        val player: AsyncCloudPlayer,
-    ) : CloudUserImpl(userServiceImpl) {
+    constructor(userServiceImpl: CloudUserServiceImpl, player: AsyncCloudPlayer) : this(userServiceImpl, player.uniqueId, player.username)
 
-        override val uniqueId: UUID
-            get() = player.uniqueId
-
-        override val username: String
-            get() = player.username
-
-        override suspend fun properties(): PropertyMapView {
-            return player.properties.state()
-        }
-
-        override suspend fun tags(): TagSetView {
-            return player.tags.state()
-        }
-
-        override suspend fun isOnline(): Boolean {
-            return userServiceImpl.isOnline(uniqueId)
-        }
+    override suspend fun properties(): PropertyMapView {
+        return userService.userProperties(uniqueId)!!
     }
 
-    /**
-     * Cloud user implementation for offline users.
-     */
-    class Offline(
-        userServiceImpl: CloudUserServiceImpl,
-        override val uniqueId: UUID,
-        override val username: String,
-    ) : CloudUserImpl(userServiceImpl) {
+    override suspend fun tags(): TagSetView {
+        return userService.userTags(uniqueId)!!
+    }
 
-        override suspend fun properties(): PropertyMapView {
-            TODO("Not yet implemented")
-        }
-
-        override suspend fun tags(): TagSetView {
-            TODO("Not yet implemented")
-        }
-
-        override suspend fun isOnline(): Boolean {
-            return userServiceImpl.isOnline(uniqueId)
-        }
+    override suspend fun isOnline(): Boolean {
+        return userService.isOnline(uniqueId)
     }
 }

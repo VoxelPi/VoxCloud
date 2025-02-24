@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.cloud.api.user
 
+import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import java.util.UUID
 
 /**
@@ -27,4 +28,9 @@ public interface CloudUserService {
      * Returns the cloud user with the given [username] or null if no such user exists.
      */
     public suspend fun user(username: String): CloudUser?
+
+    /**
+     * Returns the minecraft identities of all cloud users.
+     */
+    public fun userIdentities(): Collection<MinecraftIdentity>
 }

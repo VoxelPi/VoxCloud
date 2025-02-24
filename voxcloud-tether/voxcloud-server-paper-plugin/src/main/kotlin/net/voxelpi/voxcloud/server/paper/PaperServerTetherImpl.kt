@@ -72,7 +72,7 @@ class PaperServerTetherImpl(
 
     override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
 
-    override val cloudPlayerService: PaperServerCloudPlayerServiceImpl = PaperServerCloudPlayerServiceImpl(this, plugin)
+    override val cloudPlayerService: PaperServerCloudPlayerServiceImpl = PaperServerCloudPlayerServiceImpl(this, plugin, cloudCache)
 
     override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
@@ -128,6 +128,9 @@ class PaperServerTetherImpl(
         // Create instance services.
         cloudPlayerAudienceHandler = CloudPlayerAudienceHandler(cloudLink, cloudPlayerService)
 
+        // Initialize services.
+        cloudPlayerService.init()
+
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
@@ -148,6 +151,8 @@ class PaperServerTetherImpl(
         )
 
         // Stop services.
+        cloudUserService.cleanup()
+        cloudPlayerService.cleanup()
         heartbeat.stop()
         cloudLink.stop()
         rabbitMQClient.disconnect()
