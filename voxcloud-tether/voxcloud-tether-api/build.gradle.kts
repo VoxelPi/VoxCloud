@@ -5,4 +5,6 @@ plugins {
 
 dependencies {
     api(projects.voxcloudCloud.voxcloudCloudApi)
+
+    compileOnlyApi(libs.luckperms.api)
 }

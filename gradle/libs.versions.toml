@@ -15,6 +15,7 @@ jline = "3.29.0"
 junit = "5.11.4"
 lettuce = "6.5.3.RELEASE"
 log4j = "2.24.3"
+luckperms = "5.4"
 kotlin = "2.1.10"
 kotlin-logging = "7.0.4"
 kotlinx-io = "0.6.0"
@@ -117,6 +118,9 @@ adventure-serializer-configurate4 = { module = "net.kyori:adventure-serializer-c
 adventure-platform-fabric = { module = "net.kyori:adventure-platform-fabric", version.ref = "adventure-fabric"}
 moonshine-standard = { module = "net.kyori.moonshine:moonshine-standard", version.ref = "moonshine" }
 moonshine-core = { module = "net.kyori.moonshine:moonshine-core", version.ref = "moonshine" }
+
+# Common platforms
+luckperms-api = { module = "net.luckperms:api", version.ref = "luckperms" }
 
 # Fabric platform
 minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft"}
