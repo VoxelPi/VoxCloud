@@ -19,16 +19,16 @@ import java.util.UUID
 
 class PaperServerPlayerImpl(
     private val tether: PaperServerTetherImpl,
-    val paperPlayer: Player,
+    override val platformPlayer: Player,
     override val properties: MonitoredPropertyMap,
     override val tags: MonitoredTagSet,
 ) : PaperServerPlayer, ServerPlayerImpl, ForwardingAudience.Single {
 
     override val uniqueId: UUID
-        get() = paperPlayer.uniqueId
+        get() = platformPlayer.uniqueId
 
     override val username: String
-        get() = paperPlayer.name
+        get() = platformPlayer.name
 
     override val proxy: CloudProxy
         get() = TODO("Not yet implemented")
@@ -37,7 +37,7 @@ class PaperServerPlayerImpl(
         get() = tether.instance
 
     val minecraftPlayer: ServerPlayer
-        get() = (paperPlayer as CraftPlayer).handle
+        get() = (platformPlayer as CraftPlayer).handle
 
     /**
      * Update the op permission level of the players client, by sending an entity event packet.
@@ -45,7 +45,7 @@ class PaperServerPlayerImpl(
      */
     fun updateClientPermissionLevel(level: Int = 4) {
         // Check if the player has the permission.
-        if (!paperPlayer.hasPermission(VoxCloudPermissions.CLIENT_OP)) {
+        if (!platformPlayer.hasPermission(VoxCloudPermissions.CLIENT_OP)) {
             return
         }
 
@@ -67,6 +67,6 @@ class PaperServerPlayerImpl(
     }
 
     override fun audience(): Audience {
-        return paperPlayer
+        return platformPlayer
     }
 }
