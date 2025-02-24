@@ -6,6 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.storage.property.AsyncPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.property.AsyncSyncPropertyMapAdapter
 import net.voxelpi.voxcloud.cloud.api.storage.tag.AsyncSyncTagSetAdapter
 import net.voxelpi.voxcloud.cloud.api.storage.tag.AsyncTagSet
+import net.voxelpi.voxcloud.cloud.api.user.CloudUser
 import java.util.UUID
 
 class AsyncSyncCloudPlayerAdapter(
@@ -23,4 +24,8 @@ class AsyncSyncCloudPlayerAdapter(
 
     override val tags: AsyncTagSet
         get() = AsyncSyncTagSetAdapter(player.tags)
+
+    override fun user(): CloudUser {
+        return player.user()
+    }
 }

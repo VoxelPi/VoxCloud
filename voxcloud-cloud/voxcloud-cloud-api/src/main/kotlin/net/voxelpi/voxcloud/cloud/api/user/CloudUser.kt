@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.cloud.api.user
 
 import net.kyori.adventure.identity.Identified
 import net.kyori.adventure.identity.Identity
+import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMapView
 import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSetView
 import java.util.UUID
@@ -20,6 +21,11 @@ public interface CloudUser : Identified {
      * The username of the user.
      */
     public val username: String
+
+    /**
+     * The [MinecraftProfileSnapshot] of the user.
+     */
+    public suspend fun minecraftProfile(): MinecraftProfileSnapshot
 
     /**
      * The property map of the user.

@@ -1,5 +1,7 @@
 package net.voxelpi.voxcloud.cloud.user
 
+import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
+import net.voxelpi.voxcloud.cloud.api.CloudNode
 import net.voxelpi.voxcloud.cloud.api.player.AsyncCloudPlayer
 import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMapView
 import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSetView
@@ -13,6 +15,10 @@ class CloudUserImpl(
 ) : CloudUser {
 
     constructor(userServiceImpl: CloudUserServiceImpl, player: AsyncCloudPlayer) : this(userServiceImpl, player.uniqueId, player.username)
+
+    override suspend fun minecraftProfile(): MinecraftProfileSnapshot {
+        return CloudNode.get().minecraftProfileProvider.profile(uniqueId)!!
+    }
 
     override suspend fun properties(): PropertyMapView {
         return userService.userProperties(uniqueId)!!

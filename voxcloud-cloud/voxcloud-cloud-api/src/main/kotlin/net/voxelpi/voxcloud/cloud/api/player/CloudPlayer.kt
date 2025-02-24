@@ -7,10 +7,12 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
+import net.voxelpi.mclib.api.profile.MinecraftProfile
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
+import net.voxelpi.voxcloud.cloud.api.user.CloudUser
 import java.util.UUID
 
 /**
@@ -32,6 +34,11 @@ public interface CloudPlayer : Audience, Identified {
      * The [MinecraftIdentity] of the player.
      */
     public val minecraftIdentity: MinecraftIdentity
+
+    /**
+     * The [MinecraftProfile] of the player.
+     */
+    public val minecraftProfile: MinecraftProfile
 
     /**
      * The property map of the player.
@@ -73,6 +80,11 @@ public interface CloudPlayer : Audience, Identified {
     public fun sendPlainMessage(message: String) {
         this.sendMessage(Component.text(message))
     }
+
+    /**
+     * Gets the [CloudUser] of this player.
+     */
+    public fun user(): CloudUser
 
     override fun identity(): Identity {
         return Identity.identity(uniqueId)
