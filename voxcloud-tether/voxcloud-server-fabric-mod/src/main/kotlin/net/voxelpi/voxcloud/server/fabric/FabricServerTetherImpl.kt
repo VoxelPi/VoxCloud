@@ -23,10 +23,9 @@ import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.server.ServerTetherImpl
 import net.voxelpi.voxcloud.server.TetherServerImpl
 import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
-import net.voxelpi.voxcloud.server.cloud.ServerCloudPlayerServiceImpl
 import net.voxelpi.voxcloud.server.fabric.api.FabricServerTether
 import net.voxelpi.voxcloud.server.fabric.link.FabricServerHeartbeat
-import net.voxelpi.voxcloud.server.fabric.player.FabricServerPlayerServiceImpl
+import net.voxelpi.voxcloud.server.fabric.player.FabricServerCloudPlayerServiceImpl
 import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
 import net.voxelpi.voxcloud.server.message.ServerTetherMessageService
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
@@ -67,15 +66,13 @@ class FabricServerTetherImpl(
 
     override val heartbeat: FabricServerHeartbeat
 
-    override val serverPlayerService: FabricServerPlayerServiceImpl = FabricServerPlayerServiceImpl(this, server)
-
     override val minecraftProfileProvider: MinecraftProfileProvider = MinecraftProfileProviderImpl(cloudVault)
 
     override val cloudUserDataStorage: CloudUserDataStorage = CloudUserDataStorage(cloudVault, minecraftProfileProvider)
 
     override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
 
-    override val cloudPlayerService: ServerCloudPlayerServiceImpl = ServerCloudPlayerServiceImpl(serverPlayerService)
+    override val cloudPlayerService: FabricServerCloudPlayerServiceImpl = FabricServerCloudPlayerServiceImpl(this, server)
 
     override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
@@ -128,7 +125,7 @@ class FabricServerTetherImpl(
         logger.info("Initiated tether server instance")
 
         // Create instance services.
-        cloudPlayerAudienceHandler = CloudPlayerAudienceHandler(cloudLink, serverPlayerService)
+        cloudPlayerAudienceHandler = CloudPlayerAudienceHandler(cloudLink, cloudPlayerService)
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(

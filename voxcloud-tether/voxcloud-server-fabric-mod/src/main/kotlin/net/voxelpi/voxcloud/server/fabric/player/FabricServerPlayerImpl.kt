@@ -8,7 +8,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherImpl
-import net.voxelpi.voxcloud.server.fabric.api.player.FabricTetherPlayer
+import net.voxelpi.voxcloud.server.fabric.api.player.FabricServerPlayer
 import net.voxelpi.voxcloud.server.player.ServerPlayerImpl
 import java.util.UUID
 
@@ -17,7 +17,7 @@ class FabricServerPlayerImpl(
     override val platformPlayer: ServerPlayerEntity,
     override val properties: MonitoredPropertyMap,
     override val tags: MonitoredTagSet,
-) : FabricTetherPlayer, ServerPlayerImpl, ForwardingAudience.Single {
+) : FabricServerPlayer, ServerPlayerImpl, ForwardingAudience.Single {
 
     override val uniqueId: UUID
         get() = platformPlayer.uuid

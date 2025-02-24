@@ -1,6 +1,5 @@
 package net.voxelpi.voxcloud.controller.player
 
-import net.voxelpi.voxcloud.cloud.api.player.CloudPlayer
 import net.voxelpi.voxcloud.cloud.player.CloudPlayerServiceImpl
 import net.voxelpi.voxcloud.controller.api.player.ControllerCloudPlayerService
 import java.util.UUID
@@ -15,15 +14,15 @@ class ControllerCloudPlayerServiceImpl : ControllerCloudPlayerService, CloudPlay
         TODO("Not yet implemented")
     }
 
-    override fun player(uniqueId: UUID): CloudPlayer? {
+    override fun player(uniqueId: UUID): ControllerCloudPlayerImpl? {
         TODO("Not yet implemented")
     }
 
-    override fun player(username: String): CloudPlayer? {
+    override fun player(username: String): ControllerCloudPlayerImpl? {
         TODO("Not yet implemented")
     }
 
-    override fun players(): Collection<CloudPlayer> {
+    override fun players(): Collection<ControllerCloudPlayerImpl> {
         TODO("Not yet implemented")
     }
 }

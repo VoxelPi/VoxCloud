@@ -15,9 +15,9 @@ import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl
-import net.voxelpi.voxcloud.server.paper.api.player.PaperServerPlayerService
+import net.voxelpi.voxcloud.server.paper.api.player.PaperServerCloudPlayerService
 import net.voxelpi.voxcloud.server.paper.util.entityEventFromPermissionLevel
-import net.voxelpi.voxcloud.server.player.ServerPlayerServiceImpl
+import net.voxelpi.voxcloud.server.player.ServerCloudPlayerServiceImpl
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
@@ -28,44 +28,52 @@ import org.bukkit.plugin.Plugin
 import java.time.Instant
 import java.util.UUID
 
-class PaperServerPlayerServiceImpl(
+class PaperServerCloudPlayerServiceImpl(
     private val tether: PaperServerTetherImpl,
     private val plugin: Plugin,
-) : PaperServerPlayerService, ServerPlayerServiceImpl, Listener {
+) : ServerCloudPlayerServiceImpl(), PaperServerCloudPlayerService, Listener {
 
     /**
-     * A map that stores data for players that are currently in the login-process.
+     * A map that stores data for server players that are currently in the login-process.
      */
-    private val preJoinPlayers: MutableMap<UUID, PreJoinPlayer> = mutableMapOf()
+    private val inLoginServerPlayers: MutableMap<UUID, PreJoinPlayer> = mutableMapOf()
 
     /**
-     * A map that stores all currently online tether players.
+     * A map that stores all currently online server players.
      */
-    private val players: MutableMap<UUID, PaperServerPlayerImpl> = mutableMapOf()
+    private val serverPlayers: MutableMap<UUID, PaperServerPlayerImpl> = mutableMapOf()
 
     init {
         plugin.server.pluginManager.registerEvents(this, plugin)
         registerClientOPPermissionLevelListener()
     }
 
-    override val maxPlayerCount: Int
+    override val maxServerPlayerCount: Int
         get() = plugin.server.maxPlayers
 
-    override fun player(uniqueId: UUID): PaperServerPlayerImpl? {
-        return players[uniqueId]
+    override fun isOnThisServer(uniqueId: UUID): Boolean {
+        return plugin.server.getPlayer(uniqueId) != null
     }
 
-    override fun player(username: String): PaperServerPlayerImpl? {
+    override fun isOnThisServer(username: String): Boolean {
+        return plugin.server.getPlayerExact(username) != null
+    }
+
+    override fun serverPlayer(uniqueId: UUID): PaperServerPlayerImpl? {
+        return serverPlayers[uniqueId]
+    }
+
+    override fun serverPlayer(username: String): PaperServerPlayerImpl? {
         val paperPlayer = plugin.server.getPlayerExact(username) ?: return null
-        return players[paperPlayer.uniqueId]
+        return serverPlayers[paperPlayer.uniqueId]
     }
 
-    override fun player(paperPlayer: Player): PaperServerPlayerImpl {
-        return players[paperPlayer.uniqueId]!!
+    override fun serverPlayer(paperPlayer: Player): PaperServerPlayerImpl {
+        return serverPlayers[paperPlayer.uniqueId]!!
     }
 
-    override fun players(): Collection<PaperServerPlayerImpl> {
-        return players.values
+    override fun serverPlayers(): Collection<PaperServerPlayerImpl> {
+        return serverPlayers.values
     }
 
     @EventHandler
@@ -79,7 +87,7 @@ class PaperServerPlayerServiceImpl(
                 val tags = MonitoredTagSet.load(tether.cloudCache, "player:$uniqueId:tags", false)
 
                 val player = PreJoinPlayer(uniqueId, profile, properties, tags)
-                preJoinPlayers.put(uniqueId, player)
+                inLoginServerPlayers.put(uniqueId, player)
             } catch (exception: Exception) {
                 tether.logger.error("Failed to load cloud data of player ${event.name} (${event.uniqueId})", exception)
                 event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Component.text("Failed to load cloud data."))
@@ -92,14 +100,14 @@ class PaperServerPlayerServiceImpl(
         val paperPlayer = event.player
 
         // Load the player data.
-        val preJoinPlayer = preJoinPlayers.remove(event.player.uniqueId) ?: run {
+        val preJoinPlayer = inLoginServerPlayers.remove(event.player.uniqueId) ?: run {
             event.player.kick(Component.text("Missing prefetched player data."))
             return
         }
 
         // Register the player.
         val player = PaperServerPlayerImpl(tether, paperPlayer, preJoinPlayer.properties, preJoinPlayer.tags)
-        players[player.uniqueId] = player
+        serverPlayers[player.uniqueId] = player
 
         // Update instance data.
         bukkitRunnable {
@@ -111,7 +119,7 @@ class PaperServerPlayerServiceImpl(
         // Update player client permission level.
         bukkitRunnable {
             if (paperPlayer.isOnline) {
-                player(paperPlayer).updateClientPermissionLevel()
+                serverPlayer(paperPlayer).updateClientPermissionLevel()
             }
         }.runTaskLater(plugin, 10L)
     }
@@ -119,8 +127,8 @@ class PaperServerPlayerServiceImpl(
     @EventHandler
     fun handle(event: PlayerQuitEvent) {
         // Unregister the player.
-        preJoinPlayers.remove(event.player.uniqueId)?.cleanup()
-        players.remove(event.player.uniqueId)?.cleanup()
+        inLoginServerPlayers.remove(event.player.uniqueId)?.cleanup()
+        serverPlayers.remove(event.player.uniqueId)?.cleanup()
 
         // Update instance data.
         bukkitRunnable {

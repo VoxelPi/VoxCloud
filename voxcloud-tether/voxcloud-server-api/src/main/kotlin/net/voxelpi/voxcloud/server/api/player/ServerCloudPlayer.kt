@@ -1,4 +1,4 @@
-package net.voxelpi.voxcloud.server.api.cloud.player
+package net.voxelpi.voxcloud.server.api.player
 
 import net.voxelpi.voxcloud.cloud.api.player.AsyncCloudPlayer
 

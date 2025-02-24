@@ -18,79 +18,79 @@ import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventure
 import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureSendTitleTitlePacket
 import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundAdventureStopSoundPacket
 import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
-import net.voxelpi.voxcloud.server.player.ServerPlayerServiceImpl
+import net.voxelpi.voxcloud.server.player.ServerCloudPlayerServiceImpl
 
 /**
  * Listens to adventure packets and performs the actions on the player if the player is on the server.
  */
 class CloudPlayerAudienceHandler(
     cloudLink: RabbitMQServerLink,
-    private val playerService: ServerPlayerServiceImpl,
+    private val playerService: ServerCloudPlayerServiceImpl,
 ) {
 
     init {
         cloudLink.registerHandler { packet: ServerBoundAdventureSendMessagePacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.sendMessage(packet.message)
         }
         cloudLink.registerHandler { packet: ServerBoundAdventureDeleteMessagePacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.deleteMessage(packet.signature())
         }
         cloudLink.registerHandler { packet: ServerBoundAdventureSendActionBarPacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.sendActionBar(packet.message)
         }
         cloudLink.registerHandler { packet: ServerBoundAdventureSendPlayerListHeaderPacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.sendPlayerListHeader(packet.header)
         }
         cloudLink.registerHandler { packet: ServerBoundAdventureSendPlayerListFooterPacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.sendPlayerListFooter(packet.footer)
         }
         cloudLink.registerHandler { packet: ServerBoundAdventureSendPlayerListHeaderAndFooterPacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.sendPlayerListHeaderAndFooter(packet.header, packet.footer)
         }
         cloudLink.registerHandler { packet: ServerBoundAdventureSendTitleTitlePacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.sendTitlePart(TitlePart.TITLE, packet.title)
         }
         cloudLink.registerHandler { packet: ServerBoundAdventureSendTitleSubtitlePacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.sendTitlePart(TitlePart.SUBTITLE, packet.subtitle)
         }
         cloudLink.registerHandler { packet: ServerBoundAdventureSendTitleTimesPacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.sendTitlePart(TitlePart.TIMES, packet.times())
         }
         cloudLink.registerHandler { packet: ServerBoundAdventureSendTitlePacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.showTitle(packet.title())
         }
         cloudLink.registerHandler { packet: ServerBoundAdventureClearTitlePacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.clearTitle()
         }
         cloudLink.registerHandler { packet: ServerBoundAdventureResetTitlePacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.resetTitle()
         }
         cloudLink.registerHandler { packet: ServerBoundAdventurePlaySoundPacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.playSound(packet.sound)
         }
         cloudLink.registerHandler { packet: ServerBoundAdventurePlaySoundAtPacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.playSound(packet.sound, packet.x, packet.y, packet.z)
         }
         cloudLink.registerHandler { packet: ServerBoundAdventureStopSoundPacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.stopSound(packet.soundStop())
         }
         cloudLink.registerHandler { packet: ServerBoundAdventureOpenBookPacket, _ ->
-            val player = playerService.player(packet.player) ?: return@registerHandler
+            val player = playerService.serverPlayer(packet.player) ?: return@registerHandler
             player.openBook(packet.book())
         }
     }

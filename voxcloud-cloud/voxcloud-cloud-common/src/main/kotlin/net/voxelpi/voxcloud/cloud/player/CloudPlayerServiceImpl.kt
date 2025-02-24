@@ -1,3 +1,13 @@
 package net.voxelpi.voxcloud.cloud.player
 
-interface CloudPlayerServiceImpl
+import net.voxelpi.voxcloud.cloud.api.player.CloudPlayerService
+import java.util.UUID
+
+interface CloudPlayerServiceImpl : CloudPlayerService {
+
+    override fun player(uniqueId: UUID): CloudPlayerImpl?
+
+    override fun player(username: String): CloudPlayerImpl?
+
+    override fun players(): Collection<CloudPlayerImpl>
+}

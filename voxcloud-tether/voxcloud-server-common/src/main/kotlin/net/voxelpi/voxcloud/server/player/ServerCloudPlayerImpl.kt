@@ -1,16 +1,15 @@
-package net.voxelpi.voxcloud.server.cloud
+package net.voxelpi.voxcloud.server.player
 
 import net.voxelpi.voxcloud.cloud.api.storage.property.AsyncPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.AsyncTagSet
-import net.voxelpi.voxcloud.server.api.cloud.player.ServerCloudPlayer
-import net.voxelpi.voxcloud.server.player.ServerPlayerImpl
+import net.voxelpi.voxcloud.server.api.player.ServerCloudPlayer
 import java.util.UUID
 
-sealed interface ServerCloudPlayerImpl : ServerCloudPlayer {
+sealed class ServerCloudPlayerImpl : ServerCloudPlayer {
 
     class Local(
         val player: ServerPlayerImpl,
-    ) : ServerCloudPlayerImpl {
+    ) : ServerCloudPlayerImpl() {
 
         override val uniqueId: UUID
             get() = player.uniqueId
@@ -25,7 +24,7 @@ sealed interface ServerCloudPlayerImpl : ServerCloudPlayer {
             get() = player.tags.async()
     }
 
-    class Remote() : ServerCloudPlayerImpl {
+    class Remote() : ServerCloudPlayerImpl() {
 
         override val uniqueId: UUID
             get() = TODO("Not yet implemented")

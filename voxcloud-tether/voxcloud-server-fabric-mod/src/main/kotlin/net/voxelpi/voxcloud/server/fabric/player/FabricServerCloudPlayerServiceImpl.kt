@@ -15,20 +15,20 @@ import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherImpl
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherMod
-import net.voxelpi.voxcloud.server.fabric.api.player.FabricTetherPlayerService
+import net.voxelpi.voxcloud.server.fabric.api.player.FabricServerCloudPlayerService
 import net.voxelpi.voxcloud.server.fabric.extensions.minecraftProfile
 import net.voxelpi.voxcloud.server.fabric.mixin.ServerLoginNetworkHandlerAccessor
-import net.voxelpi.voxcloud.server.player.ServerPlayerServiceImpl
+import net.voxelpi.voxcloud.server.player.ServerCloudPlayerServiceImpl
 import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.CompletableFuture
 
-class FabricServerPlayerServiceImpl(
+class FabricServerCloudPlayerServiceImpl(
     private val tether: FabricServerTetherImpl,
     private val server: MinecraftServer,
-) : FabricTetherPlayerService, ServerPlayerServiceImpl {
+) : ServerCloudPlayerServiceImpl(), FabricServerCloudPlayerService {
 
-    override val maxPlayerCount: Int = server.maxPlayerCount
+    override val maxServerPlayerCount: Int = server.maxPlayerCount
 
     /**
      * A map that stores data for players that are currently in the login-process.
@@ -93,20 +93,28 @@ class FabricServerPlayerServiceImpl(
         }
     }
 
-    override fun player(uniqueId: UUID): FabricServerPlayerImpl? {
+    override fun isOnThisServer(uniqueId: UUID): Boolean {
+        return server.playerManager.getPlayer(uniqueId) != null
+    }
+
+    override fun isOnThisServer(username: String): Boolean {
+        return server.playerManager.getPlayer(username) != null
+    }
+
+    override fun serverPlayer(uniqueId: UUID): FabricServerPlayerImpl? {
         return players[uniqueId]
     }
 
-    override fun player(username: String): FabricServerPlayerImpl? {
+    override fun serverPlayer(username: String): FabricServerPlayerImpl? {
         val minecraftPlayer = server.playerManager.getPlayer(username) ?: return null
         return players[minecraftPlayer.uuid]
     }
 
-    fun player(minecraftPlayer: ServerPlayerEntity): FabricServerPlayerImpl {
+    override fun serverPlayer(minecraftPlayer: ServerPlayerEntity): FabricServerPlayerImpl {
         return players[minecraftPlayer.uuid]!!
     }
 
-    override fun players(): Collection<FabricServerPlayerImpl> {
+    override fun serverPlayers(): Collection<FabricServerPlayerImpl> {
         return players.values
     }
 
