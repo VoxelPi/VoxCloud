@@ -3,7 +3,6 @@ package net.voxelpi.voxcloud.cloud.api.storage.property
 import com.google.gson.FieldNamingPolicy
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
-import io.lettuce.core.ExperimentalLettuceCoroutinesApi
 import io.lettuce.core.api.coroutines
 import io.lettuce.core.json.JsonPath
 import io.lettuce.core.json.arguments.JsonMsetArgs
@@ -21,7 +20,7 @@ import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapP
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.PropertyMapState
 
-@OptIn(ExperimentalLettuceCoroutinesApi::class, DelicateCoroutinesApi::class)
+@OptIn(DelicateCoroutinesApi::class)
 public class MonitoredPropertyMap(
     private val cache: CloudCache,
     public val key: String,

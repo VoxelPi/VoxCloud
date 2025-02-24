@@ -33,6 +33,9 @@ dependencies {
 
 kotlin {
     jvmToolchain(21)
+    compilerOptions {
+        optIn.add("io.lettuce.core.ExperimentalLettuceCoroutinesApi")
+    }
 }
 
 java {

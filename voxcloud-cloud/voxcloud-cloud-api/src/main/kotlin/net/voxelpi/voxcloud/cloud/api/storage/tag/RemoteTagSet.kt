@@ -1,6 +1,5 @@
 package net.voxelpi.voxcloud.cloud.api.storage.tag
 
-import io.lettuce.core.ExperimentalLettuceCoroutinesApi
 import io.lettuce.core.api.coroutines
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toSet
@@ -8,7 +7,6 @@ import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 
-@OptIn(ExperimentalLettuceCoroutinesApi::class)
 public class RemoteTagSet(
     private val cache: CloudCache,
     public val key: String,
