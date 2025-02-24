@@ -189,6 +189,6 @@ class CloudUserSessionServiceImpl(
         const val STATEMENT_SELECT_LAST_SESSION_OF_USER = "SELECT session_id, extract(epoch FROM session_begin) as session_begin, extract(epoch FROM session_end) as session_end, player_remote_address FROM voxcloud_users_sessions WHERE player_uuid=? ORDER BY session_begin DESC LIMIT 1;"
 
         @Language("PostgreSQL")
-        const val STATEMENT_SELECT_PLAY_TIME_OF_USER = "SELECT extract(EPOCH FROM session_end - session_begin) as play_time FROM voxcloud_users_sessions WHERE player_uuid=?;"
+        const val STATEMENT_SELECT_PLAY_TIME_OF_USER = "SELECT SUM(extract(EPOCH FROM session_end - session_begin)) as play_time FROM voxcloud_users_sessions WHERE player_uuid=?;"
     }
 }
