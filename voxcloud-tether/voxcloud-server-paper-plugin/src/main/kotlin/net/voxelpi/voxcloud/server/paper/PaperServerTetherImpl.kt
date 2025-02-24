@@ -3,6 +3,7 @@ package net.voxelpi.voxcloud.server.paper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
 import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.server.paper.api.dispatcher.PaperAsyncCoroutineDispatcher
@@ -129,6 +130,7 @@ class PaperServerTetherImpl(
         cloudPlayerAudienceHandler = CloudPlayerAudienceHandler(cloudLink, cloudPlayerService)
 
         // Initialize services.
+        runBlocking { cloudUserService.init() }
         cloudPlayerService.init()
 
         // Send lifecycle state update to cloud.

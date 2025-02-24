@@ -15,10 +15,27 @@ interface ProxyTetherMessageService : TetherMessageService {
         @Placeholder("commit") commit: String,
     ): Component
 
-    @Message("whereami")
+    @Message("command.whereami")
     fun sendWhereAmI(
         @Receiver receiver: Audience,
         @Placeholder("proxy") proxyId: CloudId,
         @Placeholder("server") serverId: CloudId?,
+    )
+
+    @Message("command.user.info")
+    fun sendUserInfo(
+        @Receiver receiver: Audience,
+        @Placeholder("user_username") username: String,
+        @Placeholder("user_uuid") uniqueId: String,
+        @Placeholder("user_is_online") isOnline: Component,
+        @Placeholder("first_online") firstOnline: String,
+        @Placeholder("last_online") lastOnline: String,
+        @Placeholder("play_time") playTime: String,
+    )
+
+    @Message("error.user_not_found")
+    fun sendErrorUserNotFound(
+        @Receiver receiver: Audience,
+        @Placeholder("user") username: String,
     )
 }

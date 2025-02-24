@@ -22,7 +22,7 @@ class CloudUserImpl(
         return userService.userTags(uniqueId)!!
     }
 
-    override suspend fun isOnline(): Boolean {
+    override fun isOnline(): Boolean {
         return userService.isOnline(uniqueId)
     }
 }

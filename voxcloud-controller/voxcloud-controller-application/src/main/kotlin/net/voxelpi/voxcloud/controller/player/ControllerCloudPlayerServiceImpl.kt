@@ -23,6 +23,7 @@ class ControllerCloudPlayerServiceImpl : ControllerCloudPlayerService, CloudPlay
     }
 
     override fun players(): Collection<ControllerCloudPlayerImpl> {
-        TODO("Not yet implemented")
+        // TODO("Not yet implemented")
+        return emptyList()
     }
 }

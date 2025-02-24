@@ -4,6 +4,7 @@ import com.velocitypowered.api.proxy.ProxyServer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
@@ -132,6 +133,7 @@ class VelocityProxyTetherImpl(
         // Load services
         instanceService = ProxyInstanceServiceImpl(cloudCache, instance)
         serverAdapterService = VelocityServerAdapterServiceImpl(this, proxy, instanceService, cloudLink, logger)
+        runBlocking { cloudUserService.init() }
         cloudPlayerService.init()
 
         pingService = PingService(proxy, plugin)

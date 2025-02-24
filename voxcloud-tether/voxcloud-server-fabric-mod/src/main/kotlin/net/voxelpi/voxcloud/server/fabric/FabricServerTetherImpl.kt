@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger
 import net.minecraft.server.MinecraftServer
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
@@ -128,6 +129,7 @@ class FabricServerTetherImpl(
         cloudPlayerAudienceHandler = CloudPlayerAudienceHandler(cloudLink, cloudPlayerService)
 
         // Initialize services.
+        runBlocking { cloudUserService.init() }
         cloudPlayerService.init()
 
         // Send lifecycle state update to cloud.

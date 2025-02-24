@@ -36,11 +36,15 @@ class CloudUserServiceImpl(
         runBlocking { updateIdentityCache() }
     }
 
+    suspend fun init() {
+        updateIdentityCache()
+    }
+
     fun cleanup() {
         identityCacheUpdateTask.cancel()
     }
 
-    suspend fun updateIdentityCache() {
+    private suspend fun updateIdentityCache() {
         val identities = userDataStorage.loadUserIdentities()
 
         // Update uuid cache.

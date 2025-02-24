@@ -182,8 +182,8 @@ object ControllerImpl : CloudNodeImpl(), Controller {
 
         // Load users.
         runBlocking { cloudUserDataStorage.init() }
-        val identities = runBlocking { cloudUserDataStorage.loadUserIdentities() }
-        logger.info { "Loaded ${identities.size} users" }
+        runBlocking { cloudUserService.init() }
+        logger.info { "Loaded ${cloudUserService.userIdentities().size} users" }
 
         // Load artifact service.
         artifactService.load()

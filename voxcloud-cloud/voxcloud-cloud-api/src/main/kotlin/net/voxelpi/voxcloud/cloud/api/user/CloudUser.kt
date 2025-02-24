@@ -34,7 +34,7 @@ public interface CloudUser : Identified {
     /**
      * Returns if the user is currently online.
      */
-    public suspend fun isOnline(): Boolean
+    public fun isOnline(): Boolean
 
     override fun identity(): Identity {
         return Identity.identity(uniqueId)
