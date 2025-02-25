@@ -1,6 +1,4 @@
-package net.voxelpi.voxcloud.proxy.api.server
-
-import net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer
+package net.voxelpi.voxcloud.proxy.api.instance.server
 
 public interface ProxyServerAdapterService {
 

@@ -1,8 +1,8 @@
 package net.voxelpi.voxcloud.proxy.api
 
-import net.voxelpi.voxcloud.proxy.api.cloud.instance.ProxyInstanceService
+import net.voxelpi.voxcloud.proxy.api.instance.ProxyInstanceService
+import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServerAdapterService
 import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayerService
-import net.voxelpi.voxcloud.proxy.api.server.ProxyServerAdapterService
 import net.voxelpi.voxcloud.tether.api.Tether
 import org.jetbrains.annotations.ApiStatus
 

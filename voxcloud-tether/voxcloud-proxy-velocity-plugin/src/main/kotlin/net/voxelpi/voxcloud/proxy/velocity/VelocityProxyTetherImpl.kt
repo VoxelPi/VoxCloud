@@ -21,7 +21,7 @@ import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.TetherProxyImpl
-import net.voxelpi.voxcloud.proxy.cloud.instance.ProxyInstanceServiceImpl
+import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.proxy.message.ProxyTetherMessageService
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether

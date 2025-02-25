@@ -1,8 +1,8 @@
 package net.voxelpi.voxcloud.proxy.velocity.api.server
 
 import com.velocitypowered.api.proxy.server.RegisteredServer
-import net.voxelpi.voxcloud.proxy.api.server.ProxyServerAdapter
-import net.voxelpi.voxcloud.proxy.api.server.ProxyServerAdapterService
+import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServerAdapter
+import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServerAdapterService
 
 public interface VelocityServerAdapterService : ProxyServerAdapterService {
 

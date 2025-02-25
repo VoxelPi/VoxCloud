@@ -1,9 +1,9 @@
-package net.voxelpi.voxcloud.proxy.api.cloud.instance
+package net.voxelpi.voxcloud.proxy.api.instance
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.proxy.api.TetherProxy
-import net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer
+import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServer
 import java.util.UUID
 
 public interface ProxyInstanceService : CloudInstanceService {

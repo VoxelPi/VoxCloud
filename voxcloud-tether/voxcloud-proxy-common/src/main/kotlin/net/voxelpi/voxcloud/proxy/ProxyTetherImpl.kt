@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.proxy
 
 import net.voxelpi.voxcloud.proxy.api.ProxyTether
-import net.voxelpi.voxcloud.proxy.cloud.instance.ProxyInstanceServiceImpl
+import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.message.ProxyTetherMessageService
 import net.voxelpi.voxcloud.tether.TetherImpl
 

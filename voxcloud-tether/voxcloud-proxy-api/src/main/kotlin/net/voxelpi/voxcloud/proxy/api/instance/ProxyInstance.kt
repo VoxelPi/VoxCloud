@@ -1,4 +1,4 @@
-package net.voxelpi.voxcloud.proxy.api.cloud.instance
+package net.voxelpi.voxcloud.proxy.api.instance
 
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstance
 

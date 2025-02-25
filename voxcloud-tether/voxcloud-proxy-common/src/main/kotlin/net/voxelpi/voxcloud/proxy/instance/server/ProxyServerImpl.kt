@@ -1,13 +1,13 @@
-package net.voxelpi.voxcloud.proxy.cloud.instance.server
+package net.voxelpi.voxcloud.proxy.instance.server
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
-import net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer
+import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServer
+import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServerAdapter
 import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayer
-import net.voxelpi.voxcloud.proxy.api.server.ProxyServerAdapter
-import net.voxelpi.voxcloud.proxy.cloud.instance.ProxyInstanceImpl
+import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceImpl
 
 class ProxyServerImpl(
     override val id: CloudId,

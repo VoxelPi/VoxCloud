@@ -1,9 +1,8 @@
-package net.voxelpi.voxcloud.proxy.api.cloud.instance.server
+package net.voxelpi.voxcloud.proxy.api.instance.server
 
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
-import net.voxelpi.voxcloud.proxy.api.cloud.instance.ProxyInstance
+import net.voxelpi.voxcloud.proxy.api.instance.ProxyInstance
 import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayer
-import net.voxelpi.voxcloud.proxy.api.server.ProxyServerAdapter
 
 public interface ProxyServer : ProxyInstance, CloudServer {
 

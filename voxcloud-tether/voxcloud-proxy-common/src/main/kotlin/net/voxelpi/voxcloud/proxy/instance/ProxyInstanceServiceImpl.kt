@@ -1,4 +1,4 @@
-package net.voxelpi.voxcloud.proxy.cloud.instance
+package net.voxelpi.voxcloud.proxy.instance
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
@@ -6,8 +6,8 @@ import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.proxy.TetherProxyImpl
-import net.voxelpi.voxcloud.proxy.api.cloud.instance.ProxyInstanceService
-import net.voxelpi.voxcloud.proxy.cloud.instance.server.ProxyServerImpl
+import net.voxelpi.voxcloud.proxy.api.instance.ProxyInstanceService
+import net.voxelpi.voxcloud.proxy.instance.server.ProxyServerImpl
 import org.slf4j.LoggerFactory
 import java.util.UUID
 

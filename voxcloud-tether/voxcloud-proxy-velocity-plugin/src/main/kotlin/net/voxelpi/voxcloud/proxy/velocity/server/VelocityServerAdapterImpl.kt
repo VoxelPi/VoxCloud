@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.proxy.velocity.server
 
 import com.velocitypowered.api.proxy.server.RegisteredServer
-import net.voxelpi.voxcloud.proxy.cloud.instance.server.ProxyServerImpl
+import net.voxelpi.voxcloud.proxy.instance.server.ProxyServerImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityCloudPlayer
 import net.voxelpi.voxcloud.proxy.velocity.api.server.VelocityServerAdapter

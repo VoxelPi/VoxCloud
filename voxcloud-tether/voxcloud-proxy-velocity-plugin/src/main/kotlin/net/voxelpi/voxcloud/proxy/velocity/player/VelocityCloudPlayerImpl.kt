@@ -17,7 +17,7 @@ import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
-import net.voxelpi.voxcloud.proxy.cloud.instance.server.ProxyServerImpl
+import net.voxelpi.voxcloud.proxy.instance.server.ProxyServerImpl
 import net.voxelpi.voxcloud.proxy.player.ProxyCloudPlayerImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityCloudPlayer

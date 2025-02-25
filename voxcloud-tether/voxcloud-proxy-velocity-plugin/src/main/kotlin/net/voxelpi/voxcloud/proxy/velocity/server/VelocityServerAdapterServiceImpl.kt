@@ -7,7 +7,7 @@ import com.velocitypowered.api.proxy.server.ServerInfo
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
-import net.voxelpi.voxcloud.proxy.cloud.instance.ProxyInstanceServiceImpl
+import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.api.server.VelocityServerAdapterService
@@ -76,7 +76,7 @@ class VelocityServerAdapterServiceImpl(
         logger.info("Unregistered server ${packet.server.name}")
     }
 
-    override fun adapter(server: net.voxelpi.voxcloud.proxy.api.cloud.instance.server.ProxyServer): VelocityServerAdapterImpl? {
+    override fun adapter(server: net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServer): VelocityServerAdapterImpl? {
         return adapters[server.id.uniqueId]
     }
 
