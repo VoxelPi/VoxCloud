@@ -8,7 +8,6 @@ import net.voxelpi.voxcloud.cloud.api.player.CloudPlayerService
 import net.voxelpi.voxcloud.cloud.api.player.PlayerProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMapView
 import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSetView
-import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.user.CloudUser
 import net.voxelpi.voxcloud.cloud.api.user.CloudUserService
 import net.voxelpi.voxcloud.cloud.api.user.data.CloudUserData
@@ -114,7 +113,7 @@ class CloudUserServiceImpl(
             return MutableCloudUserData(
                 MinecraftProfileSnapshot(player.properties[PlayerProperties.MINECRAFT_PROFILE]!!, Instant.now()),
                 player.properties.state(),
-                player.tags.state().data,
+                player.tags.state(),
             )
         }
 
@@ -163,7 +162,7 @@ class CloudUserServiceImpl(
         // Try loading data from the cloud vault.
         val userData = userDataStorage.load(uniqueId)
         if (userData != null) {
-            return MutableTagSetState(userData.tags.toMutableSet())
+            return userData.tags
         }
 
         // User doesn't exist.

@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
+import net.voxelpi.voxcloud.cloud.api.storage.tag.state.TagSetState
 
 @OptIn(DelicateCoroutinesApi::class)
 public class MonitoredTagSet(
@@ -95,6 +96,10 @@ public class MonitoredTagSet(
             val tagSet = MonitoredTagSet(cache, key, unwatchOnDelete)
             tagSet.load()
             return tagSet
+        }
+
+        public suspend fun create(cache: CloudCache, key: String, initialData: TagSetState, unwatchOnDelete: Boolean = true): MonitoredTagSet {
+            return create(cache, key, initialData.data, unwatchOnDelete)
         }
 
         public suspend fun load(cache: CloudCache, key: String, unwatchOnDelete: Boolean = true): MonitoredTagSet {

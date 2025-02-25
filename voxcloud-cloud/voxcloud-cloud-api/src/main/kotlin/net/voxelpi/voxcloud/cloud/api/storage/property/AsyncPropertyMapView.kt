@@ -29,6 +29,15 @@ public interface AsyncPropertyMapView {
      */
     public suspend fun state(): MutablePropertyMapState
 
+    /**
+     * Gets the current state of the property map but without ephemeral properties.
+     */
+    public suspend fun persistentState(): MutablePropertyMapState {
+        val state = state()
+        state.data.keys.removeAll { it.value().startsWith("temp/") }
+        return state
+    }
+
     public class SyncAdapter internal constructor(
         public val propertyMap: PropertyMapView,
     ) : AsyncPropertyMapView {

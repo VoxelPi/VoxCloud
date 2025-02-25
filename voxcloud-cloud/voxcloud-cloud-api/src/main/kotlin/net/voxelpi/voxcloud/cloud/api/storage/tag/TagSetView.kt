@@ -22,4 +22,13 @@ public interface TagSetView {
      * Gets the current state of the tag set.
      */
     public fun state(): MutableTagSetState
+
+    /**
+     * Gets the current state of the tag set but without ephemeral tags.
+     */
+    public fun persistentState(): MutableTagSetState {
+        val state = state()
+        state.data.removeAll { it.value().startsWith("temp/") }
+        return state
+    }
 }

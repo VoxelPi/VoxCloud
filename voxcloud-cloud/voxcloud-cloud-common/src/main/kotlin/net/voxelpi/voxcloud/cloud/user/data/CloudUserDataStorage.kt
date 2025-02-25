@@ -9,6 +9,7 @@ import net.kyori.adventure.key.Key
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.registerVoxCloudTypeAdapters
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
+import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.user.data.CloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.data.MutableCloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
@@ -120,16 +121,17 @@ class CloudUserDataStorage(
     }
 
     suspend fun save(userData: CloudUserData) {
-        val serializedPersistentData = gson.toJson(userData.properties)
+        val serializedPersistentData = userData.properties.toJson()
         vault.runAction { connection ->
-            val tagsArray = connection.createArrayOf("text", userData.tags.map(Key::asString).toTypedArray())
+            val tagsArray = connection.createArrayOf("text", userData.tags.data.map(Key::asString).toTypedArray())
+
             val statement = connection.prepareStatement(STATEMENT_INSERT_USER)
             statement.setObject(1, userData.uniqueId)
             statement.setNull(2, Types.BIGINT)
-            statement.setString(3, serializedPersistentData)
+            statement.setString(3, serializedPersistentData.toString())
             statement.setArray(4, tagsArray)
             statement.setNull(5, Types.BIGINT)
-            statement.setString(6, serializedPersistentData)
+            statement.setString(6, serializedPersistentData.toString())
             statement.setArray(7, tagsArray)
             statement.executeUpdate()
         }
@@ -139,7 +141,7 @@ class CloudUserDataStorage(
     private suspend fun parseUserData(resultSet: ResultSet): MutableCloudUserData {
         val uniqueId = resultSet.getObject("player_uuid") as UUID
         val properties = MutablePropertyMapState(gson.fromJson<MutableMap<Key, JsonElement>>(resultSet.getString("properties"), typeOf<MutableMap<Key, JsonElement>>().javaType))
-        val tags = (resultSet.getArray("tags").array as Array<String>).map(Key::key).toMutableSet()
+        val tags = MutableTagSetState((resultSet.getArray("tags").array as Array<String>).map(Key::key).toMutableSet())
 
         return MutableCloudUserData(
             minecraftProfileProvider.profile(uniqueId)!!,
@@ -163,7 +165,7 @@ class CloudUserDataStorage(
         private const val STATEMENT_SELECT_USER_WITH_SNOWFLAKE = "SELECT player_uuid, discord_id, properties, tags FROM voxcloud_users WHERE discord_id = ?;"
 
         @Language("PostgreSQL")
-        private const val STATEMENT_INSERT_USER = "INSERT INTO voxcloud_users (player_uuid, discord_id, properties, tags) VALUES (?, ?, ?, ?) ON CONFLICT (player_uuid) DO UPDATE SET discord_id=?, properties=?, tags=?;"
+        private const val STATEMENT_INSERT_USER = "INSERT INTO voxcloud_users (player_uuid, discord_id, properties, tags) VALUES (?, ?, ?::JSON, ?) ON CONFLICT (player_uuid) DO UPDATE SET discord_id=?, properties=?::JSON, tags=?;"
 
         @Language("PostgreSQL")
         private const val STATEMENT_SELECT_ALL_USERNAMES = "SELECT mp.profile_uuid, mp.profile_username FROM voxcloud_users u JOIN voxcloud_minecraft_profiles mp ON mp.profile_uuid = u.player_uuid;"

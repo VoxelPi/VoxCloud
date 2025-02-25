@@ -59,15 +59,15 @@ class VelocityProxyTetherImpl(
 
     override val instance: TetherProxyImpl
 
-    val rabbitMQClient: RabbitMQClient
+    val rabbitMQClient: RabbitMQClient = RabbitMQClient("proxy", config.rabbitMQClient)
 
-    override val cloudLink: RabbitMQProxyLink
+    override val cloudLink: RabbitMQProxyLink = RabbitMQProxyLink(id, rabbitMQClient, logger)
 
     override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
 
     override val cloudVault: HikariCloudVault = HikariCloudVault()
 
-    override val heartbeat: VelocityProxyHeartbeat
+    override val heartbeat: VelocityProxyHeartbeat = VelocityProxyHeartbeat(rabbitMQClient, config.heartbeat, id, logger, proxy, plugin)
 
     override val serverAdapterService: VelocityServerAdapterServiceImpl
 
@@ -79,7 +79,7 @@ class VelocityProxyTetherImpl(
 
     override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
 
-    override val cloudPlayerService: VelocityCloudPlayerServiceImpl = VelocityCloudPlayerServiceImpl(this, proxy, plugin, cloudCache, cloudUserDataStorage)
+    override val cloudPlayerService: VelocityCloudPlayerServiceImpl = VelocityCloudPlayerServiceImpl(this, proxy, plugin, cloudCache, cloudLink, cloudUserDataStorage)
 
     override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
@@ -92,7 +92,6 @@ class VelocityProxyTetherImpl(
         VelocityProxyTether.register(this)
 
         // Start RabbitMQ client.
-        rabbitMQClient = RabbitMQClient("proxy", config.rabbitMQClient)
         rabbitMQClient.connect().onFailure {
             logger.error("Failed to connect to cloud messaging broker")
             throw it
@@ -114,7 +113,6 @@ class VelocityProxyTetherImpl(
         logger.info("Connected to cloud vault database")
 
         // Start cloud link.
-        cloudLink = RabbitMQProxyLink(id, rabbitMQClient, logger)
         cloudLink.start().onFailure {
             logger.error("Failed to start proxy cloud link")
             throw it
@@ -122,7 +120,6 @@ class VelocityProxyTetherImpl(
         logger.info("Started cloud link")
 
         // Start heartbeat.
-        heartbeat = VelocityProxyHeartbeat(rabbitMQClient, config.heartbeat, id, logger, proxy, plugin)
         heartbeat.start()
         logger.info("Started heartbeat")
 
@@ -161,6 +158,7 @@ class VelocityProxyTetherImpl(
         // Stop services.
         cloudUserService.cleanup()
         cloudPlayerService.cleanup()
+        instance.cleanup()
         heartbeat.stop()
         cloudLink.stop()
         rabbitMQClient.disconnect()

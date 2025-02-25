@@ -16,6 +16,7 @@ import net.voxelpi.voxcloud.cloud.adventure.CloudPlayerAudience
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
+import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
 import net.voxelpi.voxcloud.proxy.cloud.instance.server.ProxyServerImpl
 import net.voxelpi.voxcloud.proxy.player.ProxyCloudPlayerImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
@@ -29,6 +30,7 @@ class VelocityCloudPlayerImpl(
     override val properties: MonitoredPropertyMap,
     override val tags: MonitoredTagSet,
     override val cloudLink: CloudLink,
+    val session: CloudUserSession.Active,
 ) : ProxyCloudPlayerImpl(), VelocityCloudPlayer, ForwardingAudience.Single, CloudPlayerAudience {
 
     override val uniqueId: UUID

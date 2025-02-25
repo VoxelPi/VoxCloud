@@ -6,8 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
+import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.api.TetherServer
 import net.voxelpi.voxcloud.tether.TetherInstanceImpl
 
@@ -17,16 +16,22 @@ class TetherServerImpl(
     override val platform: InstancePlatform.Server,
 ) : TetherInstanceImpl(id), TetherServer {
 
-    override val properties: PropertyMap = runBlocking {
+    override val properties: MonitoredPropertyMap = runBlocking {
         MonitoredPropertyMap.load(cache, "server:${id.uniqueId}:properties")
     }
 
-    override val tags: TagSet
-        get() = TODO("Not yet implemented")
+    override val tags: MonitoredTagSet = runBlocking {
+        MonitoredTagSet.load(cache, "server:${id.uniqueId}:tags", false)
+    }
 
     init {
         runBlocking {
             properties[ServerProperties.OPEN] = true
         }
+    }
+
+    fun cleanup() {
+        properties.cleanup()
+        tags.cleanup()
     }
 }

@@ -8,10 +8,5 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
  */
 public interface CloudProxy : CloudInstance {
 
-    /**
-     * The port of the proxy.
-     */
-    public val port: Int
-
     override val platform: InstancePlatform.Proxy
 }

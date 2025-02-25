@@ -6,4 +6,8 @@ import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSetView
 public interface TagSetState : TagSetView {
 
     public val data: Set<Key>
+
+    public fun mutableCopy(): MutableTagSetState {
+        return MutableTagSetState(data.toMutableSet())
+    }
 }

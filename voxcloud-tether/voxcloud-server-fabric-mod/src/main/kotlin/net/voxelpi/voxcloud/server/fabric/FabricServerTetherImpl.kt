@@ -57,15 +57,15 @@ class FabricServerTetherImpl(
 
     override val instance: TetherServerImpl
 
-    val rabbitMQClient: RabbitMQClient
+    val rabbitMQClient: RabbitMQClient = RabbitMQClient("server-$id", config.rabbitMQClient)
 
-    override val cloudLink: RabbitMQServerLink
+    override val cloudLink: RabbitMQServerLink = RabbitMQServerLink(id, rabbitMQClient, logger)
 
     override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
 
     override val cloudVault: HikariCloudVault = HikariCloudVault()
 
-    override val heartbeat: FabricServerHeartbeat
+    override val heartbeat: FabricServerHeartbeat = FabricServerHeartbeat(rabbitMQClient, config.heartbeat, id, logger, server)
 
     override val minecraftProfileProvider: MinecraftProfileProvider = MinecraftProfileProviderImpl(cloudVault)
 
@@ -87,7 +87,6 @@ class FabricServerTetherImpl(
         FabricServerTether.register(this)
 
         // Start RabbitMQ client.
-        rabbitMQClient = RabbitMQClient("server-$id", config.rabbitMQClient)
         rabbitMQClient.connect().onFailure {
             logger.error("Failed to connect to cloud messaging broker")
             throw it
@@ -109,7 +108,6 @@ class FabricServerTetherImpl(
         logger.info("Connected to cloud vault database")
 
         // Start cloud link.
-        cloudLink = RabbitMQServerLink(id, rabbitMQClient, logger)
         cloudLink.start().onFailure {
             logger.error("Failed to start server cloud link")
             throw it
@@ -117,7 +115,6 @@ class FabricServerTetherImpl(
         logger.info("Started cloud link")
 
         // Start heartbeat.
-        heartbeat = FabricServerHeartbeat(rabbitMQClient, config.heartbeat, id, logger, server)
         heartbeat.start()
         logger.info("Started heartbeat")
 
@@ -154,6 +151,7 @@ class FabricServerTetherImpl(
         // Stop services.
         cloudUserService.cleanup()
         cloudPlayerService.cleanup()
+        instance.cleanup()
         heartbeat.stop()
         cloudLink.stop()
         rabbitMQClient.disconnect()

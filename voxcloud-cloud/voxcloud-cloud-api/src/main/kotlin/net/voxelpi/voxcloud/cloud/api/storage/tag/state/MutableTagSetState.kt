@@ -4,7 +4,7 @@ import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
 
 public class MutableTagSetState(
-    override val data: MutableSet<Key>,
+    override val data: MutableSet<Key> = mutableSetOf(),
 ) : TagSetState, TagSet {
 
     override val size: Int

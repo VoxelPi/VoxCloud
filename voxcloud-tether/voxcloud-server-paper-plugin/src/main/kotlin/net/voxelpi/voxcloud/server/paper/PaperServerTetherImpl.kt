@@ -57,15 +57,15 @@ class PaperServerTetherImpl(
 
     override val instance: TetherServerImpl
 
-    val rabbitMQClient: RabbitMQClient
+    val rabbitMQClient: RabbitMQClient = RabbitMQClient("server-$id", config.rabbitMQClient)
 
-    override val cloudLink: RabbitMQServerLink
+    override val cloudLink: RabbitMQServerLink = RabbitMQServerLink(id, rabbitMQClient, logger)
 
     override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
 
     override val cloudVault: HikariCloudVault = HikariCloudVault()
 
-    override val heartbeat: PaperServerHeartbeat
+    override val heartbeat: PaperServerHeartbeat = PaperServerHeartbeat(rabbitMQClient, config.heartbeat, id, logger, server, plugin)
 
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
 
@@ -88,7 +88,6 @@ class PaperServerTetherImpl(
         server.servicesManager.register(PaperServerTether::class.java, this, plugin, ServicePriority.Normal)
 
         // Start RabbitMQ client.
-        rabbitMQClient = RabbitMQClient("server-$id", config.rabbitMQClient)
         rabbitMQClient.connect().onFailure {
             logger.error("Failed to connect to cloud messaging broker")
             throw it
@@ -110,7 +109,6 @@ class PaperServerTetherImpl(
         logger.info("Connected to cloud vault database")
 
         // Start cloud link.
-        cloudLink = RabbitMQServerLink(id, rabbitMQClient, logger)
         cloudLink.start().onFailure {
             logger.error("Failed to start server cloud link")
             throw it
@@ -118,7 +116,6 @@ class PaperServerTetherImpl(
         logger.info("Started cloud link")
 
         // Start heartbeat.
-        heartbeat = PaperServerHeartbeat(rabbitMQClient, config.heartbeat, id, logger, server, plugin)
         heartbeat.start()
         logger.info("Started heartbeat")
 
@@ -155,6 +152,7 @@ class PaperServerTetherImpl(
         // Stop services.
         cloudUserService.cleanup()
         cloudPlayerService.cleanup()
+        instance.cleanup()
         heartbeat.stop()
         cloudLink.stop()
         rabbitMQClient.disconnect()

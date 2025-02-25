@@ -100,7 +100,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
 
     override val cloudUserDataStorage: CloudUserDataStorage = CloudUserDataStorage(cloudVault, minecraftProfileProvider)
 
-    override val cloudPlayerService: ControllerCloudPlayerServiceImpl = ControllerCloudPlayerServiceImpl()
+    override val cloudPlayerService: ControllerCloudPlayerServiceImpl = ControllerCloudPlayerServiceImpl(this, cloudCache, cloudLink)
 
     override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 

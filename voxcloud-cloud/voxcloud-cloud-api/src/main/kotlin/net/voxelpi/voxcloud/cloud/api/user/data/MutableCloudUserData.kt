@@ -1,13 +1,13 @@
 package net.voxelpi.voxcloud.cloud.api.user.data
 
-import net.kyori.adventure.key.Key
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
+import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 
 public data class MutableCloudUserData(
     override val minecraftProfileSnapshot: MinecraftProfileSnapshot,
     override val properties: MutablePropertyMapState,
-    override val tags: MutableSet<Key> = mutableSetOf(),
+    override val tags: MutableTagSetState,
 ) : CloudUserData {
 
     override fun mutableCopy(): MutableCloudUserData {
