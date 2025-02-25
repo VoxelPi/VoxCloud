@@ -127,8 +127,11 @@ class VelocityProxyTetherImpl(
         instance = TetherProxyImpl(id, cloudCache, InstancePlatform.Proxy.Velocity)
         logger.info("Initiated tether proxy instance")
 
+        // Load instances.
+        instanceService = ProxyInstanceServiceImpl(cloudCache, cloudLink, instance, coroutineScope, logger)
+        runBlocking { instanceService.init() }
+
         // Load services
-        instanceService = ProxyInstanceServiceImpl(cloudCache, instance)
         serverAdapterService = VelocityServerAdapterServiceImpl(this, proxy, instanceService, cloudLink, logger)
         runBlocking { cloudUserService.init() }
         cloudPlayerService.init()

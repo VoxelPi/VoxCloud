@@ -6,6 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
+import net.voxelpi.voxcloud.cloud.instance.CloudInstanceImpl
 import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceConfig
@@ -21,7 +22,7 @@ abstract class ControllerInstanceImpl(
     config: ControllerInstanceConfig,
     override val directory: Path,
     override val port: Int,
-) : ControllerInstance {
+) : CloudInstanceImpl, ControllerInstance {
 
     private val logger = KotlinLogging.logger {}
 

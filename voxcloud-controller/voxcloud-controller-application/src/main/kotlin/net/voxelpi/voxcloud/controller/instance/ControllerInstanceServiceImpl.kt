@@ -6,6 +6,10 @@ import kotlinx.coroutines.launch
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
+import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundRegisterProxyPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundRegisterServerPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundUnregisterProxyPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
@@ -140,13 +144,23 @@ class ControllerInstanceServiceImpl(
     }
 
     override fun instances(): Collection<ControllerInstanceImpl> {
-        val services = mutableListOf<ControllerInstanceImpl>()
-        services.addAll(servers.values)
+        val instances = mutableListOf<ControllerInstanceImpl>()
+        instances.addAll(servers.values)
         val proxy = this.proxy
         if (proxy != null) {
-            services.add(proxy)
+            instances.add(proxy)
         }
-        return services
+        return instances
+    }
+
+    override fun instanceIds(): Collection<CloudId> {
+        val instances = mutableListOf<CloudId>()
+        instances.addAll(servers.values.map(ControllerServerImpl::id))
+        val proxy = this.proxy
+        if (proxy != null) {
+            instances.add(proxy.id)
+        }
+        return instances
     }
 
     override fun instanceCount(): Int {
@@ -177,6 +191,10 @@ class ControllerInstanceServiceImpl(
         return servers.values
     }
 
+    override fun serverIds(): Collection<CloudId> {
+        return servers.values.map(ControllerServerImpl::id)
+    }
+
     override fun serverCount(): Int {
         return servers.size
     }
@@ -196,7 +214,7 @@ class ControllerInstanceServiceImpl(
 
         // Create proxy instance.
         val proxy = ControllerProxyImpl(controller, config, directory, port)
-        this.proxy = proxy
+        registerProxy(proxy)
         return Result.success(proxy)
     }
 
@@ -220,8 +238,32 @@ class ControllerInstanceServiceImpl(
 
         // Create server instance.
         val server = ControllerServerImpl(controller, config, directory, port)
-        this.servers[server.id.uniqueId] = server
+        registerServer(server)
         return Result.success(server)
+    }
+
+    private fun registerProxy(proxy: ControllerProxyImpl) {
+        this.proxy = proxy
+        controller.cloudCache.connection.sync().set("proxy", proxy.id.qualifier)
+        controller.cloudLink.sendPacketToCloud(CloudBoundRegisterProxyPacket(proxy.id))
+    }
+
+    private fun unregisterProxy(proxy: ControllerProxyImpl) {
+        this.proxy = null
+        controller.cloudCache.connection.sync().del("proxy")
+        controller.cloudLink.sendPacketToCloud(CloudBoundUnregisterProxyPacket(proxy.id))
+    }
+
+    private fun registerServer(server: ControllerServerImpl) {
+        this.servers[server.id.uniqueId] = server
+        controller.cloudCache.connection.sync().sadd("servers", server.id.qualifier)
+        controller.cloudLink.sendPacketToCloud(CloudBoundRegisterServerPacket(server.id))
+    }
+
+    private fun unregisterServer(server: ControllerServerImpl) {
+        this.servers.remove(server.id.uniqueId)
+        controller.cloudCache.connection.sync().srem("servers", server.id.qualifier)
+        controller.cloudLink.sendPacketToCloud(CloudBoundUnregisterServerPacket(server.id))
     }
 
     private fun nextServerTemplateIndex(templateId: String): Int {

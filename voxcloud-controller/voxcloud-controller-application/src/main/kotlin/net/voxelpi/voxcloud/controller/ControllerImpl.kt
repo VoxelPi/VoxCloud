@@ -158,6 +158,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
 
         // Setup controller cache data.
         runBlocking {
+            cloudCache.connection.sync().set("controller", id.qualifier)
             properties = MonitoredPropertyMap.create(cloudCache, "controller:properties") {
                 this[ControllerProperties.ID] = id
             }

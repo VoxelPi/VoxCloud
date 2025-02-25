@@ -6,6 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
+import net.voxelpi.voxcloud.cloud.instance.proxy.CloudProxyImpl
 import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxy
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyConfig
@@ -17,7 +18,7 @@ class ControllerProxyImpl(
     override val config: ControllerProxyConfig,
     directory: Path,
     port: Int,
-) : ControllerInstanceImpl(controller, config, directory, port), ControllerProxy {
+) : ControllerInstanceImpl(controller, config, directory, port), CloudProxyImpl, ControllerProxy {
 
     override val platform: InstancePlatform.Proxy
         get() = config.platform

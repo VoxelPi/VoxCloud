@@ -1,49 +1,63 @@
 package net.voxelpi.voxcloud.proxy.instance
 
+import io.lettuce.core.api.coroutines
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
+import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundRegisterServerPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.proxy.TetherProxyImpl
 import net.voxelpi.voxcloud.proxy.api.instance.ProxyInstanceService
 import net.voxelpi.voxcloud.proxy.instance.server.ProxyServerImpl
-import org.slf4j.LoggerFactory
+import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
+import org.slf4j.Logger
 import java.util.UUID
 
 class ProxyInstanceServiceImpl(
     private val cache: RedisCloudCache,
+    private val link: RabbitMQProxyLink,
     private val proxy: TetherProxyImpl,
+    private val coroutineScope: CoroutineScope,
+    private val logger: Logger,
 ) : ProxyInstanceService {
 
     private val servers: MutableMap<UUID, ProxyServerImpl> = mutableMapOf()
 
     init {
-        cache.watchKeyPrefix("server:") { key, action ->
-            when (action) {
-                "new" -> {
-                    logger.info("NEW instance $key")
-                }
-                "del" -> {
-                    logger.info("DEL instance $key")
-                }
-            }
+        link.registerCloudHandler { packet: CloudBoundRegisterServerPacket, sender ->
+            coroutineScope.launch(Dispatchers.IO) { registerServer(packet.serverId) }
+        }
+        link.registerCloudHandler { packet: CloudBoundUnregisterServerPacket, sender ->
+            coroutineScope.launch(Dispatchers.IO) { unregisterServer(packet.serverId) }
+        }
+    }
+
+    suspend fun init() {
+        cache.connection.coroutines().smembers("servers").collect { qualifier ->
+            registerServer(CloudId.fromQualifier(qualifier))
+        }
+    }
+
+    private suspend fun registerServer(id: CloudId) {
+        val uniqueId = id.uniqueId
+        if (servers.containsKey(uniqueId)) {
+            return
         }
 
-        for (key in cache.connection.sync().keys("server:*:id")) {
-            val uniqueId = UUID.fromString(key.split(':')[1])
-            if (servers.containsKey(uniqueId)) {
-                continue
-            }
+        val serverProperties = MonitoredPropertyMap.load(cache, "server:$uniqueId:properties")
+        val serverTags = MonitoredTagSet.load(cache, "server:$uniqueId:tags")
+        val server = ProxyServerImpl(id, serverProperties, serverTags)
+        this.servers[server.id.uniqueId] = server
+        logger.info("Registered server '${id.name}' (${id.uniqueId})")
+    }
 
-            val id = CloudId.fromQualifier(cache.connection.sync().get("server:$uniqueId:id"))
-            val serverProperties = MonitoredPropertyMap(cache, "server:$uniqueId:properties")
-            val serverTags = MonitoredTagSet(cache, "server:$uniqueId:tags")
-            val platform = InstancePlatform.Server.Paper
-            val server = ProxyServerImpl(id, platform, serverProperties, serverTags)
-            this.servers[server.id.uniqueId] = server
-            logger.info("Loaded existing server ${id.qualifier}")
-        }
+    private fun unregisterServer(id: CloudId) {
+        val server = this.servers.remove(id.uniqueId) ?: return
+        logger.info("Unregistered server '${id.name}' (${id.uniqueId})")
     }
 
     override fun instance(id: CloudId): ProxyInstanceImpl? {
@@ -81,6 +95,13 @@ class ProxyInstanceServiceImpl(
         return instances
     }
 
+    override fun instanceIds(): Collection<CloudId> {
+        val instances = mutableListOf<CloudId>()
+        instances.addAll(servers.values.map(ProxyServerImpl::id))
+        instances.add(proxy.id)
+        return instances
+    }
+
     override fun instanceCount(): Int {
         return serverCount() + 1
     }
@@ -109,11 +130,11 @@ class ProxyInstanceServiceImpl(
         return servers.values
     }
 
-    override fun serverCount(): Int {
-        return servers.size
+    override fun serverIds(): Collection<CloudId> {
+        return servers.values.map(ProxyServerImpl::id)
     }
 
-    companion object {
-        private val logger = LoggerFactory.getLogger(ProxyInstanceServiceImpl::class.java)
+    override fun serverCount(): Int {
+        return servers.size
     }
 }

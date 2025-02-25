@@ -111,6 +111,11 @@ abstract class RabbitMQCloudLink(
                     val packet = JsonParser.parseString(message.body.toString(Charsets.UTF_8)).asJsonObject
                     val id = Key.key(packet["id"].asString)
                     val sender = CloudId.fromQualifier(packet["sender"].asString)
+                    if (sender == nodeId) {
+                        // Skip own packets.
+                        return@basicConsume
+                    }
+
                     val packetType = cloudBoundPacketTypes[id] ?: run {
                         logger.warn("Received packet with unknown id '$id'")
                         return@basicConsume

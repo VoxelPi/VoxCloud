@@ -6,6 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
+import net.voxelpi.voxcloud.cloud.instance.proxy.CloudProxyImpl
 import net.voxelpi.voxcloud.proxy.api.TetherProxy
 import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceImpl
 import net.voxelpi.voxcloud.tether.TetherInstanceImpl
@@ -14,7 +15,7 @@ class TetherProxyImpl(
     id: CloudId,
     cache: CloudCache,
     override val platform: InstancePlatform.Proxy,
-) : TetherInstanceImpl(id), ProxyInstanceImpl, TetherProxy {
+) : TetherInstanceImpl(id), CloudProxyImpl, ProxyInstanceImpl, TetherProxy {
 
     override val properties: MonitoredPropertyMap = runBlocking {
         MonitoredPropertyMap.load(cache, "proxy:${id.uniqueId}:properties")

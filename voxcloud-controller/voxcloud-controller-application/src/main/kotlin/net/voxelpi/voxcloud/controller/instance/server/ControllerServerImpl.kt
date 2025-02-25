@@ -6,6 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
+import net.voxelpi.voxcloud.cloud.instance.server.CloudServerImpl
 import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerConfig
@@ -17,7 +18,7 @@ class ControllerServerImpl(
     override val config: ControllerServerConfig,
     directory: Path,
     port: Int,
-) : ControllerInstanceImpl(controller, config, directory, port), ControllerServer {
+) : ControllerInstanceImpl(controller, config, directory, port), CloudServerImpl, ControllerServer {
 
     override val platform: InstancePlatform.Server = config.platform
 

@@ -36,6 +36,11 @@ public interface CloudInstanceService {
     public fun instances(): Collection<CloudInstance>
 
     /**
+     * Returns the ids of all currently registered instances.
+     */
+    public fun instanceIds(): Collection<CloudId>
+
+    /**
      * Returns the number of currently registered instances.
      */
     public fun instanceCount(): Int
@@ -69,6 +74,11 @@ public interface CloudInstanceService {
      * Returns all currently registered servers.
      */
     public fun servers(): Collection<CloudServer>
+
+    /**
+     * Returns the ids of all currently registered server.
+     */
+    public fun serverIds(): Collection<CloudId>
 
     /**
      * Returns the number of currently registered servers.

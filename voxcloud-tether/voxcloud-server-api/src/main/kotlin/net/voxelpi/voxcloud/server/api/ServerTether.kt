@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.server.api
 
+import net.voxelpi.voxcloud.server.api.instance.ServerInstanceService
 import net.voxelpi.voxcloud.server.api.player.ServerCloudPlayerService
 import net.voxelpi.voxcloud.tether.api.Tether
 import org.jetbrains.annotations.ApiStatus
@@ -12,6 +13,11 @@ public interface ServerTether : Tether {
      * The server cloud player service.
      */
     public val cloudPlayerService: ServerCloudPlayerService
+
+    /**
+     * The server cloud instance service.
+     */
+    public val cloudInstanceService: ServerInstanceService
 
     public companion object {
         private var instance: ServerTether? = null

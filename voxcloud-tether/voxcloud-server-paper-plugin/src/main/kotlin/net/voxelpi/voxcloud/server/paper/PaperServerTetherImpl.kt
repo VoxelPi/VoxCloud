@@ -21,6 +21,7 @@ import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.server.ServerTetherImpl
 import net.voxelpi.voxcloud.server.TetherServerImpl
 import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
+import net.voxelpi.voxcloud.server.instance.ServerInstanceServiceImpl
 import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
 import net.voxelpi.voxcloud.server.message.ServerTetherMessageService
 import net.voxelpi.voxcloud.server.paper.api.PaperServerTether
@@ -79,6 +80,8 @@ class PaperServerTetherImpl(
 
     override val cloudPlayerAudienceHandler: CloudPlayerAudienceHandler
 
+    override val cloudInstanceService: ServerInstanceServiceImpl
+
     val logger: Logger
         get() = plugin.slF4JLogger
 
@@ -129,6 +132,9 @@ class PaperServerTetherImpl(
         // Initialize services.
         runBlocking { cloudUserService.init() }
         cloudPlayerService.init()
+
+        cloudInstanceService = ServerInstanceServiceImpl(cloudCache, cloudLink, instance, coroutineScope, logger)
+        runBlocking { cloudInstanceService.init() }
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(
