@@ -3,18 +3,41 @@ package net.voxelpi.voxcloud.proxy.player
 import io.lettuce.core.api.coroutines
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
-import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.cache.VoxCloudCacheKeys
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundPlayerJoinPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundPlayerQuitPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerTagPacket
 import net.voxelpi.voxcloud.cloud.player.CloudPlayerServiceImpl
+import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
+import net.voxelpi.voxcloud.proxy.api.ProxyTether
 import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayerService
+import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
 import java.util.UUID
 
 abstract class ProxyCloudPlayerServiceImpl(
     protected val cloudCache: CloudCache,
-    protected val cloudLink: CloudLink,
+    protected val cloudLink: RabbitMQProxyLink,
 ) : ProxyCloudPlayerService, CloudPlayerServiceImpl {
+
+    init {
+        cloudLink.registerHandler { packet: ProxyBoundSendPlayersToServerPacket, sender ->
+            val server = (ProxyTether.get() as ProxyTetherImpl).instanceService.server(packet.serverId) ?: return@registerHandler
+            val players = packet.players.mapNotNull(::player)
+
+            for (player in players) {
+                player.sendToServer(server)
+            }
+        }
+        cloudLink.registerHandler { packet: ProxyBoundSendPlayersToServerTagPacket, sender ->
+            val server = (ProxyTether.get() as ProxyTetherImpl).instanceService.findAnyServer(packet.serverTags) ?: return@registerHandler
+            val players = packet.players.mapNotNull(::player)
+
+            for (player in players) {
+                player.sendToServer(server)
+            }
+        }
+    }
 
     open fun init() {}
 

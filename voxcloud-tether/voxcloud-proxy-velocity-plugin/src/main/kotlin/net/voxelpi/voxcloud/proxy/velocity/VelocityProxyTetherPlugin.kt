@@ -3,7 +3,6 @@ package net.voxelpi.voxcloud.proxy.velocity
 import com.google.inject.Inject
 import com.velocitypowered.api.event.PostOrder
 import com.velocitypowered.api.event.Subscribe
-import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent
 import com.velocitypowered.api.plugin.Dependency
@@ -14,7 +13,6 @@ import com.velocitypowered.api.proxy.ProxyServer
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import org.slf4j.Logger
 import java.nio.file.Path
-import kotlin.jvm.optionals.getOrNull
 
 @Plugin(
     id = "voxcloud",
@@ -55,12 +53,5 @@ class VelocityProxyTetherPlugin @Inject constructor(
         if (this::tether.isInitialized) {
             tether.destroy()
         }
-    }
-
-    @Subscribe
-    fun handle(event: PlayerChooseInitialServerEvent) {
-        // TODO: This should be more generic.
-        val lobby = proxy.getServer("lobby-1").getOrNull()
-        event.setInitialServer(lobby)
     }
 }

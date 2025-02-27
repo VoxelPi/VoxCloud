@@ -5,6 +5,7 @@ import com.velocitypowered.api.event.PostOrder
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.DisconnectEvent
 import com.velocitypowered.api.event.connection.LoginEvent
+import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent
 import com.velocitypowered.api.event.player.ServerPostConnectEvent
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.ProxyServer
@@ -18,7 +19,7 @@ import net.voxelpi.mclib.proxy.velocity.api.util.minecraftProfile
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
-import net.voxelpi.voxcloud.cloud.api.link.CloudLink
+import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.api.player.PlayerProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
@@ -27,10 +28,12 @@ import net.voxelpi.voxcloud.cloud.api.user.data.MutableCloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
 import net.voxelpi.voxcloud.cloud.cache.VoxCloudCacheKeys
 import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
+import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.proxy.player.ProxyCloudPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherPlugin
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityCloudPlayerService
+import net.voxelpi.voxcloud.proxy.velocity.server.VelocityServerAdapterImpl
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -41,7 +44,7 @@ class VelocityCloudPlayerServiceImpl(
     private val proxy: ProxyServer,
     private val plugin: VelocityProxyTetherPlugin,
     cloudCache: CloudCache,
-    cloudLink: CloudLink,
+    cloudLink: RabbitMQProxyLink,
     private val userDataStorage: CloudUserDataStorage,
 ) : ProxyCloudPlayerServiceImpl(cloudCache, cloudLink), VelocityCloudPlayerService {
 
@@ -184,5 +187,15 @@ class VelocityCloudPlayerServiceImpl(
         runBlocking {
             player.properties[PlayerProperties.SERVER] = server.id
         }
+    }
+
+    @Subscribe
+    fun handle(event: PlayerChooseInitialServerEvent) {
+        val lobby = (tether.instanceService.findAnyServer(INITIAL_SERVER_TAGS)?.adapter as VelocityServerAdapterImpl?)?.platformServer
+        event.setInitialServer(lobby)
+    }
+
+    companion object {
+        val INITIAL_SERVER_TAGS = setOf(ServerTags.OPEN, ServerTags.LOBBY)
     }
 }

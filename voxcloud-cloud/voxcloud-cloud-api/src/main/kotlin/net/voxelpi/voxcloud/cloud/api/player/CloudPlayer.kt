@@ -3,11 +3,13 @@ package net.voxelpi.voxcloud.cloud.api.player
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.identity.Identified
 import net.kyori.adventure.identity.Identity
+import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.mclib.api.profile.MinecraftProfile
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMap
@@ -80,6 +82,16 @@ public interface CloudPlayer : Audience, Identified {
     public fun sendPlainMessage(message: String) {
         this.sendMessage(Component.text(message))
     }
+
+    /**
+     * Sends the player to the server with the given [id].
+     */
+    public fun sendToServer(id: CloudId)
+
+    /**
+     * Sends the player to any server that has the given [tags].
+     */
+    public fun sendToAnyServer(tags: Set<Key>)
 
     /**
      * Gets the [CloudUser] of this player.

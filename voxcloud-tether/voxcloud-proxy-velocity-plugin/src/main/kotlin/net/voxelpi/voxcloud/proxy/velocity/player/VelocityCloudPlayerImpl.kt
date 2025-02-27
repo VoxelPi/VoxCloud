@@ -7,20 +7,25 @@ import net.kyori.adventure.bossbar.BossBar
 import net.kyori.adventure.chat.ChatType
 import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.inventory.Book
+import net.kyori.adventure.key.Key
 import net.kyori.adventure.resource.ResourcePackRequest
 import net.kyori.adventure.sound.Sound
 import net.kyori.adventure.sound.SoundStop
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.title.TitlePart
 import net.voxelpi.voxcloud.cloud.adventure.CloudPlayerAudience
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
+import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServer
 import net.voxelpi.voxcloud.proxy.instance.server.ProxyServerImpl
 import net.voxelpi.voxcloud.proxy.player.ProxyCloudPlayerImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
+import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityCloudPlayer
+import net.voxelpi.voxcloud.proxy.velocity.server.VelocityServerAdapterImpl
 import java.util.UUID
 import kotlin.jvm.optionals.getOrNull
 
@@ -49,6 +54,22 @@ class VelocityCloudPlayerImpl(
     fun cleanup() {
         properties.cleanup()
         tags.cleanup()
+    }
+
+    override fun sendToServer(server: ProxyServer) {
+        require(server is ProxyServerImpl)
+        val adapter = (server.adapter ?: return) as VelocityServerAdapterImpl
+        platformPlayer.createConnectionRequest(adapter.platformServer).fireAndForget()
+    }
+
+    override fun sendToServer(id: CloudId) {
+        val server = VelocityProxyTether.get().instanceService.server(id) ?: return
+        sendToServer(server)
+    }
+
+    override fun sendToAnyServer(tags: Set<Key>) {
+        val server = VelocityProxyTether.get().instanceService.findAnyServer(tags) ?: return
+        sendToServer(server)
     }
 
     // region adventure
