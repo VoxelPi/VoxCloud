@@ -55,7 +55,7 @@ public data class MutablePropertyMapPatch(
         return base[key]
     }
 
-    public fun <T> set(property: Property<T>, value: T) {
+    public operator fun <T> set(property: Property<T>, value: T) {
         if (property.key in removedKeys) {
             removedKeys.remove(property.key)
         }
