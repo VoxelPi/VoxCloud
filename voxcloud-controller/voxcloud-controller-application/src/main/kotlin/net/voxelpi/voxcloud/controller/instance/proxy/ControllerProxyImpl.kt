@@ -7,6 +7,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.instance.proxy.CloudProxyImpl
+import net.voxelpi.voxcloud.cloud.instance.proxy.InternalProxyProperties
 import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxy
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyConfig
@@ -27,6 +28,8 @@ class ControllerProxyImpl(
         val initialProperties = config.properties.mutableCopy()
         initialProperties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
         initialProperties[InstanceProperties.PLAYERS] = emptyList()
+        initialProperties[InternalProxyProperties.PING_RESPONSE] = controller.config.pingResponse
+        initialProperties[InternalProxyProperties.TAB_LIST] = controller.config.tabList
         MonitoredPropertyMap.create(controller.cloudCache, "proxy:${id.uniqueId}:properties", initialProperties)
     }
 

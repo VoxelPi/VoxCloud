@@ -14,6 +14,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.key.Key
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.minimessage.MiniMessage.miniMessage
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.mclib.proxy.velocity.api.util.minecraftProfile
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
@@ -27,6 +30,7 @@ import net.voxelpi.voxcloud.cloud.api.user.data.CloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.data.MutableCloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
 import net.voxelpi.voxcloud.cloud.cache.VoxCloudCacheKeys
+import net.voxelpi.voxcloud.cloud.config.ProxyConfig
 import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.proxy.player.ProxyCloudPlayerServiceImpl
@@ -49,6 +53,14 @@ class VelocityCloudPlayerServiceImpl(
 ) : ProxyCloudPlayerServiceImpl(cloudCache, cloudLink), VelocityCloudPlayerService {
 
     private val players: MutableMap<UUID, VelocityCloudPlayerImpl> = mutableMapOf()
+
+    var tabList: ProxyConfig.TabList = ProxyConfig.TabList(emptyList(), emptyList())
+        set(value) {
+            field = value
+            for (player in players()) {
+                proxy.sendPlayerListHeaderAndFooter(generateTabListHeader(player, value.header), generateTabListFooter(player, value.footer))
+            }
+        }
 
     init {
         proxy.eventManager.register(plugin, this)
@@ -134,6 +146,11 @@ class VelocityCloudPlayerServiceImpl(
             }
         }.schedule()
 
+        // Set tab list decorations for all players.
+        for (player in players()) {
+            proxy.sendPlayerListHeaderAndFooter(generateTabListHeader(player, tabList.header), generateTabListFooter(player, tabList.footer))
+        }
+
         // Update instance data.
         proxy.scheduler.buildTask(plugin) { _ ->
             runBlocking {
@@ -187,12 +204,31 @@ class VelocityCloudPlayerServiceImpl(
         runBlocking {
             player.properties[PlayerProperties.SERVER] = server.id
         }
+
+        // Set tab list decorations.
+        event.player.sendPlayerListHeaderAndFooter(generateTabListHeader(player, tabList.header), generateTabListFooter(player, tabList.footer))
     }
 
     @Subscribe
     fun handle(event: PlayerChooseInitialServerEvent) {
         val lobby = (tether.instanceService.findAnyServer(INITIAL_SERVER_TAGS)?.adapter as VelocityServerAdapterImpl?)?.platformServer
         event.setInitialServer(lobby)
+    }
+
+    private fun generateTabListHeader(player: VelocityCloudPlayerImpl, base: Collection<String>): Component {
+        return miniMessage().deserialize(
+            base.joinToString("\n"),
+            Placeholder.parsed("server", player.server?.name ?: "---"),
+            Placeholder.parsed("players", proxy.playerCount.toString()),
+        )
+    }
+
+    private fun generateTabListFooter(player: VelocityCloudPlayerImpl, base: Collection<String>): Component {
+        return miniMessage().deserialize(
+            base.joinToString("\n"),
+            Placeholder.parsed("server", player.server?.name ?: "---"),
+            Placeholder.parsed("players", proxy.playerCount.toString()),
+        )
     }
 
     companion object {

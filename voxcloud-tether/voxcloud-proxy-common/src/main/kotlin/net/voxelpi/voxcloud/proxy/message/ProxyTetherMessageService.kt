@@ -10,11 +10,6 @@ import net.voxelpi.voxcloud.tether.message.TetherMessageService
 
 interface ProxyTetherMessageService : TetherMessageService {
 
-    @Message("motd")
-    fun motd(
-        @Placeholder("commit") commit: String,
-    ): Component
-
     @Message("command.whereami")
     fun sendWhereAmI(
         @Receiver receiver: Audience,

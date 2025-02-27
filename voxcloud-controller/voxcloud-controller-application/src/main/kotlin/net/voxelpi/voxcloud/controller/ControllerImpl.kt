@@ -17,7 +17,9 @@ import net.voxelpi.voxcloud.cloud.api.controller.ControllerProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
+import net.voxelpi.voxcloud.cloud.instance.proxy.InternalProxyProperties
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
+import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundReloadPacket
 import net.voxelpi.voxcloud.cloud.message.CloudMessageService
 import net.voxelpi.voxcloud.cloud.user.CloudUserServiceImpl
 import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
@@ -216,6 +218,24 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         coroutineScope.cancel("Controller Shutdown")
         logger.info { "Finished shutdown" }
         exitProcess(0)
+    }
+
+    fun reload() {
+        configWrapper.load()
+        lang.load()
+
+        // Reload proxy.
+        instanceService.proxy()?.let {
+            runBlocking {
+                it.properties.modify {
+                    this[InternalProxyProperties.TAB_LIST] = config.tabList
+                    this[InternalProxyProperties.PING_RESPONSE] = config.pingResponse
+                }
+            }
+            cloudLink.sendPacketToProxy(ProxyBoundReloadPacket())
+        }
+
+        logger.info { "Reloaded all configurations" }
     }
 
     fun lock(): Result<Unit> = runCatching {

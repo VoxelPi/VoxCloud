@@ -1,9 +1,5 @@
 {
     "prefix": "<b><color:#fbf236>>></color> <color:#99e550>Vox</color><color:#64e4d9>Cloud</color> <color:#fbf236>▎</color></b><reset>",
-    "motd": [
-        "<b><color:#fbf236>>></color> <color:#99e550>Vox</color><color:#64e4d9>Cloud</color> <color:#fbf236><<</color></b>   <dark_gray>[<gray>MC <white>1.21.4</white></gray>, <gray>Commit <white><commit></white></gray>]</dark_gray>",
-        "<dark_gray>(<gray>+</gray>)</dark_gray> <gray>This is a <red>development </red>network</gray>"
-    ],
     "command": {
         "whereami": [
             "<prefix> <click:copy_to_clipboard:'proxy=<proxy_qualifier_raw>,server=<server_qualifier_raw>'><hover:show_text:'Click to copy to clipboard'>You are currently on<dark_gray>:</dark_gray> <gray>(<u>click to copy</u>)</gray>",

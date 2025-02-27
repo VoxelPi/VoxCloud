@@ -6,6 +6,7 @@ import net.voxelpi.voxcloud.controller.command.command.ArtifactCommand
 import net.voxelpi.voxcloud.controller.command.command.ClearCommand
 import net.voxelpi.voxcloud.controller.command.command.InstanceCommand
 import net.voxelpi.voxcloud.controller.command.command.PlayerCommand
+import net.voxelpi.voxcloud.controller.command.command.ReloadCommand
 import net.voxelpi.voxcloud.controller.command.command.StopCommand
 import org.incendo.cloud.CommandManager
 import org.incendo.cloud.execution.ExecutionCoordinator
@@ -39,6 +40,7 @@ class CloudCommandManager(
         registerCommand<ClearCommand>()
         registerCommand<InstanceCommand>()
         registerCommand<PlayerCommand>()
+        registerCommand<ReloadCommand>()
         registerCommand<StopCommand>()
     }
 

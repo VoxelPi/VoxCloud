@@ -4,6 +4,7 @@ import com.velocitypowered.api.proxy.ProxyServer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurateWrapper
@@ -12,8 +13,10 @@ import net.voxelpi.mclib.proxy.velocity.api.dispatcher.VelocityCoroutineDispatch
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
+import net.voxelpi.voxcloud.cloud.instance.proxy.InternalProxyProperties
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
+import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundReloadPacket
 import net.voxelpi.voxcloud.cloud.user.CloudUserServiceImpl
 import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
@@ -135,9 +138,16 @@ class VelocityProxyTetherImpl(
         serverAdapterService = VelocityServerAdapterServiceImpl(this, proxy, instanceService, cloudLink, logger)
         runBlocking { cloudUserService.init() }
         cloudPlayerService.init()
+        cloudPlayerService.tabList = instance.properties[InternalProxyProperties.TAB_LIST]!!
 
-        pingService = PingService(proxy, plugin)
+        pingService = PingService(proxy, plugin, instance.properties[InternalProxyProperties.PING_RESPONSE]!!)
         commandService = VelocityProxyCloudCommandService(this, plugin.pluginContainer, proxy)
+
+        // Handle reload.
+        cloudLink.registerHandler { packet: ProxyBoundReloadPacket, _ ->
+            coroutineScope.launch { reload() }
+            logger.info("Reloaded configurations")
+        }
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(
@@ -171,5 +181,10 @@ class VelocityProxyTetherImpl(
 
         // Unregister platform implementation.
         VelocityProxyTether.unregister()
+    }
+
+    fun reload() {
+        cloudPlayerService.tabList = instance.properties[InternalProxyProperties.TAB_LIST]!!
+        pingService.config = instance.properties[InternalProxyProperties.PING_RESPONSE]!!
     }
 }

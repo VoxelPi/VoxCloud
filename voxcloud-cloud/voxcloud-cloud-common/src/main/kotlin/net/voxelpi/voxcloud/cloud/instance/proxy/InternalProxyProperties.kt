@@ -1,0 +1,13 @@
+package net.voxelpi.voxcloud.cloud.instance.proxy
+
+import net.voxelpi.voxcloud.cloud.api.storage.property.ObjectPropertyDataType
+import net.voxelpi.voxcloud.cloud.api.storage.property.Property
+import net.voxelpi.voxcloud.cloud.config.ProxyConfig
+import kotlin.reflect.typeOf
+
+object InternalProxyProperties {
+
+    val PING_RESPONSE: Property<ProxyConfig.PingResponse> = Property.persistent("voxcloud", "ping_response", ObjectPropertyDataType(typeOf<ProxyConfig.PingResponse>()))
+
+    val TAB_LIST: Property<ProxyConfig.TabList> = Property.persistent("voxcloud", "tab_list", ObjectPropertyDataType(typeOf<ProxyConfig.TabList>()))
+}

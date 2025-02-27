@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.controller
 
 import net.voxelpi.voxcloud.cloud.CloudConfig
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
+import net.voxelpi.voxcloud.cloud.config.ProxyConfig
 import net.voxelpi.voxcloud.cloud.link.Heartbeat
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
@@ -18,4 +19,6 @@ data class ControllerConfig(
     override val heartbeat: Heartbeat.Config,
     override val cache: RedisCloudCache.Config,
     override val vault: HikariCloudVault.Config,
+    val pingResponse: ProxyConfig.PingResponse,
+    val tabList: ProxyConfig.TabList,
 ) : CloudConfig
