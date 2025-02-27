@@ -22,6 +22,11 @@ interface ProxyTetherMessageService : TetherMessageService {
         @Placeholder("server") serverId: CloudId?,
     )
 
+    @Message("command.hub")
+    fun sendHubSuccess(
+        @Receiver receiver: Audience,
+    )
+
     @Message("command.user.info")
     fun sendUserInfo(
         @Receiver receiver: Audience,
@@ -37,5 +42,15 @@ interface ProxyTetherMessageService : TetherMessageService {
     fun sendErrorUserNotFound(
         @Receiver receiver: Audience,
         @Placeholder("user") username: String,
+    )
+
+    @Message("error.already_on_lobby")
+    fun sendErrorAlreadyOnLobby(
+        @Receiver receiver: Audience,
+    )
+
+    @Message("error.no_lobby_found")
+    fun sendErrorNoLobbyFound(
+        @Receiver receiver: Audience,
     )
 }
