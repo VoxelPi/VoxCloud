@@ -4,6 +4,7 @@ import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
+import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.instance.server.CloudServerImpl
@@ -25,7 +26,9 @@ class ControllerServerImpl(
     override val properties: MonitoredPropertyMap = runBlocking {
         val initialProperties = config.properties.mutableCopy()
         initialProperties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
-        initialProperties[InstanceProperties.PLAYERS] = emptyList()
+        initialProperties[ServerProperties.PLAYERS] = emptyList()
+        initialProperties[ServerProperties.PLAYER_COUNT] = 0
+        initialProperties[ServerProperties.MAX_PLAYER_COUNT] = 0
         MonitoredPropertyMap.create(controller.cloudCache, "server:${id.uniqueId}:properties", initialProperties, false)
     }
 

@@ -10,6 +10,7 @@ import net.voxelpi.mclib.server.paper.api.dispatcher.PaperAsyncCoroutineDispatch
 import net.voxelpi.mclib.server.paper.api.serialization.configurate.PaperMCLibConfigurateSerializers
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
@@ -124,6 +125,11 @@ class PaperServerTetherImpl(
 
         // Create tether server instance.
         instance = TetherServerImpl(id, cloudCache, InstancePlatform.Server.Paper)
+        runBlocking {
+            instance.properties.modify {
+                this[ServerProperties.MAX_PLAYER_COUNT] = plugin.server.maxPlayers
+            }
+        }
         logger.info("Initiated tether server instance")
 
         // Create instance services.

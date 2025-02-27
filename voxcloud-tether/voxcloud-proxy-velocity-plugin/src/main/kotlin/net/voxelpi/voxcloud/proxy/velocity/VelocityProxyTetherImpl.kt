@@ -12,6 +12,7 @@ import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.proxy.velocity.api.dispatcher.VelocityCoroutineDispatcher
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.instance.proxy.ProxyProperties
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.instance.proxy.InternalProxyProperties
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
@@ -128,6 +129,11 @@ class VelocityProxyTetherImpl(
 
         // Create tether proxy instance.
         instance = TetherProxyImpl(id, cloudCache, InstancePlatform.Proxy.Velocity)
+        runBlocking {
+            instance.properties.modify {
+                this[ProxyProperties.MAX_PLAYER_COUNT] = this[InternalProxyProperties.PING_RESPONSE]!!.maxPlayers
+            }
+        }
         logger.info("Initiated tether proxy instance")
 
         // Load instances.
@@ -186,5 +192,10 @@ class VelocityProxyTetherImpl(
     fun reload() {
         cloudPlayerService.tabList = instance.properties[InternalProxyProperties.TAB_LIST]!!
         pingService.config = instance.properties[InternalProxyProperties.PING_RESPONSE]!!
+        coroutineScope.launch {
+            instance.properties.modify {
+                this[ProxyProperties.MAX_PLAYER_COUNT] = this[InternalProxyProperties.PING_RESPONSE]!!.maxPlayers
+            }
+        }
     }
 }

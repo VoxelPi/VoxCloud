@@ -11,7 +11,7 @@ import net.minecraft.server.network.ServerPlayerEntity
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
-import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
+import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherImpl
@@ -79,7 +79,10 @@ class FabricServerCloudPlayerServiceImpl(
             // Update instance data.
             tether.coroutineScope.launch(Dispatchers.IO) {
                 delay(50)
-                tether.instance.properties[InstanceProperties.PLAYERS] = server.playerManager.playerList.map { InstancePlayerInfo(it.uuid, it.gameProfile.name) }
+                tether.instance.properties.modify {
+                    this[ServerProperties.PLAYERS] = server.playerManager.playerList.map { InstancePlayerInfo(it.uuid, it.gameProfile.name) }
+                    this[ServerProperties.PLAYER_COUNT] = server.playerManager.currentPlayerCount
+                }
             }
         }
         ServerPlayConnectionEvents.DISCONNECT.register { handler, server ->
@@ -90,7 +93,10 @@ class FabricServerCloudPlayerServiceImpl(
             // Update instance data.
             tether.coroutineScope.launch(Dispatchers.IO) {
                 delay(50)
-                tether.instance.properties[InstanceProperties.PLAYERS] = server.playerManager.playerList.map { InstancePlayerInfo(it.uuid, it.gameProfile.name) }
+                tether.instance.properties.modify {
+                    this[ServerProperties.PLAYERS] = server.playerManager.playerList.map { InstancePlayerInfo(it.uuid, it.gameProfile.name) }
+                    this[ServerProperties.PLAYER_COUNT] = server.playerManager.currentPlayerCount
+                }
             }
         }
     }

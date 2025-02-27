@@ -21,7 +21,7 @@ import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.mclib.proxy.velocity.api.util.minecraftProfile
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
-import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
+import net.voxelpi.voxcloud.cloud.api.instance.proxy.ProxyProperties
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.api.player.PlayerProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
@@ -154,7 +154,10 @@ class VelocityCloudPlayerServiceImpl(
         // Update instance data.
         proxy.scheduler.buildTask(plugin) { _ ->
             runBlocking {
-                tether.instance.properties[InstanceProperties.PLAYERS] = proxy.allPlayers.map { InstancePlayerInfo(it.uniqueId, it.username) }
+                tether.instance.properties.modify {
+                    this[ProxyProperties.PLAYERS] = proxy.allPlayers.map { InstancePlayerInfo(it.uniqueId, it.username) }
+                    this[ProxyProperties.PLAYER_COUNT] = proxy.playerCount
+                }
             }
         }.delay(Duration.ofMillis(50)).schedule()
     }
@@ -187,9 +190,13 @@ class VelocityCloudPlayerServiceImpl(
 
         if (!proxy.isShuttingDown) {
             runBlocking {
-                tether.instance.properties[InstanceProperties.PLAYERS] = proxy.allPlayers
+                val remainingPlayers = proxy.allPlayers
                     .filter { it.uniqueId != event.player.uniqueId }
                     .map { InstancePlayerInfo(it.uniqueId, it.username) }
+                tether.instance.properties.modify {
+                    this[ProxyProperties.PLAYERS] = remainingPlayers
+                    this[ProxyProperties.PLAYER_COUNT] = remainingPlayers.size
+                }
 
                 // Unregister minecraft identity.
                 unregisterPlayerIdentityOnCloud(event.player.uniqueId, event.player.username)

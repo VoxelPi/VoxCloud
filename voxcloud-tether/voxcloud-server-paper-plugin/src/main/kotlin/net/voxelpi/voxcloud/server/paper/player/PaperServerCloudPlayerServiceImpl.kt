@@ -11,7 +11,7 @@ import net.voxelpi.mclib.server.paper.api.extension.minecraftProfile
 import net.voxelpi.mclib.server.paper.api.util.bukkitRunnable
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
-import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
+import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
@@ -114,7 +114,10 @@ class PaperServerCloudPlayerServiceImpl(
         // Update instance data.
         bukkitRunnable {
             runBlocking {
-                tether.instance.properties[InstanceProperties.PLAYERS] = plugin.server.onlinePlayers.map { InstancePlayerInfo(it.uniqueId, it.name) }
+                tether.instance.properties.modify {
+                    this[ServerProperties.PLAYERS] = plugin.server.onlinePlayers.map { InstancePlayerInfo(it.uniqueId, it.name) }
+                    this[ServerProperties.PLAYER_COUNT] = plugin.server.onlinePlayers.size
+                }
             }
         }.runTaskAsynchronously(plugin)
 
@@ -135,7 +138,10 @@ class PaperServerCloudPlayerServiceImpl(
         // Update instance data.
         bukkitRunnable {
             runBlocking {
-                tether.instance.properties[InstanceProperties.PLAYERS] = plugin.server.onlinePlayers.map { InstancePlayerInfo(it.uniqueId, it.name) }
+                tether.instance.properties.modify {
+                    this[ServerProperties.PLAYERS] = plugin.server.onlinePlayers.map { InstancePlayerInfo(it.uniqueId, it.name) }
+                    this[ServerProperties.PLAYER_COUNT] = plugin.server.onlinePlayers.size
+                }
             }
         }.runTaskAsynchronously(plugin)
     }

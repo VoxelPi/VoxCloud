@@ -12,6 +12,7 @@ import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
@@ -123,6 +124,11 @@ class FabricServerTetherImpl(
 
         // Create tether server instance.
         instance = TetherServerImpl(id, cloudCache, InstancePlatform.Server.Fabric)
+        runBlocking {
+            instance.properties.modify {
+                this[ServerProperties.MAX_PLAYER_COUNT] = server.maxPlayerCount
+            }
+        }
         logger.info("Initiated tether server instance")
 
         // Create instance services.

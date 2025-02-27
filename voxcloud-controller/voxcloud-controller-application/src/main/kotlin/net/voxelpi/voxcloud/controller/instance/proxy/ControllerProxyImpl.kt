@@ -4,6 +4,7 @@ import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
+import net.voxelpi.voxcloud.cloud.api.instance.proxy.ProxyProperties
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.instance.proxy.CloudProxyImpl
@@ -27,7 +28,9 @@ class ControllerProxyImpl(
     override val properties: MonitoredPropertyMap = runBlocking {
         val initialProperties = config.properties.mutableCopy()
         initialProperties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
-        initialProperties[InstanceProperties.PLAYERS] = emptyList()
+        initialProperties[ProxyProperties.PLAYERS] = emptyList()
+        initialProperties[ProxyProperties.PLAYER_COUNT] = 0
+        initialProperties[ProxyProperties.MAX_PLAYER_COUNT] = 0
         initialProperties[InternalProxyProperties.PING_RESPONSE] = controller.config.pingResponse
         initialProperties[InternalProxyProperties.TAB_LIST] = controller.config.tabList
         MonitoredPropertyMap.create(controller.cloudCache, "proxy:${id.uniqueId}:properties", initialProperties)
