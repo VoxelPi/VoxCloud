@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.cloud.api.instance
 
+import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
@@ -69,6 +70,16 @@ public interface CloudInstanceService {
      * Returns the server with the given [base] and [index], or null if no such server exists.
      */
     public fun server(base: String, index: Int): CloudServer?
+
+    /**
+     * Returns all servers that are tagged with the given [tags]
+     */
+    public fun findAllServers(tags: Set<Key>): Collection<CloudServer>
+
+    /**
+     * Returns a servers that is tagged with the given [tags]
+     */
+    public fun findAnyServer(tags: Set<Key>): CloudServer?
 
     /**
      * Returns all currently registered servers.

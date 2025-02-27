@@ -24,14 +24,16 @@ class ControllerProxyImpl(
         get() = config.platform
 
     override val properties: MonitoredPropertyMap = runBlocking {
-        MonitoredPropertyMap.create(controller.cloudCache, "proxy:${id.uniqueId}:properties") {
-            this[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
-            this[InstanceProperties.PLAYERS] = emptyList()
-        }
+        val initialProperties = config.properties.mutableCopy()
+        initialProperties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
+        initialProperties[InstanceProperties.PLAYERS] = emptyList()
+        MonitoredPropertyMap.create(controller.cloudCache, "proxy:${id.uniqueId}:properties", initialProperties)
     }
 
     override val tags: MonitoredTagSet = runBlocking {
-        MonitoredTagSet.create(controller.cloudCache, "proxy:${id.uniqueId}:tags", setOf(Key.key("voxcloud", "test")))
+        val initialTags = config.tags.mutableCopy()
+        initialTags.add(Key.key("voxcloud", "proxy"))
+        MonitoredTagSet.create(controller.cloudCache, "proxy:${id.uniqueId}:tags", initialTags)
     }
 
     init {

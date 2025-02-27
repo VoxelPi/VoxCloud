@@ -2,6 +2,8 @@ package net.voxelpi.voxcloud.controller.api.instance
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.storage.property.state.PropertyMapState
+import net.voxelpi.voxcloud.cloud.api.storage.tag.state.TagSetState
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVariant
 
 /**
@@ -15,9 +17,14 @@ public interface ControllerInstanceConfig {
     public val id: CloudId
 
     /**
+     * The properties of the instance.
+     */
+    public val properties: PropertyMapState
+
+    /**
      * The tags of the instance.
      */
-    public val tags: Set<String>
+    public val tags: TagSetState
 
     /**
      * The application used by the instance.

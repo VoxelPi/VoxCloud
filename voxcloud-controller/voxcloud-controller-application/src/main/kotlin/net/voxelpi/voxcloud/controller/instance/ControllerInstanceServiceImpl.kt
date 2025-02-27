@@ -3,6 +3,7 @@ package net.voxelpi.voxcloud.controller.instance
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
@@ -16,6 +17,7 @@ import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterS
 import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyConfig
+import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerConfig
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerTemplate
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyImpl
@@ -191,6 +193,16 @@ class ControllerInstanceServiceImpl(
         return servers.values
     }
 
+    override fun findAllServers(tags: Set<Key>): Collection<ControllerServer> {
+        return servers.values.filter {
+            it.tags.containsAll(tags)
+        }
+    }
+
+    override fun findAnyServer(tags: Set<Key>): ControllerServer? {
+        return findAllServers(tags).randomOrNull()
+    }
+
     override fun serverIds(): Collection<CloudId> {
         return servers.values.map(ControllerServerImpl::id)
     }
@@ -225,7 +237,7 @@ class ControllerInstanceServiceImpl(
         } else {
             CloudId.create(template.id, nextServerTemplateIndex(template.id))
         }
-        val config = ControllerServerConfig.Template(id, template.tags, template)
+        val config = ControllerServerConfig.Template(id, template)
 
         // Create instance directory.
         val directory = (if (config.persistent) controller.workspace.persistentInstancesDirectory else controller.workspace.tempInstancesDirectory).resolve(id.name)

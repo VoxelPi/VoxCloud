@@ -1,6 +1,8 @@
 package net.voxelpi.voxcloud.controller.api.instance.server
 
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.storage.property.state.PropertyMapState
+import net.voxelpi.voxcloud.cloud.api.storage.tag.state.TagSetState
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVariant
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceTemplate
 
@@ -8,7 +10,8 @@ import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceTemplate
 public data class ControllerServerTemplate(
     override val id: String,
     override val name: String,
-    override val tags: Set<String>,
+    override val properties: PropertyMapState,
+    override val tags: TagSetState,
     public val persistent: Boolean,
     override val platform: InstancePlatform.Server,
     override val application: ArtifactVariant<*>,

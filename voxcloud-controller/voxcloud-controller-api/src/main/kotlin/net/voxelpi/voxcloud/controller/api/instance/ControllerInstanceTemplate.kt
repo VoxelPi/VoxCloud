@@ -1,6 +1,8 @@
 package net.voxelpi.voxcloud.controller.api.instance
 
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.storage.property.state.PropertyMapState
+import net.voxelpi.voxcloud.cloud.api.storage.tag.state.TagSetState
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVariant
 
 public interface ControllerInstanceTemplate {
@@ -16,9 +18,14 @@ public interface ControllerInstanceTemplate {
     public val name: String
 
     /**
-     * Tags of the template.
+     * The properties of the template.
      */
-    public val tags: Set<String>
+    public val properties: PropertyMapState
+
+    /**
+     * The tags of the template.
+     */
+    public val tags: TagSetState
 
     /**
      * The platform of the template.

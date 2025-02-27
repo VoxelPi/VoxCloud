@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.proxy.api.instance
 
+import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.proxy.api.TetherProxy
@@ -31,6 +32,10 @@ public interface ProxyInstanceService : CloudInstanceService {
     override fun server(base: String, index: Int): ProxyServer?
 
     override fun servers(): Collection<ProxyServer>
+
+    override fun findAllServers(tags: Set<Key>): Collection<ProxyServer>
+
+    override fun findAnyServer(tags: Set<Key>): ProxyServer?
 
     override fun serverCount(): Int
 }

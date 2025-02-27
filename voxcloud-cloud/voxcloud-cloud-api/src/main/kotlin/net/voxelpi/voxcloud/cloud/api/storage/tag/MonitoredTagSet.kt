@@ -54,6 +54,10 @@ public class MonitoredTagSet(
     override val size: Int
         get() = data.size
 
+    public fun containsAll(tags: Collection<Key>): Boolean {
+        return data.containsAll(tags)
+    }
+
     override fun contains(tag: Key): Boolean {
         return tag in data
     }

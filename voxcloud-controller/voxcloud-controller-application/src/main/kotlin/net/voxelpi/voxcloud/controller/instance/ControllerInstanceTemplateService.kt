@@ -7,7 +7,10 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.google.gson.stream.JsonReader
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
+import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVariant
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyTemplate
@@ -72,7 +75,8 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
 
         val id = json["id"].asString
         val name = json["name"].asString
-        val tags = json["tags"]?.asJsonArray?.map { it.asString }?.toSet() ?: emptySet()
+        val properties = MutablePropertyMapState.fromJson(json["properties"]?.asJsonObject ?: JsonObject())
+        val tags = MutableTagSetState(json["tags"]?.asJsonArray?.map { Key.key(it.asString) }?.toMutableSet() ?: mutableSetOf())
 
         val applicationConfig = json["application"].asJsonObject
         val applicationId = applicationConfig["id"].asString
@@ -110,7 +114,7 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
             throw IllegalArgumentException("Artifact is for a server platform, but a proxy platform is required")
         }
 
-        return@runCatching ControllerProxyTemplate(id, name, tags, platform, applicationVariant, addons, includes)
+        return@runCatching ControllerProxyTemplate(id, name, properties, tags, platform, applicationVariant, addons, includes)
     }
 
     private fun parseServerTemplate(json: JsonElement): Result<ControllerServerTemplate> = runCatching {
@@ -118,7 +122,8 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
 
         val id = json["id"].asString
         val name = json["name"].asString
-        val tags = json["tags"]?.asJsonArray?.map { it.asString }?.toSet() ?: emptySet()
+        val properties = MutablePropertyMapState.fromJson(json["properties"]?.asJsonObject ?: JsonObject())
+        val tags = MutableTagSetState(json["tags"]?.asJsonArray?.map { Key.key(it.asString) }?.toMutableSet() ?: mutableSetOf())
         val persistent = json["persistent"]?.asBoolean == true
 
         val applicationConfig = json["application"].asJsonObject
@@ -157,7 +162,7 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
             throw IllegalArgumentException("Artifact is for a proxy platform, but a server platform is required")
         }
 
-        return@runCatching ControllerServerTemplate(id, name, tags, persistent, platform, applicationVariant, addons, includes)
+        return@runCatching ControllerServerTemplate(id, name, properties, tags, persistent, platform, applicationVariant, addons, includes)
     }
 
     fun proxyTemplate(): ControllerProxyTemplate? {

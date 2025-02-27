@@ -3,6 +3,7 @@ package net.voxelpi.voxcloud.cloud.api.storage.property.state
 import com.google.gson.FieldNamingPolicy
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonElement
+import com.google.gson.JsonObject
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.registerVoxCloudTypeAdapters
 import net.voxelpi.voxcloud.cloud.api.storage.property.Property
@@ -56,5 +57,15 @@ public data class MutablePropertyMapState(
 
     override fun state(): MutablePropertyMapState {
         return MutablePropertyMapState(data.toMutableMap())
+    }
+
+    public companion object {
+        public fun fromJson(json: JsonObject): MutablePropertyMapState {
+            val data = mutableMapOf<Key, JsonElement>()
+            for ((key, value) in json.entrySet()) {
+                data[Key.key(value.asString)] = value
+            }
+            return MutablePropertyMapState(data)
+        }
     }
 }

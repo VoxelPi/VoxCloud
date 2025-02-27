@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.controller.api.instance
 
+import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxy
@@ -32,6 +33,10 @@ public interface ControllerInstanceService : CloudInstanceService {
     override fun server(base: String, index: Int): ControllerServer?
 
     override fun servers(): Collection<ControllerServer>
+
+    override fun findAllServers(tags: Set<Key>): Collection<ControllerServer>
+
+    override fun findAnyServer(tags: Set<Key>): ControllerServer?
 
     override fun serverCount(): Int
 

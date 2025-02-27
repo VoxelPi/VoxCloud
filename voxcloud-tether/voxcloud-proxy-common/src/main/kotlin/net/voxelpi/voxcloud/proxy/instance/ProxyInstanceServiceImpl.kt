@@ -4,6 +4,7 @@ import io.lettuce.core.api.coroutines
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
@@ -128,6 +129,16 @@ class ProxyInstanceServiceImpl(
 
     override fun servers(): Collection<ProxyServerImpl> {
         return servers.values
+    }
+
+    override fun findAllServers(tags: Set<Key>): Collection<ProxyServerImpl> {
+        return servers.values.filter {
+            it.tags.containsAll(tags)
+        }
+    }
+
+    override fun findAnyServer(tags: Set<Key>): ProxyServerImpl? {
+        return findAllServers(tags).randomOrNull()
     }
 
     override fun serverIds(): Collection<CloudId> {
