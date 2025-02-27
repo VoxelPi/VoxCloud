@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.cloud.api
 
+import net.voxelpi.event.EventScope
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.user.CloudUserService
@@ -38,6 +39,11 @@ public interface CloudNode {
      * The cache of the cloud.
      */
     public val cloudCache: CloudCache
+
+    /**
+     * The event scope of the cloud node.
+     */
+    public val eventScope: EventScope
 
     /**
      * The minecraft profile provider.

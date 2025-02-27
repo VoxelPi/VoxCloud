@@ -6,8 +6,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.key.Key
-import net.voxelpi.event.EventScope
-import net.voxelpi.event.eventScope
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
@@ -69,8 +67,6 @@ object ControllerImpl : CloudNodeImpl(), Controller {
 
     private val coroutineDispatcher = CloudDispatcher()
     override val coroutineScope = CoroutineScope(SupervisorJob() + coroutineDispatcher)
-
-    val eventScope: EventScope = eventScope()
 
     val instanceTemplateService = ControllerInstanceTemplateService(this)
 

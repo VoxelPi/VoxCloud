@@ -8,6 +8,8 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import net.kyori.moonshine.Moonshine
 import net.kyori.moonshine.strategy.StandardPlaceholderResolverStrategy
 import net.kyori.moonshine.strategy.supertype.StandardSupertypeThenInterfaceSupertypeStrategy
+import net.voxelpi.event.EventScope
+import net.voxelpi.event.eventScope
 import net.voxelpi.mclib.api.message.AudienceMessageSender
 import net.voxelpi.mclib.api.message.ConfigurateMessageSource
 import net.voxelpi.mclib.api.message.MCLibReceiverLocatorResolver
@@ -41,6 +43,8 @@ abstract class CloudNodeImpl : CloudNode {
      * The coroutine scope of the node.
      */
     abstract val coroutineScope: CoroutineScope
+
+    override val eventScope: EventScope = eventScope()
 
     abstract val cloudUserDataStorage: CloudUserDataStorage
 
