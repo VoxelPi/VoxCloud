@@ -6,8 +6,6 @@ import net.kyori.adventure.audience.ForwardingAudience
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket
 import net.minecraft.server.level.ServerPlayer
 import net.voxelpi.event.post
-import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
-import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
@@ -32,12 +30,6 @@ class PaperServerPlayerImpl(
 
     override val username: String
         get() = platformPlayer.name
-
-    override val proxy: CloudProxy
-        get() = TODO("Not yet implemented")
-
-    override val server: CloudServer?
-        get() = tether.instance
 
     val minecraftPlayer: ServerPlayer
         get() = (platformPlayer as CraftPlayer).handle

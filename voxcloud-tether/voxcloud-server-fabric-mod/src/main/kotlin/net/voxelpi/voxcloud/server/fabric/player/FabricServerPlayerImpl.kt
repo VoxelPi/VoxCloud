@@ -5,8 +5,6 @@ import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.audience.ForwardingAudience
 import net.minecraft.server.network.ServerPlayerEntity
 import net.voxelpi.event.post
-import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
-import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.api.event.player.ServerTetherPlayerUpdateEvent
@@ -27,12 +25,6 @@ class FabricServerPlayerImpl(
 
     override val username: String
         get() = platformPlayer.gameProfile.name
-
-    override val proxy: CloudProxy
-        get() = TODO("Not yet implemented")
-
-    override val server: CloudServer?
-        get() = tether.instance
 
     override fun audience(): Audience {
         return platformPlayer

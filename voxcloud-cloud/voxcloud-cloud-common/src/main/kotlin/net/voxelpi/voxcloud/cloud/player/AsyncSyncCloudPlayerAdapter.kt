@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.cloud.player
 
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.player.AsyncCloudPlayer
 import net.voxelpi.voxcloud.cloud.api.player.CloudPlayer
 import net.voxelpi.voxcloud.cloud.api.storage.property.AsyncPropertyMap
@@ -24,6 +25,14 @@ class AsyncSyncCloudPlayerAdapter(
 
     override val tags: AsyncTagSet
         get() = AsyncSyncTagSetAdapter(player.tags)
+
+    override suspend fun proxyId(): CloudId {
+        return player.proxyId
+    }
+
+    override suspend fun serverId(): CloudId? {
+        return player.serverId
+    }
 
     override fun user(): CloudUser {
         return player.user()

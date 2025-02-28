@@ -58,6 +58,16 @@ public interface AsyncCloudPlayer : Audience, Identified {
     public val tags: AsyncTagSet
 
     /**
+     * The id of the proxy the player is currently on.
+     */
+    public suspend fun proxyId(): CloudId
+
+    /**
+     * The id of the server the player is currently on.
+     */
+    public suspend fun serverId(): CloudId?
+
+    /**
      * The total play time of the player, include the current active session.
      */
     public suspend fun playTime(): Duration

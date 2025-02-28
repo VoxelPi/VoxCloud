@@ -27,6 +27,14 @@ interface AsyncCloudPlayerImpl : AsyncCloudPlayer {
         return properties[PlayerProperties.MINECRAFT_PROFILE]!!
     }
 
+    override suspend fun proxyId(): CloudId {
+        return properties[PlayerProperties.PROXY]!!
+    }
+
+    override suspend fun serverId(): CloudId? {
+        return properties[PlayerProperties.SERVER]
+    }
+
     override suspend fun playTime(): Duration {
         return CloudNode.get().cloudUserSessionService.playTime(this.user())
     }

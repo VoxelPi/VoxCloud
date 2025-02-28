@@ -10,8 +10,6 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.mclib.api.profile.MinecraftProfile
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
-import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
 import net.voxelpi.voxcloud.cloud.api.user.CloudUser
@@ -60,14 +58,14 @@ public interface CloudPlayer : Audience, Identified {
     public val tags: TagSet
 
     /**
-     * The proxy the player is currently on.
+     * The id of the proxy the player is currently on.
      */
-    public val proxy: CloudProxy
+    public val proxyId: CloudId
 
     /**
-     * The server the player is currently on.
+     * The id of the server the player is currently on.
      */
-    public val server: CloudServer?
+    public val serverId: CloudId?
 
     /**
      * The total play time of the player, include the current active session.
