@@ -10,4 +10,5 @@ import java.util.UUID
 data class ProxyBoundSendPlayersToServerTagPacket(
     val players: Set<UUID>,
     val serverTags: Set<Key>,
+    val silent: Boolean,
 ) : ProxyBoundPacket

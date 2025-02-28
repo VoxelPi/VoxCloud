@@ -36,12 +36,12 @@ interface CloudPlayerImpl : CloudPlayer {
         return Instant.ofEpochSecond(properties[PlayerProperties.FIRST_ONLINE]!!)
     }
 
-    override fun sendToServer(id: CloudId) {
-        (CloudNode.get() as CloudNodeImpl).cloudLink.sendPacketToProxy(ProxyBoundSendPlayersToServerPacket(setOf(uniqueId), id))
+    override fun sendToServer(id: CloudId, silent: Boolean) {
+        (CloudNode.get() as CloudNodeImpl).cloudLink.sendPacketToProxy(ProxyBoundSendPlayersToServerPacket(setOf(uniqueId), id, silent))
     }
 
-    override fun sendToAnyServer(tags: Set<Key>) {
-        (CloudNode.get() as CloudNodeImpl).cloudLink.sendPacketToProxy(ProxyBoundSendPlayersToServerTagPacket(setOf(uniqueId), tags))
+    override fun sendToAnyServer(tags: Set<Key>, silent: Boolean) {
+        (CloudNode.get() as CloudNodeImpl).cloudLink.sendPacketToProxy(ProxyBoundSendPlayersToServerTagPacket(setOf(uniqueId), tags, silent))
     }
 
     override fun user(): CloudUser {

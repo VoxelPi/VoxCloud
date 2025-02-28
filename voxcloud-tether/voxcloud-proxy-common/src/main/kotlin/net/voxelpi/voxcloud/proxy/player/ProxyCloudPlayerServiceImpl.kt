@@ -26,7 +26,7 @@ abstract class ProxyCloudPlayerServiceImpl(
             val players = packet.players.mapNotNull(::player)
 
             for (player in players) {
-                player.sendToServer(server)
+                player.sendToServer(server, silent = packet.silent)
             }
         }
         cloudLink.registerHandler { packet: ProxyBoundSendPlayersToServerTagPacket, sender ->
@@ -34,7 +34,7 @@ abstract class ProxyCloudPlayerServiceImpl(
             val players = packet.players.mapNotNull(::player)
 
             for (player in players) {
-                player.sendToServer(server)
+                player.sendToServer(server, silent = packet.silent)
             }
         }
     }

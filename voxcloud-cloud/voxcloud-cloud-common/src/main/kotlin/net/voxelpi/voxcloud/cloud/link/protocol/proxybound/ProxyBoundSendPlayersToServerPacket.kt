@@ -10,4 +10,5 @@ import java.util.UUID
 data class ProxyBoundSendPlayersToServerPacket(
     val players: Set<UUID>,
     val serverId: CloudId,
+    val silent: Boolean,
 ) : ProxyBoundPacket

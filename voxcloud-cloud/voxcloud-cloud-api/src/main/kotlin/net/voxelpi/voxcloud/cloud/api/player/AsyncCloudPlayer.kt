@@ -101,12 +101,12 @@ public interface AsyncCloudPlayer : Audience, Identified {
     /**
      * Sends the player to the server with the given [id].
      */
-    public fun sendToServer(id: CloudId)
+    public fun sendToServer(id: CloudId, silent: Boolean = false)
 
     /**
      * Sends the player to any server that has the given [tags].
      */
-    public fun sendToAnyServer(tags: Set<Key>)
+    public fun sendToAnyServer(tags: Set<Key>, silent: Boolean = false)
 
     /**
      * Gets the [CloudUser] of this player.

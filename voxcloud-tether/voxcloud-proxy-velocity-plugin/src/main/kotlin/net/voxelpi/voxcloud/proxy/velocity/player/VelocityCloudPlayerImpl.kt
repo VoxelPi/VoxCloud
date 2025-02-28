@@ -56,20 +56,21 @@ class VelocityCloudPlayerImpl(
         tags.cleanup()
     }
 
-    override fun sendToServer(server: ProxyServer) {
+    override fun sendToServer(server: ProxyServer, silent: Boolean) {
         require(server is ProxyServerImpl)
         val adapter = (server.adapter ?: return) as VelocityServerAdapterImpl
         platformPlayer.createConnectionRequest(adapter.platformServer).fireAndForget()
+        tether.messageService.sendPlayerSendToServer(platformPlayer, server.id.name)
     }
 
-    override fun sendToServer(id: CloudId) {
+    override fun sendToServer(id: CloudId, silent: Boolean) {
         val server = VelocityProxyTether.get().instanceService.server(id) ?: return
-        sendToServer(server)
+        sendToServer(server, silent)
     }
 
-    override fun sendToAnyServer(tags: Set<Key>) {
+    override fun sendToAnyServer(tags: Set<Key>, silent: Boolean) {
         val server = VelocityProxyTether.get().instanceService.findAnyServer(tags) ?: return
-        sendToServer(server)
+        sendToServer(server, silent)
     }
 
     // region adventure

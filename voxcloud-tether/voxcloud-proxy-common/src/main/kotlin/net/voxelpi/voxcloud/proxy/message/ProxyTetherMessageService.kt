@@ -10,6 +10,12 @@ import net.voxelpi.voxcloud.tether.message.TetherMessageService
 
 interface ProxyTetherMessageService : TetherMessageService {
 
+    @Message("player_send_to_server")
+    fun sendPlayerSendToServer(
+        @Receiver receiver: Audience,
+        @Placeholder("server") server: String,
+    )
+
     @Message("command.whereami")
     fun sendWhereAmI(
         @Receiver receiver: Audience,

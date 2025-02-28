@@ -26,5 +26,5 @@ public interface ProxyCloudPlayer : CloudPlayer {
     /**
      * Sends the player to the given [server].
      */
-    public fun sendToServer(server: ProxyServer)
+    public fun sendToServer(server: ProxyServer, silent: Boolean = false)
 }

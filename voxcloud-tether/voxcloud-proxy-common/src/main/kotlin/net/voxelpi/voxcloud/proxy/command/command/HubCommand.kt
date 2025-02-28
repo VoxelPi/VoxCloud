@@ -35,7 +35,7 @@ class HubCommand(
                 }
 
                 // Send the player to an open lobby server.
-                player.player.sendToServer(server)
+                player.player.sendToServer(server, silent = true)
                 tether.messageService.sendHubSuccess(player)
             }
         }
