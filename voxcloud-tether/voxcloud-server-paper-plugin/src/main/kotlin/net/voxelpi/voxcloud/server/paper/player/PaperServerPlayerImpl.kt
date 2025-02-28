@@ -1,14 +1,17 @@
 package net.voxelpi.voxcloud.server.paper.player
 
+import kotlinx.coroutines.launch
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.audience.ForwardingAudience
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket
 import net.minecraft.server.level.ServerPlayer
+import net.voxelpi.event.post
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
+import net.voxelpi.voxcloud.server.api.event.player.ServerTetherPlayerUpdateEvent
 import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl
 import net.voxelpi.voxcloud.server.paper.api.player.PaperServerPlayer
 import net.voxelpi.voxcloud.server.paper.util.entityEventFromPermissionLevel
@@ -59,6 +62,15 @@ class PaperServerPlayerImpl(
         // packet.integers.write(0, handle.entityId)
         // packet.bytes.write(0, 28) // OP Level 4
         // ProtocolLibrary.getProtocolManager().sendServerPacket(handle, packet, false)
+    }
+
+    init {
+        properties.onUpdate = {
+            tether.coroutineScope.launch { tether.eventScope.post(ServerTetherPlayerUpdateEvent(this@PaperServerPlayerImpl)) }
+        }
+        tags.onUpdate = {
+            tether.coroutineScope.launch { tether.eventScope.post(ServerTetherPlayerUpdateEvent(this@PaperServerPlayerImpl)) }
+        }
     }
 
     fun cleanup() {
