@@ -5,6 +5,8 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 
 public interface Tag {
 
+    public val id: Key
+
     public fun entries(): Set<CloudId>
 
     public val size: Int

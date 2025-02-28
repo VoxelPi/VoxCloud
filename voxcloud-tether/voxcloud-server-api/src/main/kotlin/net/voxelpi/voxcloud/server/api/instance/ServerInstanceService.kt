@@ -1,10 +1,12 @@
 package net.voxelpi.voxcloud.server.api.instance
 
 import kotlinx.coroutines.flow.Flow
+import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.AsyncCloudInstanceService
 import net.voxelpi.voxcloud.server.api.instance.proxy.ServerProxy
 import net.voxelpi.voxcloud.server.api.instance.server.ServerServer
+import net.voxelpi.voxcloud.server.api.instance.server.WatchedServerMonitor
 import java.util.UUID
 
 public interface ServerInstanceService : AsyncCloudInstanceService {
@@ -30,4 +32,6 @@ public interface ServerInstanceService : AsyncCloudInstanceService {
     override suspend fun server(base: String, index: Int): ServerServer?
 
     override fun servers(): Flow<ServerServer>
+
+    public suspend fun createServerMonitor(watchedTags: Collection<Key>, openOnly: Boolean = false): WatchedServerMonitor
 }

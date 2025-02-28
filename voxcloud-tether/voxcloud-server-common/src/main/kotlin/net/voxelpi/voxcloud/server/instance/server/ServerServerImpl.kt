@@ -15,16 +15,12 @@ import net.voxelpi.voxcloud.server.instance.ServerInstanceImpl
 
 sealed class ServerServerImpl : AsyncCloudServerImpl, ServerInstanceImpl, ServerServer {
 
-    override suspend fun platform(): InstancePlatform.Server {
-        return properties[ServerProperties.PLATFORM]!!
-    }
-
     /**
      * Represents the local server itself.
      * Wraps the local [TetherServerImpl].
      */
     class Tether(
-        private val server: TetherServerImpl,
+        val server: TetherServerImpl,
     ) : ServerServerImpl() {
 
         override val id: CloudId
@@ -35,6 +31,10 @@ sealed class ServerServerImpl : AsyncCloudServerImpl, ServerInstanceImpl, Server
 
         override val tags: AsyncTagSet
             get() = server.tags.async()
+
+        override suspend fun platform(): InstancePlatform.Server {
+            return server.platform
+        }
     }
 
     /**
@@ -48,5 +48,30 @@ sealed class ServerServerImpl : AsyncCloudServerImpl, ServerInstanceImpl, Server
         override val properties: RemotePropertyMap = RemotePropertyMap(cloudCache, "server:${id.uniqueId}:properties")
 
         override val tags: RemoteTagSet = RemoteTagSet(cloudCache, "server", id)
+
+        override suspend fun platform(): InstancePlatform.Server {
+            return properties[ServerProperties.PLATFORM]!!
+        }
+    }
+
+    /**
+     * Represents a server in the cloud that is being actively watched by this server instance.
+     */
+    class Watched(
+        val server: WatchedServerImpl,
+    ) : ServerServerImpl() {
+
+        override val id: CloudId
+            get() = server.id
+
+        override val properties: AsyncPropertyMap
+            get() = server.properties.async()
+
+        override val tags: AsyncTagSet
+            get() = server.tags.async()
+
+        override suspend fun platform(): InstancePlatform.Server {
+            return server.platform
+        }
     }
 }

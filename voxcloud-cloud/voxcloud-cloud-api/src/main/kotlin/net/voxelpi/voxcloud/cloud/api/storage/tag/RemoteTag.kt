@@ -3,12 +3,15 @@ package net.voxelpi.voxcloud.cloud.api.storage.tag
 import io.lettuce.core.api.coroutines
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toSet
+import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 
 public class RemoteTag(
     private val cloudCache: CloudCache,
-    public val key: String,
+    public val namespace: String,
+    override val id: Key,
+    public val key: String = "tags:$namespace:$id",
 ) : AsyncTag {
 
     override suspend fun size(): Int {
