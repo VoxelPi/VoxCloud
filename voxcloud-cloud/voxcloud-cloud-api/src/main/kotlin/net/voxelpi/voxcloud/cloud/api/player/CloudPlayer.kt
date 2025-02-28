@@ -15,6 +15,8 @@ import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
 import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
 import net.voxelpi.voxcloud.cloud.api.user.CloudUser
+import java.time.Duration
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -66,6 +68,16 @@ public interface CloudPlayer : Audience, Identified {
      * The server the player is currently on.
      */
     public val server: CloudServer?
+
+    /**
+     * The total play time of the player, include the current active session.
+     */
+    public fun playTime(): Duration
+
+    /**
+     * The first time the player has been on the network.
+     */
+    public fun firstOnline(): Instant
 
     /**
      * Sends a message with the MiniMessage format to this source.

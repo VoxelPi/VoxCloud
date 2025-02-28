@@ -12,6 +12,8 @@ import net.voxelpi.voxcloud.cloud.api.user.CloudUser
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerTagPacket
 import net.voxelpi.voxcloud.cloud.user.CloudUserImpl
+import java.time.Duration
+import java.time.Instant
 
 interface CloudPlayerImpl : CloudPlayer {
 
@@ -23,6 +25,16 @@ interface CloudPlayerImpl : CloudPlayer {
 
     override val minecraftProfile: MinecraftProfile
         get() = properties[PlayerProperties.MINECRAFT_PROFILE]!!
+
+    override fun playTime(): Duration {
+        val previousPlayTime = Duration.ofSeconds(properties[PlayerProperties.PREVIOUS_PLAY_TIME]!!)
+        val currentPlayTime = properties[PlayerProperties.SESSION]!!.duration
+        return previousPlayTime + currentPlayTime
+    }
+
+    override fun firstOnline(): Instant {
+        return Instant.ofEpochSecond(properties[PlayerProperties.FIRST_ONLINE]!!)
+    }
 
     override fun sendToServer(id: CloudId) {
         (CloudNode.get() as CloudNodeImpl).cloudLink.sendPacketToProxy(ProxyBoundSendPlayersToServerPacket(setOf(uniqueId), id))

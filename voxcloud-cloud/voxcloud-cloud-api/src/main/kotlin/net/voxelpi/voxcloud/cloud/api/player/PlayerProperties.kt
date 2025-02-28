@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.cloud.api.player
 
 import net.voxelpi.mclib.api.profile.MinecraftProfile
 import net.voxelpi.voxcloud.cloud.api.CloudId
+import net.voxelpi.voxcloud.cloud.api.storage.property.LongPropertyDataType
 import net.voxelpi.voxcloud.cloud.api.storage.property.ObjectPropertyDataType
 import net.voxelpi.voxcloud.cloud.api.storage.property.Property
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
@@ -31,4 +32,14 @@ public object PlayerProperties {
      * The id of the server the player is currently on.
      */
     public val SERVER: Property<CloudId> = Property.ephemeral("voxcloud", "player/server", ObjectPropertyDataType(typeOf<CloudId>()))
+
+    /**
+     * The previous play time of the player in seconds. This does not include the current, active session.
+     */
+    public val PREVIOUS_PLAY_TIME: Property<Long> = Property.ephemeral("voxcloud", "player/previous_play_time", LongPropertyDataType)
+
+    /**
+     * The first time the player was on the network as epoch seconds timestamp.
+     */
+    public val FIRST_ONLINE: Property<Long> = Property.ephemeral("voxcloud", "player/first_online", LongPropertyDataType)
 }

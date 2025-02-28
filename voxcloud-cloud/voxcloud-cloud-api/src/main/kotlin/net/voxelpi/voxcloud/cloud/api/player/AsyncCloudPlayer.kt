@@ -13,6 +13,8 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.storage.property.AsyncPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.AsyncTagSet
 import net.voxelpi.voxcloud.cloud.api.user.CloudUser
+import java.time.Duration
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -54,6 +56,16 @@ public interface AsyncCloudPlayer : Audience, Identified {
      * The tag set of the player.
      */
     public val tags: AsyncTagSet
+
+    /**
+     * The total play time of the player, include the current active session.
+     */
+    public suspend fun playTime(): Duration
+
+    /**
+     * The first time the player has been on the network.
+     */
+    public suspend fun firstOnline(): Instant
 
     /**
      * Sends a message with the MiniMessage format to this source.

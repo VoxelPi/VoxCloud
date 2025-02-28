@@ -77,6 +77,21 @@ class CloudUserSessionServiceImpl(
         throw IllegalStateException("Unable to fetch first session of user ${user.username} ${user.uniqueId}")
     }
 
+    suspend fun firstRecordedSession(uniqueId: UUID): CloudUserSession? {
+        // First try to get the first recorded session of the user.
+        return vault.runAction { connection ->
+            connection.prepareStatement(STATEMENT_SELECT_FIRST_SESSION_OF_USER).use { statement ->
+                statement.setObject(1, uniqueId)
+
+                val resultSet = statement.executeQuery()
+                if (resultSet.next()) {
+                    return@runAction parseRecordedSession(resultSet)
+                }
+            }
+            null
+        }
+    }
+
     override suspend fun lastSession(user: CloudUser): CloudUserSession {
         // Get the active session if the player is currently online.
         activeUserSessionProvider.activeSession(user)?.let { return it }
@@ -99,6 +114,10 @@ class CloudUserSessionServiceImpl(
 
     override suspend fun firstOnline(user: CloudUser): Instant {
         return firstSession(user).begin
+    }
+
+    suspend fun firstRecordedOnline(uniqueId: UUID): Instant? {
+        return firstRecordedSession(uniqueId)?.begin
     }
 
     override suspend fun lastOnline(user: CloudUser): Instant {
@@ -127,6 +146,24 @@ class CloudUserSessionServiceImpl(
 
         // Return the sum of recorded and active playtime.
         return recordedPlaytime + activePlayTime
+    }
+
+    suspend fun previousPlayTime(uniqueId: UUID): Duration {
+        // Get the total playtime of all recorded user sessions of the user.
+        val recordedPlaytime = vault.runAction { connection ->
+            connection.prepareStatement(STATEMENT_SELECT_PLAY_TIME_OF_USER).use { statement ->
+                statement.setObject(1, uniqueId)
+
+                val resultSet = statement.executeQuery()
+                if (resultSet.next()) {
+                    return@runAction Duration.ofSeconds(resultSet.getLong("play_time"))
+                }
+            }
+            null
+        } ?: Duration.ZERO
+
+        // Return the sum of recorded and active playtime.
+        return recordedPlaytime
     }
 
     /**

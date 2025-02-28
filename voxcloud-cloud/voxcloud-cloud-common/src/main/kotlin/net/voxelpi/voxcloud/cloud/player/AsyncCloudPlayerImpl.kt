@@ -12,6 +12,8 @@ import net.voxelpi.voxcloud.cloud.api.user.CloudUser
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerTagPacket
 import net.voxelpi.voxcloud.cloud.user.CloudUserImpl
+import java.time.Duration
+import java.time.Instant
 
 interface AsyncCloudPlayerImpl : AsyncCloudPlayer {
 
@@ -23,6 +25,14 @@ interface AsyncCloudPlayerImpl : AsyncCloudPlayer {
 
     override suspend fun minecraftProfile(): MinecraftProfile {
         return properties[PlayerProperties.MINECRAFT_PROFILE]!!
+    }
+
+    override suspend fun playTime(): Duration {
+        return CloudNode.get().cloudUserSessionService.playTime(this.user())
+    }
+
+    override suspend fun firstOnline(): Instant {
+        return CloudNode.get().cloudUserSessionService.firstOnline(this.user())
     }
 
     override fun sendToServer(id: CloudId) {
