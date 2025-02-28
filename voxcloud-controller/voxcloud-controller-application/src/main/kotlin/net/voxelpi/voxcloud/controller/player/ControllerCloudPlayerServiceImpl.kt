@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.controller.player
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
@@ -44,8 +45,9 @@ class ControllerCloudPlayerServiceImpl(
         )
         val tags = MonitoredTagSet.load(
             cloudCache,
-            VoxCloudCacheKeys.playerTags(uniqueId),
-            false,
+            "player",
+            CloudId.Simple(uniqueId, username),
+            unwatchOnDelete = false,
         )
 
         val player = ControllerCloudPlayerImpl(uniqueId, username, properties, tags)

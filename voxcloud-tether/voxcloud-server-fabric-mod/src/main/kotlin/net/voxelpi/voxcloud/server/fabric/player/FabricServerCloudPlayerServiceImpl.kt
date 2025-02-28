@@ -9,6 +9,7 @@ import net.kyori.adventure.text.Component
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.network.ServerPlayerEntity
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
@@ -52,7 +53,7 @@ class FabricServerCloudPlayerServiceImpl(
                     val profileSnapshot = MinecraftProfileSnapshot(profile, Instant.now())
                     val uniqueId = profile.uniqueId
                     val properties = MonitoredPropertyMap.load(tether.cloudCache, "player:$uniqueId:properties")
-                    val tags = MonitoredTagSet.load(tether.cloudCache, "player:$uniqueId:tags", false)
+                    val tags = MonitoredTagSet.load(tether.cloudCache, "player", CloudId.Simple(uniqueId, profile.username), unwatchOnDelete = false)
 
                     val player = PreJoinPlayer(uniqueId, profileSnapshot, properties, tags)
                     preJoinPlayers.put(uniqueId, player)

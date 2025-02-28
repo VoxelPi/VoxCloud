@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toSet
 import kotlinx.coroutines.launch
 import net.kyori.adventure.key.Key
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.storage.tag.state.TagSetState
@@ -15,7 +16,9 @@ import net.voxelpi.voxcloud.cloud.api.storage.tag.state.TagSetState
 @OptIn(DelicateCoroutinesApi::class)
 public class MonitoredTagSet(
     private val cache: CloudCache,
-    public val key: String,
+    public val namespace: String,
+    public val id: CloudId,
+    public val key: String = "$namespace:${id.uniqueId}:tags",
     public val unwatchOnDelete: Boolean = true,
 ) : TagSet {
 
@@ -67,53 +70,93 @@ public class MonitoredTagSet(
     }
 
     override suspend fun add(tag: Key): Boolean {
+        cache.connection.coroutines().sadd("tags:$namespace:$tag", id.qualifier)
         cache.connection.coroutines().sadd(key, tag.asString())
         return data.add(tag)
     }
 
     override suspend fun remove(tag: Key): Boolean {
+        cache.connection.coroutines().srem("tags:$namespace:$tag", id.qualifier)
         cache.connection.coroutines().srem(key, tag.asString())
         return data.remove(tag)
     }
 
     override suspend fun addAll(tags: Collection<Key>): Int {
+        for (tag in tags) {
+            cache.connection.coroutines().sadd("tags:$namespace:$tag", id.qualifier)
+        }
         val changed = cache.connection.coroutines().sadd(key, *tags.map(Key::asString).toTypedArray())?.toInt() ?: 0
         data.addAll(tags)
         return changed
     }
 
     override suspend fun removeAll(tags: Collection<Key>): Int {
+        for (tag in tags) {
+            cache.connection.coroutines().srem("tags:$namespace:$tag", id.qualifier)
+        }
         val changed = cache.connection.coroutines().srem(key, *tags.map(Key::asString).toTypedArray())?.toInt() ?: 0
         data.removeAll(tags)
         return changed
     }
 
     override suspend fun clear() {
+        cache.connection.coroutines().smembers(key).collect { tag ->
+            cache.connection.coroutines().srem("tags:$namespace:$tag", id.qualifier)
+        }
         cache.connection.coroutines().del(key)
         data.clear()
     }
 
     public companion object {
 
-        public suspend fun create(cache: CloudCache, key: String, initialData: Set<Key>, unwatchOnDelete: Boolean = true): MonitoredTagSet {
+        public suspend fun create(
+            initialData: Set<Key>,
+            cache: CloudCache,
+            namespace: String,
+            id: CloudId,
+            key: String = "$namespace:${id.uniqueId}:tags",
+            unwatchOnDelete: Boolean = true,
+        ): MonitoredTagSet {
+            for (tag in initialData) {
+                cache.connection.coroutines().sadd("tags:$namespace:$tag", id.qualifier)
+            }
             cache.connection.coroutines().sadd(key, *initialData.map(Key::asString).toTypedArray())
-            val tagSet = MonitoredTagSet(cache, key, unwatchOnDelete)
+            val tagSet = MonitoredTagSet(cache, namespace, id, key, unwatchOnDelete)
             tagSet.load()
             return tagSet
         }
 
-        public suspend fun create(cache: CloudCache, key: String, initialData: TagSetState, unwatchOnDelete: Boolean = true): MonitoredTagSet {
-            return create(cache, key, initialData.data, unwatchOnDelete)
+        public suspend fun create(
+            initialData: TagSetState,
+            cache: CloudCache,
+            namespace: String,
+            id: CloudId,
+            key: String = "$namespace:${id.uniqueId}:tags",
+            unwatchOnDelete: Boolean = true,
+        ): MonitoredTagSet {
+            return create(initialData.data, cache, namespace, id, key, unwatchOnDelete)
         }
 
-        public suspend fun load(cache: CloudCache, key: String, unwatchOnDelete: Boolean = true): MonitoredTagSet {
-            val tagSet = MonitoredTagSet(cache, key, unwatchOnDelete)
+        public suspend fun load(
+            cache: CloudCache,
+            namespace: String,
+            id: CloudId,
+            key: String = "$namespace:${id.uniqueId}:tags",
+            unwatchOnDelete: Boolean = true,
+        ): MonitoredTagSet {
+            val tagSet = MonitoredTagSet(cache, namespace, id, key, unwatchOnDelete)
             tagSet.load()
             return tagSet
         }
 
-        public fun uninitialized(cache: CloudCache, key: String, unwatchOnDelete: Boolean = true): MonitoredTagSet {
-            val tagSet = MonitoredTagSet(cache, key, unwatchOnDelete)
+        public fun uninitialized(
+            cache: CloudCache,
+            namespace: String,
+            id: CloudId,
+            key: String = "$namespace:${id.uniqueId}:tags",
+            unwatchOnDelete: Boolean = true,
+        ): MonitoredTagSet {
+            val tagSet = MonitoredTagSet(cache, namespace, id, key, unwatchOnDelete)
             return tagSet
         }
     }

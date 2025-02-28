@@ -4,7 +4,7 @@ import kotlinx.coroutines.runBlocking
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
+import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.instance.server.CloudServerImpl
@@ -22,13 +22,15 @@ class TetherServerImpl(
     }
 
     override val tags: MonitoredTagSet = runBlocking {
-        MonitoredTagSet.load(cache, "server:${id.uniqueId}:tags", false)
+        MonitoredTagSet.load(cache, "server", id, unwatchOnDelete = false)
     }
 
-    init {
-        runBlocking {
-            properties[ServerProperties.OPEN] = true
-        }
+    override suspend fun markAsOpen() {
+        tags.add(ServerTags.OPEN)
+    }
+
+    override suspend fun markAsClosed() {
+        tags.remove(ServerTags.OPEN)
     }
 
     fun cleanup() {

@@ -50,7 +50,7 @@ class ProxyInstanceServiceImpl(
         }
 
         val serverProperties = MonitoredPropertyMap.load(cache, "server:$uniqueId:properties")
-        val serverTags = MonitoredTagSet.load(cache, "server:$uniqueId:tags")
+        val serverTags = MonitoredTagSet.load(cache, "server", id)
         val server = ProxyServerImpl(id, serverProperties, serverTags)
         this.servers[server.id.uniqueId] = server
         logger.info("Registered server '${id.name}' (${id.uniqueId})")

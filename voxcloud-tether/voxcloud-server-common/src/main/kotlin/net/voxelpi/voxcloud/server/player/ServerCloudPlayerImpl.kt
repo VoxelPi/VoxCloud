@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.server.player
 
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.storage.property.AsyncPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.property.RemotePropertyMap
@@ -37,6 +38,6 @@ sealed class ServerCloudPlayerImpl : AsyncCloudPlayerImpl, ServerCloudPlayer {
 
         override val properties: AsyncPropertyMap = RemotePropertyMap(cache, VoxCloudCacheKeys.playerProperties(uniqueId))
 
-        override val tags: AsyncTagSet = RemoteTagSet(cache, VoxCloudCacheKeys.playerTags(uniqueId))
+        override val tags: AsyncTagSet = RemoteTagSet(cache, "player", CloudId.Simple(uniqueId, username))
     }
 }

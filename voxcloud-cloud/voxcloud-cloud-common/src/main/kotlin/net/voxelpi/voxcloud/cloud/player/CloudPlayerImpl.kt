@@ -15,6 +15,9 @@ import net.voxelpi.voxcloud.cloud.user.CloudUserImpl
 
 interface CloudPlayerImpl : CloudPlayer {
 
+    override val id: CloudId
+        get() = CloudId.Simple(uniqueId, username)
+
     override val minecraftIdentity: MinecraftIdentity
         get() = MinecraftIdentity(uniqueId, username)
 

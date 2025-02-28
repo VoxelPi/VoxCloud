@@ -15,9 +15,9 @@ class ServerProxyImpl(
     private val cloudCache: CloudCache,
 ) : AsyncCloudProxyImpl, ServerInstanceImpl, ServerProxy {
 
-    override val properties: RemotePropertyMap = RemotePropertyMap(cloudCache, "server:${id.uniqueId}:properties")
+    override val properties: RemotePropertyMap = RemotePropertyMap(cloudCache, "proxy:${id.uniqueId}:properties")
 
-    override val tags: RemoteTagSet = RemoteTagSet(cloudCache, "server:${id.uniqueId}:tags")
+    override val tags: RemoteTagSet = RemoteTagSet(cloudCache, "proxy", id)
 
     override suspend fun platform(): InstancePlatform.Proxy {
         return properties[ProxyProperties.PLATFORM]!!

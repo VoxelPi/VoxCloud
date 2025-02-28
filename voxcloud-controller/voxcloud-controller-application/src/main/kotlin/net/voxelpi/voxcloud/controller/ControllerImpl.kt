@@ -160,7 +160,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
             properties = MonitoredPropertyMap.create(cloudCache, "controller:properties") {
                 this[ControllerProperties.ID] = id
             }
-            tags = MonitoredTagSet.create(cloudCache, "controller:tags", setOf(Key.key("voxcloud", "test")), false)
+            tags = MonitoredTagSet.create(setOf(Key.key("voxcloud", "test")), cloudCache, "controller", id, "controller:tags", false)
         }
 
         // Start cloud link.

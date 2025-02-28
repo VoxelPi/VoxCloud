@@ -22,7 +22,7 @@ class TetherProxyImpl(
     }
 
     override val tags: MonitoredTagSet = runBlocking {
-        MonitoredTagSet.load(cache, "proxy:${id.uniqueId}:tags", false)
+        MonitoredTagSet.load(cache, "proxy", id, unwatchOnDelete = false)
     }
 
     init {

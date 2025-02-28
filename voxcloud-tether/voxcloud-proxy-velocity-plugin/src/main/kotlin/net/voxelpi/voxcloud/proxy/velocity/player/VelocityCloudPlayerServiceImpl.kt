@@ -19,6 +19,7 @@ import net.kyori.adventure.text.minimessage.MiniMessage.miniMessage
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.mclib.proxy.velocity.api.util.minecraftProfile
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.ProxyProperties
@@ -121,10 +122,11 @@ class VelocityCloudPlayerServiceImpl(
                     val tagsData = userData.tags.mutableCopy()
                     tagsData.add(Key.key("voxcloud", "test"))
                     val tags = MonitoredTagSet.create(
-                        tether.cloudCache,
-                        VoxCloudCacheKeys.playerTags(event.player.uniqueId),
                         tagsData,
-                        false,
+                        tether.cloudCache,
+                        "player",
+                        CloudId.Simple(event.player.uniqueId, event.player.username),
+                        unwatchOnDelete = false,
                     )
 
                     // Create player data.

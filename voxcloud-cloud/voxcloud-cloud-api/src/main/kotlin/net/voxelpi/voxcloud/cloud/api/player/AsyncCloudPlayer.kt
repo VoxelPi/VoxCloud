@@ -31,6 +31,11 @@ public interface AsyncCloudPlayer : Audience, Identified {
     public val username: String
 
     /**
+     * The cloud id of the player.
+     */
+    public val id: CloudId
+
+    /**
      * The [MinecraftIdentity] of the player.
      */
     public val minecraftIdentity: MinecraftIdentity

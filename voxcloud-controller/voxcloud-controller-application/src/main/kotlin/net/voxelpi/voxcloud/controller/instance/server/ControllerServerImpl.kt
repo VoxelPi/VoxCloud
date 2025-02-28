@@ -35,7 +35,7 @@ class ControllerServerImpl(
     override val tags: MonitoredTagSet = runBlocking {
         val initialTags = config.tags.mutableCopy()
         initialTags.add(Key.key("voxcloud", "server"))
-        MonitoredTagSet.create(controller.cloudCache, "server:${id.uniqueId}:tags", initialTags)
+        MonitoredTagSet.create(initialTags, controller.cloudCache, "server", id)
     }
 
     init {

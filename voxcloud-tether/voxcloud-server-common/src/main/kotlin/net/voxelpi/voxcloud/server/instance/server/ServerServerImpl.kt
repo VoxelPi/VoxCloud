@@ -47,6 +47,6 @@ sealed class ServerServerImpl : AsyncCloudServerImpl, ServerInstanceImpl, Server
 
         override val properties: RemotePropertyMap = RemotePropertyMap(cloudCache, "server:${id.uniqueId}:properties")
 
-        override val tags: RemoteTagSet = RemoteTagSet(cloudCache, "server:${id.uniqueId}:tags")
+        override val tags: RemoteTagSet = RemoteTagSet(cloudCache, "server", id)
     }
 }

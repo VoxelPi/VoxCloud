@@ -39,7 +39,7 @@ class ControllerProxyImpl(
     override val tags: MonitoredTagSet = runBlocking {
         val initialTags = config.tags.mutableCopy()
         initialTags.add(Key.key("voxcloud", "proxy"))
-        MonitoredTagSet.create(controller.cloudCache, "proxy:${id.uniqueId}:tags", initialTags)
+        MonitoredTagSet.create(initialTags, controller.cloudCache, "proxy", id)
     }
 
     init {

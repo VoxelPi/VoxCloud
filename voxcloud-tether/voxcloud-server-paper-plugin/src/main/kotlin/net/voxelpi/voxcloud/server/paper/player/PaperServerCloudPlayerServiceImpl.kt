@@ -9,6 +9,7 @@ import net.kyori.adventure.text.Component
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.mclib.server.paper.api.extension.minecraftProfile
 import net.voxelpi.mclib.server.paper.api.util.bukkitRunnable
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
@@ -86,7 +87,7 @@ class PaperServerCloudPlayerServiceImpl(
                 val uniqueId = event.uniqueId
                 val profile = MinecraftProfileSnapshot(event.playerProfile.minecraftProfile(), Instant.now())
                 val properties = MonitoredPropertyMap.load(tether.cloudCache, "player:$uniqueId:properties")
-                val tags = MonitoredTagSet.load(tether.cloudCache, "player:$uniqueId:tags", false)
+                val tags = MonitoredTagSet.load(tether.cloudCache, "player", CloudId.Simple(uniqueId, event.playerProfile.name!!), unwatchOnDelete = false)
 
                 val player = PreJoinPlayer(uniqueId, profile, properties, tags)
                 inLoginServerPlayers.put(uniqueId, player)
