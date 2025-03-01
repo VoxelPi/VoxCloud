@@ -245,10 +245,18 @@ class ControllerInstanceServiceImpl(
         } else {
             CloudId.create(template.id, nextServerTemplateIndex(template.id))
         }
-        val config = ControllerServerConfig.Template(id, template)
+        return createServer(template, id)
+    }
+
+    fun createServer(template: ControllerServerTemplate, serverId: CloudId): Result<ControllerServerImpl> {
+        if (server(serverId.name) != null) {
+            throw IllegalArgumentException("A server with the id '$serverId' is already registered.'")
+        }
+
+        val config = ControllerServerConfig.Template(serverId, template)
 
         // Create instance directory.
-        val directory = (if (config.persistent) controller.workspace.persistentInstancesDirectory else controller.workspace.tempInstancesDirectory).resolve(id.name)
+        val directory = (if (config.persistent) controller.workspace.persistentInstancesDirectory else controller.workspace.tempInstancesDirectory).resolve(serverId.name)
         runCatching { directory.createDirectories() }.onFailure { return Result.failure(it) }
 
         // Get an unused port.
@@ -286,7 +294,7 @@ class ControllerInstanceServiceImpl(
         controller.cloudLink.sendPacketToCloud(CloudBoundUnregisterServerPacket(server.id))
     }
 
-    private fun nextServerTemplateIndex(templateId: String): Int {
+    fun nextServerTemplateIndex(templateId: String): Int {
         val usedIds = servers.values
             .map(ControllerServerImpl::id)
             .filterIsInstance<CloudId.Indexed>()
@@ -297,6 +305,19 @@ class ControllerInstanceServiceImpl(
         val ids = (1..(usedIds.size + 1)).toSet()
         val freeIds = ids - usedIds
         return freeIds.min()
+    }
+
+    fun nextServerTemplateIndices(templateId: String, amount: Int): List<Int> {
+        val usedIds = servers.values
+            .map(ControllerServerImpl::id)
+            .filterIsInstance<CloudId.Indexed>()
+            .filter { it.base == templateId }
+            .map(CloudId.Indexed::index)
+            .toSet()
+
+        val ids = (1..(usedIds.size + amount)).toSet()
+        val freeIds = ids - usedIds
+        return freeIds.sorted().take(amount)
     }
 
     companion object {

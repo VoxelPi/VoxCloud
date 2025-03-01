@@ -18,7 +18,7 @@ class ProxyCommand {
             handler { context ->
                 val proxy = controller.instanceService.proxy()
                 if (proxy == null) {
-                    context.sender().sendMessage("There is currently no registered proxy server")
+                    context.sender().sendMessage("There is currently no registered proxy")
                     return@handler
                 }
                 context.sender().sendMessage("Proxy '${proxy.name}' (${proxy.id.uniqueId}) is registered")
@@ -42,11 +42,11 @@ class ProxyCommand {
                     context.sender().sendMessage("Failed to create proxy. ${exception.message}")
                     return@handler
                 }
+                context.sender().sendMessage("Created proxy '${proxy.id}' (${proxy.id.uniqueId})")
                 proxy.prepare()
                 if (!offline) {
                     proxy.start()
                 }
-                context.sender().sendMessage("Created proxy '${proxy.id}' (${proxy.id.uniqueId})")
             }
         }
 
@@ -56,7 +56,7 @@ class ProxyCommand {
             handler { context ->
                 val proxy = controller.instanceService.proxy()
                 if (proxy == null) {
-                    context.sender().sendMessage("There is currently no registered proxy server")
+                    context.sender().sendMessage("There is currently no registered proxy")
                     return@handler
                 }
 
@@ -75,7 +75,7 @@ class ProxyCommand {
             handler { context ->
                 val proxy = controller.instanceService.proxy()
                 if (proxy == null) {
-                    context.sender().sendMessage("There is currently no registered proxy server")
+                    context.sender().sendMessage("There is currently no registered proxy")
                     return@handler
                 }
 
@@ -94,7 +94,7 @@ class ProxyCommand {
             handler { context ->
                 val proxy = controller.instanceService.proxy()
                 if (proxy == null) {
-                    context.sender().sendMessage("There is currently no registered proxy server")
+                    context.sender().sendMessage("There is currently no registered proxy")
                     return@handler
                 }
 

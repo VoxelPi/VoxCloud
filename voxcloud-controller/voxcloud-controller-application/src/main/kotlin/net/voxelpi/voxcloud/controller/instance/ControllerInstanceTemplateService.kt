@@ -172,4 +172,8 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
     fun serverTemplate(id: String): ControllerServerTemplate? {
         return serverTemplates[id]
     }
+
+    fun serverTemplates(): Collection<ControllerServerTemplate> {
+        return serverTemplates.values
+    }
 }

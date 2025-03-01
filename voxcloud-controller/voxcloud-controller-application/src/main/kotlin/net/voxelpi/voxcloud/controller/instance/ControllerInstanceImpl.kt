@@ -12,7 +12,9 @@ import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceConfig
 import org.apache.commons.io.file.PathUtils
 import java.nio.file.Path
+import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.createDirectories
+import kotlin.io.path.deleteRecursively
 import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.notExists
@@ -92,5 +94,10 @@ abstract class ControllerInstanceImpl(
     open fun cleanup() {
         properties.cleanup()
         tags.cleanup()
+    }
+
+    @OptIn(ExperimentalPathApi::class)
+    open fun delete() {
+        runCatching { directory.deleteRecursively() }
     }
 }

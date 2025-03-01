@@ -50,4 +50,10 @@ class ControllerServerImpl(
             "server:${id.uniqueId}:id",
         )
     }
+
+    override fun delete() {
+        super.delete()
+        controller.instanceService.unregisterServer(this)
+        cleanup()
+    }
 }
