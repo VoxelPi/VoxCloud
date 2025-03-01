@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.controller.api.artifact.Artifact
+import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactSource
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
 import org.incendo.cloud.kotlin.extension.buildAndRegister
 import org.incendo.cloud.kotlin.extension.suggestionProvider
@@ -43,6 +44,21 @@ class ArtifactCommand {
         }
 
         commandManager.buildAndRegister("artifact") {
+            literal("fetchlocal")
+
+            handler { context ->
+                controller.coroutineScope.launch(Dispatchers.IO) {
+                    for (artifact in controller.artifactService.artifacts()) {
+                        if (artifact.source is LocalArtifactSource) {
+                            artifact.fetch()
+                            context.sender().sendMessage("Fetched artifact ${artifact.id}")
+                        }
+                    }
+                }
+            }
+        }
+
+        commandManager.buildAndRegister("artifact") {
             literal("install")
 
             required("artifact", StringParser.stringParser()) {
@@ -73,6 +89,32 @@ class ArtifactCommand {
                 controller.coroutineScope.launch(Dispatchers.IO) {
                     artifact.installVariant(version, experimental)
                     context.sender().sendMessage("Installed artifact '${artifact.id}' version $version")
+                }
+            }
+        }
+
+        commandManager.buildAndRegister("artifact") {
+            literal("installlocal")
+
+            flag("experimental", aliases = arrayOf("e"))
+
+            handler { context ->
+                val experimental: Boolean = context.flags().isPresent("experimental")
+
+                controller.coroutineScope.launch(Dispatchers.IO) {
+                    for (artifact in controller.artifactService.artifacts()) {
+                        if (artifact.source !is LocalArtifactSource) {
+                            continue
+                        }
+
+                        artifact.fetch()
+                        val versions = artifact.availableVersions().toSet()
+                        for (version in versions) {
+                            artifact.installVariant(version, experimental)
+                        }
+
+                        context.sender().sendMessage("Fetched and installed artifact ${artifact.id} versions: [${versions.joinToString(", ")}]")
+                    }
                 }
             }
         }
