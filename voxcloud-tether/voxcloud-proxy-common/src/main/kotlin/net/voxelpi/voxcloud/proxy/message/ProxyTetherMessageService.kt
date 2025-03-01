@@ -31,15 +31,36 @@ interface ProxyTetherMessageService : TetherMessageService {
         @Receiver receiver: Audience,
     )
 
+    @Message("command.player.info")
+    fun sendPlayerInfo(
+        @Receiver receiver: Audience,
+        @Placeholder("player_username") username: String,
+        @Placeholder("player_uuid") uniqueId: String,
+        @Placeholder("player_rank") rank: Component,
+        @Placeholder("player_proxy") proxy: String,
+        @Placeholder("player_proxy_uuid") proxyUniqueId: String,
+        @Placeholder("player_server") server: String,
+        @Placeholder("player_server_uuid") serverUniqueId: String,
+        @Placeholder("first_online") firstOnline: String,
+        @Placeholder("play_time") playTime: String,
+    )
+
     @Message("command.user.info")
     fun sendUserInfo(
         @Receiver receiver: Audience,
         @Placeholder("user_username") username: String,
         @Placeholder("user_uuid") uniqueId: String,
         @Placeholder("user_is_online") isOnline: Component,
+        @Placeholder("user_rank") rank: Component,
         @Placeholder("first_online") firstOnline: String,
         @Placeholder("last_online") lastOnline: String,
         @Placeholder("play_time") playTime: String,
+    )
+
+    @Message("error.player_not_found")
+    fun sendErrorPlayerNotFound(
+        @Receiver receiver: Audience,
+        @Placeholder("player") username: String,
     )
 
     @Message("error.user_not_found")

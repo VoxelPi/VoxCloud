@@ -14,12 +14,25 @@
             "  <dark_gray>-</dark_gray> <yellow>Server</yellow><dark_gray>:</dark_gray> <server_name> <gray><server_uuid></gray></hover></click>"
         ],
         "hub": "<prefix> You will now be send to the <yellow>lobby</yellow>",
+        "player": {
+            "info": [
+                "<prefix> Player Information<dark_gray>:</dark_gray>",
+                "  <dark_gray>-</dark_gray> <yellow>Username</yellow><dark_gray>:</dark_gray> <player_username>",
+                "  <dark_gray>-</dark_gray> <yellow>Unique ID</yellow><dark_gray>:</dark_gray> <click:copy_to_clipboard:'<player_uuid_raw>'><hover:show_text:'Click to copy to clipboard'><u><player_uuid></u></hover></click>",
+                "  <dark_gray>-</dark_gray> <yellow>Rank</yellow><dark_gray>:</dark_gray> <player_rank>",
+                "  <dark_gray>-</dark_gray> <yellow>Server</yellow><dark_gray>:</dark_gray> <click:run_command:'/server <player_server_raw>'><hover:show_text:'Connect to server'><u><player_server></u></hover></click> <gray><click:copy_to_clipboard:'<player_server_uuid_raw>'><hover:show_text:'Click to copy to clipboard'><u><player_server_uuid></u></hover></click></gray>",
+                "  <dark_gray>-</dark_gray> <yellow>Proxy</yellow><dark_gray>:</dark_gray> <player_proxy> <gray><click:copy_to_clipboard:'<player_proxy_uuid_raw>'><hover:show_text:'Click to copy to clipboard'><u><player_proxy_uuid></u></hover></click></gray>",
+                "  <dark_gray>-</dark_gray> <yellow>First Online</yellow><dark_gray>:</dark_gray> <first_online>",
+                "  <dark_gray>-</dark_gray> <yellow>Play Time</yellow><dark_gray>:</dark_gray> <play_time>"
+            ]
+        },
         "user": {
             "info": [
                 "<prefix> User Information<dark_gray>:</dark_gray>",
                 "  <dark_gray>-</dark_gray> <yellow>Username</yellow><dark_gray>:</dark_gray> <user_username>",
                 "  <dark_gray>-</dark_gray> <yellow>Unique ID</yellow><dark_gray>:</dark_gray> <click:copy_to_clipboard:'<user_uuid_raw>'><hover:show_text:'Click to copy to clipboard'><u><user_uuid></u></hover></click>",
                 "  <dark_gray>-</dark_gray> <yellow>Is Online</yellow><dark_gray>:</dark_gray> <user_is_online>",
+                "  <dark_gray>-</dark_gray> <yellow>Rank</yellow><dark_gray>:</dark_gray> <user_rank>",
                 "  <dark_gray>-</dark_gray> <yellow>First Online</yellow><dark_gray>:</dark_gray> <first_online>",
                 "  <dark_gray>-</dark_gray> <yellow>Last Online</yellow><dark_gray>:</dark_gray> <last_online>",
                 "  <dark_gray>-</dark_gray> <yellow>Play Time</yellow><dark_gray>:</dark_gray> <play_time>"
@@ -27,6 +40,7 @@
         }
     },
     "error": {
+        "player_not_found": "<prefix> The player <yellow><user></yellow> is <red>not online</red>",
         "user_not_found": "<prefix> The user <yellow><user></yellow> does <red>not exist</red>",
         "already_on_lobby": "<prefix> You are <red>already</red> on the <yellow>lobby</yellow>",
         "no_lobby_found": "<prefix> There is currently <red>no lobby server</red> to connect to"

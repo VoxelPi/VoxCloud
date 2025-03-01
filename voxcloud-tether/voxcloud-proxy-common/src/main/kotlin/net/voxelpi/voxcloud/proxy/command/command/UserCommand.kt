@@ -7,6 +7,7 @@ import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommand
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommandSource
+import net.voxelpi.voxcloud.tether.api.extensions.rankDisplayName
 import org.incendo.cloud.CommandManager
 import org.incendo.cloud.context.CommandContext
 import org.incendo.cloud.kotlin.extension.buildAndRegister
@@ -87,6 +88,7 @@ class UserCommand(
             user.username,
             user.uniqueId.toString(),
             user.isOnline().toComponent(),
+            user.rankDisplayName(),
             firstOnline,
             lastOnline,
             playTime
