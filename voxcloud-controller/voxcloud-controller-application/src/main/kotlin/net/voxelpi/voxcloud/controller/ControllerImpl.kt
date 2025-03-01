@@ -108,8 +108,8 @@ object ControllerImpl : CloudNodeImpl(), Controller {
     fun start(options: ControllerOptions) {
         console.start()
         console.printHeader()
-        if (options.saveMode) {
-            logger.warn { "Controller is starting in save mode" }
+        if (options.safeMode) {
+            logger.warn { "Controller is starting in safe mode" }
         }
 
         // Lock the directory, so that no other controller instance can accidentally be started.
@@ -189,7 +189,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         artifactService.load()
 
         instanceTemplateService.load()
-        instanceService.init(options.saveMode)
+        instanceService.init(options.safeMode)
 
         // Start heartbeat
         heartbeat.start()

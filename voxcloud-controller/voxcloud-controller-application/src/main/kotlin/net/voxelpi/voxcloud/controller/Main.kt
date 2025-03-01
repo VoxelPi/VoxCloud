@@ -7,7 +7,7 @@ import org.apache.commons.cli.Options
 fun main(args: Array<String>) {
     // Parse command line options.
     val options = Options().apply {
-        addOption("s", "save", false, "Starts the cloud in save mode")
+        addOption("s", "safe", false, "Starts the cloud in safe mode")
         addOption("h", "help", false, "Prints this message")
     }
     val parser = DefaultParser()

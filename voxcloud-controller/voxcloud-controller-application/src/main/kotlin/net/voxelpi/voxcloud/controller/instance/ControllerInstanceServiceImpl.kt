@@ -38,13 +38,13 @@ class ControllerInstanceServiceImpl(
 
     private val serverPortAllocator = ServerPortAllocator(controller.config.serverPorts)
 
-    fun init(saveMode: Boolean) {
+    fun init(safeMode: Boolean) {
         controller.cloudLink.registerHandler { packet: ControllerBoundInstanceLifecycleUpdatePacket, sender: CloudId ->
             updateInstanceLifecycle(packet.instanceId, packet.lifecycleState)
         }
 
-        // Skip instance startup if controller is in save mode.
-        if (saveMode) {
+        // Skip instance startup if controller is in safe mode.
+        if (safeMode) {
             return
         }
 
@@ -56,34 +56,6 @@ class ControllerInstanceServiceImpl(
             .onFailure {
                 logger.error(it) { "Failed to start proxy. ${it.localizedMessage}" }
             }
-
-        val lobbyTemplate = templateService.serverTemplate("lobby")
-        if (lobbyTemplate != null) {
-            createServer(lobbyTemplate)
-                .onSuccess { server ->
-                    server.prepare()
-                    server.start()
-                }
-                .onFailure {
-                    logger.error(it) { "Failed to start lobby server. ${it.localizedMessage}" }
-                }
-        } else {
-            logger.warn { "Can't start a lobby instance, because template is missing" }
-        }
-
-        val survivalTemplate = templateService.serverTemplate("survival")
-        if (survivalTemplate != null) {
-            createServer(survivalTemplate)
-                .onSuccess { server ->
-                    server.prepare()
-                    server.start()
-                }
-                .onFailure {
-                    logger.error(it) { "Failed to start survival server. ${it.localizedMessage}" }
-                }
-        } else {
-            logger.warn { "Can't start a survival instance, because template is missing" }
-        }
     }
 
     internal fun updateInstanceLifecycle(instanceId: CloudId, lifecycleState: InstanceLifecycleState) {
@@ -222,7 +194,7 @@ class ControllerInstanceServiceImpl(
     fun createProxy(): Result<ControllerProxyImpl> {
         // Create configuration.
         val id = CloudId.createProxy()
-        val template = controller.instanceTemplateService.proxyTemplate() ?: return Result.failure(Exception("Proxy template is not configured"))
+        val template = templateService.proxyTemplate() ?: return Result.failure(Exception("Proxy template is not configured"))
         val config = ControllerProxyConfig.Template(id, template)
 
         // Create instance directory.
