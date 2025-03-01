@@ -211,7 +211,7 @@ class ControllerInstanceServiceImpl(
         return servers.size
     }
 
-    private fun createProxy(): Result<ControllerProxyImpl> {
+    fun createProxy(): Result<ControllerProxyImpl> {
         // Create configuration.
         val id = CloudId.createProxy()
         val template = controller.instanceTemplateService.proxyTemplate() ?: return Result.failure(Exception("Proxy template is not configured"))
@@ -254,25 +254,25 @@ class ControllerInstanceServiceImpl(
         return Result.success(server)
     }
 
-    private fun registerProxy(proxy: ControllerProxyImpl) {
+    fun registerProxy(proxy: ControllerProxyImpl) {
         this.proxy = proxy
         controller.cloudCache.connection.sync().set("proxy", proxy.id.qualifier)
         controller.cloudLink.sendPacketToCloud(CloudBoundRegisterProxyPacket(proxy.id))
     }
 
-    private fun unregisterProxy(proxy: ControllerProxyImpl) {
+    fun unregisterProxy(proxy: ControllerProxyImpl) {
         this.proxy = null
         controller.cloudCache.connection.sync().del("proxy")
         controller.cloudLink.sendPacketToCloud(CloudBoundUnregisterProxyPacket(proxy.id))
     }
 
-    private fun registerServer(server: ControllerServerImpl) {
+    fun registerServer(server: ControllerServerImpl) {
         this.servers[server.id.uniqueId] = server
         controller.cloudCache.connection.sync().sadd("servers", server.id.qualifier)
         controller.cloudLink.sendPacketToCloud(CloudBoundRegisterServerPacket(server.id))
     }
 
-    private fun unregisterServer(server: ControllerServerImpl) {
+    fun unregisterServer(server: ControllerServerImpl) {
         this.servers.remove(server.id.uniqueId)
         controller.cloudCache.connection.sync().srem("servers", server.id.qualifier)
         controller.cloudLink.sendPacketToCloud(CloudBoundUnregisterServerPacket(server.id))

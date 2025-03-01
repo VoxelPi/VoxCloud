@@ -14,6 +14,8 @@ import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxy
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyConfig
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceImpl
 import java.nio.file.Path
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.deleteRecursively
 
 class ControllerProxyImpl(
     controller: ControllerImpl,
@@ -49,10 +51,18 @@ class ControllerProxyImpl(
 
     override fun cleanup() {
         super.cleanup()
+        runBlocking { tags.clear() }
         controller.cloudCache.connection.sync().del(
             "proxy:${id.uniqueId}:id",
             "proxy:${id.uniqueId}:properties",
             "proxy:${id.uniqueId}:tags",
         )
+    }
+
+    @OptIn(ExperimentalPathApi::class)
+    fun delete() {
+        runCatching { directory.deleteRecursively() }
+        controller.instanceService.unregisterProxy(this)
+        cleanup()
     }
 }
