@@ -5,6 +5,7 @@ import com.velocitypowered.api.proxy.ProxyServer
 import com.velocitypowered.api.proxy.server.RegisteredServer
 import com.velocitypowered.api.proxy.server.ServerInfo
 import net.voxelpi.voxcloud.cloud.api.CloudId
+import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterMultipleServersPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceServiceImpl
@@ -24,56 +25,65 @@ class VelocityServerAdapterServiceImpl(
     private val logger: Logger,
 ) : VelocityServerAdapterService {
 
-    init {
-        link.registerHandler(this::handleRegisterServerPacket)
-        link.registerHandler(this::handleUnregisterServerPacket)
-    }
-
     private val serverNameMapping = HashBiMap.create<CloudId, String>()
 
     private val adapters: MutableMap<UUID, VelocityServerAdapterImpl> = mutableMapOf()
 
-    private fun handleRegisterServerPacket(packet: ProxyBoundRegisterServerPacket, sender: CloudId) {
-        val name = packet.server.name
+    init {
+        link.registerHandler { packet: ProxyBoundRegisterMultipleServersPacket, sender ->
+            for ((server, port) in packet.servers) {
+                registerServer(server, port)
+            }
+        }
+        link.registerHandler { packet: ProxyBoundRegisterServerPacket, sender ->
+            registerServer(packet.server, packet.port)
+        }
+        link.registerHandler { packet: ProxyBoundUnregisterServerPacket, sender ->
+            unregisterServer(packet.server)
+        }
+    }
+
+    private fun registerServer(serverId: CloudId, port: Int) {
+        val name = serverId.name
 
         // Check if a server with that name already exists.
         if (proxy.getServer(name).isPresent) {
-            logger.warn("Trying to register already existing server ${packet.server.name}")
+            logger.warn("Trying to register already existing server '$serverId'")
             return
         }
 
         // Get the cloud server.
-        val cloudServer = instanceService.server(packet.server) ?: run {
-            logger.warn("Trying to register unknown server ${packet.server.qualifier}")
+        val cloudServer = instanceService.server(serverId) ?: run {
+            logger.warn("Trying to register unknown server '$serverId' (${serverId.uniqueId})")
             return
         }
 
         // Register the server.
         val serverInfo = ServerInfo(
             name,
-            InetSocketAddress("localhost", packet.port),
+            InetSocketAddress("localhost", port),
         )
         val velocityServer = proxy.registerServer(serverInfo)
         val adapter = VelocityServerAdapterImpl(tether, cloudServer, velocityServer)
-        serverNameMapping[packet.server] = velocityServer.serverInfo.name
+        serverNameMapping[serverId] = velocityServer.serverInfo.name
         adapters[cloudServer.id.uniqueId] = adapter
-        logger.info("Registered server ${packet.server.name}: $serverInfo")
+        logger.info("Registered server '$serverId' (${serverId.uniqueId}): $serverInfo")
     }
 
-    private fun handleUnregisterServerPacket(packet: ProxyBoundUnregisterServerPacket, sender: CloudId) {
-        val name = packet.server.name
+    private fun unregisterServer(serverId: CloudId) {
+        val name = serverId.name
 
         // Check that a server with that name exists.
         val server = proxy.getServer(name).getOrNull() ?: run {
-            logger.warn("Trying to unregister non existent server ${packet.server.name}")
+            logger.warn("Trying to unregister non existent server '$serverId' (${serverId.uniqueId})")
             return
         }
 
         // Unregister the server.
         proxy.unregisterServer(server.serverInfo)
-        serverNameMapping.remove(packet.server)
-        adapters.remove(packet.server.uniqueId)?.cleanup()
-        logger.info("Unregistered server ${packet.server.name}")
+        serverNameMapping.remove(serverId)
+        adapters.remove(serverId.uniqueId)?.cleanup()
+        logger.info("Unregistered server '$serverId' (${serverId.uniqueId})")
     }
 
     override fun adapter(server: net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServer): VelocityServerAdapterImpl? {

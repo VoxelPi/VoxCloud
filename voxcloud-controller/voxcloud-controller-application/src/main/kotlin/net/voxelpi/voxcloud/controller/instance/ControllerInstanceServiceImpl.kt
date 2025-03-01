@@ -12,6 +12,7 @@ import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundRegisterSer
 import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundUnregisterProxyPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
+import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterMultipleServersPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.controller.ControllerImpl
@@ -93,6 +94,13 @@ class ControllerInstanceServiceImpl(
             controller.coroutineScope.launch(Dispatchers.IO) {
                 proxy.properties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
             }
+
+            // Register existing servers if proxy was just started.
+            if (lifecycleState == InstanceLifecycleState.STARTED) {
+                val onlineServers = servers.values.filter { it.lifecycleState == InstanceLifecycleState.STARTED }.map { it.id to it.port }
+                controller.cloudLink.sendPacketToProxy(ProxyBoundRegisterMultipleServersPacket(onlineServers))
+            }
+
             logger.info { "Proxy is now ${lifecycleState.id}" }
             return
         }
