@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.cloud.config
 
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundPacket
+import net.voxelpi.voxcloud.cloud.api.util.ResourcePackService.ResourcePackSource
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @JvmRecord
@@ -8,6 +9,7 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable
 data class ProxyConfig(
     val tabList: TabList,
     val serverList: PingResponse,
+    val resourcePack: ResourcePackSource,
 ) : ProxyBoundPacket {
 
     @JvmRecord

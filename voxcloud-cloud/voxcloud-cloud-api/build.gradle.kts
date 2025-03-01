@@ -14,4 +14,5 @@ dependencies {
     compileOnlyApi(libs.mclib.api)
     compileOnlyApi(libs.gson)
     compileOnlyApi(libs.lettuce.core)
+    compileOnlyApi(libs.bundles.ktor.client)
 }

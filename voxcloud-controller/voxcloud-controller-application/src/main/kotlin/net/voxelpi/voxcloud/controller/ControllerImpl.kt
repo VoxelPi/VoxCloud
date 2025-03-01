@@ -12,6 +12,7 @@ import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.CloudNodeImpl
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.controller.ControllerProperties
+import net.voxelpi.voxcloud.cloud.api.serialization.configurate.VoxCloudConfigurateSerializers
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
@@ -51,7 +52,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
     private val configWrapper = ConfigurationWrapper.create<ControllerConfig>(
         workspace.configDirectory.resolve("config.json"),
         GsonConfigurationLoader.builder(),
-        listOf(MCLibConfigurateSerializers.serializers),
+        listOf(MCLibConfigurateSerializers.serializers, VoxCloudConfigurateSerializers.serializers),
     )
 
     override val config: ControllerConfig
@@ -226,6 +227,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
                 it.properties.modify {
                     this[InternalProxyProperties.TAB_LIST] = config.tabList
                     this[InternalProxyProperties.PING_RESPONSE] = config.pingResponse
+                    this[InternalProxyProperties.RESOURCE_PACK] = config.resourcePack
                 }
             }
             cloudLink.sendPacketToProxy(ProxyBoundReloadPacket())

@@ -33,6 +33,7 @@ class ControllerProxyImpl(
         initialProperties[ProxyProperties.MAX_PLAYER_COUNT] = 0
         initialProperties[InternalProxyProperties.PING_RESPONSE] = controller.config.pingResponse
         initialProperties[InternalProxyProperties.TAB_LIST] = controller.config.tabList
+        initialProperties[InternalProxyProperties.RESOURCE_PACK] = controller.config.resourcePack
         MonitoredPropertyMap.create(controller.cloudCache, "proxy:${id.uniqueId}:properties", initialProperties)
     }
 

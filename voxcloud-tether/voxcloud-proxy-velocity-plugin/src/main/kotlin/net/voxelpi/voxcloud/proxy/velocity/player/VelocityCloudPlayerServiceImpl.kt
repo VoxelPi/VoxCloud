@@ -6,7 +6,9 @@ import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.DisconnectEvent
 import com.velocitypowered.api.event.connection.LoginEvent
 import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent
+import com.velocitypowered.api.event.player.PlayerResourcePackStatusEvent
 import com.velocitypowered.api.event.player.ServerPostConnectEvent
+import com.velocitypowered.api.event.player.configuration.PlayerConfigurationEvent
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.ProxyServer
 import io.lettuce.core.api.coroutines
@@ -14,6 +16,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.key.Key
+import net.kyori.adventure.resource.ResourcePackInfo
+import net.kyori.adventure.resource.ResourcePackRequest
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage.miniMessage
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
@@ -30,6 +34,7 @@ import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.api.user.data.CloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.data.MutableCloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
+import net.voxelpi.voxcloud.cloud.api.util.ResourcePackService
 import net.voxelpi.voxcloud.cloud.cache.VoxCloudCacheKeys
 import net.voxelpi.voxcloud.cloud.config.ProxyConfig
 import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
@@ -39,6 +44,7 @@ import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherPlugin
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityCloudPlayerService
 import net.voxelpi.voxcloud.proxy.velocity.server.VelocityServerAdapterImpl
+import java.net.URI
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -54,6 +60,8 @@ class VelocityCloudPlayerServiceImpl(
 ) : ProxyCloudPlayerServiceImpl(cloudCache, cloudLink), VelocityCloudPlayerService {
 
     private val players: MutableMap<UUID, VelocityCloudPlayerImpl> = mutableMapOf()
+
+    var resourcePackSource: ResourcePackService.ResourcePackSource? = null
 
     var tabList: ProxyConfig.TabList = ProxyConfig.TabList(emptyList(), emptyList())
         set(value) {
@@ -240,6 +248,43 @@ class VelocityCloudPlayerServiceImpl(
             Placeholder.parsed("server", player.server?.name ?: "---"),
             Placeholder.parsed("players", proxy.playerCount.toString()),
         )
+    }
+
+    private val configContinuations: MutableMap<UUID, Continuation> = mutableMapOf()
+
+    @Subscribe
+    fun handle(event: PlayerConfigurationEvent, continuation: Continuation) {
+        configContinuations[event.player.uniqueId] = continuation
+
+        // Resolve resource pack.
+        val unresolvedSource = resourcePackSource ?: return
+        val resolvedSource = runBlocking { ResourcePackService.resolveResourcePackSource(unresolvedSource) }.getOrElse {
+            tether.logger.error("Unable to resolve resource pack source", it)
+            return
+        } ?: return
+
+        // Create resource pack info.
+        val resourcePack = ResourcePackInfo.resourcePackInfo().apply {
+            uri(URI.create(resolvedSource.url))
+            hash(resolvedSource.sha1)
+        }
+
+        // Create resource pack request.
+        val request = ResourcePackRequest.resourcePackRequest().apply {
+            packs(resourcePack)
+            prompt(tether.messageService.resourcePackPrompt())
+            required(true)
+            build()
+        }
+
+        // Send resource pack request.
+        event.player.sendResourcePacks(request)
+    }
+
+    @Subscribe
+    fun handle(event: PlayerResourcePackStatusEvent) {
+        val continuation = configContinuations.remove(event.player.uniqueId) ?: return
+        continuation.resume()
     }
 
     companion object {

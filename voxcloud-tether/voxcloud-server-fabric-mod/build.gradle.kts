@@ -37,6 +37,11 @@ dependencies {
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
         exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-core")
     }
+    implementationAndShadow(libs.bundles.ktor.client) {
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
+        exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-core")
+        exclude(group = "org.slf4j")
+    }
 }
 
 fun DependencyHandlerScope.modImplementationAndInclude(dep: Any) {

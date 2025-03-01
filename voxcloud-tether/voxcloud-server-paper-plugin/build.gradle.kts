@@ -25,6 +25,11 @@ dependencies {
     implementation(libs.lettuce.core)
     implementation(libs.postgresql)
     implementation(libs.rabbitmq.amqp.client)
+    implementation(libs.bundles.ktor.client) {
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
+        exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-core")
+        exclude(group = "org.slf4j")
+    }
 
     // Plugins
     compileOnly(libs.protocollib)

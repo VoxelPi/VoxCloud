@@ -1,5 +1,11 @@
 {
     "prefix": "<b><color:#fbf236>>></color> <color:#99e550>Vox</color><color:#64e4d9>Cloud</color> <color:#fbf236>▎</color></b><reset>",
+    "resource_pack": {
+        "prompt": [
+            "<b><color:#fbf236>>></color> <color:#99e550>Vox</color><color:#64e4d9>Cloud</color> <color:#fbf236><<</color>",
+            "<white>You need to download the <yellow>server resource pack</yellow>"
+        ]
+    },
     "player_send_to_server": "<prefix> You will now be send to <yellow><server></yellow>",
     "command": {
         "whereami": [

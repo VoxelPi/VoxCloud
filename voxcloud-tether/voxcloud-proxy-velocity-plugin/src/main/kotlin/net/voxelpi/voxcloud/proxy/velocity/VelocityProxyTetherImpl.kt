@@ -144,6 +144,7 @@ class VelocityProxyTetherImpl(
         serverAdapterService = VelocityServerAdapterServiceImpl(this, proxy, instanceService, cloudLink, logger)
         runBlocking { cloudUserService.init() }
         cloudPlayerService.init()
+        cloudPlayerService.resourcePackSource = instance.properties[InternalProxyProperties.RESOURCE_PACK]!!
         cloudPlayerService.tabList = instance.properties[InternalProxyProperties.TAB_LIST]!!
 
         pingService = PingService(proxy, plugin, instance.properties[InternalProxyProperties.PING_RESPONSE]!!)
@@ -192,6 +193,7 @@ class VelocityProxyTetherImpl(
     fun reload() {
         cloudPlayerService.tabList = instance.properties[InternalProxyProperties.TAB_LIST]!!
         pingService.config = instance.properties[InternalProxyProperties.PING_RESPONSE]!!
+        cloudPlayerService.resourcePackSource = instance.properties[InternalProxyProperties.RESOURCE_PACK]!!
         coroutineScope.launch {
             instance.properties.modify {
                 this[ProxyProperties.MAX_PLAYER_COUNT] = this[InternalProxyProperties.PING_RESPONSE]!!.maxPlayers

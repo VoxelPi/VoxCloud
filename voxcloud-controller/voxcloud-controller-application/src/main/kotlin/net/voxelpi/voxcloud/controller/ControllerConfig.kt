@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.controller
 
 import net.voxelpi.voxcloud.cloud.CloudConfig
+import net.voxelpi.voxcloud.cloud.api.util.ResourcePackService
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.config.ProxyConfig
 import net.voxelpi.voxcloud.cloud.link.Heartbeat
@@ -21,4 +22,5 @@ data class ControllerConfig(
     override val vault: HikariCloudVault.Config,
     val pingResponse: ProxyConfig.PingResponse,
     val tabList: ProxyConfig.TabList,
+    val resourcePack: ResourcePackService.ResourcePackSource,
 ) : CloudConfig
