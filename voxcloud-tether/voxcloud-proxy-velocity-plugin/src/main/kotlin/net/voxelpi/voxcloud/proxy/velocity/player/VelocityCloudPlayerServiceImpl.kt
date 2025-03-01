@@ -5,6 +5,7 @@ import com.velocitypowered.api.event.PostOrder
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.DisconnectEvent
 import com.velocitypowered.api.event.connection.LoginEvent
+import com.velocitypowered.api.event.player.KickedFromServerEvent
 import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent
 import com.velocitypowered.api.event.player.PlayerResourcePackStatusEvent
 import com.velocitypowered.api.event.player.ServerPostConnectEvent
@@ -48,6 +49,7 @@ import java.net.URI
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
+import kotlin.jvm.optionals.getOrDefault
 import kotlin.jvm.optionals.getOrElse
 
 class VelocityCloudPlayerServiceImpl(
@@ -234,22 +236,6 @@ class VelocityCloudPlayerServiceImpl(
         event.setInitialServer(lobby)
     }
 
-    private fun generateTabListHeader(player: VelocityCloudPlayerImpl, base: Collection<String>): Component {
-        return miniMessage().deserialize(
-            base.joinToString("\n"),
-            Placeholder.parsed("server", player.server?.name ?: "---"),
-            Placeholder.parsed("players", proxy.playerCount.toString()),
-        )
-    }
-
-    private fun generateTabListFooter(player: VelocityCloudPlayerImpl, base: Collection<String>): Component {
-        return miniMessage().deserialize(
-            base.joinToString("\n"),
-            Placeholder.parsed("server", player.server?.name ?: "---"),
-            Placeholder.parsed("players", proxy.playerCount.toString()),
-        )
-    }
-
     private val configContinuations: MutableMap<UUID, Continuation> = mutableMapOf()
 
     @Subscribe
@@ -285,6 +271,34 @@ class VelocityCloudPlayerServiceImpl(
     fun handle(event: PlayerResourcePackStatusEvent) {
         val continuation = configContinuations.remove(event.player.uniqueId) ?: return
         continuation.resume()
+    }
+
+    @Subscribe
+    fun handle(event: KickedFromServerEvent) {
+        val lobbyServer = tether.instanceService.findAllServers(INITIAL_SERVER_TAGS).filterNot { it.name == event.server.serverInfo.name }.randomOrNull()
+        if (lobbyServer == null) {
+            event.result = KickedFromServerEvent.DisconnectPlayer.create(event.serverKickReason.getOrDefault(Component.empty()))
+            return
+        }
+
+        val lobby = (lobbyServer.adapter as VelocityServerAdapterImpl).platformServer
+        event.result = KickedFromServerEvent.RedirectPlayer.create(lobby, tether.messageService.playerSendToServer(lobby.serverInfo.name))
+    }
+
+    private fun generateTabListHeader(player: VelocityCloudPlayerImpl, base: Collection<String>): Component {
+        return miniMessage().deserialize(
+            base.joinToString("\n"),
+            Placeholder.parsed("server", player.server?.name ?: "---"),
+            Placeholder.parsed("players", proxy.playerCount.toString()),
+        )
+    }
+
+    private fun generateTabListFooter(player: VelocityCloudPlayerImpl, base: Collection<String>): Component {
+        return miniMessage().deserialize(
+            base.joinToString("\n"),
+            Placeholder.parsed("server", player.server?.name ?: "---"),
+            Placeholder.parsed("players", proxy.playerCount.toString()),
+        )
     }
 
     companion object {

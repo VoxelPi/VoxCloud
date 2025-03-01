@@ -19,6 +19,11 @@ interface ProxyTetherMessageService : TetherMessageService {
         @Placeholder("server") server: String,
     )
 
+    @Message("player_send_to_server")
+    fun playerSendToServer(
+        @Placeholder("server") server: String,
+    ): Component
+
     @Message("command.whereami")
     fun sendWhereAmI(
         @Receiver receiver: Audience,
