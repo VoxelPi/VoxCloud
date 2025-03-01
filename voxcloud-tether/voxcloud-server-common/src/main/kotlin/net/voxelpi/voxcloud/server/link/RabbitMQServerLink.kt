@@ -41,7 +41,6 @@ class RabbitMQServerLink(
         registerHandler(P::class, handler)
     }
 
-    @OptIn(ExperimentalStdlibApi::class)
     override fun setupChannel(channel: Channel) {
         // Declare a queue and bind it to the "server" exchange.
         val queueName: String = channel.queueDeclare().queue
@@ -57,12 +56,14 @@ class RabbitMQServerLink(
                 val packet = JsonParser.parseString(message.body.toString(Charsets.UTF_8)).asJsonObject
                 val id = Key.key(packet["id"].asString)
                 val sender = CloudId.fromQualifier(packet["sender"].asString)
-                logger.info("TEST TEST TEST '$id'")
                 val packetType = packetTypes[id] ?: run {
                     logger.warn("Received packet with unknown id '$id'")
                     return@basicConsume
                 }
-                val data = gson.fromJson<ServerBoundPacket>(packet["data"], packetType.createType().javaType)
+                val data = runCatching { gson.fromJson<ServerBoundPacket>(packet["data"], packetType.createType().javaType) }.getOrElse {
+                    logger.error("Failed to parse server packet '$id' with payload '${packet["data"]}'")
+                    return@basicConsume
+                }
                 handlePacket(data, sender)
             },
             { consumerTag -> }

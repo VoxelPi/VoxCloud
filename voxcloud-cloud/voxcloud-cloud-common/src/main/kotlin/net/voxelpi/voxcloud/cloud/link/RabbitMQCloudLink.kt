@@ -54,7 +54,6 @@ abstract class RabbitMQCloudLink(
         }
     }
 
-    @OptIn(ExperimentalStdlibApi::class)
     private fun createGsonInstance(): Gson {
         return GsonBuilder().apply {
             setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
@@ -120,7 +119,10 @@ abstract class RabbitMQCloudLink(
                         logger.warn("Received packet with unknown id '$id'")
                         return@basicConsume
                     }
-                    val data = gson.fromJson<CloudBoundPacket>(packet["data"], packetType.createType().javaType)
+                    val data = runCatching { gson.fromJson<CloudBoundPacket>(packet["data"], packetType.createType().javaType) }.getOrElse {
+                        logger.error("Failed to parse cloud packet '$id' with payload '${packet["data"]}'")
+                        return@basicConsume
+                    }
                     handleCloudBoundPacket(data, sender)
                 },
                 { consumerTag -> }

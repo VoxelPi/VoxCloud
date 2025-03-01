@@ -13,7 +13,7 @@ import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLink
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundMessagePacket
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createType
-import kotlin.reflect.javaType
+import kotlin.reflect.jvm.javaType
 
 class RabbitMQControllerLink(
     nodeId: CloudId,
@@ -40,7 +40,6 @@ class RabbitMQControllerLink(
         registerHandler(P::class, handler)
     }
 
-    @OptIn(ExperimentalStdlibApi::class)
     override fun setupChannel(channel: Channel) {
         // Declare a queue and bind it to the "controller" exchange.
         val queueName = channel.queueDeclare().queue
@@ -59,7 +58,10 @@ class RabbitMQControllerLink(
                     logger.warn { "Received packet with unknown id '$id'" }
                     return@basicConsume
                 }
-                val data = gson.fromJson<ControllerBoundPacket>(packet["data"], packetType.createType().javaType)
+                val data = runCatching { gson.fromJson<ControllerBoundPacket>(packet["data"], packetType.createType().javaType) }.getOrElse {
+                    logger.error { "Failed to parse controller packet '$id' with payload '${packet["data"]}'" }
+                    return@basicConsume
+                }
                 handlePacket(data, sender)
             },
             { consumerTag -> }

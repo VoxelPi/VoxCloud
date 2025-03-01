@@ -13,7 +13,7 @@ import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundMessagePack
 import org.slf4j.Logger
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createType
-import kotlin.reflect.javaType
+import kotlin.reflect.jvm.javaType
 
 class RabbitMQProxyLink(
     nodeId: CloudId,
@@ -41,7 +41,6 @@ class RabbitMQProxyLink(
         registerHandler(P::class, handler)
     }
 
-    @OptIn(ExperimentalStdlibApi::class)
     override fun setupChannel(channel: Channel) {
         // Declare a queue and bind it to the "proxy" exchange.
         val queueName = channel.queueDeclare().queue
@@ -60,7 +59,10 @@ class RabbitMQProxyLink(
                     logger.warn("Received packet with unknown id '$id'")
                     return@basicConsume
                 }
-                val data = gson.fromJson<ProxyBoundPacket>(packet["data"], packetType.createType().javaType)
+                val data = runCatching { gson.fromJson<ProxyBoundPacket>(packet["data"], packetType.createType().javaType) }.getOrElse {
+                    logger.error("Failed to parse proxy packet '$id' with payload '${packet["data"]}'")
+                    return@basicConsume
+                }
                 handlePacket(data, sender)
             },
             { consumerTag -> }
