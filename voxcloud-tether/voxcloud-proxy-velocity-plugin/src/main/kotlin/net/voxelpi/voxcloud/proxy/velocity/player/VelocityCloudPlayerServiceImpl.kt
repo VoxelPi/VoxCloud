@@ -178,6 +178,7 @@ class VelocityCloudPlayerServiceImpl(
 
     @Subscribe
     fun handle(event: DisconnectEvent) {
+        configuredPlayers.remove(event.player.uniqueId)
         val player = players.remove(event.player.uniqueId) ?: return
 
         // Save user data.
@@ -236,11 +237,18 @@ class VelocityCloudPlayerServiceImpl(
         event.setInitialServer(lobby)
     }
 
+    private val configuredPlayers: MutableSet<UUID> = mutableSetOf()
     private val configContinuations: MutableMap<UUID, Continuation> = mutableMapOf()
 
     @Subscribe
     fun handle(event: PlayerConfigurationEvent, continuation: Continuation) {
+        if (configuredPlayers.contains(event.player.uniqueId)) {
+            continuation.resume()
+            return
+        }
+
         configContinuations[event.player.uniqueId] = continuation
+        configuredPlayers.add(event.player.uniqueId)
 
         // Resolve resource pack.
         val unresolvedSource = resourcePackSource ?: return
