@@ -60,7 +60,9 @@ class VelocityCloudPlayerImpl(
         require(server is ProxyServerImpl)
         val adapter = (server.adapter ?: return) as VelocityServerAdapterImpl
         platformPlayer.createConnectionRequest(adapter.platformServer).fireAndForget()
-        tether.messageService.sendPlayerSendToServer(platformPlayer, server.id.name)
+        if (!silent) {
+            tether.messageService.sendPlayerSendToServer(platformPlayer, server.id.name)
+        }
     }
 
     override fun sendToServer(id: CloudId, silent: Boolean) {
