@@ -37,7 +37,7 @@ public fun Identified.rankSuffix(): Component {
 }
 
 public fun Identified.rankColor(): TextColor {
-    return luckPermsUser()?.rankColor() ?: NamedTextColor.WHITE
+    return luckPermsUser()?.rankColor() ?: NamedTextColor.YELLOW
 }
 
 public fun Identified.rankTabListOrder(): Int {
@@ -59,12 +59,12 @@ public fun User.rankSuffix(): Component {
 public fun User.rankColor(): TextColor {
     val queryOptions = LuckPermsProvider.get().contextManager.getQueryOptions(this).getOrNull() ?: QueryOptions.nonContextual()
     val meta = this.cachedData.getMetaData(queryOptions)
-    val serializedColor = meta.getMetaValue("color") ?: return NamedTextColor.WHITE
+    val serializedColor = meta.getMetaValue("color") ?: return NamedTextColor.YELLOW
 
     return if (serializedColor.startsWith("#")) {
         TextColor.fromHexString(serializedColor)!!
     } else {
-        NamedTextColor.NAMES.value(serializedColor) ?: NamedTextColor.WHITE
+        NamedTextColor.NAMES.value(serializedColor) ?: NamedTextColor.YELLOW
     }
 }
 
