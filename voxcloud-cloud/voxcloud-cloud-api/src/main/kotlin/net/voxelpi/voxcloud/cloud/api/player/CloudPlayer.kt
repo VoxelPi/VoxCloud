@@ -109,6 +109,12 @@ public interface CloudPlayer : Audience, Identified {
     public fun sendToAnyServer(tags: Set<Key>, silent: Boolean = false)
 
     /**
+     * Sends the player to any lobby server.
+     * If the player is already on a lobby server, nothing happens.
+     */
+    public fun sendToAnyLobby(silent: Boolean = false)
+
+    /**
      * Gets the [CloudUser] of this player.
      */
     public fun user(): CloudUser

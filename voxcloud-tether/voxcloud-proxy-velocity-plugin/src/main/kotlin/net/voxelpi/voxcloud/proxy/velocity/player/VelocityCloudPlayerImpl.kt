@@ -15,6 +15,7 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.title.TitlePart
 import net.voxelpi.voxcloud.cloud.adventure.CloudPlayerAudience
 import net.voxelpi.voxcloud.cloud.api.CloudId
+import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
@@ -73,6 +74,28 @@ class VelocityCloudPlayerImpl(
     override fun sendToAnyServer(tags: Set<Key>, silent: Boolean) {
         val server = VelocityProxyTether.get().instanceService.findAnyServer(tags) ?: return
         sendToServer(server, silent)
+    }
+
+    override fun sendToAnyLobby(silent: Boolean) {
+        // Check if the player is already on a lobby server.
+        if (server?.tags?.contains(ServerTags.LOBBY) == true) {
+            return
+        }
+
+        // Check if there is any open lobby server currently online.
+        val server = tether.instanceService.findAnyServer(setOf(ServerTags.LOBBY, ServerTags.OPEN))
+        if (server == null) {
+            if (!silent) {
+                tether.messageService.sendErrorNoLobbyFound(this)
+            }
+            return
+        }
+
+        // Send the player to an open lobby server.
+        sendToServer(server, silent = true)
+        if (!silent) {
+            tether.messageService.sendHubSuccess(this)
+        }
     }
 
     // region adventure

@@ -6,6 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.cache.VoxCloudCacheKeys
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundPlayerJoinPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundPlayerQuitPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToLobbyPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerTagPacket
 import net.voxelpi.voxcloud.cloud.player.CloudPlayerServiceImpl
@@ -35,6 +36,13 @@ abstract class ProxyCloudPlayerServiceImpl(
 
             for (player in players) {
                 player.sendToServer(server, silent = packet.silent)
+            }
+        }
+        cloudLink.registerHandler { packet: ProxyBoundSendPlayersToLobbyPacket, sender ->
+            val players = packet.players.mapNotNull(::player)
+
+            for (player in players) {
+                player.sendToAnyLobby(silent = packet.silent)
             }
         }
     }

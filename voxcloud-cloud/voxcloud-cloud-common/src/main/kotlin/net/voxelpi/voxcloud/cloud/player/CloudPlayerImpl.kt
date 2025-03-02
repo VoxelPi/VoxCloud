@@ -9,6 +9,7 @@ import net.voxelpi.voxcloud.cloud.api.CloudNode
 import net.voxelpi.voxcloud.cloud.api.player.CloudPlayer
 import net.voxelpi.voxcloud.cloud.api.player.PlayerProperties
 import net.voxelpi.voxcloud.cloud.api.user.CloudUser
+import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToLobbyPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerTagPacket
 import net.voxelpi.voxcloud.cloud.user.CloudUserImpl
@@ -42,6 +43,10 @@ interface CloudPlayerImpl : CloudPlayer {
 
     override fun sendToAnyServer(tags: Set<Key>, silent: Boolean) {
         (CloudNode.get() as CloudNodeImpl).cloudLink.sendPacketToProxy(ProxyBoundSendPlayersToServerTagPacket(setOf(uniqueId), tags, silent))
+    }
+
+    override fun sendToAnyLobby(silent: Boolean) {
+        (CloudNode.get() as CloudNodeImpl).cloudLink.sendPacketToProxy(ProxyBoundSendPlayersToLobbyPacket(setOf(uniqueId), silent))
     }
 
     override fun user(): CloudUser {

@@ -26,6 +26,9 @@ import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.instance.server.ServerPortAllocator
 import java.util.UUID
 import kotlin.io.path.createDirectories
+import kotlin.io.path.exists
+import kotlin.io.path.isDirectory
+import kotlin.io.path.listDirectoryEntries
 
 class ControllerInstanceServiceImpl(
     private val controller: ControllerImpl,
@@ -43,19 +46,33 @@ class ControllerInstanceServiceImpl(
             updateInstanceLifecycle(packet.instanceId, packet.lifecycleState)
         }
 
-        // Skip instance startup if controller is in safe mode.
-        if (safeMode) {
-            return
+        // Skip proxy creation if controller is in safe mode.
+        if (!safeMode) {
+            createProxy()
+                .onSuccess { proxy ->
+                    proxy.prepare()
+                    proxy.start()
+                }
+                .onFailure {
+                    logger.error(it) { "Failed to start proxy. ${it.localizedMessage}" }
+                }
         }
 
-        createProxy()
-            .onSuccess { proxy ->
-                proxy.prepare()
-                proxy.start()
+        // Load persistent servers.
+        for (serverFolder in controller.workspace.persistentInstancesDirectory.listDirectoryEntries()) {
+            // Only look at folders.
+            if (!serverFolder.isDirectory()) {
+                continue
             }
-            .onFailure {
-                logger.error(it) { "Failed to start proxy. ${it.localizedMessage}" }
+
+            // Check if a server configuration exists in the folder.
+            val serverConfigPath = serverFolder.resolve("server.json")
+            if (!serverConfigPath.exists()) {
+                continue
             }
+
+            logger.info { "Found server directory $serverFolder" }
+        }
     }
 
     internal fun updateInstanceLifecycle(instanceId: CloudId, lifecycleState: InstanceLifecycleState) {
