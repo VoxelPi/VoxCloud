@@ -6,6 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.player.AsyncCloudPlayer
 import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMapView
 import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSetView
 import net.voxelpi.voxcloud.cloud.api.user.CloudUser
+import net.voxelpi.voxcloud.cloud.api.user.data.CloudUserData
 import java.util.UUID
 
 class CloudUserImpl(
@@ -15,6 +16,8 @@ class CloudUserImpl(
 ) : CloudUser {
 
     constructor(userServiceImpl: CloudUserServiceImpl, player: AsyncCloudPlayer) : this(userServiceImpl, player.uniqueId, player.username)
+
+    constructor(userServiceImpl: CloudUserServiceImpl, data: CloudUserData) : this(userServiceImpl, data.uniqueId, data.minecraftProfile.username)
 
     override suspend fun minecraftProfile(): MinecraftProfileSnapshot {
         return CloudNode.get().minecraftProfileProvider.profile(uniqueId)!!

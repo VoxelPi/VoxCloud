@@ -90,6 +90,21 @@ class CloudUserServiceImpl(
         return null
     }
 
+    override suspend fun users(uniqueIds: Iterable<UUID>): Collection<CloudUser> {
+        val users = mutableMapOf<UUID, CloudUser>()
+        val missingUsers = uniqueIds.toMutableSet()
+
+        // Collect all online players
+        users.putAll(missingUsers.mapNotNull { playerService.player(it)?.user() }.associateBy { it.uniqueId })
+        missingUsers.removeAll(users.keys)
+
+        // Load remaining users from the database.
+        users.putAll(userDataStorage.load(missingUsers).map { CloudUserImpl(this, it.uniqueId, it.minecraftProfile.username) }.associateBy { it.uniqueId })
+
+        // Return all existing requested users.
+        return users.values
+    }
+
     override suspend fun exists(uniqueId: UUID): Boolean {
         return playerService.isOnline(uniqueId) || userDataStorage.exists(uniqueId)
     }
