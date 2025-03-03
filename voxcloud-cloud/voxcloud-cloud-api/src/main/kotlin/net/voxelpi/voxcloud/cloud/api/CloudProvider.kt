@@ -1,5 +1,8 @@
 package net.voxelpi.voxcloud.cloud.api
 
+import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
+import net.voxelpi.voxcloud.cloud.api.link.CloudLink
+import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import org.jetbrains.annotations.ApiStatus
 
 /**
@@ -12,6 +15,24 @@ public object CloudProvider {
      */
     public val node: CloudNode
         get() = _node ?: throw IllegalStateException("No implementation of the VoxCloud node API is loaded")
+
+    /**
+     * The [CloudVault] of the cloud.
+     */
+    public val vault: CloudVault
+        get() = node.cloudVault
+
+    /**
+     * The [CloudCache] of the cloud.
+     */
+    public val cache: CloudCache
+        get() = node.cloudCache
+
+    /**
+     * The [CloudLink] of the cloud.
+     */
+    public val link: CloudLink
+        get() = node.cloudLink
 
     //region Internals
     private var _node: CloudNode? = null

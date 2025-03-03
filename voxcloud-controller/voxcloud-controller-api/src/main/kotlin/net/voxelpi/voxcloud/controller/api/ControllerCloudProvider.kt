@@ -1,6 +1,9 @@
 package net.voxelpi.voxcloud.controller.api
 
 import net.voxelpi.voxcloud.cloud.api.CloudProvider
+import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
+import net.voxelpi.voxcloud.cloud.api.link.CloudLink
+import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import org.jetbrains.annotations.ApiStatus
 
 /**
@@ -13,6 +16,24 @@ public object ControllerCloudProvider {
      */
     public val controller: Controller
         get() = _controller ?: throw IllegalStateException("No implementation of the VoxCloud controller API is loaded")
+
+    /**
+     * The [CloudVault] of the cloud.
+     */
+    public val vault: CloudVault
+        get() = controller.cloudVault
+
+    /**
+     * The [CloudCache] of the cloud.
+     */
+    public val cache: CloudCache
+        get() = controller.cloudCache
+
+    /**
+     * The [CloudLink] of the cloud.
+     */
+    public val link: CloudLink
+        get() = controller.cloudLink
 
     //region Internals
     private var _controller: Controller? = null

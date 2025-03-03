@@ -1,5 +1,8 @@
 package net.voxelpi.voxcloud.proxy.api
 
+import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
+import net.voxelpi.voxcloud.cloud.api.link.CloudLink
+import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import net.voxelpi.voxcloud.tether.api.TetherCloudProvider
 import org.jetbrains.annotations.ApiStatus
 
@@ -13,6 +16,24 @@ public object ProxyCloudProvider {
      */
     public val proxy: ProxyTether
         get() = _proxy ?: throw IllegalStateException("No implementation of the VoxCloud proxy tether api is loaded.")
+
+    /**
+     * The [CloudVault] of the cloud.
+     */
+    public val vault: CloudVault
+        get() = proxy.cloudVault
+
+    /**
+     * The [CloudCache] of the cloud.
+     */
+    public val cache: CloudCache
+        get() = proxy.cloudCache
+
+    /**
+     * The [CloudLink] of the cloud.
+     */
+    public val link: CloudLink
+        get() = proxy.cloudLink
 
     //region Internals
     private var _proxy: ProxyTether? = null
