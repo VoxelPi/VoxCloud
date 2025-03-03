@@ -28,6 +28,7 @@ import net.voxelpi.voxcloud.proxy.TetherProxyImpl
 import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.proxy.message.ProxyTetherMessageService
+import net.voxelpi.voxcloud.proxy.velocity.api.VelocityCloudProvider
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
 import net.voxelpi.voxcloud.proxy.velocity.command.VelocityProxyCloudCommandService
 import net.voxelpi.voxcloud.proxy.velocity.link.VelocityProxyHeartbeat
@@ -92,8 +93,8 @@ class VelocityProxyTetherImpl(
     private val commandService: VelocityProxyCloudCommandService
 
     init {
-        // Register platform implementation.
-        VelocityProxyTether.register(this)
+        // Register cloud provider.
+        VelocityCloudProvider.register(this)
 
         // Start RabbitMQ client.
         rabbitMQClient.connect().onFailure {
@@ -186,8 +187,8 @@ class VelocityProxyTetherImpl(
         cloudVault.disconnect()
         coroutineScope.cancel("Proxy shutdown")
 
-        // Unregister platform implementation.
-        VelocityProxyTether.unregister()
+        // Unregister cloud provider.
+        VelocityCloudProvider.unregister()
     }
 
     fun reload() {

@@ -25,6 +25,7 @@ import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.server.ServerTetherImpl
 import net.voxelpi.voxcloud.server.TetherServerImpl
 import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
+import net.voxelpi.voxcloud.server.fabric.api.FabricCloudProvider
 import net.voxelpi.voxcloud.server.fabric.api.FabricServerTether
 import net.voxelpi.voxcloud.server.fabric.link.FabricServerHeartbeat
 import net.voxelpi.voxcloud.server.fabric.player.FabricServerCloudPlayerServiceImpl
@@ -87,8 +88,8 @@ class FabricServerTetherImpl(
         get() = mod.logger
 
     init {
-        // Register platform implementation.
-        FabricServerTether.register(this)
+        // Register cloud provider.
+        FabricCloudProvider.register(this)
 
         // Start RabbitMQ client.
         rabbitMQClient.connect().onFailure {
@@ -171,7 +172,7 @@ class FabricServerTetherImpl(
         cloudVault.disconnect()
         coroutineScope.cancel("Server shutdown")
 
-        // Unregister platform implementation.
-        FabricServerTether.unregister()
+        // Unregister cloud provider.
+        FabricCloudProvider.unregister()
     }
 }

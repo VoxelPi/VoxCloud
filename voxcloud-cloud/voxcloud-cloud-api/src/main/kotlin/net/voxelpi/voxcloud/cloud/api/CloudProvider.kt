@@ -1,0 +1,29 @@
+package net.voxelpi.voxcloud.cloud.api
+
+import org.jetbrains.annotations.ApiStatus
+
+/**
+ * Provides access to the cloud api.
+ */
+public object CloudProvider {
+
+    /**
+     * The [CloudNode] instance of this node.
+     */
+    public val node: CloudNode
+        get() = _node ?: throw IllegalStateException("No implementation of the VoxCloud node API is loaded")
+
+    //region Internals
+    private var _node: CloudNode? = null
+
+    @ApiStatus.Internal
+    public fun register(node: CloudNode) {
+        this._node = node
+    }
+
+    @ApiStatus.Internal
+    public fun unregister() {
+        this._node = null
+    }
+    //endregion
+}

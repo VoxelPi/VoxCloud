@@ -26,6 +26,7 @@ import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.controller.api.Controller
+import net.voxelpi.voxcloud.controller.api.ControllerCloudProvider
 import net.voxelpi.voxcloud.controller.artifact.ArtifactServiceImpl
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.console.CloudConsole
@@ -117,6 +118,9 @@ object ControllerImpl : CloudNodeImpl(), Controller {
             logger.error { "Another instance of the cloud controller is already running is this directory" }
             exitProcess(1)
         }
+
+        // Register cloud provider.
+        ControllerCloudProvider.register(this)
 
         // Setup to workspace directory.
         workspace.setup()
@@ -213,6 +217,10 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         console.cleanup()
         workspace.cleanup()
         coroutineScope.cancel("Controller Shutdown")
+
+        // Unregister cloud provider.
+        ControllerCloudProvider.unregister()
+
         logger.info { "Finished shutdown" }
         exitProcess(0)
     }
