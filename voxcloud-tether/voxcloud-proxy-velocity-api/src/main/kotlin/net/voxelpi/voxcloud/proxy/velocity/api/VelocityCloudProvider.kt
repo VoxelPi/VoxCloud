@@ -1,6 +1,9 @@
 package net.voxelpi.voxcloud.proxy.velocity.api
 
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
+import net.voxelpi.voxcloud.cloud.api.user.CloudUserService
+import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
+import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import net.voxelpi.voxcloud.proxy.api.ProxyCloudProvider
 import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
@@ -34,6 +37,24 @@ public object VelocityCloudProvider {
      */
     public val link: ProxyCloudLink
         get() = proxy.cloudLink
+
+    /**
+     * The minecraft profile provider of the cloud.
+     */
+    public val minecraftProfileProvider: MinecraftProfileProvider
+        get() = proxy.minecraftProfileProvider
+
+    /**
+     * The user session service of the cloud.
+     */
+    public val userSessionService: CloudUserSessionService
+        get() = proxy.cloudUserSessionService
+
+    /**
+     * The user service of the cloud.
+     */
+    public val userService: CloudUserService
+        get() = proxy.cloudUserService
 
     //region Internals
     private var _proxy: VelocityProxyTether? = null

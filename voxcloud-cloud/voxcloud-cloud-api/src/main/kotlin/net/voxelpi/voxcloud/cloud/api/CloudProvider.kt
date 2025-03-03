@@ -2,6 +2,9 @@ package net.voxelpi.voxcloud.cloud.api
 
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
+import net.voxelpi.voxcloud.cloud.api.user.CloudUserService
+import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
+import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import org.jetbrains.annotations.ApiStatus
 
@@ -33,6 +36,24 @@ public object CloudProvider {
      */
     public val link: CloudLink
         get() = node.cloudLink
+
+    /**
+     * The minecraft profile provider of the cloud.
+     */
+    public val minecraftProfileProvider: MinecraftProfileProvider
+        get() = node.minecraftProfileProvider
+
+    /**
+     * The user session service of the cloud.
+     */
+    public val userSessionService: CloudUserSessionService
+        get() = node.cloudUserSessionService
+
+    /**
+     * The user service of the cloud.
+     */
+    public val userService: CloudUserService
+        get() = node.cloudUserService
 
     //region Internals
     private var _node: CloudNode? = null

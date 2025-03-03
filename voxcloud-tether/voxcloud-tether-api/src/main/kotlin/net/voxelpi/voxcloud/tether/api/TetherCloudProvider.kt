@@ -3,6 +3,9 @@ package net.voxelpi.voxcloud.tether.api
 import net.voxelpi.voxcloud.cloud.api.CloudProvider
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
+import net.voxelpi.voxcloud.cloud.api.user.CloudUserService
+import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
+import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import org.jetbrains.annotations.ApiStatus
 
@@ -34,6 +37,24 @@ public object TetherCloudProvider {
      */
     public val link: CloudLink
         get() = tether.cloudLink
+
+    /**
+     * The minecraft profile provider of the cloud.
+     */
+    public val minecraftProfileProvider: MinecraftProfileProvider
+        get() = tether.minecraftProfileProvider
+
+    /**
+     * The user session service of the cloud.
+     */
+    public val userSessionService: CloudUserSessionService
+        get() = tether.cloudUserSessionService
+
+    /**
+     * The user service of the cloud.
+     */
+    public val userService: CloudUserService
+        get() = tether.cloudUserService
 
     //region Internals
     private var _tether: Tether? = null
