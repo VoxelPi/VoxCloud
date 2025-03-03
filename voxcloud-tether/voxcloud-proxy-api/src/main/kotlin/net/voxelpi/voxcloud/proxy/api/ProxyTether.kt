@@ -2,12 +2,15 @@ package net.voxelpi.voxcloud.proxy.api
 
 import net.voxelpi.voxcloud.proxy.api.instance.ProxyInstanceService
 import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServerAdapterService
+import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
 import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayerService
 import net.voxelpi.voxcloud.tether.api.Tether
 
 public interface ProxyTether : Tether {
 
     override val instance: TetherProxy
+
+    override val cloudLink: ProxyCloudLink
 
     /**
      * The proxy player service.

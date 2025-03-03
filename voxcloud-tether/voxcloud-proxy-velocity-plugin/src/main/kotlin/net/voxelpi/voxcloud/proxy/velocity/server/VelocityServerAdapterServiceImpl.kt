@@ -8,8 +8,9 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterMultipleServersPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
+import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
+import net.voxelpi.voxcloud.proxy.api.link.registerHandler
 import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceServiceImpl
-import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.api.server.VelocityServerAdapterService
 import org.slf4j.Logger
@@ -21,7 +22,7 @@ class VelocityServerAdapterServiceImpl(
     private val tether: VelocityProxyTetherImpl,
     private val proxy: ProxyServer,
     private val instanceService: ProxyInstanceServiceImpl,
-    link: RabbitMQProxyLink,
+    link: ProxyCloudLink,
     private val logger: Logger,
 ) : VelocityServerAdapterService {
 

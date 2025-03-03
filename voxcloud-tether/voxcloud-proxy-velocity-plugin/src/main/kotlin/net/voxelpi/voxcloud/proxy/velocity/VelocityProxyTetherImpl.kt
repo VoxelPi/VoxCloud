@@ -26,7 +26,7 @@ import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.TetherProxyImpl
 import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceServiceImpl
-import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
+import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyCloudLink
 import net.voxelpi.voxcloud.proxy.message.ProxyTetherMessageService
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityCloudProvider
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
@@ -66,7 +66,7 @@ class VelocityProxyTetherImpl(
 
     val rabbitMQClient: RabbitMQClient = RabbitMQClient("proxy", config.rabbitMQClient)
 
-    override val cloudLink: RabbitMQProxyLink = RabbitMQProxyLink(id, rabbitMQClient, logger)
+    override val cloudLink: RabbitMQProxyCloudLink = RabbitMQProxyCloudLink(id, rabbitMQClient, logger)
 
     override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
 

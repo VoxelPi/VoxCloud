@@ -6,19 +6,19 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacket
-import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacketReceiver
 import net.voxelpi.voxcloud.cloud.api.link.protocol.controllerbound.ControllerBoundPacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLink
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundMessagePacket
+import net.voxelpi.voxcloud.controller.api.link.ControllerCloudLink
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createType
 import kotlin.reflect.jvm.javaType
 
-class RabbitMQControllerLink(
+class RabbitMQControllerCloudLink(
     nodeId: CloudId,
     client: RabbitMQClient,
-) : RabbitMQCloudLink(nodeId, client), LinkPacketReceiver<ControllerBoundPacket> {
+) : RabbitMQCloudLink(nodeId, client), ControllerCloudLink {
 
     val packetHandlers: MutableMap<Key, (ControllerBoundPacket, CloudId) -> Unit> = mutableMapOf()
     val packetTypes: MutableMap<Key, KClass<out ControllerBoundPacket>> = mutableMapOf()
@@ -36,6 +36,10 @@ class RabbitMQControllerLink(
         packetTypes[id] = type
     }
 
+    /**
+     * Registers a handler for controller-bound packets of the given type [P] that are send to this node.
+     * The handler takes the packet and the id of the sending node.
+     */
     inline fun <reified P : ControllerBoundPacket> registerHandler(noinline handler: (P, CloudId) -> Unit) {
         registerHandler(P::class, handler)
     }

@@ -1,9 +1,9 @@
 package net.voxelpi.voxcloud.proxy.velocity.api
 
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
-import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import net.voxelpi.voxcloud.proxy.api.ProxyCloudProvider
+import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
 import org.jetbrains.annotations.ApiStatus
 
 /**
@@ -30,9 +30,9 @@ public object VelocityCloudProvider {
         get() = proxy.cloudCache
 
     /**
-     * The [CloudLink] of the cloud.
+     * The [ProxyCloudLink] of the cloud.
      */
-    public val link: CloudLink
+    public val link: ProxyCloudLink
         get() = proxy.cloudLink
 
     //region Internals

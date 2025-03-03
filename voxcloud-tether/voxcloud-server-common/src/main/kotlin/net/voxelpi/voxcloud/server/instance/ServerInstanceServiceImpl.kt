@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
+import net.voxelpi.voxcloud.cloud.api.link.registerCloudHandler
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTag
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
@@ -20,17 +21,17 @@ import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundUnregisterP
 import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.server.TetherServerImpl
 import net.voxelpi.voxcloud.server.api.instance.ServerInstanceService
+import net.voxelpi.voxcloud.server.api.link.ServerCloudLink
 import net.voxelpi.voxcloud.server.instance.proxy.ServerProxyImpl
 import net.voxelpi.voxcloud.server.instance.server.ServerServerImpl
 import net.voxelpi.voxcloud.server.instance.server.WatchedServerImpl
 import net.voxelpi.voxcloud.server.instance.server.WatchedServerMonitorImpl
-import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
 import org.slf4j.Logger
 import java.util.UUID
 
 class ServerInstanceServiceImpl(
     private val cloudCache: RedisCloudCache,
-    private val cloudLink: RabbitMQServerLink,
+    private val cloudLink: ServerCloudLink,
     private val tetherServer: TetherServerImpl,
     private val coroutineScope: CoroutineScope,
     private val logger: Logger,

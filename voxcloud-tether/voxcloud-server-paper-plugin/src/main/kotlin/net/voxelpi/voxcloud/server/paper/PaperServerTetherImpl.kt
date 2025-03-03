@@ -23,7 +23,7 @@ import net.voxelpi.voxcloud.server.ServerTetherImpl
 import net.voxelpi.voxcloud.server.TetherServerImpl
 import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
 import net.voxelpi.voxcloud.server.instance.ServerInstanceServiceImpl
-import net.voxelpi.voxcloud.server.link.RabbitMQServerLink
+import net.voxelpi.voxcloud.server.link.RabbitMQServerCloudLink
 import net.voxelpi.voxcloud.server.message.ServerTetherMessageService
 import net.voxelpi.voxcloud.server.paper.api.PaperCloudProvider
 import net.voxelpi.voxcloud.server.paper.api.PaperServerTether
@@ -62,7 +62,7 @@ class PaperServerTetherImpl(
 
     val rabbitMQClient: RabbitMQClient = RabbitMQClient("server-$id", config.rabbitMQClient)
 
-    override val cloudLink: RabbitMQServerLink = RabbitMQServerLink(id, rabbitMQClient, logger)
+    override val cloudLink: RabbitMQServerCloudLink = RabbitMQServerCloudLink(id, rabbitMQClient, logger)
 
     override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
 

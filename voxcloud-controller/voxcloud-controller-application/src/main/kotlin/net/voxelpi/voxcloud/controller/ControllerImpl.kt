@@ -35,7 +35,7 @@ import net.voxelpi.voxcloud.controller.instance.ControllerInstanceServiceImpl
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceTemplateService
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.link.ControllerHeartbeat
-import net.voxelpi.voxcloud.controller.link.RabbitMQControllerLink
+import net.voxelpi.voxcloud.controller.link.RabbitMQControllerCloudLink
 import net.voxelpi.voxcloud.controller.player.ControllerCloudPlayerServiceImpl
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 import java.nio.channels.FileChannel
@@ -78,7 +78,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
 
     val rabbitMQClient = RabbitMQClient("cloud", config.rabbitMQClient)
 
-    override val cloudLink: RabbitMQControllerLink = RabbitMQControllerLink(id, rabbitMQClient)
+    override val cloudLink: RabbitMQControllerCloudLink = RabbitMQControllerCloudLink(id, rabbitMQClient)
 
     override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
 

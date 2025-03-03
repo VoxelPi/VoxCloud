@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
+import net.voxelpi.voxcloud.cloud.api.link.registerCloudHandler
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
@@ -13,14 +14,14 @@ import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundRegisterSer
 import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.proxy.TetherProxyImpl
 import net.voxelpi.voxcloud.proxy.api.instance.ProxyInstanceService
+import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
 import net.voxelpi.voxcloud.proxy.instance.server.ProxyServerImpl
-import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
 import org.slf4j.Logger
 import java.util.UUID
 
 class ProxyInstanceServiceImpl(
     private val cache: RedisCloudCache,
-    private val link: RabbitMQProxyLink,
+    private val link: ProxyCloudLink,
     private val proxy: TetherProxyImpl,
     private val coroutineScope: CoroutineScope,
     private val logger: Logger,

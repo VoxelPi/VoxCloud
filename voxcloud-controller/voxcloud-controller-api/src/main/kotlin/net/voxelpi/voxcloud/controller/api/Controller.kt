@@ -5,9 +5,12 @@ import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactService
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
+import net.voxelpi.voxcloud.controller.api.link.ControllerCloudLink
 import net.voxelpi.voxcloud.controller.api.player.ControllerCloudPlayerService
 
 public interface Controller : CloudNode {
+
+    override val cloudLink: ControllerCloudLink
 
     public val artifactService: ArtifactService
 

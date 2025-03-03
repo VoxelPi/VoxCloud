@@ -39,7 +39,7 @@ import net.voxelpi.voxcloud.cloud.api.util.ResourcePackService
 import net.voxelpi.voxcloud.cloud.cache.VoxCloudCacheKeys
 import net.voxelpi.voxcloud.cloud.config.ProxyConfig
 import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
-import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
+import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
 import net.voxelpi.voxcloud.proxy.player.ProxyCloudPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherPlugin
@@ -57,7 +57,7 @@ class VelocityCloudPlayerServiceImpl(
     private val proxy: ProxyServer,
     private val plugin: VelocityProxyTetherPlugin,
     cloudCache: CloudCache,
-    cloudLink: RabbitMQProxyLink,
+    cloudLink: ProxyCloudLink,
     private val userDataStorage: CloudUserDataStorage,
 ) : ProxyCloudPlayerServiceImpl(cloudCache, cloudLink), VelocityCloudPlayerService {
 

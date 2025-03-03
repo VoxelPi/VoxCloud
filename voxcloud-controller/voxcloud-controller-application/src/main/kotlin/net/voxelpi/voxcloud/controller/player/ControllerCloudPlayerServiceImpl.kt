@@ -11,15 +11,16 @@ import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundP
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundPlayerQuitPacket
 import net.voxelpi.voxcloud.cloud.player.CloudPlayerServiceImpl
 import net.voxelpi.voxcloud.controller.ControllerImpl
+import net.voxelpi.voxcloud.controller.api.link.ControllerCloudLink
+import net.voxelpi.voxcloud.controller.api.link.registerHandler
 import net.voxelpi.voxcloud.controller.api.player.ControllerCloudPlayerService
-import net.voxelpi.voxcloud.controller.link.RabbitMQControllerLink
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 class ControllerCloudPlayerServiceImpl(
     private val controller: ControllerImpl,
     private val cloudCache: CloudCache,
-    private val cloudLink: RabbitMQControllerLink,
+    private val cloudLink: ControllerCloudLink,
 ) : ControllerCloudPlayerService, CloudPlayerServiceImpl {
 
     private val players: ConcurrentHashMap<UUID, ControllerCloudPlayerImpl> = ConcurrentHashMap()

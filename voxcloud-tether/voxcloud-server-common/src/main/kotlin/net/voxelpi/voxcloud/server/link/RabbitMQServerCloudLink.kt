@@ -5,21 +5,21 @@ import com.rabbitmq.client.Channel
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacket
-import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacketReceiver
 import net.voxelpi.voxcloud.cloud.api.link.protocol.serverbound.ServerBoundPacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLink
 import net.voxelpi.voxcloud.cloud.link.protocol.serverbound.ServerBoundMessagePacket
+import net.voxelpi.voxcloud.server.api.link.ServerCloudLink
 import org.slf4j.Logger
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createType
 import kotlin.reflect.jvm.javaType
 
-class RabbitMQServerLink(
+class RabbitMQServerCloudLink(
     nodeId: CloudId,
     client: RabbitMQClient,
     private val logger: Logger,
-) : RabbitMQCloudLink(nodeId, client), LinkPacketReceiver<ServerBoundPacket> {
+) : RabbitMQCloudLink(nodeId, client), ServerCloudLink {
 
     val packetHandlers: MutableMap<Key, (ServerBoundPacket, CloudId) -> Unit> = mutableMapOf()
     val packetTypes: MutableMap<Key, KClass<out ServerBoundPacket>> = mutableMapOf()
@@ -37,6 +37,10 @@ class RabbitMQServerLink(
         packetTypes[id] = type
     }
 
+    /**
+     * Registers a handler for server-bound packets of the given type [P] that are send to this node.
+     * The handler takes the packet and the id of the sending node.
+     */
     inline fun <reified P : ServerBoundPacket> registerHandler(noinline handler: (P, CloudId) -> Unit) {
         registerHandler(P::class, handler)
     }

@@ -5,21 +5,21 @@ import com.rabbitmq.client.Channel
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacket
-import net.voxelpi.voxcloud.cloud.api.link.protocol.LinkPacketReceiver
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundPacket
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLink
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundMessagePacket
+import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
 import org.slf4j.Logger
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createType
 import kotlin.reflect.jvm.javaType
 
-class RabbitMQProxyLink(
+class RabbitMQProxyCloudLink(
     nodeId: CloudId,
     client: RabbitMQClient,
     private val logger: Logger,
-) : RabbitMQCloudLink(nodeId, client), LinkPacketReceiver<ProxyBoundPacket> {
+) : RabbitMQCloudLink(nodeId, client), ProxyCloudLink {
 
     val packetHandlers: MutableMap<Key, (ProxyBoundPacket, CloudId) -> Unit> = mutableMapOf()
     val packetTypes: MutableMap<Key, KClass<out ProxyBoundPacket>> = mutableMapOf()
@@ -37,6 +37,10 @@ class RabbitMQProxyLink(
         packetTypes[id] = type
     }
 
+    /**
+     * Registers a handler for proxy-bound packets of the given type [P] that are send to this node.
+     * The handler takes the packet and the id of the sending node.
+     */
     inline fun <reified P : ProxyBoundPacket> registerHandler(noinline handler: (P, CloudId) -> Unit) {
         registerHandler(P::class, handler)
     }

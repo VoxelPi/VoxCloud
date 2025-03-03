@@ -1,8 +1,8 @@
 package net.voxelpi.voxcloud.server.api
 
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
-import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
+import net.voxelpi.voxcloud.server.api.link.ServerCloudLink
 import net.voxelpi.voxcloud.tether.api.TetherCloudProvider
 import org.jetbrains.annotations.ApiStatus
 
@@ -30,9 +30,9 @@ public object ServerCloudProvider {
         get() = server.cloudCache
 
     /**
-     * The [CloudLink] of the cloud.
+     * The [ServerCloudLink] of the cloud.
      */
-    public val link: CloudLink
+    public val link: ServerCloudLink
         get() = server.cloudLink
 
     //region Internals

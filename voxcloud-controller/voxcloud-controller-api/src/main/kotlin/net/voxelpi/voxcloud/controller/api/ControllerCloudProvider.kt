@@ -2,8 +2,8 @@ package net.voxelpi.voxcloud.controller.api
 
 import net.voxelpi.voxcloud.cloud.api.CloudProvider
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
-import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
+import net.voxelpi.voxcloud.controller.api.link.ControllerCloudLink
 import org.jetbrains.annotations.ApiStatus
 
 /**
@@ -30,9 +30,9 @@ public object ControllerCloudProvider {
         get() = controller.cloudCache
 
     /**
-     * The [CloudLink] of the cloud.
+     * The [ControllerCloudLink] of the cloud.
      */
-    public val link: CloudLink
+    public val link: ControllerCloudLink
         get() = controller.cloudLink
 
     //region Internals

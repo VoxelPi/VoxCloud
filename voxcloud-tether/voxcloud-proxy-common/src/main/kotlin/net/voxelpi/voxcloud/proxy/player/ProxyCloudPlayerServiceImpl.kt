@@ -12,13 +12,14 @@ import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayers
 import net.voxelpi.voxcloud.cloud.player.CloudPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.api.ProxyTether
+import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
+import net.voxelpi.voxcloud.proxy.api.link.registerHandler
 import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayerService
-import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyLink
 import java.util.UUID
 
 abstract class ProxyCloudPlayerServiceImpl(
     protected val cloudCache: CloudCache,
-    protected val cloudLink: RabbitMQProxyLink,
+    protected val cloudLink: ProxyCloudLink,
 ) : ProxyCloudPlayerService, CloudPlayerServiceImpl {
 
     init {
