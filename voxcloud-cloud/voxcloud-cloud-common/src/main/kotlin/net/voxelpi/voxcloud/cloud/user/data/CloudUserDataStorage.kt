@@ -48,7 +48,7 @@ class CloudUserDataStorage(
             statement.executeQuery()
 
             val resultSet = statement.executeQuery()
-            return@runPreparedStatement resultSet.next()
+            return resultSet.next()
         }
     }
 
@@ -58,7 +58,7 @@ class CloudUserDataStorage(
             statement.executeQuery()
 
             val resultSet = statement.executeQuery()
-            return@runPreparedStatement resultSet.next()
+            return resultSet.next()
         }
     }
 
@@ -69,7 +69,7 @@ class CloudUserDataStorage(
 
             val resultSet = statement.resultSet
             if (!resultSet.next()) {
-                return@runPreparedStatement null
+                return null
             }
 
             parseUserData(resultSet)
@@ -98,7 +98,7 @@ class CloudUserDataStorage(
 
             val resultSet = statement.resultSet
             if (!resultSet.next()) {
-                return@runPreparedStatement null
+                return null
             }
 
             parseUserData(resultSet)

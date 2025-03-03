@@ -121,7 +121,7 @@ class VelocityCloudPlayerServiceImpl(
                     propertiesData[PlayerProperties.MINECRAFT_PROFILE] = profile
                     propertiesData[PlayerProperties.PROXY] = tether.id
                     propertiesData[PlayerProperties.SESSION] = session
-                    propertiesData[PlayerProperties.PREVIOUS_PLAY_TIME] = tether.cloudUserSessionService.previousPlayTime(uniqueId).seconds
+                    propertiesData[PlayerProperties.PREVIOUS_PLAY_TIME] = tether.cloudUserSessionService.recordedPlayTime(uniqueId).seconds
                     propertiesData[PlayerProperties.FIRST_ONLINE] = (tether.cloudUserSessionService.firstRecordedOnline(uniqueId) ?: Instant.now()).epochSecond
                     val properties = MonitoredPropertyMap.create(
                         tether.cloudCache,

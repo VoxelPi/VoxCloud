@@ -36,17 +36,15 @@ class MinecraftProfileProviderImpl(
         val profile = profileSnapshot.profile
         val serializedProperties = gson.toJson(profile.properties)
 
-        vault.runAction { connection ->
-            connection.prepareStatement(STATEMENT_INSERT_PROFILE).use { statement ->
-                statement.setObject(1, profile.uniqueId)
-                statement.setString(2, profile.username)
-                statement.setString(3, serializedProperties)
-                statement.setLong(4, profileSnapshot.fetched.epochSecond)
-                statement.setString(5, profileSnapshot.profile.username)
-                statement.setString(6, serializedProperties)
-                statement.setLong(7, profileSnapshot.fetched.epochSecond)
-                statement.execute()
-            }
+        vault.runPreparedStatement(STATEMENT_INSERT_PROFILE) { statement ->
+            statement.setObject(1, profile.uniqueId)
+            statement.setString(2, profile.username)
+            statement.setString(3, serializedProperties)
+            statement.setLong(4, profileSnapshot.fetched.epochSecond)
+            statement.setString(5, profileSnapshot.profile.username)
+            statement.setString(6, serializedProperties)
+            statement.setLong(7, profileSnapshot.fetched.epochSecond)
+            statement.execute()
         }
     }
 
@@ -56,16 +54,14 @@ class MinecraftProfileProviderImpl(
 
         // Try to use the cache to find the profile.
         if (lookupStrategy.allowsVault) {
-            vault.runAction { connection ->
-                connection.prepareStatement(STATEMENT_SELECT_PROFILE_WITH_NAME).use { statement ->
-                    statement.setString(1, username)
-                    val resultSet = statement.executeQuery()
-                    if (resultSet.next()) {
-                        return@runAction parseProfileFromResultSet(resultSet)
-                    }
+            vault.runPreparedStatement(STATEMENT_SELECT_PROFILE_WITH_NAME) { statement ->
+                statement.setString(1, username)
+
+                val resultSet = statement.executeQuery()
+                if (resultSet.next()) {
+                    return parseProfileFromResultSet(resultSet)
                 }
-                null
-            }?.let { return it }
+            }
         }
 
         // Try to use mojang api to find the profile.
@@ -87,16 +83,14 @@ class MinecraftProfileProviderImpl(
 
         // Try to use the cache to find the profile.
         if (lookupStrategy.allowsVault) {
-            vault.runAction { connection ->
-                connection.prepareStatement(STATEMENT_SELECT_PROFILE_WITH_UUID).use { statement ->
-                    statement.setObject(1, uniqueId)
-                    val resultSet = statement.executeQuery()
-                    if (resultSet.next()) {
-                        return@runAction parseProfileFromResultSet(resultSet)
-                    }
+            vault.runPreparedStatement(STATEMENT_SELECT_PROFILE_WITH_UUID) { statement ->
+                statement.setObject(1, uniqueId)
+
+                val resultSet = statement.executeQuery()
+                if (resultSet.next()) {
+                    return parseProfileFromResultSet(resultSet)
                 }
-                null
-            }?.let { return it }
+            }
         }
 
         // Try to use mojang api to find the profile.
@@ -118,16 +112,14 @@ class MinecraftProfileProviderImpl(
 
         // Try to use the cache to find the profile.
         if (lookupStrategy.allowsVault) {
-            vault.runAction { connection ->
-                connection.prepareStatement(STATEMENT_SELECT_UUID_WITH_NAME).use { statement ->
-                    statement.setString(1, username)
-                    val resultSet = statement.executeQuery()
-                    if (resultSet.next()) {
-                        return@runAction UUID.fromString(resultSet.getString("profile_uuid"))
-                    }
+            vault.runPreparedStatement(STATEMENT_SELECT_UUID_WITH_NAME) { statement ->
+                statement.setString(1, username)
+
+                val resultSet = statement.executeQuery()
+                if (resultSet.next()) {
+                    return resultSet.getObject("profile_uuid") as UUID
                 }
-                null
-            }?.let { return it }
+            }
         }
 
         // Try to use mojang api to find the profile.

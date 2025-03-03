@@ -58,17 +58,7 @@ class CloudUserSessionServiceImpl(
 
     override suspend fun firstSession(user: CloudUser): CloudUserSession {
         // First try to get the first recorded session of the user.
-        vault.runAction { connection ->
-            connection.prepareStatement(STATEMENT_SELECT_FIRST_SESSION_OF_USER).use { statement ->
-                statement.setObject(1, user.uniqueId)
-
-                val resultSet = statement.executeQuery()
-                if (resultSet.next()) {
-                    return@runAction parseRecordedSession(resultSet)
-                }
-            }
-            null
-        }?.let { return it }
+        firstRecordedSession(user.uniqueId)?.let { return it }
 
         // If this failed, get the active session if the player is currently online.
         activeUserSessionProvider.activeSession(user)?.let { return it }
@@ -77,19 +67,19 @@ class CloudUserSessionServiceImpl(
         throw IllegalStateException("Unable to fetch first session of user ${user.username} ${user.uniqueId}")
     }
 
-    suspend fun firstRecordedSession(uniqueId: UUID): CloudUserSession? {
-        // First try to get the first recorded session of the user.
-        return vault.runAction { connection ->
-            connection.prepareStatement(STATEMENT_SELECT_FIRST_SESSION_OF_USER).use { statement ->
-                statement.setObject(1, uniqueId)
+    suspend fun firstRecordedSession(uniqueId: UUID): CloudUserSession.Recorded? {
+        // Try to get the first recorded session of the user.
+        vault.runPreparedStatement(STATEMENT_SELECT_FIRST_SESSION_OF_USER) { statement ->
+            statement.setObject(1, uniqueId)
 
-                val resultSet = statement.executeQuery()
-                if (resultSet.next()) {
-                    return@runAction parseRecordedSession(resultSet)
-                }
+            val resultSet = statement.executeQuery()
+            if (resultSet.next()) {
+                return parseRecordedSession(resultSet)
             }
-            null
         }
+
+        // No recorded session found.
+        return null
     }
 
     override suspend fun lastSession(user: CloudUser): CloudUserSession {
@@ -97,19 +87,24 @@ class CloudUserSessionServiceImpl(
         activeUserSessionProvider.activeSession(user)?.let { return it }
 
         // If this failed, get the last recorded session of the user.
-        vault.runAction { connection ->
-            connection.prepareStatement(STATEMENT_SELECT_LAST_SESSION_OF_USER).use { statement ->
-                statement.setObject(1, user.uniqueId)
-
-                val resultSet = statement.executeQuery()
-                if (resultSet.next()) {
-                    return@runAction parseRecordedSession(resultSet)
-                }
-            }
-            null
-        }?.let { return it }
+        lastRecordedSession(user.uniqueId)?.let { return it }
 
         throw IllegalStateException("Unable to fetch last session of user ${user.username} ${user.uniqueId}")
+    }
+
+    suspend fun lastRecordedSession(uniqueId: UUID): CloudUserSession.Recorded? {
+        // Try to get the last recorded session of the user.
+        vault.runPreparedStatement(STATEMENT_SELECT_LAST_SESSION_OF_USER) { statement ->
+            statement.setObject(1, uniqueId)
+
+            val resultSet = statement.executeQuery()
+            if (resultSet.next()) {
+                return parseRecordedSession(resultSet)
+            }
+        }
+
+        // No recorded session found.
+        return null
     }
 
     override suspend fun firstOnline(user: CloudUser): Instant {
@@ -127,19 +122,13 @@ class CloudUserSessionServiceImpl(
         }
     }
 
+    suspend fun lastRecordedOnline(uniqueId: UUID): Instant? {
+        return lastRecordedSession(uniqueId)?.end
+    }
+
     override suspend fun playTime(user: CloudUser): Duration {
         // Get the total playtime of all recorded user sessions of the user.
-        val recordedPlaytime = vault.runAction { connection ->
-            connection.prepareStatement(STATEMENT_SELECT_PLAY_TIME_OF_USER).use { statement ->
-                statement.setObject(1, user.uniqueId)
-
-                val resultSet = statement.executeQuery()
-                if (resultSet.next()) {
-                    return@runAction Duration.ofSeconds(resultSet.getLong("play_time"))
-                }
-            }
-            null
-        } ?: Duration.ZERO
+        val recordedPlaytime = recordedPlayTime(user.uniqueId)
 
         // Get the playtime of the active user session, if the user is currently online.
         val activePlayTime = activeUserSessionProvider.activeSession(user)?.duration ?: Duration.ZERO
@@ -148,36 +137,31 @@ class CloudUserSessionServiceImpl(
         return recordedPlaytime + activePlayTime
     }
 
-    suspend fun previousPlayTime(uniqueId: UUID): Duration {
+    suspend fun recordedPlayTime(uniqueId: UUID): Duration {
         // Get the total playtime of all recorded user sessions of the user.
-        val recordedPlaytime = vault.runAction { connection ->
-            connection.prepareStatement(STATEMENT_SELECT_PLAY_TIME_OF_USER).use { statement ->
-                statement.setObject(1, uniqueId)
+        vault.runPreparedStatement(STATEMENT_SELECT_PLAY_TIME_OF_USER) { statement ->
+            statement.setObject(1, uniqueId)
 
-                val resultSet = statement.executeQuery()
-                if (resultSet.next()) {
-                    return@runAction Duration.ofSeconds(resultSet.getLong("play_time"))
-                }
+            val resultSet = statement.executeQuery()
+            if (resultSet.next()) {
+                return Duration.ofSeconds(resultSet.getLong("play_time"))
             }
-            null
-        } ?: Duration.ZERO
+        }
 
-        // Return the sum of recorded and active playtime.
-        return recordedPlaytime
+        // Return Duration.ZERO if the player has no recorded sessions.
+        return Duration.ZERO
     }
 
     /**
      * Stores the given [session] for the user with the given [uniqueId].
      */
     suspend fun storeActiveSession(uniqueId: UUID, session: CloudUserSession.Active) {
-        vault.runAction { connection ->
-            connection.prepareStatement(STATEMENT_INSERT_SESSION).use { statement ->
-                statement.setObject(1, uniqueId)
-                statement.setTimestamp(2, Timestamp.from(session.begin), utcTimezone)
-                statement.setTimestamp(3, Timestamp.from(Instant.now()), utcTimezone)
-                statement.setString(4, session.remoteAddress.hostAddress)
-                statement.executeUpdate()
-            }
+        vault.runPreparedStatement(STATEMENT_INSERT_SESSION) { statement ->
+            statement.setObject(1, uniqueId)
+            statement.setTimestamp(2, Timestamp.from(session.begin), utcTimezone)
+            statement.setTimestamp(3, Timestamp.from(Instant.now()), utcTimezone)
+            statement.setString(4, session.remoteAddress.hostAddress)
+            statement.executeUpdate()
         }
     }
 
