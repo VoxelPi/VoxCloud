@@ -17,7 +17,7 @@ class ControllerWorkspace {
 
     val artifactConfigDirectory = configDirectory.resolve("artifacts")
 
-    val templatesDirectory = configDirectory.resolve("templates")
+    val serverTemplatesDirectory = configDirectory.resolve("servers")
 
     val dataDirectory = mainDirectory.resolve("data")
 
@@ -40,7 +40,7 @@ class ControllerWorkspace {
             mainDirectory.createDirectories()
             configDirectory.createDirectories()
             artifactConfigDirectory.createDirectories()
-            templatesDirectory.createDirectories()
+            serverTemplatesDirectory.createDirectories()
             dataDirectory.createDirectories()
             includesDirectory.createDirectories()
             artifactsDataDirectory.createDirectories()

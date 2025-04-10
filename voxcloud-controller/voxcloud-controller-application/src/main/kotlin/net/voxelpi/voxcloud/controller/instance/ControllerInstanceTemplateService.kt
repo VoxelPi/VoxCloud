@@ -50,7 +50,7 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
             logger.error(proxyTemplateResult.exceptionOrNull()) { "Failed to load proxy template" }
         }
 
-        for (templateFile in controller.workspace.templatesDirectory.listDirectoryEntries("*.json")) {
+        for (templateFile in controller.workspace.serverTemplatesDirectory.listDirectoryEntries("*.json")) {
             try {
                 if (!templateFile.isRegularFile()) {
                     continue
