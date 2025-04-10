@@ -125,6 +125,7 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
         val properties = MutablePropertyMapState.fromJson(json["properties"]?.asJsonObject ?: JsonObject())
         val tags = MutableTagSetState(json["tags"]?.asJsonArray?.map { Key.key(it.asString) }?.toMutableSet() ?: mutableSetOf())
         val persistent = json["persistent"]?.asBoolean == true
+        val startOnLoad = json["start_on_load"]?.asBoolean == true
 
         val applicationConfig = json["application"].asJsonObject
         val applicationId = applicationConfig["id"].asString
@@ -162,7 +163,18 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
             throw IllegalArgumentException("Artifact is for a proxy platform, but a server platform is required")
         }
 
-        return@runCatching ControllerServerTemplate(id, name, properties, tags, persistent, platform, applicationVariant, addons, includes)
+        return@runCatching ControllerServerTemplate(
+            id,
+            name,
+            properties,
+            tags,
+            persistent,
+            startOnLoad,
+            platform,
+            applicationVariant,
+            addons,
+            includes,
+        )
     }
 
     fun proxyTemplate(): ControllerProxyTemplate? {

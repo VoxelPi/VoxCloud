@@ -14,10 +14,14 @@ public interface ControllerServerConfig : ControllerInstanceConfig {
     override val platform: InstancePlatform.Server
         get() = application.artifact.platform as InstancePlatform.Server
 
+    public val startOnLoad: Boolean
+
     @JvmRecord
     public data class Template(
         override val id: CloudId,
         override val template: ControllerServerTemplate,
+        override val persistent: Boolean,
+        val startOnLoadOverride: Boolean? = null,
     ) : ControllerInstanceConfig.Template, ControllerServerConfig {
 
         override val properties: PropertyMapState
@@ -26,8 +30,8 @@ public interface ControllerServerConfig : ControllerInstanceConfig {
         override val tags: TagSetState
             get() = template.tags
 
-        override val persistent: Boolean
-            get() = template.persistent
+        override val startOnLoad: Boolean
+            get() = startOnLoadOverride ?: template.startOnLoad
     }
 
     @JvmRecord
@@ -36,6 +40,7 @@ public interface ControllerServerConfig : ControllerInstanceConfig {
         override val properties: PropertyMapState,
         override val tags: TagSetState,
         override val persistent: Boolean,
+        override val startOnLoad: Boolean,
         override val platform: InstancePlatform.Server,
         override val application: ArtifactVariant<*>,
         override val addons: List<ArtifactVariant<*>>,

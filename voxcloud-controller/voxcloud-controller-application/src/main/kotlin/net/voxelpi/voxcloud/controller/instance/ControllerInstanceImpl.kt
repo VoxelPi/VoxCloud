@@ -12,6 +12,7 @@ import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceConfig
 import org.apache.commons.io.file.PathUtils
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteRecursively
@@ -71,9 +72,9 @@ abstract class ControllerInstanceImpl(
             }
 
             if (sourcePath.isDirectory()) {
-                PathUtils.copyDirectory(sourcePath, directory)
+                PathUtils.copyDirectory(sourcePath, directory, StandardCopyOption.REPLACE_EXISTING)
             } else if (sourcePath.isRegularFile()) {
-                PathUtils.copyFileToDirectory(sourcePath, directory)
+                PathUtils.copyFileToDirectory(sourcePath, directory, StandardCopyOption.REPLACE_EXISTING)
             } else {
                 logger.warn { "Could not include '$include', invalid file type." }
                 continue

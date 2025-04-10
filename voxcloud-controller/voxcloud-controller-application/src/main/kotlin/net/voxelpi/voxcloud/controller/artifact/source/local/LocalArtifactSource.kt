@@ -126,7 +126,11 @@ class LocalArtifactSource(
                 return Result.failure(RuntimeException("Version '${artifactVariant.version}' of artifact '${artifact.id}' is not installed."))
             }
 
-            destination.createDirectories()
+            try {
+                destination.parent.createDirectories()
+            } catch (exception: Exception) {
+                return Result.failure(exception)
+            }
             Files.copy(srcPath, destination, StandardCopyOption.REPLACE_EXISTING)
             return Result.success(Unit)
         }

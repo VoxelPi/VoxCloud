@@ -1,12 +1,18 @@
 package net.voxelpi.voxcloud.controller.instance
 
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
+import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
+import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
+import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundRegisterProxyPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundUnregisterProxyPacket
@@ -16,6 +22,7 @@ import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterMul
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.controller.ControllerImpl
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVariant
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyConfig
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
@@ -25,10 +32,12 @@ import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyImpl
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.instance.server.ServerPortAllocator
 import java.util.UUID
+import kotlin.io.path.bufferedReader
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
 import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
 
 class ControllerInstanceServiceImpl(
     private val controller: ControllerImpl,
@@ -59,19 +68,56 @@ class ControllerInstanceServiceImpl(
         }
 
         // Load persistent servers.
+        val loadedServers: MutableList<ControllerServerConfig> = mutableListOf()
         for (serverFolder in controller.workspace.persistentInstancesDirectory.listDirectoryEntries()) {
-            // Only look at folders.
-            if (!serverFolder.isDirectory()) {
-                continue
-            }
+            try {
+                // Only look at folders.
+                if (!serverFolder.isDirectory()) {
+                    continue
+                }
 
-            // Check if a server configuration exists in the folder.
-            val serverConfigPath = serverFolder.resolve("server.json")
-            if (!serverConfigPath.exists()) {
-                continue
-            }
+                // Check if a server configuration exists in the folder.
+                val serverConfigPath = serverFolder.resolve("server.json")
+                if (!serverConfigPath.exists()) {
+                    continue
+                }
 
-            logger.info { "Found server directory $serverFolder" }
+                // Parse config.
+                val serverConfigResult = parseServerConfig(JsonParser.parseReader(serverConfigPath.bufferedReader(Charsets.UTF_8)))
+                if (serverConfigResult.isFailure) {
+                    logger.error(serverConfigResult.exceptionOrNull()) { "Failed to load server config '${serverFolder.name}'" }
+                    continue
+                }
+                val serverConfig = serverConfigResult.getOrThrow()
+
+                loadedServers.add(serverConfig)
+            } catch (exception: Exception) {
+                logger.error(exception) { "Failed to load server config '${serverFolder.name}'." }
+            }
+        }
+        logger.info { "Loaded ${loadedServers.size} servers: ${loadedServers.joinToString(", ", "[", "]") { it.id.name } }" }
+
+        for (serverConfig in loadedServers) {
+            try {
+                val serverResult = createServer(serverConfig)
+                if (serverResult.isFailure) {
+                    logger.error(serverResult.exceptionOrNull()) { "Failed to create server '${serverConfig.id}'" }
+                    continue
+                }
+                val server = serverResult.getOrThrow()
+                logger.info { "Created server '${server.id}' (${server.id.uniqueId})" }
+
+                // Prepare the server
+                server.prepare()
+
+                // Start the server if "start on load" is enabled.
+                if (serverConfig.startOnLoad && !safeMode) {
+                    logger.info { "Starting server '${server.id}'" }
+                    server.start()
+                }
+            } catch (exception: Exception) {
+                logger.error(exception) { "Failed to create server '${serverConfig.id}'" }
+            }
         }
     }
 
@@ -234,18 +280,16 @@ class ControllerInstanceServiceImpl(
         } else {
             CloudId.create(template.id, nextServerTemplateIndex(template.id))
         }
-        return createServer(template, id)
+        return createServer(template.createConfig(id))
     }
 
-    fun createServer(template: ControllerServerTemplate, serverId: CloudId): Result<ControllerServerImpl> {
-        if (server(serverId.name) != null) {
-            throw IllegalArgumentException("A server with the id '$serverId' is already registered.'")
+    fun createServer(config: ControllerServerConfig): Result<ControllerServerImpl> {
+        if (server(config.id.name) != null) {
+            throw IllegalArgumentException("A server with the id '${config.id}' is already registered.'")
         }
 
-        val config = ControllerServerConfig.Template(serverId, template)
-
         // Create instance directory.
-        val directory = (if (config.persistent) controller.workspace.persistentInstancesDirectory else controller.workspace.tempInstancesDirectory).resolve(serverId.name)
+        val directory = (if (config.persistent) controller.workspace.persistentInstancesDirectory else controller.workspace.tempInstancesDirectory).resolve(config.id.name)
         runCatching { directory.createDirectories() }.onFailure { return Result.failure(it) }
 
         // Get an unused port.
@@ -307,6 +351,77 @@ class ControllerInstanceServiceImpl(
         val ids = (1..(usedIds.size + amount)).toSet()
         val freeIds = ids - usedIds
         return freeIds.sorted().take(amount)
+    }
+
+    private fun parseServerConfig(json: JsonElement): Result<ControllerServerConfig> = runCatching {
+        require(json is JsonObject) { "Server config must be a json object" }
+
+        val id = CloudId.fromName(json["id"].asString)
+        if (json.has("template")) {
+            val templateId = json["template"].asString
+            val template = templateService.serverTemplate(templateId) ?: throw Exception("Unknown template '$templateId'")
+
+            val startOnLoadOverride = json["start_on_load"]?.asBoolean
+
+            return@runCatching ControllerServerConfig.Template(
+                id,
+                template,
+                true,
+                startOnLoadOverride,
+            )
+        } else {
+            val properties = MutablePropertyMapState.fromJson(json["properties"]?.asJsonObject ?: JsonObject())
+            val tags = MutableTagSetState(json["tags"]?.asJsonArray?.map { Key.key(it.asString) }?.toMutableSet() ?: mutableSetOf())
+            val startOnLoad = json["start_on_load"]?.asBoolean == true
+
+            val applicationConfig = json["application"].asJsonObject
+            val applicationId = applicationConfig["id"].asString
+            val applicationVersion = applicationConfig["version"].asString
+            val application = controller.artifactService.artifact(applicationId) ?: run {
+                throw IllegalArgumentException("Unknown artifact '$applicationId'")
+            }
+            val applicationVariant = application.variant(applicationVersion) ?: run {
+                throw IllegalArgumentException("artifact artifact '$applicationId' version '$applicationVersion'")
+            }
+
+            val addonsConfigName = if (json.has("plugins")) {
+                "plugins"
+            } else if (json.has("mods")) {
+                "mods"
+            } else {
+                null
+            }
+            val addons = if (addonsConfigName != null) {
+                val addonConfigs = json[addonsConfigName].asJsonArray
+                addonConfigs.mapNotNull { addonConfig ->
+                    if (addonConfig !is JsonObject) {
+                        return@mapNotNull null
+                    }
+                    val artifact = controller.artifactService.artifact(addonConfig["id"].asString) ?: return@mapNotNull null
+                    artifact.variant(addonConfig["version"].asString)
+                }
+            } else {
+                emptyList<ArtifactVariant<*>>()
+            }
+
+            val includes = json["includes"].asJsonArray.map { it.asString }
+
+            val platform = application.platform as? InstancePlatform.Server ?: run {
+                throw IllegalArgumentException("Artifact is for a proxy platform, but a server platform is required")
+            }
+
+            return@runCatching ControllerServerConfig.Standalone(
+                id,
+                properties,
+                tags,
+                true,
+                startOnLoad,
+                platform,
+                applicationVariant,
+                addons,
+                includes,
+            )
+        }
     }
 
     companion object {

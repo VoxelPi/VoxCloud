@@ -25,7 +25,7 @@ class ServerCommand {
 
         commandManager.buildAndRegister("servers") {
             handler { context ->
-                context.sender().sendMessage("There are currently ${controller.instanceService.serverCount()} servers online: [${controller.instanceService.servers().joinToString(",") { it.name }}]")
+                context.sender().sendMessage("There are currently ${controller.instanceService.serverCount()} servers online: [${controller.instanceService.servers().joinToString(", ") { it.name }}]")
             }
         }
 
@@ -33,7 +33,7 @@ class ServerCommand {
             literal("list")
 
             handler { context ->
-                context.sender().sendMessage("There are currently ${controller.instanceService.serverCount()} servers online: [${controller.instanceService.servers().joinToString(",") { it.name }}]")
+                context.sender().sendMessage("There are currently ${controller.instanceService.serverCount()} servers online: [${controller.instanceService.servers().joinToString(", ") { it.name }}]")
             }
         }
 
@@ -81,7 +81,7 @@ class ServerCommand {
                         return@handler
                     }
 
-                    val server = controller.instanceService.createServer(template, serverId).getOrElse { exception ->
+                    val server = controller.instanceService.createServer(template.createConfig(serverId)).getOrElse { exception ->
                         context.sender().sendMessage("Failed to create server '$serverId'. ${exception.message}")
                         return@handler
                     }

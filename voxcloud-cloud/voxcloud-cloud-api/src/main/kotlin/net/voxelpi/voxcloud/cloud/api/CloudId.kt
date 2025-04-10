@@ -63,6 +63,24 @@ public sealed interface CloudId {
         }
 
         /**
+         * Parses the given [name] and constructs a cloud id from it.
+         */
+        public fun fromName(name: String, uniqueID: UUID = UUID.randomUUID()): CloudId {
+            if ('-' in name) {
+                val nameParts = name.split('-')
+                if (nameParts.size != 2) {
+                    throw IllegalArgumentException("The string '$name' is not a valid identifier")
+                }
+                val base = nameParts[0]
+                val index = nameParts[1].toInt()
+
+                return Indexed(uniqueID, base, index)
+            } else {
+                return Simple(uniqueID, name)
+            }
+        }
+
+        /**
          * Parses the given [qualifier] and constructs a cloud id from it.
          */
         public fun fromQualifier(qualifier: String): CloudId {
