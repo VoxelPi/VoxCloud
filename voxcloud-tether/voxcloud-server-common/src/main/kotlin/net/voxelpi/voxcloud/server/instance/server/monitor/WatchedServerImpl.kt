@@ -1,4 +1,4 @@
-package net.voxelpi.voxcloud.server.instance.server
+package net.voxelpi.voxcloud.server.instance.server.monitor
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform

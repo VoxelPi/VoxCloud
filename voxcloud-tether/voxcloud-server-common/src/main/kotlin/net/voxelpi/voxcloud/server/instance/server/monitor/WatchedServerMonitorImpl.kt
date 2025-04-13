@@ -1,14 +1,13 @@
-package net.voxelpi.voxcloud.server.instance.server
+package net.voxelpi.voxcloud.server.instance.server.monitor
 
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.server.api.instance.server.WatchedServer
 import net.voxelpi.voxcloud.server.api.instance.server.WatchedServerMonitor
-import net.voxelpi.voxcloud.server.instance.ServerInstanceServiceImpl
 import java.util.UUID
 
 class WatchedServerMonitorImpl(
-    private val instanceService: ServerInstanceServiceImpl,
+    private val monitorService: WatchedServerMonitorService,
     override val watchedTags: Set<Key>,
 ) : WatchedServerMonitor {
 
@@ -32,11 +31,11 @@ class WatchedServerMonitorImpl(
         if (!isWatched(id)) {
             return null
         }
-        return instanceService.watchedServer(id)
+        return monitorService.watchedServer(id)
     }
 
     override fun server(uniqueId: UUID): WatchedServer? {
-        val server = instanceService.watchedServer(uniqueId) ?: return null
+        val server = monitorService.watchedServer(uniqueId) ?: return null
         if (!isWatched(server.id)) {
             return null
         }
@@ -44,7 +43,7 @@ class WatchedServerMonitorImpl(
     }
 
     override fun server(name: String): WatchedServer? {
-        val server = instanceService.watchedServers().find { it.name == name } ?: return null
+        val server = monitorService.watchedServers().find { it.name == name } ?: return null
         if (!isWatched(server.id)) {
             return null
         }
@@ -52,14 +51,14 @@ class WatchedServerMonitorImpl(
     }
 
     override fun servers(): Collection<WatchedServer> {
-        return instanceService.watchedServers().filter { isWatched(it.id) }
+        return monitorService.watchedServers().filter { isWatched(it.id) }
     }
 
     override fun serverCount(): Int {
-        return instanceService.watchedServers().count { isWatched(it.id) }
+        return monitorService.watchedServers().count { isWatched(it.id) }
     }
 
     override fun close() {
-        instanceService.destroyServerMonitor(uniqueId)
+        monitorService.destroyServerMonitor(uniqueId)
     }
 }

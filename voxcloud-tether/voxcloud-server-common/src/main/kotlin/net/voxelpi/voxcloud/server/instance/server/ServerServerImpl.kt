@@ -12,6 +12,7 @@ import net.voxelpi.voxcloud.cloud.instance.server.AsyncCloudServerImpl
 import net.voxelpi.voxcloud.server.TetherServerImpl
 import net.voxelpi.voxcloud.server.api.instance.server.ServerServer
 import net.voxelpi.voxcloud.server.instance.ServerInstanceImpl
+import net.voxelpi.voxcloud.server.instance.server.monitor.WatchedServerImpl
 
 sealed class ServerServerImpl : AsyncCloudServerImpl, ServerInstanceImpl, ServerServer {
 
