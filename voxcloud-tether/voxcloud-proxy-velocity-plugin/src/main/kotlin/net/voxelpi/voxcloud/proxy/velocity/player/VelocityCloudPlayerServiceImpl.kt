@@ -251,11 +251,20 @@ class VelocityCloudPlayerServiceImpl(
         configuredPlayers.add(event.player.uniqueId)
 
         // Resolve resource pack.
-        val unresolvedSource = resourcePackSource ?: return
-        val resolvedSource = runBlocking { ResourcePackService.resolveResourcePackSource(unresolvedSource) }.getOrElse {
-            tether.logger.error("Unable to resolve resource pack source", it)
+        val unresolvedSource = resourcePackSource
+        if (resourcePackSource == null) {
+            continuation.resume()
             return
-        } ?: return
+        }
+        val resolvedSource = runBlocking { ResourcePackService.resolveResourcePackSource(unresolvedSource) }.getOrElse {
+            tether.logger.error("Unable to resolve resource pack source, ${it.message}")
+            continuation.resume()
+            return
+        }
+        if (resolvedSource == null) {
+            continuation.resume()
+            return
+        }
 
         // Create resource pack info.
         val resourcePack = ResourcePackInfo.resourcePackInfo().apply {

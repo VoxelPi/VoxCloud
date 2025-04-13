@@ -4,6 +4,7 @@ import com.google.gson.JsonParser
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 public object ResourcePackService {
@@ -32,10 +33,15 @@ public object ResourcePackService {
             when (source) {
                 is ResourcePackSource.Request -> {
                     val client = HttpClient()
-                    val responseText = client.get("${source.serviceUrl}/projects/${source.projectId}").bodyAsText()
-                    val response = JsonParser.parseString(responseText).asJsonObject
+                    val response = client.get("${source.serviceUrl}/projects/${source.projectId}")
+                    if (!response.status.isSuccess()) {
+                        throw IllegalStateException("Unable to fetch resource pack, received response ${response.status.value} ${response.status.description}")
+                    }
 
-                    val sha1 = response.getAsJsonPrimitive("sha1").asString
+                    val responseText = response.bodyAsText()
+                    val responseData = JsonParser.parseString(responseText).asJsonObject
+
+                    val sha1 = responseData.getAsJsonPrimitive("sha1").asString
                     val url = "${source.serviceUrl}/projects/${source.projectId}/packs/$sha1"
 
                     ResourcePackSource.Static(url, sha1)
