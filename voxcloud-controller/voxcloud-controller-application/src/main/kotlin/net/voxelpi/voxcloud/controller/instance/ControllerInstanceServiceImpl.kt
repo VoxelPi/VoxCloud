@@ -77,7 +77,7 @@ class ControllerInstanceServiceImpl(
                 }
 
                 // Check if a server configuration exists in the folder.
-                val serverConfigPath = serverFolder.resolve("server.json")
+                val serverConfigPath = serverFolder.resolve("cloud_server.json")
                 if (!serverConfigPath.exists()) {
                     continue
                 }
