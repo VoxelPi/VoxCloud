@@ -164,7 +164,11 @@ class InstanceCommand {
 
                 val propertiesState = instance.properties.state()
                 val propertiesMessage = propertiesState.data.toList().joinToString("\n") { "  - ${it.first}: ${it.second}" }
-                val message = "Info about instance ${instance.id}\nId: ${instance.id.qualifier}\nProperties: [${propertiesState.data.size}]\n$propertiesMessage"
+
+                val tagsState = instance.tags.state()
+                val tagsMessage = tagsState.data.sortedBy { it.asString() }.joinToString("\n") { "  - $it" }
+
+                val message = "Info about instance ${instance.id}\nId: ${instance.id.qualifier}\nProperties: [${propertiesState.data.size}]\n$propertiesMessage\nTags: [${tagsState.data.size}]\n$tagsMessage"
 
                 context.sender().sendMessage(message)
             }

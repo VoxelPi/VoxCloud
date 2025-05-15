@@ -171,5 +171,33 @@ class ServerCommand {
                 }
             }
         }
+
+        commandManager.buildAndRegister("server") {
+            required("server", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
+                    controller.instanceService.servers().map(ControllerServerImpl::name)
+                }
+            }
+            literal("info")
+
+            handler { context ->
+                val serverName: String = context["server"]
+
+                val server = controller.instanceService.server(serverName) ?: run {
+                    context.sender().sendMessage("There is currently no registered server '$serverName'")
+                    return@handler
+                }
+
+                val propertiesState = server.properties.state()
+                val propertiesMessage = propertiesState.data.toList().joinToString("\n") { "  - ${it.first}: ${it.second}" }
+
+                val tagsState = server.tags.state()
+                val tagsMessage = tagsState.data.sortedBy { it.asString() }.joinToString("\n") { "  - $it" }
+
+                val message = "Info about server ${server.id}\nId: ${server.id.qualifier}\nProperties: [${propertiesState.data.size}]\n$propertiesMessage\nTags: [${tagsState.data.size}]\n$tagsMessage"
+
+                context.sender().sendMessage(message)
+            }
+        }
     }
 }

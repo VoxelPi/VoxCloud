@@ -106,5 +106,27 @@ class ProxyCommand {
                 }
             }
         }
+
+        commandManager.buildAndRegister("proxy") {
+            literal("info")
+
+            handler { context ->
+                val proxy = controller.instanceService.proxy()
+                if (proxy == null) {
+                    context.sender().sendMessage("There is currently no registered proxy")
+                    return@handler
+                }
+
+                val propertiesState = proxy.properties.state()
+                val propertiesMessage = propertiesState.data.toList().joinToString("\n") { "  - ${it.first}: ${it.second}" }
+
+                val tagsState = proxy.tags.state()
+                val tagsMessage = tagsState.data.sortedBy { it.asString() }.joinToString("\n") { "  - $it" }
+
+                val message = "Info about proxy ${proxy.id}\nId: ${proxy.id.qualifier}\nProperties: [${propertiesState.data.size}]\n$propertiesMessage\nTags: [${tagsState.data.size}]\n$tagsMessage"
+
+                context.sender().sendMessage(message)
+            }
+        }
     }
 }
