@@ -13,7 +13,7 @@ public interface FabricServerCloudPlayerService : ServerCloudPlayerService {
     /**
      * Returns the server player represented by the given [player].
      */
-    public fun serverPlayer(player: ServerPlayerEntity): FabricServerPlayer?
+    public fun serverPlayer(minecraftPlayer: ServerPlayerEntity): FabricServerPlayer?
 
     override fun serverPlayers(): Collection<FabricServerPlayer>
 }
