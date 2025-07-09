@@ -47,7 +47,7 @@ class PaperServerPlayerImpl(
         // Using NMS, send a packet to update the permission level on the player's client.
         val minecraftPlayer = minecraftPlayer
         val packet = ClientboundEntityEventPacket(minecraftPlayer, entityEventFromPermissionLevel(level)) // Set op permission level to 4
-        minecraftPlayer.connection.sendPacket(packet)
+        minecraftPlayer.connection.send(packet)
 
         // Using ProtocolLib, send a packet to update the permission level on the player's client.
         // val packet = PacketContainer(PacketType.Play.Server.ENTITY_STATUS)
