@@ -5,7 +5,7 @@ import io.lettuce.core.json.JsonValue
 
 public class GsonJsonArray(
     override val json: com.google.gson.JsonArray,
-) : JsonArray, GsonJsonValue(json) {
+) : GsonJsonValue(json), JsonArray {
 
     override fun add(element: JsonValue?): JsonArray? {
         json.add((element as GsonJsonValue?)?.json)

@@ -10,7 +10,6 @@ import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCacheKeyWatcher
 import net.voxelpi.voxcloud.cloud.api.cache.json.GsonJsonParser
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
-import reactor.core.publisher.Mono
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -43,7 +42,7 @@ class RedisCloudCache(
         client = RedisClient.create(redisUri)
 
         val options = ClientOptions.builder().apply {
-            jsonParser(Mono.just(GsonJsonParser()))
+            jsonParser { GsonJsonParser() }
         }
         client.options = options.build()
     }

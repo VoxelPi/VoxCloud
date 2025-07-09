@@ -25,7 +25,7 @@ import java.nio.file.Path
 class VelocityProxyTetherPlugin @Inject constructor(
     val proxy: ProxyServer,
     val logger: Logger,
-    @DataDirectory val dataDirectory: Path,
+    @param:DataDirectory val dataDirectory: Path,
 ) {
     lateinit var pluginContainer: PluginContainer
         private set
