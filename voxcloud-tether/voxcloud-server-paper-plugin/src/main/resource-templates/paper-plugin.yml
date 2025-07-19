@@ -4,7 +4,7 @@ description: "The VoxCloud server tether implementation for Paper"
 
 main: net.voxelpi.voxcloud.server.paper.PaperServerTetherPlugin
 bootstrapper: net.voxelpi.voxcloud.server.paper.PaperServerTetherPluginBootstrap
-api-version: "1.21.7"
+api-version: "1.21.8"
 
 dependencies:
   bootstrap:
