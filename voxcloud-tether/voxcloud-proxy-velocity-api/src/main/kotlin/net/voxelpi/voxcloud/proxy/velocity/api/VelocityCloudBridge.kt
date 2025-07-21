@@ -7,6 +7,7 @@ import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import net.voxelpi.voxcloud.proxy.api.ProxyCloudProvider
 import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
+import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityCloudPlayerService
 import org.jetbrains.annotations.ApiStatus
 
 /**
@@ -55,6 +56,12 @@ public object VelocityCloudBridge {
      */
     public val userService: CloudUserService
         get() = proxy.cloudUserService
+
+    /**
+     * The player service of the cloud.
+     */
+    public val playerService: VelocityCloudPlayerService
+        get() = proxy.cloudPlayerService
 
     //region Internals
     private var _proxy: VelocityProxyTether? = null

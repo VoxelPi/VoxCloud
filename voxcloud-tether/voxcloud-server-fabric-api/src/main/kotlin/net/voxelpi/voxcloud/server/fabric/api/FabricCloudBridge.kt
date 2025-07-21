@@ -7,6 +7,7 @@ import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import net.voxelpi.voxcloud.server.api.ServerCloudProvider
 import net.voxelpi.voxcloud.server.api.link.ServerCloudLink
+import net.voxelpi.voxcloud.server.fabric.api.player.FabricServerCloudPlayerService
 import org.jetbrains.annotations.ApiStatus
 
 /**
@@ -55,6 +56,12 @@ public object FabricCloudBridge {
      */
     public val userService: CloudUserService
         get() = server.cloudUserService
+
+    /**
+     * The player service of the cloud.
+     */
+    public val playerService: FabricServerCloudPlayerService
+        get() = server.cloudPlayerService
 
     //region Internals
     private var _server: FabricServerTether? = null
