@@ -12,7 +12,7 @@ import org.jetbrains.annotations.ApiStatus
 /**
  * Provides access to the fabric server cloud api.
  */
-public object FabricCloudProvider {
+public object FabricCloudBridge {
 
     /**
      * The [FabricServerTether] instance of this server.

@@ -13,7 +13,7 @@ public interface FabricServerTether : ServerTether {
          * Returns the current VoxCloud platform instance.
          */
         public fun get(): FabricServerTether {
-            return FabricCloudProvider.server
+            return FabricCloudBridge.server
         }
     }
 }

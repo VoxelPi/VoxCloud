@@ -13,7 +13,7 @@ public interface PaperServerTether : ServerTether {
          * Returns the current VoxCloud platform instance.
          */
         public fun get(): PaperServerTether {
-            return PaperCloudProvider.server
+            return PaperCloudBridge.server
         }
     }
 }

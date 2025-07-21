@@ -1,74 +1,74 @@
-package net.voxelpi.voxcloud.server.paper.api
+package net.voxelpi.voxcloud.proxy.velocity.api
 
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.user.CloudUserService
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
-import net.voxelpi.voxcloud.server.api.ServerCloudProvider
-import net.voxelpi.voxcloud.server.api.link.ServerCloudLink
+import net.voxelpi.voxcloud.proxy.api.ProxyCloudProvider
+import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
 import org.jetbrains.annotations.ApiStatus
 
 /**
- * Provides access to the paper server cloud api.
+ * Provides access to the velocity proxy cloud api.
  */
-public object PaperCloudProvider {
+public object VelocityCloudBridge {
 
     /**
-     * The [PaperServerTether] instance of this server.
+     * The [VelocityProxyTether] instance of this proxy.
      */
-    public val server: PaperServerTether
-        get() = _server ?: throw IllegalStateException("No implementation of the VoxCloud paper server tether api is loaded.")
+    public val proxy: VelocityProxyTether
+        get() = _proxy ?: throw IllegalStateException("No implementation of the VoxCloud velocity proxy tether api is loaded.")
 
     /**
      * The [CloudVault] of the cloud.
      */
     public val vault: CloudVault
-        get() = server.cloudVault
+        get() = proxy.cloudVault
 
     /**
      * The [CloudCache] of the cloud.
      */
     public val cache: CloudCache
-        get() = server.cloudCache
+        get() = proxy.cloudCache
 
     /**
-     * The [ServerCloudLink] of the cloud.
+     * The [ProxyCloudLink] of the cloud.
      */
-    public val link: ServerCloudLink
-        get() = server.cloudLink
+    public val link: ProxyCloudLink
+        get() = proxy.cloudLink
 
     /**
      * The minecraft profile provider of the cloud.
      */
     public val minecraftProfileProvider: MinecraftProfileProvider
-        get() = server.minecraftProfileProvider
+        get() = proxy.minecraftProfileProvider
 
     /**
      * The user session service of the cloud.
      */
     public val userSessionService: CloudUserSessionService
-        get() = server.cloudUserSessionService
+        get() = proxy.cloudUserSessionService
 
     /**
      * The user service of the cloud.
      */
     public val userService: CloudUserService
-        get() = server.cloudUserService
+        get() = proxy.cloudUserService
 
     //region Internals
-    private var _server: PaperServerTether? = null
+    private var _proxy: VelocityProxyTether? = null
 
     @ApiStatus.Internal
-    public fun register(server: PaperServerTether) {
-        ServerCloudProvider.register(server)
-        this._server = server
+    public fun register(proxy: VelocityProxyTether) {
+        ProxyCloudProvider.register(proxy)
+        this._proxy = proxy
     }
 
     @ApiStatus.Internal
     public fun unregister() {
-        this._server = null
-        ServerCloudProvider.unregister()
+        this._proxy = null
+        ProxyCloudProvider.unregister()
     }
     //endregion
 }

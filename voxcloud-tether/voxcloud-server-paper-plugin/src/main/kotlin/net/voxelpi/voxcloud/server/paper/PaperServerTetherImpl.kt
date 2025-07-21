@@ -25,7 +25,7 @@ import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
 import net.voxelpi.voxcloud.server.instance.ServerInstanceServiceImpl
 import net.voxelpi.voxcloud.server.link.RabbitMQServerCloudLink
 import net.voxelpi.voxcloud.server.message.ServerTetherMessageService
-import net.voxelpi.voxcloud.server.paper.api.PaperCloudProvider
+import net.voxelpi.voxcloud.server.paper.api.PaperCloudBridge
 import net.voxelpi.voxcloud.server.paper.api.PaperServerTether
 import net.voxelpi.voxcloud.server.paper.link.PaperServerHeartbeat
 import net.voxelpi.voxcloud.server.paper.player.PaperServerCloudPlayerServiceImpl
@@ -89,7 +89,7 @@ class PaperServerTetherImpl(
 
     init {
         // Register cloud provider.
-        PaperCloudProvider.register(this)
+        PaperCloudBridge.register(this)
         server.servicesManager.register(PaperServerTether::class.java, this, plugin, ServicePriority.Normal)
 
         // Start RabbitMQ client.
@@ -174,7 +174,7 @@ class PaperServerTetherImpl(
         coroutineScope.cancel("Server shutdown")
 
         // Unregister cloud provider.
-        PaperCloudProvider.unregister()
+        PaperCloudBridge.unregister()
         server.servicesManager.unregister(this)
     }
 }

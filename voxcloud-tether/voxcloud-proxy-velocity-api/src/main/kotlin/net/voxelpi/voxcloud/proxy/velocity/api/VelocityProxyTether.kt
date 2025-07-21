@@ -16,7 +16,7 @@ public interface VelocityProxyTether : ProxyTether {
          * Returns the current VoxCloud platform instance.
          */
         public fun get(): VelocityProxyTether {
-            return VelocityCloudProvider.proxy
+            return VelocityCloudBridge.proxy
         }
     }
 }
