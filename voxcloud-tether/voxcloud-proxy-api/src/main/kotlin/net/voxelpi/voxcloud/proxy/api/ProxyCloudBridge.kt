@@ -6,13 +6,13 @@ import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
-import net.voxelpi.voxcloud.tether.api.TetherCloudProvider
+import net.voxelpi.voxcloud.tether.api.TetherCloudBridge
 import org.jetbrains.annotations.ApiStatus
 
 /**
  * Provides access to the proxy cloud api.
  */
-public object ProxyCloudProvider {
+public object ProxyCloudBridge {
 
     /**
      * The [ProxyTether] instance of this proxy.
@@ -61,14 +61,14 @@ public object ProxyCloudProvider {
 
     @ApiStatus.Internal
     public fun register(proxy: ProxyTether) {
-        TetherCloudProvider.register(proxy)
+        TetherCloudBridge.register(proxy)
         this._proxy = proxy
     }
 
     @ApiStatus.Internal
     public fun unregister() {
         this._proxy = null
-        TetherCloudProvider.unregister()
+        TetherCloudBridge.unregister()
     }
     //endregion
 }

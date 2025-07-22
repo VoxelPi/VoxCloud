@@ -65,7 +65,7 @@ public interface CloudNode {
          * Returns the current VoxCloud node instance.
          */
         public fun get(): CloudNode {
-            return CloudProvider.node
+            return CloudBridge.node
         }
     }
 }

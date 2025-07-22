@@ -27,7 +27,7 @@ public interface ServerTether : Tether {
          * Returns the current VoxCloud platform instance.
          */
         public fun get(): ServerTether {
-            return ServerCloudProvider.server
+            return ServerCloudBridge.server
         }
     }
 }

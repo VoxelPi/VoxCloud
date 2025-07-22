@@ -11,7 +11,7 @@ import org.jetbrains.annotations.ApiStatus
 /**
  * Provides access to the cloud api.
  */
-public object CloudProvider {
+public object CloudBridge {
 
     /**
      * The [CloudNode] instance of this node.

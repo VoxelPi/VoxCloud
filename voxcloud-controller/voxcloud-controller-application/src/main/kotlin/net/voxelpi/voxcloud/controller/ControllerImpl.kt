@@ -26,7 +26,7 @@ import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.controller.api.Controller
-import net.voxelpi.voxcloud.controller.api.ControllerCloudProvider
+import net.voxelpi.voxcloud.controller.api.ControllerCloudBridge
 import net.voxelpi.voxcloud.controller.artifact.ArtifactServiceImpl
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.console.CloudConsole
@@ -120,7 +120,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         }
 
         // Register cloud provider.
-        ControllerCloudProvider.register(this)
+        ControllerCloudBridge.register(this)
 
         // Setup to workspace directory.
         workspace.setup()
@@ -219,7 +219,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         coroutineScope.cancel("Controller Shutdown")
 
         // Unregister cloud provider.
-        ControllerCloudProvider.unregister()
+        ControllerCloudBridge.unregister()
 
         logger.info { "Finished shutdown" }
         exitProcess(0)

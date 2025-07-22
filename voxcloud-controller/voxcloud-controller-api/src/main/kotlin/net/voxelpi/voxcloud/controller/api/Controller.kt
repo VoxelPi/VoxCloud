@@ -31,7 +31,7 @@ public interface Controller : CloudNode {
          * Returns the current VoxCloud controller instance.
          */
         public fun get(): Controller {
-            return ControllerCloudProvider.controller
+            return ControllerCloudBridge.controller
         }
     }
 }

@@ -5,7 +5,7 @@ import net.voxelpi.voxcloud.cloud.api.user.CloudUserService
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
-import net.voxelpi.voxcloud.proxy.api.ProxyCloudProvider
+import net.voxelpi.voxcloud.proxy.api.ProxyCloudBridge
 import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityCloudPlayerService
 import org.jetbrains.annotations.ApiStatus
@@ -68,14 +68,14 @@ public object VelocityCloudBridge {
 
     @ApiStatus.Internal
     public fun register(proxy: VelocityProxyTether) {
-        ProxyCloudProvider.register(proxy)
+        ProxyCloudBridge.register(proxy)
         this._proxy = proxy
     }
 
     @ApiStatus.Internal
     public fun unregister() {
         this._proxy = null
-        ProxyCloudProvider.unregister()
+        ProxyCloudBridge.unregister()
     }
     //endregion
 }

@@ -5,7 +5,7 @@ import net.voxelpi.voxcloud.cloud.api.user.CloudUserService
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
-import net.voxelpi.voxcloud.server.api.ServerCloudProvider
+import net.voxelpi.voxcloud.server.api.ServerCloudBridge
 import net.voxelpi.voxcloud.server.api.link.ServerCloudLink
 import net.voxelpi.voxcloud.server.fabric.api.player.FabricServerCloudPlayerService
 import org.jetbrains.annotations.ApiStatus
@@ -68,14 +68,14 @@ public object FabricCloudBridge {
 
     @ApiStatus.Internal
     public fun register(server: FabricServerTether) {
-        ServerCloudProvider.register(server)
+        ServerCloudBridge.register(server)
         this._server = server
     }
 
     @ApiStatus.Internal
     public fun unregister() {
         this._server = null
-        ServerCloudProvider.unregister()
+        ServerCloudBridge.unregister()
     }
     //endregion
 }

@@ -16,7 +16,7 @@ public interface Tether : CloudNode {
          * Returns the current VoxCloud tether instance.
          */
         public fun get(): Tether {
-            return TetherCloudProvider.tether
+            return TetherCloudBridge.tether
         }
     }
 }

@@ -1,74 +1,74 @@
-package net.voxelpi.voxcloud.server.api
+package net.voxelpi.voxcloud.controller.api
 
+import net.voxelpi.voxcloud.cloud.api.CloudBridge
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.user.CloudUserService
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
-import net.voxelpi.voxcloud.server.api.link.ServerCloudLink
-import net.voxelpi.voxcloud.tether.api.TetherCloudProvider
+import net.voxelpi.voxcloud.controller.api.link.ControllerCloudLink
 import org.jetbrains.annotations.ApiStatus
 
 /**
- * Provides access to the server cloud api.
+ * Provides access to the controller cloud api.
  */
-public object ServerCloudProvider {
+public object ControllerCloudBridge {
 
     /**
-     * The [ServerTether] instance of this server.
+     * The [Controller] instance of this controller.
      */
-    public val server: ServerTether
-        get() = _server ?: throw IllegalStateException("No implementation of the VoxCloud server tether api is loaded.")
+    public val controller: Controller
+        get() = _controller ?: throw IllegalStateException("No implementation of the VoxCloud controller API is loaded")
 
     /**
      * The [CloudVault] of the cloud.
      */
     public val vault: CloudVault
-        get() = server.cloudVault
+        get() = controller.cloudVault
 
     /**
      * The [CloudCache] of the cloud.
      */
     public val cache: CloudCache
-        get() = server.cloudCache
+        get() = controller.cloudCache
 
     /**
-     * The [ServerCloudLink] of the cloud.
+     * The [ControllerCloudLink] of the cloud.
      */
-    public val link: ServerCloudLink
-        get() = server.cloudLink
+    public val link: ControllerCloudLink
+        get() = controller.cloudLink
 
     /**
      * The minecraft profile provider of the cloud.
      */
     public val minecraftProfileProvider: MinecraftProfileProvider
-        get() = server.minecraftProfileProvider
+        get() = controller.minecraftProfileProvider
 
     /**
      * The user session service of the cloud.
      */
     public val userSessionService: CloudUserSessionService
-        get() = server.cloudUserSessionService
+        get() = controller.cloudUserSessionService
 
     /**
      * The user service of the cloud.
      */
     public val userService: CloudUserService
-        get() = server.cloudUserService
+        get() = controller.cloudUserService
 
     //region Internals
-    private var _server: ServerTether? = null
+    private var _controller: Controller? = null
 
     @ApiStatus.Internal
-    public fun register(server: ServerTether) {
-        TetherCloudProvider.register(server)
-        this._server = server
+    public fun register(controller: Controller) {
+        CloudBridge.register(controller)
+        this._controller = controller
     }
 
     @ApiStatus.Internal
     public fun unregister() {
-        this._server = null
-        TetherCloudProvider.unregister()
+        this._controller = null
+        CloudBridge.unregister()
     }
     //endregion
 }

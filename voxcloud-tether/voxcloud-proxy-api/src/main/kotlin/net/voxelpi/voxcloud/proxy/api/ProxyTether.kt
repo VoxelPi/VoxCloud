@@ -33,7 +33,7 @@ public interface ProxyTether : Tether {
          * Returns the current VoxCloud platform instance.
          */
         public fun get(): ProxyTether {
-            return ProxyCloudProvider.proxy
+            return ProxyCloudBridge.proxy
         }
     }
 }
