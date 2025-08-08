@@ -76,7 +76,9 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
         val id = json["id"].asString
         val name = json["name"].asString
         val properties = MutablePropertyMapState.fromJson(json["properties"]?.asJsonObject ?: JsonObject())
+        properties.removeEphemeralProperties()
         val tags = MutableTagSetState(json["tags"]?.asJsonArray?.map { Key.key(it.asString) }?.toMutableSet() ?: mutableSetOf())
+        tags.removeEphemeralTags()
 
         val applicationConfig = json["application"].asJsonObject
         val applicationId = applicationConfig["id"].asString
@@ -123,7 +125,9 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
         val id = json["id"].asString
         val name = json["name"].asString
         val properties = MutablePropertyMapState.fromJson(json["properties"]?.asJsonObject ?: JsonObject())
+        properties.removeEphemeralProperties()
         val tags = MutableTagSetState(json["tags"]?.asJsonArray?.map { Key.key(it.asString) }?.toMutableSet() ?: mutableSetOf())
+        tags.removeEphemeralTags()
         val persistent = json["persistent"]?.asBoolean == true
         val startOnLoad = json["start_on_load"]?.asBoolean == true
 

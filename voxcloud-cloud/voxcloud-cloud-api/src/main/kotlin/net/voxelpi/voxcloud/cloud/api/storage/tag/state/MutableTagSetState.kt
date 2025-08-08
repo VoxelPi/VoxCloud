@@ -41,4 +41,12 @@ public class MutableTagSetState(
     override suspend fun clear() {
         data.clear()
     }
+
+    public fun removeEphemeralTags() {
+        data.removeAll { it.value().startsWith("temp/") }
+    }
+
+    override fun toString(): String {
+        return data.joinToString(separator = ", ", prefix = "[", postfix = "]") { it.asString() }
+    }
 }

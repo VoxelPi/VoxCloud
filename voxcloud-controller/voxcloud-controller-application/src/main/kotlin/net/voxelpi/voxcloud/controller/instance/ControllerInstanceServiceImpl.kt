@@ -216,8 +216,8 @@ class ControllerInstanceServiceImpl(
         return proxy
     }
 
-    override fun server(serverId: CloudId): ControllerServerImpl? {
-        return servers[serverId.uniqueId]
+    override fun server(id: CloudId): ControllerServerImpl? {
+        return servers[id.uniqueId]
     }
 
     override fun server(uniqueId: UUID): ControllerServerImpl? {
@@ -371,7 +371,9 @@ class ControllerInstanceServiceImpl(
             )
         } else {
             val properties = MutablePropertyMapState.fromJson(json["properties"]?.asJsonObject ?: JsonObject())
+            properties.removeEphemeralProperties()
             val tags = MutableTagSetState(json["tags"]?.asJsonArray?.map { Key.key(it.asString) }?.toMutableSet() ?: mutableSetOf())
+            tags.removeEphemeralTags()
             val startOnLoad = json["start_on_load"]?.asBoolean == true
 
             val applicationConfig = json["application"].asJsonObject
