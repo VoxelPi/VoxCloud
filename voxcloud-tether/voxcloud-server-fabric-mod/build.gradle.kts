@@ -5,9 +5,9 @@ plugins {
     alias(libs.plugins.fabric.loom)
 }
 
-base {
-    archivesName.set("voxcloud-fabric")
-}
+// base {
+//     archivesName.set("voxcloud-server-fabric-plugin")
+// }
 
 dependencies {
     // Project
@@ -73,27 +73,11 @@ fun DependencyHandlerScope.implementationAndShadow(dependency: Provider<*>, depe
     shadow(dependency, dependencyConfiguration)
 }
 
-// See https://docs.gradle.org/8.12/userguide/configuration_cache.html#config_cache:requirements:use_project_during_execution
-interface Injected {
-    @get:Inject val fs: FileSystemOperations
-}
-
 tasks {
     remapJar {
         dependsOn(shadowJar)
 
         inputFile = file(shadowJar.get().archiveFile)
-
-        val injected = project.objects.newInstance<Injected>()
-
-        doLast {
-            injected.fs.copy {
-                from(outputs.files.singleFile)
-                into(rootProject.layout.buildDirectory.dir("libs"))
-
-                rename { "voxcloud-tether-fabric-${version}.jar" }
-            }
-        }
     }
 
     shadowJar {

@@ -29,11 +29,6 @@ dependencies {
     }
 }
 
-// See https://docs.gradle.org/8.12/userguide/configuration_cache.html#config_cache:requirements:use_project_during_execution
-interface Injected {
-    @get:Inject val fs: FileSystemOperations
-}
-
 tasks {
     shadowJar {
         dependencies {
@@ -47,17 +42,6 @@ tasks {
         }
 
         relocate("io.netty", "net.voxelpi.voxcloud.lib.netty")
-
-        val injected = project.objects.newInstance<Injected>()
-
-        doLast {
-            injected.fs.copy {
-                from(outputs.files.singleFile)
-                into(rootProject.layout.buildDirectory.dir("libs"))
-
-                rename { "voxcloud-tether-velocity-${version}.jar" }
-            }
-        }
     }
 
     assemble {

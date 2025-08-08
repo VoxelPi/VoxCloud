@@ -37,18 +37,12 @@ dependencies {
 
 paperweight.reobfArtifactConfiguration = ReobfArtifactConfiguration.MOJANG_PRODUCTION
 
-// See https://docs.gradle.org/8.12/userguide/configuration_cache.html#config_cache:requirements:use_project_during_execution
-interface Injected {
-    @get:Inject val fs: FileSystemOperations
-}
-
 tasks {
     assemble {
         dependsOn(shadowJar)
     }
 
     shadowJar {
-        val injected = project.objects.newInstance<Injected>()
         dependencies {
             exclude(dependency("org.slf4j:slf4j-api:.*"))
             exclude(dependency("net.kyori:adventure-api:.*"))
@@ -57,15 +51,6 @@ tasks {
             exclude(dependency("net.kyori:examination-string:.*"))
             exclude(dependency("com.google.code.gson:gson:.*"))
             exclude(dependency("org.reactivestreams:reactive-streams:.*"))
-        }
-
-        doLast {
-            injected.fs.copy {
-                from(outputs.files.singleFile)
-                into(rootProject.layout.buildDirectory.dir("libs"))
-
-                rename { "voxcloud-tether-paper-${version}.jar" }
-            }
         }
     }
 }
