@@ -15,7 +15,14 @@ class PlayerCommand {
             literal("list")
 
             handler { context ->
-                context.sender().sendMessage("There are currently ${controller.cloudPlayerService.players().size} players online:")
+                val players = controller.cloudPlayerService.players()
+                context.sender().sendMessage(
+                    "There are currently ${players.size} players online: ${
+                        players.joinToString("\n", "\n") { player ->
+                            "  - ${player.username} (${player.uniqueId}) ${player.server?.let { "on ${it.name} (${it.id.uniqueId})" } ?: ""}"
+                        }
+                    }"
+                )
             }
         }
     }
