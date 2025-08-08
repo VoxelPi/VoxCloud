@@ -1,6 +1,6 @@
 [versions]
 adventure = "4.23.0"
-adventure-fabric = "6.4.0"
+adventure-fabric = "6.5.1"
 apache-commons-cli = "1.9.0"
 apache-commons-io = "2.19.0"
 cloud-command = "2.0.0"
@@ -13,13 +13,13 @@ guava = "33.4.0-jre"
 hikaricp = "6.3.0"
 jline = "3.30.3"
 junit = "5.13.3"
-lettuce = "6.7.1.RELEASE"
+lettuce = "6.8.0.RELEASE"
 log4j = "2.25.0"
 luckperms = "5.5"
 kotlin = "2.2.0"
 kotlin-logging = "7.0.7"
 kotlinx-io = "0.8.0"
-ktor = "3.2.1"
+ktor = "3.2.2"
 mclib = "0.6.0-SNAPSHOT"
 moonshine = "2.0.4"
 postgresql = "42.7.7"
@@ -36,9 +36,9 @@ protocollib = "5.3.0"
 minecraft = "1.21.8"
 yarn = "1.21.8+build.1"
 loom = "1.11-SNAPSHOT"
-fabric-api = "0.129.0+1.21.8"
+fabric-api = "0.131.0+1.21.8"
 fabric-kotlin = "1.13.4+kotlin.2.2.0"
-fabric-loader = "0.16.14"
+fabric-loader = "0.17.2"
 fabric-permissions-api = "0.4.1"
 
 # Velocity platform
@@ -50,7 +50,7 @@ dokka = "2.0.0"
 indra = "3.1.3"
 ktlint = "13.0.0"
 paperweight = "2.0.0-beta.18"
-shadow = "8.3.6"
+shadow = "8.3.8"
 
 [libraries]
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
@@ -159,7 +159,7 @@ cloud = [ "cloud-core", "cloud-kotlin" ]
 configurate = ["configurate-core", "configurate-extra-kotlin", "configurate-gson"]
 jline = ["jline-terminal-core", "jline-terminal-jni", "jline-terminal-reader"]
 kotlinx-coroutines = ["kotlinx-coroutines-core", "kotlinx-coroutines-jdk8", "kotlinx-coroutines-reactive"]
-ktor-client = ["ktor-client-core", "ktor-client-cio", "ktor-serialization-gson", "ktor-client-content-negotiation"]
+ktor-client = ["ktor-client-core", "ktor-client-cio", "ktor-client-content-negotiation"]
 moonshine = ["moonshine-standard", "moonshine-core"]
 build-plugins = [
     "blossom",
