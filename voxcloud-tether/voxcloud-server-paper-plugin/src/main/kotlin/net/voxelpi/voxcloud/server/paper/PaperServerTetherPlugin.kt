@@ -2,7 +2,7 @@ package net.voxelpi.voxcloud.server.paper
 
 import org.bukkit.plugin.java.JavaPlugin
 
-class PaperServerTetherPlugin : JavaPlugin() {
+object PaperServerTetherPlugin : JavaPlugin() {
 
     lateinit var tether: PaperServerTetherImpl
         private set
