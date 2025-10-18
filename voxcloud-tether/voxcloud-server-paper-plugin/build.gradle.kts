@@ -7,10 +7,6 @@ plugins {
     alias(libs.plugins.blossom)
 }
 
-repositories {
-    maven(url = "https://repo.dmulloy2.net/nexus/repository/public/")
-}
-
 dependencies {
     compileOnly(libs.kotlin.stdlib)
 
@@ -18,7 +14,7 @@ dependencies {
     implementation(projects.voxcloudTether.voxcloudServerCommon)
 
     // Paper
-    paperweight.paperDevBundle("1.21.8-R0.1-SNAPSHOT")
+    paperweight.paperDevBundle("1.21.10-R0.1-SNAPSHOT")
 
     // Libraries
     implementation(libs.hikaricp)

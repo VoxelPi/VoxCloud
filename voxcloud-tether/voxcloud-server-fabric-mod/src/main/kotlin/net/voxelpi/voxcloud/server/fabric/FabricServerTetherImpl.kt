@@ -127,7 +127,7 @@ class FabricServerTetherImpl(
         instance = TetherServerImpl(id, cloudCache, InstancePlatform.Server.Fabric)
         runBlocking {
             instance.properties.modify {
-                this[ServerProperties.MAX_PLAYER_COUNT] = server.maxPlayerCount
+                this[ServerProperties.MAX_PLAYER_COUNT] = server.playerManager.maxPlayerCount
             }
         }
         logger.info("Initiated tether server instance")

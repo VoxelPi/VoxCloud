@@ -31,7 +31,7 @@ class FabricServerCloudPlayerServiceImpl(
     cloudCache: CloudCache,
 ) : ServerCloudPlayerServiceImpl(cloudCache, tether.coroutineScope), FabricServerCloudPlayerService {
 
-    override val maxServerPlayerCount: Int = server.maxPlayerCount
+    override val maxServerPlayerCount: Int = server.playerManager.maxPlayerCount
 
     /**
      * A map that stores data for players that are currently in the login-process.

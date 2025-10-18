@@ -1,45 +1,45 @@
 [versions]
-adventure = "4.23.0"
-adventure-fabric = "6.5.1"
-apache-commons-cli = "1.9.0"
-apache-commons-io = "2.19.0"
+adventure = "4.25.0"
+adventure-fabric = "6.7.0"
+apache-commons-cli = "1.10.0"
+apache-commons-io = "2.20.0"
 cloud-command = "2.0.0"
-cloud-command-minecraft = "2.0.0-beta.11"
+cloud-command-minecraft = "2.0.0-beta.12"
 configurate = "4.2.0"
 coroutine = "1.10.2"
 event = "0.6.2"
 gson = "2.11.0"
-guava = "33.4.0-jre"
-hikaricp = "6.3.0"
-jline = "3.30.3"
-junit = "5.13.3"
-lettuce = "6.8.0.RELEASE"
-log4j = "2.25.0"
+guava = "33.5.0-jre"
+hikaricp = "7.0.2"
+jline = "3.30.6"
+junit = "6.0.0"
+lettuce = "6.8.1.RELEASE"
+log4j = "2.25.2"
 luckperms = "5.5"
-kotlin = "2.2.0"
-kotlin-logging = "7.0.7"
+kotlin = "2.2.20"
+kotlin-logging = "7.0.13"
 kotlinx-io = "0.8.0"
-ktor = "3.2.2"
-mclib = "0.6.0-SNAPSHOT"
+ktor = "3.3.0"
+mclib = "0.7.0-SNAPSHOT"
 moonshine = "2.0.4"
-postgresql = "42.7.7"
-rabbitmq = "5.25.0"
+postgresql = "42.7.8"
+rabbitmq = "5.26.0"
 slf4j = "1.7.36"
 terminalconsoleappender = "1.3.0"
 voxlib = "0.2.0-SNAPSHOT"
 
 # Paper platform
-paper = "1.21.8-R0.1-SNAPSHOT"
-protocollib = "5.3.0"
+paper = "1.21.10-R0.1-SNAPSHOT"
+protocollib = "5.4.0"
 
 # Fabric platform
-minecraft = "1.21.8"
-yarn = "1.21.8+build.1"
+minecraft = "1.21.10"
+yarn = "1.21.10+build.1"
 loom = "1.11-SNAPSHOT"
-fabric-api = "0.131.0+1.21.8"
-fabric-kotlin = "1.13.4+kotlin.2.2.0"
+fabric-api = "0.134.1+1.21.10"
+fabric-kotlin = "1.13.6+kotlin.2.2.20"
 fabric-loader = "0.17.2"
-fabric-permissions-api = "0.4.1"
+fabric-permissions-api = "0.5.0"
 
 # Velocity platform
 velocity="3.4.0-SNAPSHOT"
@@ -47,10 +47,10 @@ velocity="3.4.0-SNAPSHOT"
 # Plugins
 blossom = "2.1.0"
 dokka = "2.0.0"
-indra = "3.1.3"
-ktlint = "13.0.0"
-paperweight = "2.0.0-beta.18"
-shadow = "9.0.0"
+indra = "3.2.0"
+ktlint = "13.1.0"
+paperweight = "2.0.0-beta.19"
+shadow = "8.3.9"
 
 [libraries]
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
@@ -132,7 +132,7 @@ fabric-permission-api = { module = "me.lucko:fabric-permissions-api", version.re
 
 # Paper platform
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
-protocollib = { module = "com.comphenix.protocol:ProtocolLib", version.ref = "protocollib" }
+protocollib = { module = "net.dmulloy2:ProtocolLib", version.ref = "protocollib" }
 
 # Velocity platform
 velocity-api = { module = "com.velocitypowered:velocity-api", version.ref = "velocity" }
