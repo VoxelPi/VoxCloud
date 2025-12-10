@@ -24,7 +24,9 @@ dependencies {
     implementation(libs.event)
     implementation(libs.gson)
     implementation(libs.guava)
-    implementation(libs.hikaricp)
+    implementation(libs.hikaricp) {
+        exclude(group = "org.slf4j")
+    }
     implementation(libs.lettuce.core)
     implementation(libs.postgresql)
     implementation(libs.voxlib)

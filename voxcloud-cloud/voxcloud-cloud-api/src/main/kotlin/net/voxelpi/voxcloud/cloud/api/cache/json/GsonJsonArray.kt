@@ -7,7 +7,7 @@ public class GsonJsonArray(
     override val json: com.google.gson.JsonArray,
 ) : GsonJsonValue(json), JsonArray {
 
-    override fun add(element: JsonValue?): JsonArray? {
+    override fun add(element: JsonValue?): JsonArray {
         json.add((element as GsonJsonValue?)?.json)
         return this
     }
@@ -28,7 +28,7 @@ public class GsonJsonArray(
         return json.firstOrNull()?.let(GsonJsonValue::wrap)
     }
 
-    override fun iterator(): Iterator<JsonValue?>? {
+    override fun iterator(): Iterator<JsonValue?> {
         return asList().iterator()
     }
 
@@ -38,6 +38,11 @@ public class GsonJsonArray(
 
     override fun replace(index: Int, newElement: JsonValue?): JsonValue? {
         return json.set(index, (newElement as GsonJsonValue?)?.json)?.let(GsonJsonValue::wrap)
+    }
+
+    override fun swap(index: Int, newElement: JsonValue?): JsonArray {
+        json.set(index, (newElement as GsonJsonValue?)?.json)
+        return this
     }
 
     override fun size(): Int {

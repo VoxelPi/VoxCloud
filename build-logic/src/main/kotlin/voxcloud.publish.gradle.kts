@@ -4,7 +4,6 @@ plugins {
     id("org.jetbrains.dokka-javadoc")
     `java-library`
     `maven-publish`
-    signing
 }
 
 val javadocJar by tasks.register<Jar>("dokkaJavadocJar") {
@@ -84,15 +83,4 @@ publishing {
             }
         }
     }
-}
-
-signing {
-    val signingSecretKey = System.getenv("SIGNING_KEY")
-    val signingPassword = System.getenv("SIGNING_PASSWORD")
-    if (signingSecretKey != null && signingPassword != null) {
-        useInMemoryPgpKeys(signingSecretKey, signingPassword)
-    } else {
-        useGpgCmd()
-    }
-    sign(publishing.publications)
 }
