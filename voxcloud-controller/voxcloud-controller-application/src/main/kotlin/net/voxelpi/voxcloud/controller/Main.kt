@@ -1,28 +1,19 @@
 package net.voxelpi.voxcloud.controller
 
-import org.apache.commons.cli.DefaultParser
-import org.apache.commons.cli.Options
-import org.apache.commons.cli.help.HelpFormatter
+import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.main
+import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.option
 
-fun main(args: Array<String>) {
-    // Parse command line options.
-    val options = Options().apply {
-        addOption("s", "safe", false, "Starts the cloud in safe mode")
-        addOption("h", "help", false, "Prints this message")
+class VoxCloudCommand : CliktCommand(name = "voxcloud") {
+    val safeMode by option("-s", "--safe", help = "Starts the cloud in safe mode").flag()
+
+    override fun run() {
+        val options = ControllerOptions(
+            safeMode = safeMode,
+        )
+        ControllerImpl.start(options)
     }
-    val parser = DefaultParser()
-    val cmd = parser.parse(options, args, null, true)
-
-    // Check if the help page should be displayed.
-    if (cmd.hasOption("h")) {
-        val formatter = HelpFormatter.builder().get()
-        formatter.printHelp("voxcloud", "VoxCloud", options, "", true)
-        return
-    }
-
-    // Start the controller
-    val controllerOptions = ControllerOptions(
-        cmd.hasOption("s"),
-    )
-    ControllerImpl.start(controllerOptions)
 }
+
+fun main(args: Array<String>) = VoxCloudCommand().main(args)

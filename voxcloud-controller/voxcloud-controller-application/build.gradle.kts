@@ -21,6 +21,7 @@ dependencies {
     implementation(libs.bundles.adventure)
     implementation(libs.bundles.configurate)
     implementation(libs.bundles.moonshine)
+    implementation(libs.clikt)
     implementation(libs.event)
     implementation(libs.gson)
     implementation(libs.guava)
@@ -40,7 +41,6 @@ dependencies {
     implementation(libs.ktor.serialization.gson) {
         exclude(group = "org.slf4j")
     }
-    implementation(libs.apache.commons.cli)
     implementation(libs.apache.commons.io)
     implementation(libs.rabbitmq.amqp.client)
     implementation(libs.mclib.api)
