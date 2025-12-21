@@ -1,8 +1,8 @@
 package net.voxelpi.voxcloud.controller
 
 import org.apache.commons.cli.DefaultParser
-import org.apache.commons.cli.HelpFormatter
 import org.apache.commons.cli.Options
+import org.apache.commons.cli.help.HelpFormatter
 
 fun main(args: Array<String>) {
     // Parse command line options.
@@ -15,8 +15,8 @@ fun main(args: Array<String>) {
 
     // Check if the help page should be displayed.
     if (cmd.hasOption("h")) {
-        val formatter = HelpFormatter()
-        formatter.printHelp("voxcloud", options)
+        val formatter = HelpFormatter.builder().get()
+        formatter.printHelp("voxcloud", "VoxCloud", options, "", true)
         return
     }
 
