@@ -1,9 +1,6 @@
 package net.voxelpi.voxcloud.controller.util
 
 import com.google.gson.FieldNamingPolicy
-import com.google.gson.JsonDeserializationContext
-import com.google.gson.JsonDeserializer
-import com.google.gson.JsonElement
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.cio.CIO
@@ -18,7 +15,6 @@ import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readRemaining
 import kotlinx.io.readByteArray
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
-import java.lang.reflect.Type
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.time.Instant
@@ -31,12 +27,12 @@ object FIllDownloadsAPI {
     private val client = HttpClient(CIO) {
         install(ContentNegotiation) {
             gson {
-                registerTypeAdapter(Instant::class.java, InstantDeserializer)
+                registerTypeAdapter(Instant::class.java, InstantSerializer)
                 setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
             }
         }
         install(UserAgent) {
-            agent = "voxcloud/${VoxCloudBuildParameters.VERSION} (contact@voxelpi.net)"
+            agent = "voxelpi/voxcloud/${VoxCloudBuildParameters.VERSION} (contact@voxelpi.net)"
         }
     }
 
@@ -270,12 +266,5 @@ object FIllDownloadsAPI {
             val size: Long,
             val url: String,
         )
-    }
-
-    private object InstantDeserializer : JsonDeserializer<Instant> {
-
-        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): Instant {
-            return Instant.parse(json.asString)
-        }
     }
 }
