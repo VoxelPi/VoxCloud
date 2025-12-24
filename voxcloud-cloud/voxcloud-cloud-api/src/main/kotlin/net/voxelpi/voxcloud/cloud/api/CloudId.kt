@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.cloud.api
 
 import java.util.UUID
+import java.util.regex.Pattern
 
 /**
  * The id of a cloud node.
@@ -23,6 +24,11 @@ public sealed interface CloudId {
     public val qualifier: String
 
     public companion object {
+
+        /**
+         * The pattern a cloud id name must match.
+         */
+        private val NAME_PATTERN: Pattern = Pattern.compile("[a-z0-9._-]+")
 
         /**
          * The name of the cloud node.
@@ -67,42 +73,27 @@ public sealed interface CloudId {
          */
         public fun fromName(name: String, uniqueID: UUID = UUID.randomUUID()): CloudId {
             if ('-' in name) {
-                val nameParts = name.split('-')
-                if (nameParts.size != 2) {
-                    throw IllegalArgumentException("The string '$name' is not a valid identifier")
+                val separatorIndex = name.indexOfLast { it == '-' }
+                val index = name.substring(separatorIndex + 1).toIntOrNull()
+                if (index != null) {
+                    return Indexed(uniqueID, name.substring(0, separatorIndex), index)
                 }
-                val base = nameParts[0]
-                val index = nameParts[1].toInt()
-
-                return Indexed(uniqueID, base, index)
-            } else {
-                return Simple(uniqueID, name)
             }
+            return Simple(uniqueID, name)
         }
 
         /**
          * Parses the given [qualifier] and constructs a cloud id from it.
          */
         public fun fromQualifier(qualifier: String): CloudId {
-            val parts = qualifier.split('_')
+            val parts = qualifier.split('/')
             if (parts.size != 2) {
-                throw IllegalArgumentException("The string '$qualifier' is not a valid identifier")
+                throw IllegalArgumentException("The string '$qualifier' is not a valid identifier. (Missing uniqueId).")
             }
             val name = parts[0]
             val uniqueId = UUID.fromString(parts[1])
 
-            if ('-' in name) {
-                val nameParts = name.split('-')
-                if (nameParts.size != 2) {
-                    throw IllegalArgumentException("The string '$qualifier' is not a valid identifier")
-                }
-                val base = nameParts[0]
-                val index = nameParts[1].toInt()
-
-                return Indexed(uniqueId, base, index)
-            } else {
-                return Simple(uniqueId, name)
-            }
+            return fromName(name, uniqueId)
         }
     }
 
@@ -114,6 +105,15 @@ public sealed interface CloudId {
         override val uniqueId: UUID,
         override val name: String,
     ) : CloudId {
+
+        init {
+            require(NAME_PATTERN.matcher(name).matches()) { "'$name' is not a valid cloud id, as it contains invalid characters." }
+            if ('-' in name) {
+                val separatorIndex = name.indexOfLast { it == '-' }
+                val index = name.substring(separatorIndex + 1).toIntOrNull()
+                require(index == null) { "'$name' is not a valid cloud id, as it contains an index." }
+            }
+        }
 
         override val qualifier: String
             get() = "${name}_$uniqueId"
@@ -133,6 +133,10 @@ public sealed interface CloudId {
         public val base: String,
         public val index: Int,
     ) : CloudId {
+
+        init {
+            require(NAME_PATTERN.matcher(name).matches()) { "'$name' is not a valid cloud id." }
+        }
 
         override val name: String
             get() = "$base-$index"
