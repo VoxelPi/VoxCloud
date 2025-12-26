@@ -15,6 +15,7 @@ import io.ktor.client.request.parameter
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.gson.gson
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
+import net.voxelpi.voxcloud.cloud.api.serialization.gson.InstantSerializer
 import java.lang.reflect.Type
 import java.time.Instant
 import kotlin.enums.enumEntries

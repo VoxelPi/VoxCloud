@@ -15,6 +15,7 @@ import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readRemaining
 import kotlinx.io.readByteArray
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
+import net.voxelpi.voxcloud.cloud.api.serialization.gson.InstantSerializer
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.time.Instant
