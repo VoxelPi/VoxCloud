@@ -1,5 +1,8 @@
 package net.voxelpi.voxcloud.controller.instance
 
+import com.google.gson.FieldNamingPolicy
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
@@ -7,6 +10,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.kyori.adventure.key.Key
+import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
@@ -22,7 +26,7 @@ import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterMul
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.controller.ControllerImpl
-import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVariant
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyConfig
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
@@ -32,6 +36,8 @@ import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyImpl
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.instance.server.ServerPortAllocator
 import java.util.UUID
+import kotlin.collections.component1
+import kotlin.collections.component2
 import kotlin.io.path.bufferedReader
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
@@ -51,6 +57,11 @@ class ControllerInstanceServiceImpl(
     private val serverPortAllocator = ServerPortAllocator(controller.config.serverPorts)
 
     fun init(safeMode: Boolean) {
+        val gson = GsonBuilder().apply {
+            setPrettyPrinting()
+            setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+        }.create()
+
         controller.cloudLink.registerHandler { packet: ControllerBoundInstanceLifecycleUpdatePacket, sender: CloudId ->
             updateInstanceLifecycle(packet.instanceId, packet.lifecycleState)
         }
@@ -83,7 +94,7 @@ class ControllerInstanceServiceImpl(
                 }
 
                 // Parse config.
-                val serverConfigResult = parseServerConfig(JsonParser.parseReader(serverConfigPath.bufferedReader(Charsets.UTF_8)))
+                val serverConfigResult = parseServerConfig(gson, JsonParser.parseReader(serverConfigPath.bufferedReader(Charsets.UTF_8)))
                 if (serverConfigResult.isFailure) {
                     logger.error(serverConfigResult.exceptionOrNull()) { "Failed to load server config '${serverFolder.name}'" }
                     continue
@@ -353,7 +364,7 @@ class ControllerInstanceServiceImpl(
         return freeIds.sorted().take(amount)
     }
 
-    private fun parseServerConfig(json: JsonElement): Result<ControllerServerConfig> = runCatching {
+    private fun parseServerConfig(gson: Gson, json: JsonElement): Result<ControllerServerConfig> = runCatching {
         require(json is JsonObject) { "Server config must be a json object" }
 
         val id = CloudId.fromName(json["id"].asString)
@@ -370,21 +381,16 @@ class ControllerInstanceServiceImpl(
                 startOnLoadOverride,
             )
         } else {
+            val platform = json["platform"]?.asString?.let(InstancePlatform.Server::fromId)
+                ?: throw IllegalStateException("Server template is missing a valid server platform definition.")
+
             val properties = MutablePropertyMapState.fromJson(json["properties"]?.asJsonObject ?: JsonObject())
             properties.removeEphemeralProperties()
             val tags = MutableTagSetState(json["tags"]?.asJsonArray?.map { Key.key(it.asString) }?.toMutableSet() ?: mutableSetOf())
             tags.removeEphemeralTags()
             val startOnLoad = json["start_on_load"]?.asBoolean == true
 
-            val applicationConfig = json["application"].asJsonObject
-            val applicationId = applicationConfig["id"].asString
-            val applicationVersion = applicationConfig["version"].asString
-            val application = controller.artifactService.artifact(applicationId) ?: run {
-                throw IllegalArgumentException("Unknown artifact '$applicationId'")
-            }
-            val applicationVariant = application.variant(applicationVersion) ?: run {
-                throw IllegalArgumentException("artifact artifact '$applicationId' version '$applicationVersion'")
-            }
+            val application = gson.fromJson(json["application"], ArtifactDescriptor::class.java)
 
             val addonsConfigName = if (json.has("plugins")) {
                 "plugins"
@@ -393,33 +399,21 @@ class ControllerInstanceServiceImpl(
             } else {
                 null
             }
-            val addons = if (addonsConfigName != null) {
-                val addonConfigs = json[addonsConfigName].asJsonArray
-                addonConfigs.mapNotNull { addonConfig ->
-                    if (addonConfig !is JsonObject) {
-                        return@mapNotNull null
-                    }
-                    val artifact = controller.artifactService.artifact(addonConfig["id"].asString) ?: return@mapNotNull null
-                    artifact.variant(addonConfig["version"].asString)
-                }
-            } else {
-                emptyList<ArtifactVariant<*>>()
-            }
+            val addons = addonsConfigName?.let { addonsConfigName ->
+                gson.fromJson(json[addonsConfigName], gsonTypeTokenOf<Map<String, String>>())
+                    .map { (artifact, tag) -> ArtifactDescriptor(artifact, tag) }
+            } ?: emptyList()
 
             val includes = json["includes"].asJsonArray.map { it.asString }
 
-            val platform = application.platform as? InstancePlatform.Server ?: run {
-                throw IllegalArgumentException("Artifact is for a proxy platform, but a server platform is required")
-            }
-
             return@runCatching ControllerServerConfig.Standalone(
                 id,
+                platform,
                 properties,
                 tags,
                 true,
                 startOnLoad,
-                platform,
-                applicationVariant,
+                application,
                 addons,
                 includes,
             )

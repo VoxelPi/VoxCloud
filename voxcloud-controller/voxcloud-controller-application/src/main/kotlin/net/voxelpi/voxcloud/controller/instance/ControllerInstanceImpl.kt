@@ -8,6 +8,7 @@ import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.instance.CloudInstanceImpl
 import net.voxelpi.voxcloud.controller.ControllerImpl
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactInstallation
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceConfig
 import org.apache.commons.io.file.PathUtils
@@ -15,7 +16,9 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.createDirectories
+import kotlin.io.path.deleteIfExists
 import kotlin.io.path.deleteRecursively
+import kotlin.io.path.div
 import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.notExists
@@ -33,12 +36,19 @@ abstract class ControllerInstanceImpl(
 
     val process: ControllerInstanceProcess = ControllerInstanceProcess(controller, controller.instanceService, this)
 
+    override var installedApplication: ArtifactInstallation? = null
+        protected set
+
+    private val _installedAddons: MutableList<ArtifactInstallation> = mutableListOf()
+    override val installedAddons: List<ArtifactInstallation>
+        get() = _installedAddons.toList()
+
     abstract override val properties: MonitoredPropertyMap
 
     abstract override val tags: MonitoredTagSet
 
-    fun applicationPath(): Path {
-        return directory.resolve(config.application.filename)
+    fun applicationPath(): Path? {
+        return installedApplication?.path
     }
 
     var lifecycleState: InstanceLifecycleState = InstanceLifecycleState.STOPPED
@@ -48,8 +58,16 @@ abstract class ControllerInstanceImpl(
     fun prepare() {
         directory.createDirectories()
 
+        // Remove existing artifacts
+        installedApplication?.path?.deleteIfExists()
+        installedApplication = null
+        for (addon in installedAddons) {
+            addon.path.deleteIfExists()
+        }
+        _installedAddons.clear()
+
         // Copy application.
-        config.application.copyTo(applicationPath())
+        installedApplication = controller.artifactService.installArtifact(config.application, directory).getOrThrow()
 
         // Copy addons.
         val addonsDirectoryName = when (platform) {
@@ -57,10 +75,10 @@ abstract class ControllerInstanceImpl(
             InstancePlatform.Server.Fabric -> "mods"
             InstancePlatform.Server.Paper -> "plugins"
         }
-        val addonsDirectory = directory.resolve(addonsDirectoryName)
+        val addonsDirectory = directory / addonsDirectoryName
         addonsDirectory.createDirectories()
         for (addon in config.addons) {
-            addon.copyTo(addonsDirectory.resolve(addon.filename))
+            controller.artifactService.installArtifact(addon, addonsDirectory).getOrThrow()
         }
 
         // Copy includes.

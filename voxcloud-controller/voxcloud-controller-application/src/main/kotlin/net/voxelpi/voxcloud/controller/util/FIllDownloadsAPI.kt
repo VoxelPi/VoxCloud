@@ -146,13 +146,14 @@ object FIllDownloadsAPI {
      * @param download The build download that should be downloaded.
      * @param path The path at which the download should be downloaded.
      */
-    suspend fun downloadProjectVersionBuild(download: ProjectVersionBuild.Download, path: Path) {
-        val file = if (path.isDirectory()) {
-            path.resolve(download.name).toFile()
+    suspend fun downloadProjectVersionBuild(download: ProjectVersionBuild.Download, path: Path): Result<Pair<Path, String>> = runCatching {
+        val filePath = if (path.isDirectory()) {
+            path.resolve(download.name)
         } else {
-            path.deleteIfExists()
-            path.toFile()
+            path
         }
+        filePath.deleteIfExists()
+        val file = filePath.toFile()
 
         // Download the file.
         val digest = MessageDigest.getInstance("SHA-256")
@@ -174,14 +175,16 @@ object FIllDownloadsAPI {
         }
 
         // Check the hash of the downloaded file.
+        val hash = digest.digest()
+        val actualHash = HexFormat.of().formatHex(hash)
         download.checksums["sha256"]?.let { expectedHash ->
-            val hash = digest.digest()
-            val actualHash = HexFormat.of().formatHex(hash)
             if (actualHash != expectedHash) {
                 file.delete()
                 throw IllegalStateException("Download has invalid hash: Expected $expectedHash, actual $actualHash")
             }
         }
+
+        Pair(filePath, actualHash)
     }
 
     @JvmRecord
@@ -246,7 +249,7 @@ object FIllDownloadsAPI {
 
     @JvmRecord
     data class ProjectVersionBuild(
-        val id: String,
+        val id: Int,
         val time: Instant,
         val channel: Channel,
         val commits: List<Commit>,

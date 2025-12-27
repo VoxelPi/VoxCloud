@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.controller.instance
 
 import com.google.gson.FieldNamingPolicy
+import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
@@ -8,14 +9,16 @@ import com.google.gson.JsonParser
 import com.google.gson.stream.JsonReader
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.kyori.adventure.key.Key
+import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
 import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.controller.ControllerImpl
-import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVariant
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyTemplate
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerTemplate
 import kotlin.io.path.bufferedReader
+import kotlin.io.path.div
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
@@ -37,12 +40,12 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
         }.create()
 
         // Check that the proxy template config exists.
-        val proxyTemplateConfig = controller.workspace.configDirectory.resolve("proxy.json")
+        val proxyTemplateConfig = controller.workspace.templatesDirectory / "proxy.json"
         if (proxyTemplateConfig.notExists()) {
             logger.error { "Proxy template config doesn't exist." }
         }
 
-        val proxyTemplateResult = parseProxyTemplate(JsonParser.parseReader(JsonReader(proxyTemplateConfig.bufferedReader())))
+        val proxyTemplateResult = parseProxyTemplate(gson, JsonParser.parseReader(JsonReader(proxyTemplateConfig.bufferedReader())))
         if (proxyTemplateResult.isSuccess) {
             this.proxyTemplate = proxyTemplateResult.getOrThrow()
             logger.info { "Loaded proxy template" }
@@ -56,7 +59,7 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
                     continue
                 }
 
-                val serverTemplateResult = parseServerTemplate(JsonParser.parseReader(JsonReader(templateFile.bufferedReader())))
+                val serverTemplateResult = parseServerTemplate(gson, JsonParser.parseReader(JsonReader(templateFile.bufferedReader())))
                 if (serverTemplateResult.isSuccess) {
                     val serverTemplate = serverTemplateResult.getOrThrow()
                     serverTemplates[serverTemplate.id] = serverTemplate
@@ -70,25 +73,20 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
         logger.info { "Loaded ${serverTemplates.size} server templates: [${serverTemplates.keys.joinToString(", ")}]" }
     }
 
-    private fun parseProxyTemplate(json: JsonElement): Result<ControllerProxyTemplate> = runCatching {
+    private fun parseProxyTemplate(gson: Gson, json: JsonElement): Result<ControllerProxyTemplate> = runCatching {
         require(json is JsonObject) { "Proxy template must be a JsonObject." }
 
         val id = json["id"].asString
         val name = json["name"].asString
+        val platform = json["platform"]?.asString?.let(InstancePlatform.Proxy::fromId)
+            ?: throw IllegalStateException("Proxy template is missing a valid proxy platform definition.")
+
         val properties = MutablePropertyMapState.fromJson(json["properties"]?.asJsonObject ?: JsonObject())
         properties.removeEphemeralProperties()
         val tags = MutableTagSetState(json["tags"]?.asJsonArray?.map { Key.key(it.asString) }?.toMutableSet() ?: mutableSetOf())
         tags.removeEphemeralTags()
 
-        val applicationConfig = json["application"].asJsonObject
-        val applicationId = applicationConfig["id"].asString
-        val applicationVersion = applicationConfig["version"].asString
-        val application = controller.artifactService.artifact(applicationId) ?: run {
-            throw IllegalArgumentException("Unknown artifact '$applicationId'")
-        }
-        val applicationVariant = application.variant(applicationVersion) ?: run {
-            throw IllegalArgumentException("Artifact '$applicationId' version '$applicationVersion' is not installed")
-        }
+        val application = gson.fromJson(json["application"], ArtifactDescriptor::class.java)
 
         val addonsConfigName = if (json.has("plugins")) {
             "plugins"
@@ -97,49 +95,33 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
         } else {
             null
         }
-        val addons = if (addonsConfigName != null) {
-            val addonConfigs = json[addonsConfigName].asJsonArray
-            addonConfigs.mapNotNull { addonConfig ->
-                if (addonConfig !is JsonObject) {
-                    return@mapNotNull null
-                }
-                val artifact = controller.artifactService.artifact(addonConfig["id"].asString) ?: return@mapNotNull null
-                artifact.variant(addonConfig["version"].asString)
-            }
-        } else {
-            emptyList<ArtifactVariant<*>>()
-        }
+        val addons = addonsConfigName?.let { addonsConfigName ->
+            gson.fromJson(json[addonsConfigName], gsonTypeTokenOf<Map<String, String>>())
+                .map { (artifact, tag) -> ArtifactDescriptor(artifact, tag) }
+        } ?: emptyList()
 
         val includes = json["includes"].asJsonArray.map { it.asString }
 
-        val platform = application.platform as? InstancePlatform.Proxy ?: run {
-            throw IllegalArgumentException("Artifact is for a server platform, but a proxy platform is required")
-        }
-
-        return@runCatching ControllerProxyTemplate(id, name, properties, tags, platform, applicationVariant, addons, includes)
+        return@runCatching ControllerProxyTemplate(id, name, platform, properties, tags, application, addons, includes)
     }
 
-    private fun parseServerTemplate(json: JsonElement): Result<ControllerServerTemplate> = runCatching {
+    private fun parseServerTemplate(gson: Gson, json: JsonElement): Result<ControllerServerTemplate> = runCatching {
         require(json is JsonObject) { "Server template must be a JsonObject." }
 
         val id = json["id"].asString
         val name = json["name"].asString
+        val platform = json["platform"]?.asString?.let(InstancePlatform.Server::fromId)
+            ?: throw IllegalStateException("Server template is missing a valid server platform definition.")
+
         val properties = MutablePropertyMapState.fromJson(json["properties"]?.asJsonObject ?: JsonObject())
         properties.removeEphemeralProperties()
         val tags = MutableTagSetState(json["tags"]?.asJsonArray?.map { Key.key(it.asString) }?.toMutableSet() ?: mutableSetOf())
         tags.removeEphemeralTags()
+
         val persistent = json["persistent"]?.asBoolean == true
         val startOnLoad = json["start_on_load"]?.asBoolean == true
 
-        val applicationConfig = json["application"].asJsonObject
-        val applicationId = applicationConfig["id"].asString
-        val applicationVersion = applicationConfig["version"].asString
-        val application = controller.artifactService.artifact(applicationId) ?: run {
-            throw IllegalArgumentException("Unknown artifact '$applicationId'")
-        }
-        val applicationVariant = application.variant(applicationVersion) ?: run {
-            throw IllegalArgumentException("artifact artifact '$applicationId' version '$applicationVersion'")
-        }
+        val application = gson.fromJson(json["application"], ArtifactDescriptor::class.java)
 
         val addonsConfigName = if (json.has("plugins")) {
             "plugins"
@@ -148,34 +130,22 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
         } else {
             null
         }
-        val addons = if (addonsConfigName != null) {
-            val addonConfigs = json[addonsConfigName].asJsonArray
-            addonConfigs.mapNotNull { addonConfig ->
-                if (addonConfig !is JsonObject) {
-                    return@mapNotNull null
-                }
-                val artifact = controller.artifactService.artifact(addonConfig["id"].asString) ?: return@mapNotNull null
-                artifact.variant(addonConfig["version"].asString)
-            }
-        } else {
-            emptyList<ArtifactVariant<*>>()
-        }
+        val addons = addonsConfigName?.let { addonsConfigName ->
+            gson.fromJson(json[addonsConfigName], gsonTypeTokenOf<Map<String, String>>())
+                .map { (artifact, tag) -> ArtifactDescriptor(artifact, tag) }
+        } ?: emptyList()
 
         val includes = json["includes"].asJsonArray.map { it.asString }
-
-        val platform = application.platform as? InstancePlatform.Server ?: run {
-            throw IllegalArgumentException("Artifact is for a proxy platform, but a server platform is required")
-        }
 
         return@runCatching ControllerServerTemplate(
             id,
             name,
+            platform,
             properties,
             tags,
             persistent,
             startOnLoad,
-            platform,
-            applicationVariant,
+            application,
             addons,
             includes,
         )

@@ -1,0 +1,95 @@
+package net.voxelpi.voxcloud.controller.artifact
+
+import com.google.gson.FieldNamingPolicy
+import com.google.gson.GsonBuilder
+import net.voxelpi.mclib.api.util.gsonTypeTokenOf
+import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.serialization.gson.InstancePlatformSerializer
+import net.voxelpi.voxcloud.cloud.api.serialization.gson.InstantSerializer
+import net.voxelpi.voxcloud.cloud.api.serialization.gson.PathSerializer
+import net.voxelpi.voxcloud.controller.api.artifact.Artifact
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactTag
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfig
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactData
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactDataSnapshot
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileData
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileMeta
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFilter
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactSource
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactVersion
+import java.nio.file.Path
+import java.time.Instant
+import kotlin.io.path.bufferedReader
+import kotlin.io.path.createParentDirectories
+import kotlin.io.path.div
+import kotlin.io.path.notExists
+import kotlin.io.path.writeText
+
+class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion>(
+    override val id: String,
+    override val source: S,
+    override val config: C,
+    override var data: ArtifactDataSnapshot<D>,
+    override val tags: Map<String, ArtifactTag<F, V>>,
+    val dataDirectory: Path,
+    val repositoryDirectory: Path,
+) : Artifact<C, D, F, M, S, V> {
+
+    private val repositoryFiles: MutableMap<V, ArtifactFileData<M>> = mutableMapOf()
+
+    private val gson = GsonBuilder().apply {
+        registerTypeAdapter(InstancePlatform::class.java, InstancePlatformSerializer)
+        registerTypeAdapter(Instant::class.java, InstantSerializer)
+        registerTypeHierarchyAdapter(Path::class.java, PathSerializer)
+        setPrettyPrinting()
+        setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+    }.create()
+
+    fun loadRepository(): Result<Unit> = runCatching {
+        repositoryFiles.clear()
+
+        // Get the repository file.
+        val repositoryFile = repositoryFile
+        repositoryFile.createParentDirectories()
+        if (repositoryFile.notExists()) {
+            repositoryFile.writeText("{}\n")
+            return@runCatching
+        }
+
+        val artifactFiles = gson.fromJson(repositoryFile.bufferedReader(Charsets.UTF_8), gsonTypeTokenOf<List<ArtifactFileData<M>>>())
+        repositoryFiles.putAll(artifactFiles.associateBy { it.meta.artifactFileVersion() })
+    }
+
+    fun saveRepository(): Result<Unit> = runCatching {
+        val data = repositoryFiles.values
+        repositoryFile.writeText(gson.toJson(data))
+    }
+
+    override suspend fun fetch(): Result<ArtifactDataSnapshot<D>> {
+        // Fetch data.
+        val snapshot = source.fetchArtifactDataSnapshot(config, data, dataDirectory).getOrElse {
+            return Result.failure(it)
+        }
+
+        // Store fetched data.
+        val dataFile = dataDirectory / "data.json"
+        dataFile.writeText(gson.toJson(snapshot))
+
+        // Return fetched data.
+        this.data = snapshot
+        return Result.success(snapshot)
+    }
+
+    override suspend fun install(version: V): Result<ArtifactFileData<M>> = runCatching {
+        val fileData = source.installVersion(config, data.data, version, repositoryDirectory).getOrThrow()
+
+        // Store file data in repository.
+        repositoryFiles[version] = fileData
+        saveRepository().getOrThrow()
+
+        fileData
+    }
+
+    private val repositoryFile: Path
+        get() = dataDirectory / "repository.json"
+}

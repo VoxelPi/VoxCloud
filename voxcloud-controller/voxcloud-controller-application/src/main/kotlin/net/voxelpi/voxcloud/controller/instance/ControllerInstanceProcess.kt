@@ -38,6 +38,9 @@ class ControllerInstanceProcess(
     var logOutput: Boolean = false
 
     private fun generateCommand(): List<String> {
+        val applicationPath = instance.applicationPath()?.toAbsolutePath()?.normalize()
+            ?: throw IllegalStateException("Instance has no installed application")
+
         val args = mutableListOf("java")
         val platform = instance.platform
 
@@ -55,7 +58,7 @@ class ControllerInstanceProcess(
 
         // Specify application
         args.add("-jar")
-        args.add(instance.applicationPath().toAbsolutePath().normalize().toString())
+        args.add(applicationPath.toString())
 
         when (instance) {
             is ControllerServer -> {
@@ -102,8 +105,8 @@ class ControllerInstanceProcess(
         outputLines.clear()
 
         val environmentVariables: Map<String, String> = mapOf(
-            "VOXCLOUD_INSTANCE_ID" to instance.id.qualifier.toString(),
-            "VOXCLOUD_CONTROLLER_ID" to controller.id.qualifier.toString(),
+            "VOXCLOUD_INSTANCE_ID" to instance.id.qualifier,
+            "VOXCLOUD_CONTROLLER_ID" to controller.id.qualifier,
         )
         val command = generateCommand()
 
@@ -192,6 +195,7 @@ class ControllerInstanceProcess(
     fun sendCommand(command: String) {
         process?.outputStream?.bufferedWriter(Charsets.UTF_8)?.use {
             it.write(command)
+            it.flush()
         }
     }
 

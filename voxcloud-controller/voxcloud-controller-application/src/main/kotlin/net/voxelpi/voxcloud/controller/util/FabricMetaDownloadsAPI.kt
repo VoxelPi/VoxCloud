@@ -74,10 +74,15 @@ object FabricMetaDownloadsAPI {
      *
      * @return Path to the installed launcher, or null if the given version doesn't exist.
      */
-    suspend fun downloadServerLauncher(gameVersion: String, loaderVersion: String, installerVersion: String, destination: Path): Path? {
-        return client.prepareGet("https://meta.fabricmc.net/v2/versions/loader/$gameVersion/$loaderVersion/$installerVersion/server/jar").execute { response ->
+    suspend fun downloadServerLauncher(
+        gameVersion: String,
+        loaderVersion: String,
+        installerVersion: String,
+        destination: Path,
+    ): Result<Path> = runCatching {
+        client.prepareGet("https://meta.fabricmc.net/v2/versions/loader/$gameVersion/$loaderVersion/$installerVersion/server/jar").execute { response ->
             if (response.status == HttpStatusCode.NotFound) {
-                return@execute null
+                throw IllegalStateException("Download does not exist.")
             }
             check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}" }
 
@@ -101,7 +106,7 @@ object FabricMetaDownloadsAPI {
                 }
             }
 
-            return@execute destination
+            path
         }
     }
 
