@@ -4,14 +4,18 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileData
+import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactFileMeta
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactVersion
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
 import org.incendo.cloud.kotlin.extension.buildAndRegister
+import org.incendo.cloud.kotlin.extension.getOrNull
 import org.incendo.cloud.kotlin.extension.suggestionProvider
 import org.incendo.cloud.parser.standard.StringParser
 import org.incendo.cloud.suggestion.SuggestionProvider
 import kotlin.io.path.name
+import kotlin.time.measureTime
 import kotlin.time.measureTimedValue
 
 class LocalArtifactCommand {
@@ -84,6 +88,71 @@ class LocalArtifactCommand {
                         }
                     }
                     context.sender().sendMessage("Installed artifact ${value.path.name} in $duration")
+                }
+            }
+        }
+
+        // Install command for local artifacts.
+        commandManager.buildAndRegister("artifact") {
+            literal("installall")
+            literal("local")
+
+            optional("artifact", StringParser.stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
+                    controller.artifactService.artifactsWithSource(LocalArtifactSource::class).keys
+                }
+            }
+            optional("variant", StringParser.stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactId: String = context["artifact"] // Only parsed if an artifact is specified.
+                    val artifact = controller.artifactService.artifactsWithSource(LocalArtifactSource::class)[artifactId]
+                        ?: return@blockingStrings emptyList()
+
+                    artifact.data.data.variants.keys
+                }
+            }
+
+            handler { context ->
+                val filterArtifactId: String? = context.getOrNull("artifact")
+                val filterVariantId: String? = context.getOrNull("variant")
+
+                controller.coroutineScope.launch(Dispatchers.IO) {
+                    val installedArtifactIds = mutableSetOf<String>()
+                    val installedArtifactFiles = mutableListOf<ArtifactFileData<LocalArtifactFileMeta>>()
+                    val duration = measureTime {
+                        for ((artifactId, artifact) in controller.artifactService.artifactsWithSource(LocalArtifactSource::class)) {
+                            // Only update specific artifact if specified.
+                            if (filterArtifactId != null && filterArtifactId != artifactId) {
+                                continue
+                            }
+                            installedArtifactIds.add(artifactId)
+
+                            for ((variantId, variant) in artifact.data.data.variants) {
+                                // Only update specific variant if specified.
+                                if (filterVariantId != null && filterVariantId != variantId) {
+                                    continue
+                                }
+
+                                for ((versionId, version) in variant.versions) {
+                                    val artifactVersion = LocalArtifactVersion(variantId, versionId)
+
+                                    // Skip if file is unchanged.
+                                    val availableHash = version.sha256
+                                    val existingHash = artifact.versions[artifactVersion]?.sha256
+                                    if (existingHash != null && availableHash == existingHash) {
+                                        continue
+                                    }
+
+                                    val value = artifact.install(artifactVersion).getOrElse {
+                                        context.sender().sendMessage("Failed to install artifact: ${it.message}")
+                                        continue
+                                    }
+                                    installedArtifactFiles.add(value)
+                                }
+                            }
+                        }
+                    }
+                    context.sender().sendMessage("Installed a total of ${installedArtifactFiles.size} files for ${installedArtifactIds.size} artifacts in $duration")
                 }
             }
         }
