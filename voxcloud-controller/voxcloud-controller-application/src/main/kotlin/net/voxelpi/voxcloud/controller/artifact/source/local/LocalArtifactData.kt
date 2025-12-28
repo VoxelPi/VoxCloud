@@ -18,6 +18,6 @@ data class LocalArtifactData(
     data class Version(
         val version: String,
         val path: Path,
-        val hashSha256: String,
+        val sha256: String,
     )
 }

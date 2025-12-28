@@ -24,6 +24,7 @@ object FabricArtifactSource : ArtifactSource<FabricArtifactConfig, FabricArtifac
     override val dataSnapshotTypeToken: TypeToken<ArtifactDataSnapshot<FabricArtifactData>> = gsonTypeTokenOf()
     override val tagsTypeToken: TypeToken<Map<String, ArtifactTag<FabricArtifactFilter, FabricArtifactVersion>>> = gsonTypeTokenOf()
     override val fileDataTypeToken: TypeToken<ArtifactFileData<FabricArtifactFileMeta>> = gsonTypeTokenOf()
+    override val fileMetaTypeToken: TypeToken<FabricArtifactFileMeta> = gsonTypeTokenOf()
 
     override suspend fun fetchArtifactData(config: FabricArtifactConfig, previousData: ArtifactDataSnapshot<FabricArtifactData>?, artifactDirectory: Path): Result<FabricArtifactData> = runCatching {
         val gameVersions = FabricMetaDownloadsAPI.gameVersions()

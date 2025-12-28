@@ -24,6 +24,7 @@ object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactData,
     override val dataSnapshotTypeToken: TypeToken<ArtifactDataSnapshot<FillArtifactData>> = gsonTypeTokenOf()
     override val tagsTypeToken: TypeToken<Map<String, ArtifactTag<FillArtifactFilter, FillArtifactVersion>>> = gsonTypeTokenOf()
     override val fileDataTypeToken: TypeToken<ArtifactFileData<FillArtifactFileMeta>> = gsonTypeTokenOf()
+    override val fileMetaTypeToken: TypeToken<FillArtifactFileMeta> = gsonTypeTokenOf()
 
     val logger = KotlinLogging.logger {}
 

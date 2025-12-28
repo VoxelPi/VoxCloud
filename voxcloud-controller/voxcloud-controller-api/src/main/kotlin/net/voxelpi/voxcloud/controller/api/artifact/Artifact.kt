@@ -21,6 +21,8 @@ public interface Artifact<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilt
 
     public val tags: Map<String, ArtifactTag<F, V>>
 
+    public val versions: Map<V, ArtifactFileData<M>>
+
     public suspend fun fetch(): Result<ArtifactDataSnapshot<D>>
 
     public suspend fun install(version: V): Result<ArtifactFileData<M>>

@@ -26,6 +26,7 @@ object ModrinthArtifactSource : ArtifactSource<ModrinthArtifactConfig, ModrinthA
     override val dataSnapshotTypeToken: TypeToken<ArtifactDataSnapshot<ModrinthArtifactData>> = gsonTypeTokenOf()
     override val tagsTypeToken: TypeToken<Map<String, ArtifactTag<ModrinthArtifactFilter, ModrinthArtifactVersion>>> = gsonTypeTokenOf()
     override val fileDataTypeToken: TypeToken<ArtifactFileData<ModrinthArtifactFileMeta>> = gsonTypeTokenOf()
+    override val fileMetaTypeToken: TypeToken<ModrinthArtifactFileMeta> = gsonTypeTokenOf()
 
     override suspend fun fetchArtifactData(config: ModrinthArtifactConfig, previousData: ArtifactDataSnapshot<ModrinthArtifactData>?, artifactDirectory: Path): Result<ModrinthArtifactData> = runCatching {
         coroutineScope {

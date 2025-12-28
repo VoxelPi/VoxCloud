@@ -53,8 +53,8 @@ class ArtifactServiceImpl(
     override val sources: Map<String, ArtifactSource<*, *, *, *, *>>
         get() = _sources
 
-    private val _artifacts = mutableMapOf<String, Artifact<*, *, *, *, *, *>>()
-    override val artifacts: Map<String, Artifact<*, *, *, *, *, *>>
+    private val _artifacts = mutableMapOf<String, ArtifactImpl<*, *, *, *, *, *>>()
+    override val artifacts: Map<String, ArtifactImpl<*, *, *, *, *, *>>
         get() = _artifacts
 
     init {
@@ -143,10 +143,8 @@ class ArtifactServiceImpl(
             )
 
             // Load artifact repository.
-            try {
-                artifact.loadRepository()
-            } catch (exception: RuntimeException) {
-                logger.error(exception) { "Failed loading the repository of artifact '${info.id}'" }
+            artifact.loadRepository().getOrElse {
+                logger.error(it) { "Failed loading the repository of artifact '${info.id}'" }
                 continue
             }
 

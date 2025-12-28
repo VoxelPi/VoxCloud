@@ -19,6 +19,8 @@ public abstract class ArtifactSource<C : ArtifactConfig, D : ArtifactData, F : A
 
     public abstract val fileDataTypeToken: TypeToken<ArtifactFileData<M>>
 
+    public abstract val fileMetaTypeToken: TypeToken<M>
+
     protected abstract suspend fun fetchArtifactData(config: C, previousData: ArtifactDataSnapshot<D>?, artifactDirectory: Path): Result<D>
 
     public suspend fun fetchArtifactDataSnapshot(config: C, previousData: ArtifactDataSnapshot<D>?, artifactDirectory: Path): Result<ArtifactDataSnapshot<D>> {

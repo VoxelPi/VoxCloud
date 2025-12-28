@@ -28,6 +28,7 @@ object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactDa
     override val dataSnapshotTypeToken: TypeToken<ArtifactDataSnapshot<LocalArtifactData>> = gsonTypeTokenOf()
     override val tagsTypeToken: TypeToken<Map<String, ArtifactTag<LocalArtifactFilter, LocalArtifactVersion>>> = gsonTypeTokenOf()
     override val fileDataTypeToken: TypeToken<ArtifactFileData<LocalArtifactFileMeta>> = gsonTypeTokenOf()
+    override val fileMetaTypeToken: TypeToken<LocalArtifactFileMeta> = gsonTypeTokenOf()
 
     override suspend fun fetchArtifactData(config: LocalArtifactConfig, previousData: ArtifactDataSnapshot<LocalArtifactData>?, artifactDirectory: Path): Result<LocalArtifactData> = runCatching {
         val variantData = mutableMapOf<String, LocalArtifactData.Variant>()

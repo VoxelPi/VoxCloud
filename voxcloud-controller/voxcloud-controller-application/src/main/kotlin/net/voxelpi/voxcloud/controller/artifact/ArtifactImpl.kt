@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.controller.artifact
 
 import com.google.gson.FieldNamingPolicy
 import com.google.gson.GsonBuilder
+import com.google.gson.JsonObject
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.InstancePlatformSerializer
@@ -35,7 +36,7 @@ class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M :
     val repositoryDirectory: Path,
 ) : Artifact<C, D, F, M, S, V> {
 
-    private val repositoryFiles: MutableMap<V, ArtifactFileData<M>> = mutableMapOf()
+    override val versions: MutableMap<V, ArtifactFileData<M>> = mutableMapOf()
 
     private val gson = GsonBuilder().apply {
         registerTypeAdapter(InstancePlatform::class.java, InstancePlatformSerializer)
@@ -46,7 +47,7 @@ class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M :
     }.create()
 
     fun loadRepository(): Result<Unit> = runCatching {
-        repositoryFiles.clear()
+        versions.clear()
 
         // Get the repository file.
         val repositoryFile = repositoryFile
@@ -56,12 +57,20 @@ class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M :
             return@runCatching
         }
 
-        val artifactFiles = gson.fromJson(repositoryFile.bufferedReader(Charsets.UTF_8), gsonTypeTokenOf<List<ArtifactFileData<M>>>())
-        repositoryFiles.putAll(artifactFiles.associateBy { it.meta.artifactFileVersion() })
+        val artifactFilesDefinitions = gson.fromJson(repositoryFile.bufferedReader(Charsets.UTF_8), gsonTypeTokenOf<Map<String, ArtifactFileDataDefinition>>())
+        val artifactFiles = artifactFilesDefinitions.mapValues { (key, value) ->
+            ArtifactFileData<M>(
+                value.path,
+                value.installedAt,
+                value.sha256,
+                gson.fromJson<M>(value.meta, source.fileMetaTypeToken),
+            )
+        }
+        versions.putAll(artifactFiles.mapKeys { it.value.meta.artifactFileVersion() })
     }
 
     fun saveRepository(): Result<Unit> = runCatching {
-        val data = repositoryFiles.values
+        val data = versions.mapKeys { it.key.toString() }
         repositoryFile.writeText(gson.toJson(data))
     }
 
@@ -84,7 +93,7 @@ class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M :
         val fileData = source.installVersion(config, data.data, version, repositoryDirectory).getOrThrow()
 
         // Store file data in repository.
-        repositoryFiles[version] = fileData
+        versions[version] = fileData
         saveRepository().getOrThrow()
 
         fileData
@@ -92,4 +101,11 @@ class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M :
 
     private val repositoryFile: Path
         get() = dataDirectory / "repository.json"
+
+    private data class ArtifactFileDataDefinition(
+        val path: Path,
+        val installedAt: Instant,
+        val sha256: String,
+        val meta: JsonObject,
+    )
 }
