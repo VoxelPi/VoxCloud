@@ -1,0 +1,84 @@
+package net.voxelpi.voxcloud.controller.command.command.artifact
+
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import net.voxelpi.event.annotation.Subscribe
+import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactSource
+import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactVersion
+import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
+import org.incendo.cloud.kotlin.extension.buildAndRegister
+import org.incendo.cloud.kotlin.extension.suggestionProvider
+import org.incendo.cloud.parser.standard.StringParser
+import org.incendo.cloud.suggestion.SuggestionProvider
+import kotlin.io.path.name
+import kotlin.time.measureTimedValue
+
+class FabricArtifactCommand {
+
+    @OptIn(DelicateCoroutinesApi::class)
+    @Subscribe
+    fun handle(event: CommandsRegistrationEvent) {
+        val controller = event.controller
+        val commandManager = event.commandManager
+
+        // Install command for fabric artifacts.
+        commandManager.buildAndRegister("artifact") {
+            literal("install")
+            literal("fabric")
+            required("artifact", StringParser.stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
+                    controller.artifactService.artifactsWithSource(FabricArtifactSource::class).keys
+                }
+            }
+
+            required("game_version", StringParser.stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactId: String = context["artifact"]
+                    val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                        ?: return@blockingStrings emptyList()
+                    artifact.data.data.gameVersions
+                }
+            }
+            optional("loader_version", StringParser.stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactId: String = context["artifact"]
+                    val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                        ?: return@blockingStrings emptyList()
+                    artifact.data.data.loaderVersions
+                }
+            }
+            optional("installer_version", StringParser.stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactId: String = context["artifact"]
+                    val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                        ?: return@blockingStrings emptyList()
+                    artifact.data.data.installerVersions
+                }
+            }
+
+            handler { context ->
+                val artifactId: String = context["artifact"]
+                val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
+                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
+                    return@handler
+                }
+
+                val gameVersion: String = context["game_version"]
+                val loaderVersion: String = context.getOrDefault("loader_version", artifact.data.data.recommendedLoaderVersion)
+                val installerVersion: String = context.getOrDefault("installer_version", artifact.data.data.recommendedInstallerVersion)
+                val artifactVersion = FabricArtifactVersion(gameVersion, loaderVersion, installerVersion)
+
+                controller.coroutineScope.launch(Dispatchers.IO) {
+                    val (value, duration) = measureTimedValue {
+                        artifact.install(artifactVersion).getOrElse {
+                            context.sender().sendMessage("Failed to install artifact: ${it.message}")
+                            return@launch
+                        }
+                    }
+                    context.sender().sendMessage("Installed artifact ${value.path.name} in $duration")
+                }
+            }
+        }
+    }
+}

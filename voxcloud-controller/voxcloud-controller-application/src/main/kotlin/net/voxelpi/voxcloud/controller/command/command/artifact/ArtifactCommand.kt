@@ -1,4 +1,4 @@
-package net.voxelpi.voxcloud.controller.command.command
+package net.voxelpi.voxcloud.controller.command.command.artifact
 
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -7,7 +7,7 @@ import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
 import org.incendo.cloud.kotlin.extension.buildAndRegister
 import org.incendo.cloud.kotlin.extension.suggestionProvider
-import org.incendo.cloud.parser.standard.StringParser.stringParser
+import org.incendo.cloud.parser.standard.StringParser
 import org.incendo.cloud.suggestion.SuggestionProvider
 import kotlin.system.measureTimeMillis
 
@@ -21,7 +21,7 @@ class ArtifactCommand {
 
         commandManager.buildAndRegister("artifact") {
             literal("fetch")
-            required("artifact", stringParser()) {
+            required("artifact", StringParser.stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
                     controller.artifactService.artifacts.keys
                 }
@@ -38,7 +38,7 @@ class ArtifactCommand {
                     val durationMillis = measureTimeMillis {
                         artifact.fetch()
                     }
-                    context.sender().sendMessage("Fetched artifact ${artifact.id} in $durationMillis ms")
+                    context.sender().sendMessage("Fetched artifact ${artifact.id} in $durationMillis")
                 }
             }
         }
