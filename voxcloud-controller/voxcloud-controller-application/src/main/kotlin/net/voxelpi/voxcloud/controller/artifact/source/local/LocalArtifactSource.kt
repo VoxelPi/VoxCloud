@@ -18,6 +18,7 @@ import kotlin.io.path.div
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
+import kotlin.io.path.relativeTo
 
 object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactData, LocalArtifactFilter, LocalArtifactFileMeta, LocalArtifactVersion>(LocalArtifactSource.ID) {
 
@@ -81,7 +82,7 @@ object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactDa
         sourcePath.copyTo(targetPath, overwrite = true)
 
         ArtifactFileData(
-            targetPath,
+            targetPath.relativeTo(repositoryDirectory),
             Instant.now(),
             targetPath.sha256(),
             LocalArtifactFileMeta(artifactVersion.variant, artifactVersion.version, sourcePath.absolute().normalize())

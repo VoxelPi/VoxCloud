@@ -14,6 +14,7 @@ import java.nio.file.Path
 import java.time.Instant
 import kotlin.io.path.createDirectories
 import kotlin.io.path.div
+import kotlin.io.path.relativeTo
 
 object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactData, FillArtifactFilter, FillArtifactFileMeta, FillArtifactVersion>(FillArtifactSource.ID) {
 
@@ -93,7 +94,7 @@ object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactData,
         }
 
         ArtifactFileData(
-            path,
+            path.relativeTo(repositoryDirectory),
             Instant.now(),
             sha256,
             FillArtifactFileMeta(version.version, build, download),

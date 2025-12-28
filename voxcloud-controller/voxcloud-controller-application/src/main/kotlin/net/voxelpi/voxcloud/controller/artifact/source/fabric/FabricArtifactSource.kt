@@ -14,6 +14,7 @@ import java.nio.file.Path
 import java.time.Instant
 import kotlin.io.path.createDirectories
 import kotlin.io.path.div
+import kotlin.io.path.relativeTo
 
 object FabricArtifactSource : ArtifactSource<FabricArtifactConfig, FabricArtifactData, FabricArtifactFilter, FabricArtifactFileMeta, FabricArtifactVersion>(FabricArtifactSource.ID) {
 
@@ -76,7 +77,7 @@ object FabricArtifactSource : ArtifactSource<FabricArtifactConfig, FabricArtifac
         }
 
         ArtifactFileData(
-            path,
+            path.relativeTo(repositoryDirectory),
             Instant.now(),
             path.sha256(),
             FabricArtifactFileMeta(artifactVersion.gameVersion, artifactVersion.loaderVersion, artifactVersion.installerVersion)

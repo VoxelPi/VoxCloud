@@ -16,6 +16,7 @@ import java.nio.file.Path
 import java.time.Instant
 import kotlin.io.path.createDirectories
 import kotlin.io.path.div
+import kotlin.io.path.relativeTo
 
 object ModrinthArtifactSource : ArtifactSource<ModrinthArtifactConfig, ModrinthArtifactData, ModrinthArtifactFilter, ModrinthArtifactFileMeta, ModrinthArtifactVersion>(ModrinthArtifactSource.ID) {
 
@@ -54,17 +55,17 @@ object ModrinthArtifactSource : ArtifactSource<ModrinthArtifactConfig, ModrinthA
                 .replace("{version}", version.id)
                 .replace("{version_number}", version.versionNumber)
 
-            ModrinthAPI.downloadVersionFile(download, repositoryDirectory / filename).getOrElse {
+            ModrinthAPI.downloadVersionFile(download, directory / filename).getOrElse {
                 throw IllegalStateException("Failed to download artifact file", it)
             }
         } else {
-            ModrinthAPI.downloadVersionFile(download, repositoryDirectory).getOrElse {
+            ModrinthAPI.downloadVersionFile(download, directory).getOrElse {
                 throw IllegalStateException("Failed to download artifact file", it)
             }
         }
 
         ArtifactFileData(
-            path,
+            path.relativeTo(repositoryDirectory),
             Instant.now(),
             path.sha256(),
             ModrinthArtifactFileMeta(version, download)
