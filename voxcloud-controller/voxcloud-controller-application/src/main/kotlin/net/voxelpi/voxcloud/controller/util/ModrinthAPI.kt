@@ -363,6 +363,12 @@ object ModrinthAPI {
     ) {
 
         /**
+         * The primary file of the version.
+         */
+        val primaryFile: File
+            get() = files.first(File::primary)
+
+        /**
          * A dependency of a version
          * @property dependencyType The type of dependency that this version has.
          * @property projectId The id of the project that this version depends on.

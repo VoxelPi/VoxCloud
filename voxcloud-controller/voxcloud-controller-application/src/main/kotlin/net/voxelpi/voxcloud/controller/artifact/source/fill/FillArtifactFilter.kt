@@ -4,5 +4,6 @@ import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFilter
 
 @JvmRecord
 data class FillArtifactFilter(
-    val gameVersion: String,
+    val version: String,
+    val download: String,
 ) : ArtifactFilter

@@ -5,7 +5,6 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDefinition
-import net.voxelpi.voxcloud.controller.api.artifact.ArtifactTag
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactDataSnapshot
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileData
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactSource
@@ -22,9 +21,9 @@ object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactData,
 
     override val definitionTypeToken: TypeToken<ArtifactDefinition<FillArtifactConfig>> = gsonTypeTokenOf()
     override val dataSnapshotTypeToken: TypeToken<ArtifactDataSnapshot<FillArtifactData>> = gsonTypeTokenOf()
-    override val tagsTypeToken: TypeToken<Map<String, ArtifactTag<FillArtifactFilter, FillArtifactVersion>>> = gsonTypeTokenOf()
-    override val fileDataTypeToken: TypeToken<ArtifactFileData<FillArtifactFileMeta>> = gsonTypeTokenOf()
+    override val filterTypeToken: TypeToken<FillArtifactFilter> = gsonTypeTokenOf()
     override val fileMetaTypeToken: TypeToken<FillArtifactFileMeta> = gsonTypeTokenOf()
+    override val versionTypeToken: TypeToken<FillArtifactVersion> = gsonTypeTokenOf()
 
     val logger = KotlinLogging.logger {}
 
@@ -109,5 +108,45 @@ object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactData,
             else -> throw IllegalStateException("Unknown fill project '${config.project}'")
         }
         return setOf(platform)
+    }
+
+    override fun isVersionAvailable(config: FillArtifactConfig, data: FillArtifactData, version: FillArtifactVersion): Boolean {
+        return version.download in (data.builds[version.version]?.get(version.build)?.downloads?.keys ?: emptySet())
+    }
+
+    override fun isVersionAccepted(config: FillArtifactConfig, data: FillArtifactData, filter: FillArtifactFilter, version: FillArtifactVersion): Boolean {
+        return version.version == filter.version && version.download == filter.download
+    }
+
+    override fun laterVersion(config: FillArtifactConfig, data: FillArtifactData, version1: FillArtifactVersion, version2: FillArtifactVersion): FillArtifactVersion {
+        return when {
+            // Check that versions are comparable.
+            version1.download != version2.download -> throw IllegalArgumentException("Versions are not comparable as they use different downloads")
+
+            // First check the version.
+            version1.version > version2.version -> version1
+            version1.version < version2.version -> version2
+
+            // Then check the build.
+            version1.build > version2.build -> version1
+            version1.build < version2.build -> version2
+
+            // The versions match.
+            else -> version1
+        }
+    }
+
+    override fun latestInstalledVersion(
+        config: FillArtifactConfig,
+        data: FillArtifactData,
+        versions: Map<FillArtifactVersion, ArtifactFileData<FillArtifactFileMeta>>,
+        filter: FillArtifactFilter,
+    ): FillArtifactVersion? {
+        return versions.keys.filter { isVersionAccepted(config, data, filter, it) }.maxByOrNull { it.build }
+    }
+
+    override fun latestAvailableVersion(config: FillArtifactConfig, data: FillArtifactData, filter: FillArtifactFilter): FillArtifactVersion? {
+        val maxBuildWithDownload = data.builds[filter.version]?.filter { filter.download in it.value.downloads }?.keys?.maxOrNull() ?: return null
+        return FillArtifactVersion(filter.version, maxBuildWithDownload, filter.download)
     }
 }

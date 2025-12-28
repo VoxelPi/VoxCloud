@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.controller.api.artifact
 
+import net.voxelpi.voxcloud.cloud.api.util.Change
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfig
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactData
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactDataSnapshot
@@ -26,4 +27,24 @@ public interface Artifact<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilt
     public suspend fun fetch(): Result<ArtifactDataSnapshot<D>>
 
     public suspend fun install(version: V): Result<ArtifactFileData<M>>
+
+    public suspend fun createTag(tagId: String, filter: F): Result<V>
+
+    public suspend fun createTag(tagId: String, filter: F, version: V): Result<V>
+
+    public suspend fun updateTag(tagId: String): Result<Change<V>>
+
+    /**
+     * Check if the given version is installed.
+     */
+    public fun isVersionInstalled(version: V): Boolean {
+        return version in versions
+    }
+
+    /**
+     * Checks if the given version is available for installation.
+     */
+    public fun isVersionAvailable(version: V): Boolean {
+        return source.isVersionAvailable(config, data.data, version)
+    }
 }

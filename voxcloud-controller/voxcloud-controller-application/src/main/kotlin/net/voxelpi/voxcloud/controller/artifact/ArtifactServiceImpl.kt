@@ -11,7 +11,6 @@ import net.voxelpi.voxcloud.controller.api.artifact.Artifact
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactInstallation
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactService
-import net.voxelpi.voxcloud.controller.api.artifact.ArtifactTag
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfig
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactData
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactDataSnapshot
@@ -116,20 +115,6 @@ class ArtifactServiceImpl(
                 continue
             }
 
-            // Load the artifact tags.
-            val tags: MutableMap<String, ArtifactTag<out ArtifactFilter, out ArtifactVersion>> = try {
-                val tagsFile = artifactDataDirectory / "tags.json"
-                if (tagsFile.exists()) {
-                    gson.fromJson(tagsFile.bufferedReader(), source.tagsTypeToken)
-                } else {
-                    tagsFile.writeText("{}\n")
-                    emptyMap()
-                }.toMutableMap()
-            } catch (exception: RuntimeException) {
-                logger.error(exception) { "Unable to parse tags of artifact '${info.id}'" }
-                continue
-            }
-
             // Create the artifact.
             @Suppress("UNCHECKED_CAST")
             val artifact = createArtifact(
@@ -137,7 +122,6 @@ class ArtifactServiceImpl(
                 source as ArtifactSource<ArtifactConfig, ArtifactData, ArtifactFilter, ArtifactFileMeta<ArtifactVersion>, ArtifactVersion>,
                 definition.config,
                 data as ArtifactDataSnapshot<ArtifactData>,
-                tags as MutableMap<String, ArtifactTag<ArtifactFilter, ArtifactVersion>>,
                 artifactDataDirectory,
                 artifactRepositoryDirectory,
             )
@@ -145,6 +129,12 @@ class ArtifactServiceImpl(
             // Load artifact repository.
             artifact.loadRepository().getOrElse {
                 logger.error(it) { "Failed loading the repository of artifact '${info.id}'" }
+                continue
+            }
+
+            // Load artifact tags.
+            artifact.loadTags().getOrElse {
+                logger.error(it) { "Failed loading the tags of artifact '${info.id}'" }
                 continue
             }
 
@@ -190,11 +180,10 @@ class ArtifactServiceImpl(
         source: S,
         config: C,
         data: ArtifactDataSnapshot<D>,
-        tags: MutableMap<String, ArtifactTag<F, V>>,
         dataDirectory: Path,
         repositoryDirectory: Path,
     ): ArtifactImpl<C, D, F, M, S, V> {
-        return ArtifactImpl(id, source, config, data, tags, dataDirectory, repositoryDirectory)
+        return ArtifactImpl(id, source, config, data, dataDirectory, repositoryDirectory)
     }
 
     companion object {

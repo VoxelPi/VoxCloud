@@ -4,12 +4,14 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
+import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactFilter
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactVersion
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
 import org.incendo.cloud.kotlin.extension.buildAndRegister
 import org.incendo.cloud.kotlin.extension.suggestionProvider
-import org.incendo.cloud.parser.standard.StringParser
+import org.incendo.cloud.parser.standard.BooleanParser.booleanParser
+import org.incendo.cloud.parser.standard.StringParser.stringParser
 import org.incendo.cloud.suggestion.SuggestionProvider
 import kotlin.io.path.name
 import kotlin.time.measureTimedValue
@@ -26,13 +28,13 @@ class FabricArtifactCommand {
         commandManager.buildAndRegister("artifact") {
             literal("install")
             literal("fabric")
-            required("artifact", StringParser.stringParser()) {
+            required("artifact", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
                     controller.artifactService.artifactsWithSource(FabricArtifactSource::class).keys
                 }
             }
 
-            required("game_version", StringParser.stringParser()) {
+            required("game_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactId: String = context["artifact"]
                     val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
@@ -40,7 +42,7 @@ class FabricArtifactCommand {
                     artifact.data.data.gameVersions
                 }
             }
-            optional("loader_version", StringParser.stringParser()) {
+            optional("loader_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactId: String = context["artifact"]
                     val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
@@ -48,7 +50,7 @@ class FabricArtifactCommand {
                     artifact.data.data.loaderVersions
                 }
             }
-            optional("installer_version", StringParser.stringParser()) {
+            optional("installer_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactId: String = context["artifact"]
                     val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]

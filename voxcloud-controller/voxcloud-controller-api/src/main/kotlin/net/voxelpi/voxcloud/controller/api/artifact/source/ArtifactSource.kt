@@ -3,7 +3,6 @@ package net.voxelpi.voxcloud.controller.api.artifact.source
 import com.google.gson.reflect.TypeToken
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDefinition
-import net.voxelpi.voxcloud.controller.api.artifact.ArtifactTag
 import java.nio.file.Path
 import java.time.Instant
 
@@ -15,11 +14,11 @@ public abstract class ArtifactSource<C : ArtifactConfig, D : ArtifactData, F : A
 
     public abstract val dataSnapshotTypeToken: TypeToken<ArtifactDataSnapshot<D>>
 
-    public abstract val tagsTypeToken: TypeToken<Map<String, ArtifactTag<F, V>>>
-
-    public abstract val fileDataTypeToken: TypeToken<ArtifactFileData<M>>
+    public abstract val filterTypeToken: TypeToken<F>
 
     public abstract val fileMetaTypeToken: TypeToken<M>
+
+    public abstract val versionTypeToken: TypeToken<V>
 
     protected abstract suspend fun fetchArtifactData(config: C, previousData: ArtifactDataSnapshot<D>?, artifactDirectory: Path): Result<D>
 
@@ -36,4 +35,23 @@ public abstract class ArtifactSource<C : ArtifactConfig, D : ArtifactData, F : A
     ): Result<ArtifactFileData<M>>
 
     public abstract fun supportedPlatforms(config: C, fileMeta: M): Set<InstancePlatform>
+
+    public abstract fun isVersionAvailable(config: C, data: D, version: V): Boolean
+
+    public abstract fun isVersionAccepted(config: C, data: D, filter: F, version: V): Boolean
+
+    public abstract fun laterVersion(config: C, data: D, version1: V, version2: V): V
+
+    public fun laterVersionOrNull(config: C, data: D, version1: V?, version2: V?): V? {
+        return when {
+            version1 != null && version2 != null -> laterVersion(config, data, version1, version2)
+            version1 != null -> version1
+            version2 != null -> version2
+            else -> null
+        }
+    }
+
+    public abstract fun latestInstalledVersion(config: C, data: D, versions: Map<V, ArtifactFileData<M>>, filter: F): V?
+
+    public abstract fun latestAvailableVersion(config: C, data: D, filter: F): V?
 }

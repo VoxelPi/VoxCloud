@@ -4,7 +4,6 @@ import com.google.gson.reflect.TypeToken
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDefinition
-import net.voxelpi.voxcloud.controller.api.artifact.ArtifactTag
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactDataSnapshot
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileData
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactSource
@@ -26,9 +25,9 @@ object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactDa
 
     override val definitionTypeToken: TypeToken<ArtifactDefinition<LocalArtifactConfig>> = gsonTypeTokenOf()
     override val dataSnapshotTypeToken: TypeToken<ArtifactDataSnapshot<LocalArtifactData>> = gsonTypeTokenOf()
-    override val tagsTypeToken: TypeToken<Map<String, ArtifactTag<LocalArtifactFilter, LocalArtifactVersion>>> = gsonTypeTokenOf()
-    override val fileDataTypeToken: TypeToken<ArtifactFileData<LocalArtifactFileMeta>> = gsonTypeTokenOf()
+    override val filterTypeToken: TypeToken<LocalArtifactFilter> = gsonTypeTokenOf()
     override val fileMetaTypeToken: TypeToken<LocalArtifactFileMeta> = gsonTypeTokenOf()
+    override val versionTypeToken: TypeToken<LocalArtifactVersion> = gsonTypeTokenOf()
 
     override suspend fun fetchArtifactData(config: LocalArtifactConfig, previousData: ArtifactDataSnapshot<LocalArtifactData>?, artifactDirectory: Path): Result<LocalArtifactData> = runCatching {
         val variantData = mutableMapOf<String, LocalArtifactData.Variant>()
@@ -93,5 +92,41 @@ object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactDa
     override fun supportedPlatforms(config: LocalArtifactConfig, fileMeta: LocalArtifactFileMeta): Set<InstancePlatform> {
         val variant = config.variants[fileMeta.variant] ?: throw IllegalStateException("Unknown artifact variant '${fileMeta.variant}'")
         return setOf(variant.platform)
+    }
+
+    override fun isVersionAvailable(config: LocalArtifactConfig, data: LocalArtifactData, version: LocalArtifactVersion): Boolean {
+        return version.version in (data.variants[version.variant]?.versions?.keys ?: emptySet())
+    }
+
+    override fun isVersionAccepted(config: LocalArtifactConfig, data: LocalArtifactData, filter: LocalArtifactFilter, version: LocalArtifactVersion): Boolean {
+        return version.variant == filter.variant
+    }
+
+    override fun laterVersion(config: LocalArtifactConfig, data: LocalArtifactData, version1: LocalArtifactVersion, version2: LocalArtifactVersion): LocalArtifactVersion {
+        return when {
+            // Check that versions are comparable.
+            version1.variant != version2.variant -> throw IllegalArgumentException("Versions are not comparable as they use different downloads")
+
+            // Compare the version.
+            version1.version > version2.version -> version1
+            version1.version < version2.version -> version2
+
+            // The versions match.
+            else -> version1
+        }
+    }
+
+    override fun latestInstalledVersion(
+        config: LocalArtifactConfig,
+        data: LocalArtifactData,
+        versions: Map<LocalArtifactVersion, ArtifactFileData<LocalArtifactFileMeta>>,
+        filter: LocalArtifactFilter,
+    ): LocalArtifactVersion? {
+        return versions.keys.filter { isVersionAccepted(config, data, filter, it) }.maxByOrNull { it.version }
+    }
+
+    override fun latestAvailableVersion(config: LocalArtifactConfig, data: LocalArtifactData, filter: LocalArtifactFilter): LocalArtifactVersion? {
+        val maxVersion = data.variants[filter.variant]?.versions?.keys?.maxOrNull() ?: return null
+        return LocalArtifactVersion(filter.variant, maxVersion)
     }
 }

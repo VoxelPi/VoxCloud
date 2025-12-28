@@ -70,7 +70,7 @@ class ModrinthArtifactCommand {
                     return@handler
                 }
 
-                val downloadId = context.getOrDefault("download", version.files.first(ModrinthAPI.VersionInfo.File::primary).filename)
+                val downloadId = context.getOrDefault("download", version.primaryFile.filename)
                 if (downloadId !in version.files.map(ModrinthAPI.VersionInfo.File::filename)) {
                     context.sender().sendMessage("Unknown download '$downloadId' for version $versionId of artifact $artifactId")
                     return@handler
@@ -176,7 +176,7 @@ class ModrinthArtifactCommand {
                     return@handler
                 }
 
-                val downloadId = context.getOrDefault("download", version.files.first(ModrinthAPI.VersionInfo.File::primary).filename)
+                val downloadId = context.getOrDefault("download", version.primaryFile.filename)
                 if (downloadId !in version.files.map(ModrinthAPI.VersionInfo.File::filename)) {
                     context.sender().sendMessage("Unknown download '$downloadId' for version $versionNumber of artifact $artifactId")
                     return@handler
