@@ -10,6 +10,7 @@ import org.incendo.cloud.kotlin.extension.suggestionProvider
 import org.incendo.cloud.parser.standard.StringParser
 import org.incendo.cloud.suggestion.SuggestionProvider
 import kotlin.system.measureTimeMillis
+import kotlin.time.measureTime
 
 class ArtifactCommand {
 
@@ -18,6 +19,26 @@ class ArtifactCommand {
     fun handle(event: CommandsRegistrationEvent) {
         val controller = event.controller
         val commandManager = event.commandManager
+
+        commandManager.buildAndRegister("artifact") {
+            literal("fetch")
+
+            handler { context ->
+                controller.coroutineScope.launch(Dispatchers.IO) {
+                    val fetchedArtifacts = mutableSetOf<String>()
+                    val durationMillis = measureTime {
+                        for (artifact in controller.artifactService.artifacts.values) {
+                            artifact.fetch().getOrElse {
+                                context.sender().sendMessage("Failed to fetch artifact ${artifact.id}: ${it::class.simpleName} ${it.message}")
+                                continue
+                            }
+                            fetchedArtifacts.add(artifact.id)
+                        }
+                    }
+                    context.sender().sendMessage("Fetched ${fetchedArtifacts.size} artifacts in $durationMillis")
+                }
+            }
+        }
 
         commandManager.buildAndRegister("artifact") {
             literal("fetch")
@@ -36,7 +57,10 @@ class ArtifactCommand {
 
                 controller.coroutineScope.launch(Dispatchers.IO) {
                     val durationMillis = measureTimeMillis {
-                        artifact.fetch()
+                        artifact.fetch().getOrElse {
+                            context.sender().sendMessage("Failed to fetch artifact ${artifact.id}: ${it::class.simpleName} ${it.message}")
+                            return@launch
+                        }
                     }
                     context.sender().sendMessage("Fetched artifact ${artifact.id} in $durationMillis")
                 }
