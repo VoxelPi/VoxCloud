@@ -3,7 +3,7 @@ package net.voxelpi.voxcloud.server.fabric.player
 import kotlinx.coroutines.launch
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.audience.ForwardingAudience
-import net.minecraft.server.network.ServerPlayerEntity
+import net.minecraft.server.level.ServerPlayer
 import net.voxelpi.event.post
 import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
 import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
@@ -15,7 +15,7 @@ import java.util.UUID
 
 class FabricServerPlayerImpl(
     private val tether: FabricServerTetherImpl,
-    override val platformPlayer: ServerPlayerEntity,
+    override val platformPlayer: ServerPlayer,
     override val properties: MonitoredPropertyMap,
     override val tags: MonitoredTagSet,
 ) : FabricServerPlayer, ServerPlayerImpl, ForwardingAudience.Single {

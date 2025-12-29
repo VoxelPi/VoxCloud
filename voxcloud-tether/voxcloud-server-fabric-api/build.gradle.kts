@@ -14,7 +14,7 @@ dependencies {
 
     // Fabric
     minecraft(libs.minecraft)
-    mappings(variantOf(libs.yarn) { classifier("v2") })
+    mappings(loom.officialMojangMappings())
     modCompileOnly(libs.fabric.loader)
     modCompileOnly(libs.fabric.api)
     modCompileOnly(libs.fabric.language.kotlin)

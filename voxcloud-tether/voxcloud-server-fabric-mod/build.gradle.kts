@@ -16,7 +16,7 @@ dependencies {
 
     // Fabric
     minecraft(libs.minecraft)
-    mappings(variantOf(libs.yarn) { classifier("v2") })
+    mappings(loom.officialMojangMappings())
     modImplementation(libs.fabric.loader)
     modImplementation(libs.fabric.api)
     modImplementation(libs.fabric.language.kotlin)
@@ -76,7 +76,7 @@ fun DependencyHandlerScope.implementationAndShadow(dependency: Provider<*>, depe
 tasks {
     remapJar {
         dependsOn(shadowJar)
-
+        mustRunAfter(shadowJar)
         inputFile = file(shadowJar.get().archiveFile)
     }
 

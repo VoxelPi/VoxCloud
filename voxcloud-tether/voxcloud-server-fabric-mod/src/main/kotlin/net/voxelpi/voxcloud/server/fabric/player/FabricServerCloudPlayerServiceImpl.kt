@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.kyori.adventure.text.Component
 import net.minecraft.server.MinecraftServer
-import net.minecraft.server.network.ServerPlayerEntity
+import net.minecraft.server.level.ServerPlayer
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
@@ -31,7 +31,8 @@ class FabricServerCloudPlayerServiceImpl(
     cloudCache: CloudCache,
 ) : ServerCloudPlayerServiceImpl(cloudCache, tether.coroutineScope), FabricServerCloudPlayerService {
 
-    override val maxServerPlayerCount: Int = server.playerManager.maxPlayerCount
+    override val maxServerPlayerCount: Int
+        get() = server.maxPlayers
 
     /**
      * A map that stores data for players that are currently in the login-process.
@@ -44,7 +45,7 @@ class FabricServerCloudPlayerServiceImpl(
     private val players: MutableMap<UUID, FabricServerPlayerImpl> = mutableMapOf()
 
     init {
-        ServerLoginConnectionEvents.QUERY_START.register { handler, server, sender, synchronizer ->
+        ServerLoginConnectionEvents.QUERY_START.register { handler, _, _, synchronizer ->
             val future = CompletableFuture<Unit>()
             synchronizer.waitFor(future)
             tether.coroutineScope.launch(Dispatchers.IO) {
@@ -56,15 +57,15 @@ class FabricServerCloudPlayerServiceImpl(
                     val tags = MonitoredTagSet.load(tether.cloudCache, "player", CloudId.Simple(uniqueId, profile.username), unwatchOnDelete = false)
 
                     val player = PreJoinPlayer(uniqueId, profileSnapshot, properties, tags)
-                    preJoinPlayers.put(uniqueId, player)
+                    preJoinPlayers[uniqueId] = player
                 } catch (exception: Exception) {
-                    tether.logger.error("Failed to load cloud data of player ${handler.connectionInfo}", exception)
+                    tether.logger.error("Failed to load cloud data of player ${handler.userName}", exception)
                     handler.disconnect(FabricServerTetherMod.adventure.asNative(Component.text("Failed to load cloud data.")))
                 }
                 future.complete(Unit)
             }
         }
-        ServerPlayConnectionEvents.JOIN.register { handler, sender, server ->
+        ServerPlayConnectionEvents.JOIN.register { handler, _, server ->
             val minecraftPlayer = handler.player
 
             // Load the player data.
@@ -81,8 +82,8 @@ class FabricServerCloudPlayerServiceImpl(
             tether.coroutineScope.launch(Dispatchers.IO) {
                 delay(50)
                 tether.instance.properties.modify {
-                    this[ServerProperties.PLAYERS] = server.playerManager.playerList.map { InstancePlayerInfo(it.uuid, it.gameProfile.name) }
-                    this[ServerProperties.PLAYER_COUNT] = server.playerManager.currentPlayerCount
+                    this[ServerProperties.PLAYERS] = server.playerList.players.map { InstancePlayerInfo(it.uuid, it.gameProfile.name) }
+                    this[ServerProperties.PLAYER_COUNT] = server.playerCount
                 }
             }
         }
@@ -95,19 +96,19 @@ class FabricServerCloudPlayerServiceImpl(
             tether.coroutineScope.launch(Dispatchers.IO) {
                 delay(50)
                 tether.instance.properties.modify {
-                    this[ServerProperties.PLAYERS] = server.playerManager.playerList.map { InstancePlayerInfo(it.uuid, it.gameProfile.name) }
-                    this[ServerProperties.PLAYER_COUNT] = server.playerManager.currentPlayerCount
+                    this[ServerProperties.PLAYERS] = server.playerList.players.map { InstancePlayerInfo(it.uuid, it.gameProfile.name) }
+                    this[ServerProperties.PLAYER_COUNT] = server.playerCount
                 }
             }
         }
     }
 
     override fun isOnThisServer(uniqueId: UUID): Boolean {
-        return server.playerManager.getPlayer(uniqueId) != null
+        return server.playerList.getPlayer(uniqueId) != null
     }
 
     override fun isOnThisServer(username: String): Boolean {
-        return server.playerManager.getPlayer(username) != null
+        return server.playerList.getPlayer(username) != null
     }
 
     override fun serverPlayer(uniqueId: UUID): FabricServerPlayerImpl? {
@@ -115,11 +116,11 @@ class FabricServerCloudPlayerServiceImpl(
     }
 
     override fun serverPlayer(username: String): FabricServerPlayerImpl? {
-        val minecraftPlayer = server.playerManager.getPlayer(username) ?: return null
+        val minecraftPlayer = server.playerList.getPlayer(username) ?: return null
         return players[minecraftPlayer.uuid]
     }
 
-    override fun serverPlayer(minecraftPlayer: ServerPlayerEntity): FabricServerPlayerImpl {
+    override fun serverPlayer(minecraftPlayer: ServerPlayer): FabricServerPlayerImpl {
         return players[minecraftPlayer.uuid]!!
     }
 

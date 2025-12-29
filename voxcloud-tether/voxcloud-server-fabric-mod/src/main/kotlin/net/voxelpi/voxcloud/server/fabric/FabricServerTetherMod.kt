@@ -34,7 +34,7 @@ object FabricServerTetherMod : DedicatedServerModInitializer {
                 tether = FabricServerTetherImpl(server, this)
             } catch (exception: Exception) {
                 logger.error("Failed to start server tether, stopping instance", exception)
-                server.shutdown()
+                server.stopServer()
             }
         }
         ServerLifecycleEvents.SERVER_STOPPING.register { server ->
