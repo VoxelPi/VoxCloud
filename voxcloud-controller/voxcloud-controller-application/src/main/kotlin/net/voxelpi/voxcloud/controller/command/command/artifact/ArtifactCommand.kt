@@ -101,12 +101,41 @@ class ArtifactCommand {
 
                 controller.coroutineScope.launch(Dispatchers.IO) {
                     @Suppress("UNCHECKED_CAST")
-                    val change = (artifact as Artifact<*, *, ArtifactFilter, *, *, ArtifactVersion>).updateTag(tagId).getOrElse {
+                    artifact as Artifact<*, *, ArtifactFilter, *, *, ArtifactVersion>
+                    val latestVersion = artifact.latestVersion(tag.filter)
+                    if (latestVersion != null && tag.version == latestVersion) {
+                        context.sender().sendMessage("The tag $tagId of the artifact $artifactId is already up to date.")
+                        return@launch
+                    }
+
+                    val change = artifact.updateTag(tagId).getOrElse {
                         context.sender().sendMessage("Failed to update tag '$tagId' of the artifact $artifactId")
                         return@launch
                     }
                     context.sender().sendMessage("Updated tag '$tagId' of the artifact $artifactId: ${change.from} -> ${change.to}")
                 }
+            }
+        }
+
+        commandManager.buildAndRegister("artifact") {
+            literal("tag")
+            literal("list")
+
+            required("artifact", StringParser.stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
+                    controller.artifactService.artifacts.keys
+                }
+            }
+
+            handler { context ->
+                val artifactId: String = context["artifact"]
+                val artifact = controller.artifactService.artifacts[artifactId] ?: run {
+                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
+                    return@handler
+                }
+
+                val tags = artifact.tags
+                context.sender().sendMessage("Artifact $artifact has ${tags.size} tags: \n${tags.entries.joinToString("\n") { "  - ${it.key} @ ${it.value.version}" }}")
             }
         }
     }
