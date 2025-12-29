@@ -34,6 +34,8 @@ public interface Artifact<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilt
 
     public suspend fun updateTag(tagId: String): Result<Change<V>>
 
+    public fun latestVersion(filter: F): V?
+
     /**
      * Check if the given version is installed.
      */

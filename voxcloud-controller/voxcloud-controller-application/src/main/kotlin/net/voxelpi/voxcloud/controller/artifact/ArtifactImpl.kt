@@ -169,6 +169,12 @@ class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M :
         Change(from = previousVersion, to = version)
     }
 
+    override fun latestVersion(filter: F): V? {
+        val latestInstalledVersion = source.latestInstalledVersion(config, data.data, versions, filter)
+        val latestAvailableVersion = source.latestAvailableVersion(config, data.data, filter)
+        return source.laterVersionOrNull(config, data.data, latestInstalledVersion, latestAvailableVersion)
+    }
+
     private val repositoryFile: Path
         get() = dataDirectory / "repository.json"
 

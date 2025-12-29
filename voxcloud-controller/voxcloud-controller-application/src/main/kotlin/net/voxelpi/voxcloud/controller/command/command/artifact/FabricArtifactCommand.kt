@@ -82,5 +82,56 @@ class FabricArtifactCommand {
                 }
             }
         }
+
+        // Create tag.
+        commandManager.buildAndRegister("artifact") {
+            literal("tag")
+            literal("create")
+            literal("fabric")
+
+            required("artifact", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
+                    controller.artifactService.artifactsWithSource(FabricArtifactSource::class).keys
+                }
+            }
+            required("tag", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactId: String = context["artifact"]
+                    val artifact = controller.artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
+                    artifact.tags.keys
+                }
+            }
+            required("game_version", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactId: String = context["artifact"]
+                    val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                        ?: return@blockingStrings emptyList()
+
+                    artifact.data.data.gameVersions
+                }
+            }
+            optional("use_stable_loader", booleanParser())
+            optional("use_stable_installer", booleanParser())
+
+            handler { context ->
+                val artifactId: String = context["artifact"]
+                val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
+                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
+                    return@handler
+                }
+
+                val tagId: String = context["tag"]
+
+                val userStableLoader: Boolean = context.getOrDefault("use_stable_loader", true)
+                val userStableInstaller: Boolean = context.getOrDefault("use_stable_installer", true)
+
+                val gameVersion: String = context["game_version"]
+                val filter = FabricArtifactFilter(gameVersion, userStableLoader, userStableInstaller)
+
+                controller.coroutineScope.launch(Dispatchers.IO) {
+                    commandCreateTag(context, artifact, tagId, filter)
+                }
+            }
+        }
     }
 }
