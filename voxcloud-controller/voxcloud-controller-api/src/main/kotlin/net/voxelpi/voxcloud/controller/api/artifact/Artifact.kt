@@ -1,52 +1,52 @@
 package net.voxelpi.voxcloud.controller.api.artifact
 
-import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.util.Change
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfig
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactData
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactDataSnapshot
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileData
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileMeta
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFilter
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactSource
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactVersion
 
-/**
- * An artifact.
- * @property id The id of the artifact.
- * @property source The source of the artifact.
- * @property config The configuration of the artifact for the source.
- * @property platform The platform of the artifact.
- */
-@JvmRecord
-public data class Artifact<C : ArtifactConfig>(
-    public val id: String,
-    public val platform: InstancePlatform,
-    public val source: ArtifactSource<C>,
-    public val config: C,
-    public val versionTags: Map<String, String>,
-) {
+public interface Artifact<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, out S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> {
+
+    public val id: String
+
+    public val source: S
+
+    public val config: C
+
+    public val data: ArtifactDataSnapshot<D>
+
+    public val tags: Map<String, ArtifactTag<F, V>>
+
+    public val versions: Map<V, ArtifactFileData<M>>
+
+    public suspend fun fetch(): Result<ArtifactDataSnapshot<D>>
+
+    public suspend fun install(version: V): Result<ArtifactFileData<M>>
+
+    public suspend fun createTag(tagId: String, filter: F): Result<V>
+
+    public suspend fun createTag(tagId: String, filter: F, version: V): Result<V>
+
+    public suspend fun updateTag(tagId: String): Result<Change<V>>
+
+    public fun latestVersion(filter: F): V?
 
     /**
-     * Returns the variant of the artifact for the given [version].
+     * Check if the given version is installed.
      */
-    public fun variant(version: String): ArtifactVariant<C>? {
-        if (version.startsWith("#")) {
-            val tag = versionTags[version.substring(1)] ?: return null
-            return source.artifactVariant(this, tag)
-        }
-        return source.artifactVariant(this, version)
+    public fun isVersionInstalled(version: V): Boolean {
+        return version in versions
     }
 
     /**
-     * Fetches the latest information about the artifact.
+     * Checks if the given version is available for installation.
      */
-    public suspend fun fetch() {
-        source.fetch(this)
-    }
-
-    /**
-     * Installs the given version of the artifact.
-     */
-    public suspend fun installVariant(version: String, experimental: Boolean = false): ArtifactVariant<C>? {
-        return source.installArtifactVariant(this, version, experimental)
-    }
-
-    /**
-     * Returns all available versions of the artifact.
-     */
-    public fun availableVersions(): Collection<String> {
-        return source.availableVersions(this)
+    public fun isVersionAvailable(version: V): Boolean {
+        return source.isVersionAvailable(config, data.data, version)
     }
 }

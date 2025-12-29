@@ -90,7 +90,10 @@ object ControllerImpl : CloudNodeImpl(), Controller {
     override lateinit var tags: MonitoredTagSet
         private set
 
-    override val artifactService: ArtifactServiceImpl = ArtifactServiceImpl(this)
+    override val artifactService: ArtifactServiceImpl = ArtifactServiceImpl(
+        configDirectory = workspace.artifactConfigDirectory,
+        dataDirectory = workspace.artifactsDataDirectory,
+    )
 
     override val instanceService: ControllerInstanceServiceImpl = ControllerInstanceServiceImpl(this, instanceTemplateService)
 
@@ -190,7 +193,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         logger.info { "Loaded ${cloudUserService.userIdentities().size} users" }
 
         // Load artifact service.
-        artifactService.load()
+        runBlocking { artifactService.load() }
 
         instanceTemplateService.load()
         instanceService.init(options.safeMode)

@@ -12,12 +12,23 @@ import io.ktor.client.plugins.UserAgent
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.prepareGet
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.gson.gson
+import io.ktor.utils.io.ByteReadChannel
+import io.ktor.utils.io.readRemaining
+import kotlinx.io.readByteArray
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
+import net.voxelpi.voxcloud.cloud.api.serialization.gson.InstantSerializer
 import java.lang.reflect.Type
+import java.nio.file.Path
+import java.security.MessageDigest
 import java.time.Instant
+import java.util.HexFormat
+import kotlin.compareTo
 import kotlin.enums.enumEntries
+import kotlin.io.path.deleteIfExists
+import kotlin.io.path.isDirectory
 
 object ModrinthAPI {
 
@@ -99,6 +110,53 @@ object ModrinthAPI {
         return response.body<List<VersionInfo>>()
     }
 
+    /**
+     * Download the given [download] to the given [path].
+     *
+     * @param download The build download that should be downloaded.
+     * @param path The path at which the download should be downloaded.
+     */
+    suspend fun downloadVersionFile(download: VersionInfo.File, path: Path): Result<Path> = runCatching {
+        val filePath = if (path.isDirectory()) {
+            path.resolve(download.filename)
+        } else {
+            path
+        }
+        filePath.deleteIfExists()
+        val file = filePath.toFile()
+
+        // Download the file.
+        val digest = MessageDigest.getInstance("SHA-512")
+        client.prepareGet(download.url).execute { response ->
+            if (response.status == HttpStatusCode.NotFound) {
+                throw IllegalStateException("Download does not exist.")
+            }
+            check(response.status == HttpStatusCode.OK) { "Invalid response: ${response.status}" }
+
+            val channel: ByteReadChannel = response.body()
+            while (!channel.isClosedForRead) {
+                val chunk = channel.readRemaining(DEFAULT_BUFFER_SIZE.toLong())
+                while (!chunk.exhausted()) {
+                    val bytes = chunk.readByteArray()
+                    file.appendBytes(bytes)
+                    digest.update(bytes)
+                }
+            }
+        }
+
+        // Check the hash of the downloaded file.
+        download.hashes.sha512.let { expectedHash ->
+            val hash = digest.digest()
+            val actualHash = HexFormat.of().formatHex(hash)
+            if (actualHash != expectedHash) {
+                file.delete()
+                throw IllegalStateException("Download has invalid hash: Expected $expectedHash, actual $actualHash")
+            }
+        }
+
+        filePath
+    }
+
     @JvmRecord
     /**
      * Information about a Modrinth project.
@@ -170,8 +228,8 @@ object ModrinthAPI {
         val followers: Int,
         val license: License,
         val versions: List<String>,
-        val gameVersions: List<String>,
-        val loaders: List<String>,
+        val gameVersions: Set<String>,
+        val loaders: Set<String>,
         val gallery: List<GalleryImage>,
     ) {
 
@@ -297,13 +355,19 @@ object ModrinthAPI {
         val versionNumber: String,
         val changelog: String?,
         val dependencies: List<Dependency>,
-        val gameVersions: List<String>,
+        val gameVersions: Set<String>,
         val versionType: VersionType,
-        val loaders: List<String>,
+        val loaders: Set<String>,
         val featured: Boolean,
         val status: VersionStatus,
         val requestedStatus: VersionStatus?,
     ) {
+
+        /**
+         * The primary file of the version.
+         */
+        val primaryFile: File
+            get() = files.first(File::primary)
 
         /**
          * A dependency of a version
@@ -358,6 +422,11 @@ object ModrinthAPI {
         RELEASE,
         BETA,
         ALPHA,
+        ;
+
+        fun isAtLeast(versionType: VersionType): Boolean {
+            return this <= versionType
+        }
     }
 
     enum class VersionStatus {

@@ -3,33 +3,37 @@ package net.voxelpi.voxcloud.controller
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.apache.commons.io.file.PathUtils
 import java.io.IOException
+import java.nio.file.Path
 import java.nio.file.Paths
 import kotlin.io.path.createDirectories
+import kotlin.io.path.div
 import kotlin.io.path.exists
 
 class ControllerWorkspace {
 
     private val logger = KotlinLogging.logger {}
 
-    val mainDirectory = Paths.get(".").toAbsolutePath().normalize()
+    val mainDirectory: Path = Paths.get(".").toAbsolutePath().normalize()
 
-    val configDirectory = mainDirectory.resolve("config")
+    val configDirectory: Path = mainDirectory / "config"
 
-    val artifactConfigDirectory = configDirectory.resolve("artifacts")
+    val artifactConfigDirectory: Path = configDirectory / "artifacts"
 
-    val serverTemplatesDirectory = configDirectory.resolve("servers")
+    val templatesDirectory: Path = configDirectory / "templates"
 
-    val dataDirectory = mainDirectory.resolve("data")
+    val serverTemplatesDirectory: Path = templatesDirectory / "servers"
 
-    val includesDirectory = dataDirectory.resolve("includes")
+    val dataDirectory: Path = mainDirectory / "data"
 
-    val artifactsDataDirectory = dataDirectory.resolve("artifacts")
+    val artifactsDataDirectory: Path = dataDirectory / "artifacts"
 
-    val instancesDirectory = mainDirectory.resolve("instances")
+    val includesDirectory: Path = dataDirectory / "includes"
 
-    val tempInstancesDirectory = instancesDirectory.resolve("temp")
+    val instancesDirectory: Path = mainDirectory / "instances"
 
-    val persistentInstancesDirectory = instancesDirectory.resolve("persistent")
+    val tempInstancesDirectory: Path = instancesDirectory / "temp"
+
+    val persistentInstancesDirectory: Path = instancesDirectory / "persistent"
 
     fun setup() {
         try {
@@ -40,10 +44,11 @@ class ControllerWorkspace {
             mainDirectory.createDirectories()
             configDirectory.createDirectories()
             artifactConfigDirectory.createDirectories()
+            templatesDirectory.createDirectories()
             serverTemplatesDirectory.createDirectories()
             dataDirectory.createDirectories()
-            includesDirectory.createDirectories()
             artifactsDataDirectory.createDirectories()
+            includesDirectory.createDirectories()
             instancesDirectory.createDirectories()
             tempInstancesDirectory.createDirectories()
             persistentInstancesDirectory.createDirectories()

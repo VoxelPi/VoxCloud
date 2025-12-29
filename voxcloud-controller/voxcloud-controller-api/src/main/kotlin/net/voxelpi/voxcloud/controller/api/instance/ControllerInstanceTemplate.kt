@@ -3,7 +3,7 @@ package net.voxelpi.voxcloud.controller.api.instance
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.PropertyMapState
 import net.voxelpi.voxcloud.cloud.api.storage.tag.state.TagSetState
-import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVariant
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 
 public interface ControllerInstanceTemplate {
 
@@ -35,12 +35,12 @@ public interface ControllerInstanceTemplate {
     /**
      * The application of the template.
      */
-    public val application: ArtifactVariant<*>
+    public val application: ArtifactDescriptor
 
     /**
      * All addons of the template.
      */
-    public val addons: List<ArtifactVariant<*>>
+    public val addons: List<ArtifactDescriptor>
 
     /**
      * The includes of the template.

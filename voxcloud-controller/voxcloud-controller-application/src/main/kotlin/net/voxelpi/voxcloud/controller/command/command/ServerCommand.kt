@@ -86,7 +86,9 @@ class ServerCommand {
                         return@handler
                     }
                     context.sender().sendMessage("Created server '${server.id}' (${server.id.uniqueId})")
-                    server.prepare()
+                    server.prepare().getOrElse {
+                        context.sender().sendMessage("Failed to prepare server ${server.id}: ${it::class.simpleName} ${it.message ?: ""}")
+                    }
                     if (!offline) {
                         server.start()
                     }

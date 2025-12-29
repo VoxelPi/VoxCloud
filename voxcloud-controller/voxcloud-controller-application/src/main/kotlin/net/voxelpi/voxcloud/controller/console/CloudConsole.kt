@@ -47,7 +47,9 @@ class CloudConsole(
     }
 
     fun cleanup() {
-        reader.history.save()
+        if (this::reader.isInitialized) {
+            reader.history.save()
+        }
     }
 
     override fun isRunning(): Boolean {

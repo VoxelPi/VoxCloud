@@ -4,7 +4,7 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.storage.property.state.PropertyMapState
 import net.voxelpi.voxcloud.cloud.api.storage.tag.state.TagSetState
-import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVariant
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 
 /**
  * The configuration of a controller instance.
@@ -29,12 +29,12 @@ public interface ControllerInstanceConfig {
     /**
      * The application used by the instance.
      */
-    public val application: ArtifactVariant<*>
+    public val application: ArtifactDescriptor
 
     /**
      * The addons of the instance.
      */
-    public val addons: List<ArtifactVariant<*>>
+    public val addons: List<ArtifactDescriptor>
 
     /**
      * The includes of the instance.
@@ -45,7 +45,6 @@ public interface ControllerInstanceConfig {
      * The platform of the instance.
      */
     public val platform: InstancePlatform
-        get() = application.artifact.platform
 
     public interface Template : ControllerInstanceConfig {
 
@@ -54,10 +53,10 @@ public interface ControllerInstanceConfig {
          */
         public val template: ControllerInstanceTemplate
 
-        override val application: ArtifactVariant<*>
+        override val application: ArtifactDescriptor
             get() = template.application
 
-        override val addons: List<ArtifactVariant<*>>
+        override val addons: List<ArtifactDescriptor>
             get() = template.addons
 
         override val includes: List<String>

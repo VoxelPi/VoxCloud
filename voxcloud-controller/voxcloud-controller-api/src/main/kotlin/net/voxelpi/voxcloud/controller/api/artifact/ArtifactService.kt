@@ -1,27 +1,25 @@
 package net.voxelpi.voxcloud.controller.api.artifact
 
-/**
- * Manages all artifacts.
- */
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfig
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactData
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileMeta
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFilter
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactSource
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactVersion
+import java.nio.file.Path
+import kotlin.reflect.KClass
+
 public interface ArtifactService {
 
-    /**
-     * Returns the artifact source with the given [id].
-     */
-    public fun artifactSource(id: String): ArtifactSource<*>?
+    public val artifacts: Map<String, Artifact<*, *, *, *, *, *>>
 
-    /**
-     * Returns all known artifact sources.
-     */
-    public fun artifactSources(): Collection<ArtifactSource<*>>
+    public val sources: Map<String, ArtifactSource<*, *, *, *, *>>
 
-    /**
-     * Returns the registered artifact with the given [id].
-     */
-    public fun artifact(id: String): Artifact<*>?
+    public fun <C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> artifactsWithSource(sourceClass: KClass<S>): Map<String, Artifact<C, D, F, M, S, V>>
 
-    /**
-     * Return all currently registered artifacts.
-     */
-    public fun artifacts(): Collection<Artifact<*>>
+    public fun copyArtifactToInstance(descriptor: ArtifactDescriptor, destination: Path): Result<ArtifactInstallation>
+}
+
+public inline fun <C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, reified S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> ArtifactService.artifactsWithSource(): Map<String, Artifact<C, D, F, M, S, V>> {
+    return artifactsWithSource(S::class)
 }
