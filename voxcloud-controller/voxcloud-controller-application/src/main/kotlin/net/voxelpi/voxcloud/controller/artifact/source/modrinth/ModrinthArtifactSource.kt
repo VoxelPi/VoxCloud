@@ -44,8 +44,7 @@ object ModrinthArtifactSource : ArtifactSource<ModrinthArtifactConfig, ModrinthA
         val version = artifactData.versions[artifactVersion.version]
             ?: throw IllegalStateException("Version ${artifactVersion.version} doesn't exist in the database")
 
-        val download = version.files.find { it.filename == artifactVersion.filename }
-            ?: throw IllegalStateException("Download '${artifactVersion.filename}' of version ${artifactVersion.version} doesn't exist in the database")
+        check(version.versionNumber == artifactVersion.versionNumber) { "Version ${artifactVersion.version} is not compatible with version ${artifactVersion.versionNumber}" }
 
         val directory = repositoryDirectory / version.id
         directory.createDirectories()
@@ -55,11 +54,11 @@ object ModrinthArtifactSource : ArtifactSource<ModrinthArtifactConfig, ModrinthA
                 .replace("{version}", version.id)
                 .replace("{version_number}", version.versionNumber)
 
-            ModrinthAPI.downloadVersionFile(download, directory / filename).getOrElse {
+            ModrinthAPI.downloadVersionFile(version.primaryFile, directory / filename).getOrElse {
                 throw IllegalStateException("Failed to download artifact file", it)
             }
         } else {
-            ModrinthAPI.downloadVersionFile(download, directory).getOrElse {
+            ModrinthAPI.downloadVersionFile(version.primaryFile, directory).getOrElse {
                 throw IllegalStateException("Failed to download artifact file", it)
             }
         }
@@ -68,7 +67,7 @@ object ModrinthArtifactSource : ArtifactSource<ModrinthArtifactConfig, ModrinthA
             path.relativeTo(repositoryDirectory),
             Instant.now(),
             path.sha256(),
-            ModrinthArtifactFileMeta(version, download)
+            ModrinthArtifactFileMeta(version)
         )
     }
 
@@ -77,7 +76,8 @@ object ModrinthArtifactSource : ArtifactSource<ModrinthArtifactConfig, ModrinthA
     }
 
     override fun isVersionAvailable(config: ModrinthArtifactConfig, data: ModrinthArtifactData, version: ModrinthArtifactVersion): Boolean {
-        return version.filename in (data.versions[version.version]?.files?.map { it.filename } ?: emptyList())
+        val versionData = data.versions[version.version] ?: return false
+        return version.versionNumber == versionData.versionNumber
     }
 
     override fun isVersionAccepted(config: ModrinthArtifactConfig, data: ModrinthArtifactData, filter: ModrinthArtifactFilter, version: ModrinthArtifactVersion): Boolean {
@@ -90,22 +90,35 @@ object ModrinthArtifactSource : ArtifactSource<ModrinthArtifactConfig, ModrinthA
         val version2Data = data.versions[version2.version] ?: throw IllegalStateException("Version ${version2.version} doesn't exist in the database")
 
         return when {
+            // First check version number.
+            version1Data.versionNumber > version2Data.versionNumber -> version1
+            version1Data.versionNumber < version2Data.versionNumber -> version2
+
+            // Next check publish date.
             version1Data.datePublished > version2Data.datePublished -> version1
             version1Data.datePublished < version2Data.datePublished -> version2
+
+            // Versions match.
             else -> version1
         }
     }
 
     override fun latestInstalledVersion(config: ModrinthArtifactConfig, data: ModrinthArtifactData, versions: Map<ModrinthArtifactVersion, ArtifactFileData<ModrinthArtifactFileMeta>>, filter: ModrinthArtifactFilter): ModrinthArtifactVersion? {
         val installedVersions = versions.filter { isVersionAccepted(config, data, filter, it.key) }
-        return installedVersions.maxBy { it.value.meta.version.versionNumber }.key
+        val maxVersionNumber = installedVersions.keys.maxOfOrNull(ModrinthArtifactVersion::versionNumber) ?: return null
+        return installedVersions.filter { it.key.versionNumber == maxVersionNumber }.maxByOrNull { it.value.meta.version.datePublished }?.key
     }
 
     override fun latestAvailableVersion(config: ModrinthArtifactConfig, data: ModrinthArtifactData, filter: ModrinthArtifactFilter): ModrinthArtifactVersion? {
-        val maxAvailableVersion = data.versions.values
+        val availableVersions = data.versions.values
             .filter { filter.gameVersion in it.gameVersions && filter.platform in it.loaders.map(::platformFromLoader).toSet() }
-            .maxBy { it.datePublished }
-        return ModrinthArtifactVersion(maxAvailableVersion.id, maxAvailableVersion.primaryFile.filename)
+        val maxVersionNumber = availableVersions.maxOf(ModrinthAPI.VersionInfo::versionNumber)
+
+        val maxAvailableVersion = availableVersions
+            .filter { it.versionNumber == maxVersionNumber }
+            .maxByOrNull(ModrinthAPI.VersionInfo::datePublished) ?: return null
+
+        return ModrinthArtifactVersion(maxAvailableVersion.versionNumber, maxAvailableVersion.id)
     }
 
     private fun platformFromLoader(loader: String): InstancePlatform? {

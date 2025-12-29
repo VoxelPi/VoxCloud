@@ -4,11 +4,11 @@ import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactVersion
 
 @JvmRecord
 data class ModrinthArtifactVersion(
+    val versionNumber: String,
     val version: String,
-    val filename: String,
 ) : ArtifactVersion {
 
     override fun toString(): String {
-        return "$version/$filename"
+        return "$versionNumber/$version"
     }
 }

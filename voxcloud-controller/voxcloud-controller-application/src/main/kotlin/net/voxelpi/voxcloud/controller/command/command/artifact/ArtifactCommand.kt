@@ -12,7 +12,6 @@ import org.incendo.cloud.kotlin.extension.buildAndRegister
 import org.incendo.cloud.kotlin.extension.suggestionProvider
 import org.incendo.cloud.parser.standard.StringParser
 import org.incendo.cloud.suggestion.SuggestionProvider
-import kotlin.system.measureTimeMillis
 import kotlin.time.measureTime
 
 class ArtifactCommand {
@@ -29,7 +28,7 @@ class ArtifactCommand {
             handler { context ->
                 controller.coroutineScope.launch(Dispatchers.IO) {
                     val fetchedArtifacts = mutableSetOf<String>()
-                    val durationMillis = measureTime {
+                    val duration = measureTime {
                         for (artifact in controller.artifactService.artifacts.values) {
                             artifact.fetch().getOrElse {
                                 context.sender().sendMessage("Failed to fetch artifact ${artifact.id}: ${it::class.simpleName} ${it.message}")
@@ -38,7 +37,7 @@ class ArtifactCommand {
                             fetchedArtifacts.add(artifact.id)
                         }
                     }
-                    context.sender().sendMessage("Fetched ${fetchedArtifacts.size} artifacts in $durationMillis")
+                    context.sender().sendMessage("Fetched ${fetchedArtifacts.size} artifacts in $duration")
                 }
             }
         }
@@ -59,13 +58,13 @@ class ArtifactCommand {
                 }
 
                 controller.coroutineScope.launch(Dispatchers.IO) {
-                    val durationMillis = measureTimeMillis {
+                    val duration = measureTime {
                         artifact.fetch().getOrElse {
                             context.sender().sendMessage("Failed to fetch artifact ${artifact.id}: ${it::class.simpleName} ${it.message ?: ""}")
                             return@launch
                         }
                     }
-                    context.sender().sendMessage("Fetched artifact ${artifact.id} in $durationMillis")
+                    context.sender().sendMessage("Fetched artifact ${artifact.id} in $duration")
                 }
             }
         }

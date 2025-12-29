@@ -43,19 +43,6 @@ class ModrinthArtifactCommand {
                     artifact.data.data.versions.keys
                 }
             }
-            optional("download", StringParser.stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
-
-                    val versionId: String = context["version"]
-                    val version = artifact.data.data.versions[versionId]
-                        ?: return@blockingStrings emptyList()
-
-                    version.files.map(ModrinthAPI.VersionInfo.File::filename)
-                }
-            }
 
             handler { context ->
                 val artifactId: String = context["artifact"]
@@ -70,13 +57,7 @@ class ModrinthArtifactCommand {
                     return@handler
                 }
 
-                val downloadId = context.getOrDefault("download", version.primaryFile.filename)
-                if (downloadId !in version.files.map(ModrinthAPI.VersionInfo.File::filename)) {
-                    context.sender().sendMessage("Unknown download '$downloadId' for version $versionId of artifact $artifactId")
-                    return@handler
-                }
-
-                val artifactVersion = ModrinthArtifactVersion(versionId, downloadId)
+                val artifactVersion = ModrinthArtifactVersion(version.versionNumber, version.id)
 
                 controller.coroutineScope.launch(Dispatchers.IO) {
                     val (value, duration) = measureTimedValue {
@@ -176,13 +157,7 @@ class ModrinthArtifactCommand {
                     return@handler
                 }
 
-                val downloadId = context.getOrDefault("download", version.primaryFile.filename)
-                if (downloadId !in version.files.map(ModrinthAPI.VersionInfo.File::filename)) {
-                    context.sender().sendMessage("Unknown download '$downloadId' for version $versionNumber of artifact $artifactId")
-                    return@handler
-                }
-
-                val artifactVersion = ModrinthArtifactVersion(version.id, downloadId)
+                val artifactVersion = ModrinthArtifactVersion(version.versionNumber, version.id)
 
                 controller.coroutineScope.launch(Dispatchers.IO) {
                     val (value, duration) = measureTimedValue {
