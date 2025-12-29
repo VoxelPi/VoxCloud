@@ -82,7 +82,7 @@ object ModrinthArtifactSource : ArtifactSource<ModrinthArtifactConfig, ModrinthA
 
     override fun isVersionAccepted(config: ModrinthArtifactConfig, data: ModrinthArtifactData, filter: ModrinthArtifactFilter, version: ModrinthArtifactVersion): Boolean {
         val versionData = data.versions[version.version] ?: return false
-        return filter.gameVersion in versionData.gameVersions && filter.platform in versionData.loaders.map(::platformFromLoader).toSet()
+        return filter.gameVersion in versionData.gameVersions && filter.platform in versionData.loaders.map(::platformFromLoader).toSet() && versionData.versionType.isAtLeast(filter.versionType)
     }
 
     override fun laterVersion(config: ModrinthArtifactConfig, data: ModrinthArtifactData, version1: ModrinthArtifactVersion, version2: ModrinthArtifactVersion): ModrinthArtifactVersion {
@@ -111,7 +111,7 @@ object ModrinthArtifactSource : ArtifactSource<ModrinthArtifactConfig, ModrinthA
 
     override fun latestAvailableVersion(config: ModrinthArtifactConfig, data: ModrinthArtifactData, filter: ModrinthArtifactFilter): ModrinthArtifactVersion? {
         val availableVersions = data.versions.values
-            .filter { filter.gameVersion in it.gameVersions && filter.platform in it.loaders.map(::platformFromLoader).toSet() }
+            .filter { filter.gameVersion in it.gameVersions && filter.platform in it.loaders.map(::platformFromLoader).toSet() && it.versionType.isAtLeast(filter.versionType) }
         val maxVersionNumber = availableVersions.maxOf(ModrinthAPI.VersionInfo::versionNumber)
 
         val maxAvailableVersion = availableVersions

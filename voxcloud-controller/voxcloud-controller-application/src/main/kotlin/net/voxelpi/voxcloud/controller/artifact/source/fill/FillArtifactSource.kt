@@ -115,7 +115,8 @@ object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactData,
     }
 
     override fun isVersionAccepted(config: FillArtifactConfig, data: FillArtifactData, filter: FillArtifactFilter, version: FillArtifactVersion): Boolean {
-        return version.version == filter.version && version.download == filter.download
+        val buildData = data.builds[version.version]?.get(version.build) ?: return false
+        return version.version == filter.version && version.download == filter.download && buildData.channel.isAtLeast(filter.channel)
     }
 
     override fun laterVersion(config: FillArtifactConfig, data: FillArtifactData, version1: FillArtifactVersion, version2: FillArtifactVersion): FillArtifactVersion {
@@ -146,7 +147,12 @@ object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactData,
     }
 
     override fun latestAvailableVersion(config: FillArtifactConfig, data: FillArtifactData, filter: FillArtifactFilter): FillArtifactVersion? {
-        val maxBuildWithDownload = data.builds[filter.version]?.filter { filter.download in it.value.downloads }?.keys?.maxOrNull() ?: return null
+        val versionData = data.builds[filter.version] ?: return null
+
+        val maxBuildWithDownload = versionData
+            .filter { filter.download in it.value.downloads && it.value.channel.isAtLeast(filter.channel) }
+            .keys
+            .maxOrNull() ?: return null
         return FillArtifactVersion(filter.version, maxBuildWithDownload, filter.download)
     }
 }

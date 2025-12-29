@@ -16,6 +16,7 @@ import io.ktor.utils.io.readRemaining
 import kotlinx.io.readByteArray
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.InstantSerializer
+import net.voxelpi.voxcloud.controller.util.FIllDownloadsAPI.project
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.time.Instant
@@ -241,10 +242,15 @@ object FIllDownloadsAPI {
     )
 
     enum class Channel {
-        ALPHA,
-        BETA,
-        STABLE,
         RECOMMENDED,
+        STABLE,
+        BETA,
+        ALPHA,
+        ;
+
+        fun isAtLeast(channel: Channel): Boolean {
+            return this <= channel
+        }
     }
 
     @JvmRecord

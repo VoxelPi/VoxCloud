@@ -25,6 +25,7 @@ import java.nio.file.Path
 import java.security.MessageDigest
 import java.time.Instant
 import java.util.HexFormat
+import kotlin.compareTo
 import kotlin.enums.enumEntries
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.isDirectory
@@ -421,6 +422,11 @@ object ModrinthAPI {
         RELEASE,
         BETA,
         ALPHA,
+        ;
+
+        fun isAtLeast(versionType: VersionType): Boolean {
+            return this <= versionType
+        }
     }
 
     enum class VersionStatus {
