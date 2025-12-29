@@ -15,9 +15,9 @@ public interface ArtifactService {
 
     public val sources: Map<String, ArtifactSource<*, *, *, *, *>>
 
-    public fun installArtifact(descriptor: ArtifactDescriptor, destination: Path): Result<ArtifactInstallation>
-
     public fun <C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> artifactsWithSource(sourceClass: KClass<S>): Map<String, Artifact<C, D, F, M, S, V>>
+
+    public fun copyArtifactToInstance(descriptor: ArtifactDescriptor, destination: Path): Result<ArtifactInstallation>
 }
 
 public inline fun <C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, reified S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> ArtifactService.artifactsWithSource(): Map<String, Artifact<C, D, F, M, S, V>> {

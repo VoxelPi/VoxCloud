@@ -7,10 +7,10 @@ import net.voxelpi.voxcloud.controller.util.FIllDownloadsAPI
 data class FillArtifactFileMeta(
     val version: FIllDownloadsAPI.ProjectVersion,
     val build: FIllDownloadsAPI.ProjectVersionBuild,
-    val download: FIllDownloadsAPI.ProjectVersionBuild.Download,
+    val download: String,
 ) : ArtifactFileMeta<FillArtifactVersion> {
 
     override fun artifactFileVersion(): FillArtifactVersion {
-        return FillArtifactVersion(version.id, build.id, download.name)
+        return FillArtifactVersion(version.id, build.id, download)
     }
 }

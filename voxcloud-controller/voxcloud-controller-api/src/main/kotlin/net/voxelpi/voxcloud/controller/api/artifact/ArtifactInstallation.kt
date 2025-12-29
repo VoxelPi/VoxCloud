@@ -5,8 +5,8 @@ import java.nio.file.Path
 
 @JvmRecord
 public data class ArtifactInstallation(
-    val artifact: Artifact<*, *, *, *, *, *>,
-    val tag: ArtifactTag<*, *>,
+    val artifact: String,
+    val tag: String,
     val version: ArtifactVersion,
     val path: Path,
 )

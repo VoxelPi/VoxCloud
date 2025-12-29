@@ -70,7 +70,10 @@ class ControllerInstanceServiceImpl(
         if (!safeMode) {
             createProxy()
                 .onSuccess { proxy ->
-                    proxy.prepare()
+                    proxy.prepare().getOrElse {
+                        logger.error(it) { "Failed to prepare proxy ${proxy.id}" }
+                        return@onSuccess
+                    }
                     proxy.start()
                 }
                 .onFailure {
@@ -119,7 +122,10 @@ class ControllerInstanceServiceImpl(
                 logger.info { "Created server '${server.id}' (${server.id.uniqueId})" }
 
                 // Prepare the server
-                server.prepare()
+                server.prepare().getOrElse {
+                    logger.error(it) { "Failed to prepare server ${server.id}" }
+                    continue
+                }
 
                 // Start the server if "start on load" is enabled.
                 if (serverConfig.startOnLoad && !safeMode) {

@@ -55,7 +55,7 @@ abstract class ControllerInstanceImpl(
 
     var lastHeartbeatTime: Long = System.currentTimeMillis()
 
-    fun prepare() {
+    fun prepare(): Result<Unit> = runCatching {
         directory.createDirectories()
 
         // Remove existing artifacts
@@ -67,7 +67,9 @@ abstract class ControllerInstanceImpl(
         _installedAddons.clear()
 
         // Copy application.
-        installedApplication = controller.artifactService.installArtifact(config.application, directory).getOrThrow()
+        installedApplication = controller.artifactService.copyArtifactToInstance(config.application, directory).getOrElse {
+            throw IllegalStateException("Failed to install application ${config.application.artifact} @ ${config.application.tag}", it)
+        }
 
         // Copy addons.
         val addonsDirectoryName = when (platform) {
@@ -78,7 +80,9 @@ abstract class ControllerInstanceImpl(
         val addonsDirectory = directory / addonsDirectoryName
         addonsDirectory.createDirectories()
         for (addon in config.addons) {
-            controller.artifactService.installArtifact(addon, addonsDirectory).getOrThrow()
+            controller.artifactService.copyArtifactToInstance(addon, addonsDirectory).getOrElse {
+                throw IllegalStateException("Failed to install addon ${addon.artifact} @ ${addon.tag}", it)
+            }
         }
 
         // Copy includes.

@@ -97,7 +97,7 @@ object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactData,
             path.relativeTo(repositoryDirectory),
             Instant.now(),
             sha256,
-            FillArtifactFileMeta(version.version, build, download),
+            FillArtifactFileMeta(version.version, build, artifactVersion.download),
         )
     }
 

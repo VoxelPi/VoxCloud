@@ -196,7 +196,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         runBlocking { artifactService.load() }
 
         instanceTemplateService.load()
-        // instanceService.init(options.safeMode) // TODO: TEMP TEMP TEMP
+        instanceService.init(options.safeMode)
 
         // Start heartbeat
         heartbeat.start()

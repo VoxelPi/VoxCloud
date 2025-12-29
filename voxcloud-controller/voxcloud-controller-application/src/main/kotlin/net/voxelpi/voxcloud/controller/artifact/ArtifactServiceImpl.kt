@@ -26,10 +26,14 @@ import java.nio.file.Path
 import java.time.Instant
 import kotlin.io.path.absolute
 import kotlin.io.path.bufferedReader
+import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
+import kotlin.io.path.createParentDirectories
 import kotlin.io.path.div
 import kotlin.io.path.exists
+import kotlin.io.path.isDirectory
 import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
 import kotlin.io.path.notExists
 import kotlin.io.path.writeText
 import kotlin.reflect.KClass
@@ -143,10 +147,6 @@ class ArtifactServiceImpl(
         }
     }
 
-    override fun installArtifact(descriptor: ArtifactDescriptor, destination: Path): Result<ArtifactInstallation> {
-        TODO("Not yet implemented")
-    }
-
     override fun <C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> artifactsWithSource(
         sourceClass: KClass<S>,
     ): Map<String, Artifact<C, D, F, M, S, V>> {
@@ -154,6 +154,36 @@ class ArtifactServiceImpl(
         return artifacts
             .filter { it.value.source::class.isSubclassOf(sourceClass) }
             .mapValues { (_, value) -> value as Artifact<C, D, F, M, S, V> }
+    }
+
+    override fun copyArtifactToInstance(descriptor: ArtifactDescriptor, destination: Path): Result<ArtifactInstallation> = runCatching {
+        val artifact = artifacts[descriptor.artifact]
+            ?: throw IllegalArgumentException("Unknown artifact '${descriptor.artifact}'")
+
+        val tag = artifact.tags[descriptor.tag]
+            ?: throw IllegalArgumentException("Unknown tag '${descriptor.tag}' for artifact ${descriptor.artifact}.")
+
+        val fileData = artifact.versions[tag.version]
+            ?: throw IllegalArgumentException("The version ${tag.version} of tag '${descriptor.tag}' of artifact ${descriptor.artifact} is not installed.")
+
+        val sourceFile = artifact.repositoryDirectory / fileData.path
+
+        val destinationFile = if (destination.isDirectory()) {
+            destination / sourceFile.name
+        } else {
+            destination
+        }
+
+        // Copy the file.
+        destinationFile.createParentDirectories()
+        sourceFile.copyTo(destinationFile, overwrite = true)
+
+        ArtifactInstallation(
+            artifact.id,
+            descriptor.tag,
+            tag.version,
+            destinationFile,
+        )
     }
 
     private fun registerArtifactSource(source: ArtifactSource<*, *, *, *, *>) {
