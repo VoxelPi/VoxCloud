@@ -28,7 +28,7 @@ public sealed interface CloudId {
         /**
          * The pattern a cloud id name must match.
          */
-        private val NAME_PATTERN: Pattern = Pattern.compile("[a-z0-9._-]+")
+        private val NAME_PATTERN: Pattern = Pattern.compile("[a-zA-Z0-9._-]+")
 
         /**
          * The name of the cloud node.
@@ -116,7 +116,7 @@ public sealed interface CloudId {
         }
 
         override val qualifier: String
-            get() = "${name}_$uniqueId"
+            get() = "${name}/$uniqueId"
 
         override fun toString(): String {
             return name
@@ -142,7 +142,7 @@ public sealed interface CloudId {
             get() = "$base-$index"
 
         override val qualifier: String
-            get() = "$base-${index}_$uniqueId"
+            get() = "$base-${index}/$uniqueId"
 
         override fun toString(): String {
             return name
