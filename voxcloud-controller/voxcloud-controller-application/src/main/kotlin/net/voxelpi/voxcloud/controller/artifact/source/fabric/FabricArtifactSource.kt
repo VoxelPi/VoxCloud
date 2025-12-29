@@ -93,6 +93,12 @@ object FabricArtifactSource : ArtifactSource<FabricArtifactConfig, FabricArtifac
     }
 
     override fun isVersionAccepted(config: FabricArtifactConfig, data: FabricArtifactData, filter: FabricArtifactFilter, version: FabricArtifactVersion): Boolean {
+        if (filter.useRecommendedLoader && version.loaderVersion != data.recommendedLoaderVersion) {
+            return false
+        }
+        if (filter.useRecommendedInstaller && version.installerVersion != data.recommendedInstallerVersion) {
+            return false
+        }
         return version.gameVersion == filter.gameVersion
     }
 
