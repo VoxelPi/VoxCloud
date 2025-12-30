@@ -45,7 +45,7 @@
     },
     "error": {
         "only_players": "<prefix> <red>Only players</red> can perform this action",
-        "player_not_found": "<prefix> The player <yellow><user></yellow> is <red>not online</red>",
+        "player_not_found": "<prefix> The player <yellow><player></yellow> is <red>not online</red>",
         "user_not_found": "<prefix> The user <yellow><user></yellow> does <red>not exist</red>",
         "already_on_lobby": "<prefix> You are <red>already</red> on the <yellow>lobby</yellow>",
         "no_lobby_found": "<prefix> There is currently <red>no lobby server</red> to connect to"

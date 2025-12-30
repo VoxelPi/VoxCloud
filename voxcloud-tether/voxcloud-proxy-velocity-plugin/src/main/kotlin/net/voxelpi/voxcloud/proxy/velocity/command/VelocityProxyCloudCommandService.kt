@@ -16,7 +16,7 @@ class VelocityProxyCloudCommandService(
     private val tether: VelocityProxyTetherImpl,
     pluginContainer: PluginContainer,
     proxy: ProxyServer,
-) : ProxyCloudCommandService() {
+) : ProxyCloudCommandService<VelocityProxyCloudCommandSource>() {
 
     override val commandManager: VelocityCommandManager<VelocityProxyCloudCommandSource> = VelocityCommandManager(
         pluginContainer,
@@ -31,6 +31,11 @@ class VelocityProxyCloudCommandService(
     init {
         // Use native number argument types.
         commandManager.brigadierManager().setNativeNumberSuggestions(true)
+
+        // Register common utilities.
+        registerExceptionHandler(tether)
+        registerCommonCommandPreprocessors(tether)
+        registerCommonCaptions(tether)
 
         // Register common commands.
         registerCommonCommands(tether)

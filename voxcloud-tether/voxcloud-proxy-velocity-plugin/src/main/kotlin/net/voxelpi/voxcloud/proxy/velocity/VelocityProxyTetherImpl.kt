@@ -90,7 +90,7 @@ class VelocityProxyTetherImpl(
 
     private val pingService: PingService
 
-    private val commandService: VelocityProxyCloudCommandService
+    override val commandService: VelocityProxyCloudCommandService
 
     init {
         // Register cloud provider.
