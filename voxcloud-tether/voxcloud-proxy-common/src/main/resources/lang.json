@@ -14,6 +14,10 @@
             "  <dark_gray>-</dark_gray> <yellow>Server</yellow><dark_gray>:</dark_gray> <server_name> <gray><server_uuid></gray></hover></click>"
         ],
         "hub": "<prefix> You will now be send to the <yellow>lobby</yellow>",
+        "ping": {
+            "self": "<prefix> You have a ping of <ping> ms",
+            "other": "<prefix> <yellow><player_display_name></yellow> has a ping of <ping> ms"
+        },
         "player": {
             "info": [
                 "<prefix> Player Information<dark_gray>:</dark_gray>",
@@ -40,6 +44,7 @@
         }
     },
     "error": {
+        "only_players": "<prefix> <red>Only players</red> can perform this action",
         "player_not_found": "<prefix> The player <yellow><user></yellow> is <red>not online</red>",
         "user_not_found": "<prefix> The user <yellow><user></yellow> does <red>not exist</red>",
         "already_on_lobby": "<prefix> You are <red>already</red> on the <yellow>lobby</yellow>",

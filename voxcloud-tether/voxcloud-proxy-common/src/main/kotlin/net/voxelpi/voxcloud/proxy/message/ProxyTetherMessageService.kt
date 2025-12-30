@@ -62,6 +62,19 @@ interface ProxyTetherMessageService : TetherMessageService {
         @Placeholder("play_time") playTime: String,
     )
 
+    @Message("command.ping.self")
+    fun sendPingSelf(
+        @Receiver receiver: Audience,
+        @Placeholder("ping") ping: Component,
+    )
+
+    @Message("command.ping.other")
+    fun sendPingOther(
+        @Receiver receiver: Audience,
+        @Placeholder("player_display_name") playerDisplayName: Component,
+        @Placeholder("ping") ping: Component,
+    )
+
     @Message("error.player_not_found")
     fun sendErrorPlayerNotFound(
         @Receiver receiver: Audience,

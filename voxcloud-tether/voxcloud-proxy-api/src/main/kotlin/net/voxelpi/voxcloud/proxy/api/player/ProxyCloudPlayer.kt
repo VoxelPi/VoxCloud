@@ -24,6 +24,11 @@ public interface ProxyCloudPlayer : CloudPlayer {
         get() = server?.id
 
     /**
+     * The ping of the player in ms.
+     */
+    public val ping: Long
+
+    /**
      * Sends the player to the given [server].
      */
     public fun sendToServer(server: ProxyServer, silent: Boolean = false)

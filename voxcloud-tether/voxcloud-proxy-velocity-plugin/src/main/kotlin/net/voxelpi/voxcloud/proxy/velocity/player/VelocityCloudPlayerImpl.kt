@@ -48,6 +48,9 @@ class VelocityCloudPlayerImpl(
     override val server: ProxyServerImpl?
         get() = platformPlayer.currentServer.getOrNull()?.let { tether.serverAdapterService.adapter(it.server).server }
 
+    override val ping: Long
+        get() = platformPlayer.ping
+
     override fun audience(): Audience {
         return platformPlayer
     }
