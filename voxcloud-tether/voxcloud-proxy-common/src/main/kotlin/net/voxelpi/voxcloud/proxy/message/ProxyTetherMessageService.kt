@@ -24,9 +24,17 @@ interface ProxyTetherMessageService : TetherMessageService {
         @Placeholder("server") server: String,
     ): Component
 
-    @Message("command.whereami")
-    fun sendWhereAmI(
+    @Message("command.whereami.self")
+    fun sendWhereAmISelf(
         @Receiver receiver: Audience,
+        @Placeholder("proxy") proxyId: CloudId,
+        @Placeholder("server") serverId: CloudId?,
+    )
+
+    @Message("command.whereami.other")
+    fun sendWhereAmIOther(
+        @Receiver receiver: Audience,
+        @Placeholder("player_display_name") playerDisplayName: Component,
         @Placeholder("proxy") proxyId: CloudId,
         @Placeholder("server") serverId: CloudId?,
     )

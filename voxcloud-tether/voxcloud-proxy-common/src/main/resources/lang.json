@@ -8,11 +8,18 @@
     },
     "player_send_to_server": "<prefix> You will now be send to <yellow><server></yellow>",
     "command": {
-        "whereami": [
-            "<prefix> <click:copy_to_clipboard:'proxy=<proxy_qualifier_raw>,server=<server_qualifier_raw>'><hover:show_text:'Click to copy to clipboard'>You are currently on<dark_gray>:</dark_gray> <gray>(<u>click to copy</u>)</gray>",
-            "  <dark_gray>-</dark_gray> <yellow>Proxy</yellow><dark_gray>:</dark_gray> <proxy_name> <gray><proxy_uuid></gray>",
-            "  <dark_gray>-</dark_gray> <yellow>Server</yellow><dark_gray>:</dark_gray> <server_name> <gray><server_uuid></gray></hover></click>"
-        ],
+        "whereami": {
+            "self": [
+                "<prefix> <click:copy_to_clipboard:'proxy=<proxy_qualifier_raw>,server=<server_qualifier_raw>'><hover:show_text:'Click to copy to clipboard'>You are currently on<dark_gray>:</dark_gray> <gray>(<u>click to copy</u>)</gray>",
+                "  <dark_gray>-</dark_gray> <yellow>Proxy</yellow><dark_gray>:</dark_gray> <proxy_name> <gray><proxy_uuid></gray>",
+                "  <dark_gray>-</dark_gray> <yellow>Server</yellow><dark_gray>:</dark_gray> <server_name> <gray><server_uuid></gray></hover></click>"
+            ],
+            "other": [
+                "<prefix> <click:copy_to_clipboard:'proxy=<proxy_qualifier_raw>,server=<server_qualifier_raw>'><hover:show_text:'Click to copy to clipboard'><yellow><player_display_name></yellow> is currently on<dark_gray>:</dark_gray> <gray>(<u>click to copy</u>)</gray>",
+                "  <dark_gray>-</dark_gray> <yellow>Proxy</yellow><dark_gray>:</dark_gray> <proxy_name> <gray><proxy_uuid></gray>",
+                "  <dark_gray>-</dark_gray> <yellow>Server</yellow><dark_gray>:</dark_gray> <server_name> <gray><server_uuid></gray></hover></click>"
+            ]
+        },
         "hub": "<prefix> You will now be send to the <yellow>lobby</yellow>",
         "ping": {
             "self": "<prefix> You have a ping of <ping> ms",

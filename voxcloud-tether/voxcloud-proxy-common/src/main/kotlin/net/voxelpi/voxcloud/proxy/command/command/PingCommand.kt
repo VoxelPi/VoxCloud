@@ -18,7 +18,7 @@ class PingCommand(
 
     override fun register(manager: CommandManager<out ProxyCloudCommandSource<*, *>>) {
         manager.buildAndRegister("ping") {
-            permission = "voxcloud.ping.self"
+            permission = "voxcloud.command.ping.self"
 
             handler { context ->
                 val sender = context.sender()
@@ -34,7 +34,7 @@ class PingCommand(
         }
 
         manager.buildAndRegister("ping") {
-            permission = "voxcloud.ping.self"
+            permission = "voxcloud.command.ping.other"
 
             required("player", proxyCloudPlayerParser())
 
