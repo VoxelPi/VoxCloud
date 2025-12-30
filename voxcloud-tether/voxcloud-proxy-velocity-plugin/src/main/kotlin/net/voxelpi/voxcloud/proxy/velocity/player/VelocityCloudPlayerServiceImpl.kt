@@ -5,6 +5,7 @@ import com.velocitypowered.api.event.PostOrder
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.DisconnectEvent
 import com.velocitypowered.api.event.connection.LoginEvent
+import com.velocitypowered.api.event.connection.PostLoginEvent
 import com.velocitypowered.api.event.player.KickedFromServerEvent
 import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent
 import com.velocitypowered.api.event.player.PlayerResourcePackStatusEvent
@@ -68,9 +69,7 @@ class VelocityCloudPlayerServiceImpl(
     var tabList: ProxyConfig.TabList = ProxyConfig.TabList(emptyList(), emptyList())
         set(value) {
             field = value
-            for (player in players()) {
-                proxy.sendPlayerListHeaderAndFooter(generateTabListHeader(player, value.header), generateTabListFooter(player, value.footer))
-            }
+            refreshTabListHeaderAndFooter()
         }
 
     init {
@@ -160,11 +159,6 @@ class VelocityCloudPlayerServiceImpl(
             }
         }.schedule()
 
-        // Set tab list decorations for all players.
-        for (player in players()) {
-            proxy.sendPlayerListHeaderAndFooter(generateTabListHeader(player, tabList.header), generateTabListFooter(player, tabList.footer))
-        }
-
         // Update instance data.
         proxy.scheduler.buildTask(plugin) { _ ->
             runBlocking {
@@ -213,10 +207,19 @@ class VelocityCloudPlayerServiceImpl(
                     this[ProxyProperties.PLAYER_COUNT] = remainingPlayers.size
                 }
 
+                // Set tab list decorations for all players.
+                refreshTabListHeaderAndFooter()
+
                 // Unregister minecraft identity.
                 unregisterPlayerIdentityOnCloud(event.player.uniqueId, event.player.username)
             }
         }
+    }
+
+    @Subscribe
+    fun handle(event: PostLoginEvent) {
+        // Set tab list decorations for all players.
+        refreshTabListHeaderAndFooter()
     }
 
     @Subscribe(order = PostOrder.FIRST)
@@ -316,6 +319,12 @@ class VelocityCloudPlayerServiceImpl(
             Placeholder.parsed("server", player.server?.name ?: "---"),
             Placeholder.parsed("players", proxy.playerCount.toString()),
         )
+    }
+
+    private fun refreshTabListHeaderAndFooter() {
+        for (player in players()) {
+            proxy.sendPlayerListHeaderAndFooter(generateTabListHeader(player, tabList.header), generateTabListFooter(player, tabList.footer))
+        }
     }
 
     companion object {
