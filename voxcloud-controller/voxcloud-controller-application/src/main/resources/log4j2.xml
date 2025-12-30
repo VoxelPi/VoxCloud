@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Configuration status="WARN" packages="net.minecrell.terminalconsole">
+<Configuration status="WARN">
     <Appenders>
         <TerminalConsole name="LogToConsole">
             <PatternLayout pattern="%style{[}{dim}%d{HH:mm:ss}%style{]}{dim} %highlight{%level}%style{:}{dim} %msg%n" disableAnsi="${tca:disableAnsi}"/>

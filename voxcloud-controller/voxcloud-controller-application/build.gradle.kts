@@ -33,7 +33,7 @@ dependencies {
     implementation(libs.voxlib)
     implementation(libs.slf4j.api)
     implementation(libs.log4j.core)
-    implementation(libs.log4j.slf4j.impl)
+    implementation(libs.log4j.slf4j2.impl)
     implementation(libs.kotlin.logging.jvm)
     implementation(libs.bundles.ktor.client) {
         exclude(group = "org.slf4j")

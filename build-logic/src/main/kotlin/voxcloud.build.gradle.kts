@@ -29,7 +29,7 @@ dependencies {
     testImplementation(libs.junit.jupiter)
 
     testImplementation(libs.slf4j.api)
-    testImplementation(libs.log4j.slf4j.impl)
+    testImplementation(libs.log4j.slf4j2.impl)
 }
 
 kotlin {
