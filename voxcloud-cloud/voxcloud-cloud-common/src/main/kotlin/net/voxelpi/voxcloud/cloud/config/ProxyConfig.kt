@@ -24,5 +24,7 @@ data class ProxyConfig(
     data class PingResponse(
         val motd: List<String>,
         val maxPlayers: Int,
+        val showSamplePlayers: Boolean,
+        val protocolText: String?,
     )
 }
