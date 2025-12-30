@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.cloud.cache
 
 import io.lettuce.core.ClientOptions
+import io.lettuce.core.MaintNotificationsConfig
 import io.lettuce.core.RedisClient
 import io.lettuce.core.RedisURI
 import io.lettuce.core.api.StatefulRedisConnection
@@ -43,6 +44,7 @@ class RedisCloudCache(
 
         val options = ClientOptions.builder().apply {
             jsonParser { GsonJsonParser() }
+            maintNotificationsConfig(MaintNotificationsConfig.disabled())
         }
         client.options = options.build()
     }
@@ -50,13 +52,11 @@ class RedisCloudCache(
     /**
      * Connect to redis.
      */
-    fun connect(): Result<Unit> {
-        return runCatching {
-            _connection = client.connect()
-            _pubSubConnection = client.connectPubSub()
-            _pubSubConnection?.addListener(keyspaceListener)
-            _pubSubConnection?.sync()?.psubscribe(KEYSPACE_NOTIFICATION_CHANNEL_PATTERN)
-        }
+    fun connect(): Result<Unit> = runCatching {
+        _connection = client.connect()
+        _pubSubConnection = client.connectPubSub()
+        _pubSubConnection?.addListener(keyspaceListener)
+        _pubSubConnection?.sync()?.psubscribe(KEYSPACE_NOTIFICATION_CHANNEL_PATTERN)
     }
 
     /**
