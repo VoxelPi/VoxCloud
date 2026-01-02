@@ -20,8 +20,8 @@ public class GsonJsonParser : io.lettuce.core.json.JsonParser {
         setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
     }.create()
 
-    override fun loadJsonValue(bytes: ByteBuffer): JsonValue? {
-        return UnprocessedJsonValue(bytes, this)
+    override fun loadJsonValue(bytes: ByteBuffer?): JsonValue? {
+        return bytes?.let { UnprocessedJsonValue(it, this) }
     }
 
     override fun createJsonValue(bytes: ByteBuffer): JsonValue {

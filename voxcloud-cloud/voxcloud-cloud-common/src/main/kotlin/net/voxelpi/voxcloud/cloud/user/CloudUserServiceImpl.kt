@@ -3,16 +3,15 @@ package net.voxelpi.voxcloud.cloud.user
 import kotlinx.coroutines.runBlocking
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
+import net.voxelpi.voxcloud.cloud.api.entity.property.PropertyMapView
+import net.voxelpi.voxcloud.cloud.api.entity.tag.TagSetView
 import net.voxelpi.voxcloud.cloud.api.player.AsyncCloudPlayerService
 import net.voxelpi.voxcloud.cloud.api.player.CloudPlayerService
 import net.voxelpi.voxcloud.cloud.api.player.PlayerProperties
-import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMapView
-import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSetView
 import net.voxelpi.voxcloud.cloud.api.user.CloudUser
 import net.voxelpi.voxcloud.cloud.api.user.CloudUserService
 import net.voxelpi.voxcloud.cloud.api.user.data.CloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.data.MutableCloudUserData
-import net.voxelpi.voxcloud.cloud.player.AsyncSyncCloudPlayerServiceAdapter
 import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import java.time.Instant
 import java.util.UUID
@@ -26,7 +25,7 @@ class CloudUserServiceImpl(
     constructor(
         playerService: CloudPlayerService,
         userDataStorage: CloudUserDataStorage,
-    ) : this(AsyncSyncCloudPlayerServiceAdapter(playerService), userDataStorage)
+    ) : this(playerService.async(), userDataStorage)
 
     private var identityByUUIDCache: MutableMap<UUID, MinecraftIdentity> = mutableMapOf()
     private var identityByNameCache: MutableMap<String, MinecraftIdentity> = mutableMapOf()
@@ -127,8 +126,8 @@ class CloudUserServiceImpl(
         if (player != null) {
             return MutableCloudUserData(
                 MinecraftProfileSnapshot(player.properties[PlayerProperties.MINECRAFT_PROFILE]!!, Instant.now()),
-                player.properties.state(),
-                player.tags.state(),
+                player.properties.state().mutableCopy(),
+                player.tags.state().mutableCopy(),
             )
         }
 

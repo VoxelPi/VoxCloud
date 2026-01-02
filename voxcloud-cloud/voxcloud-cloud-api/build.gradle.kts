@@ -15,4 +15,7 @@ dependencies {
     compileOnlyApi(libs.gson)
     compileOnlyApi(libs.lettuce.core)
     compileOnlyApi(libs.bundles.ktor.client)
+
+    // Tests
+    testImplementation(libs.bundles.adventure)
 }

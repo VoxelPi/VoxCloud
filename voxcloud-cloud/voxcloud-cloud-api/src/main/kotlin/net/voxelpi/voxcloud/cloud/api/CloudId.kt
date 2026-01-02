@@ -95,6 +95,13 @@ public sealed interface CloudId {
 
             return fromName(name, uniqueId)
         }
+
+        /**
+         * Creates a cloud id with the given [uniqueId] and [username].
+         */
+        public fun simple(uniqueId: UUID, username: String): CloudId {
+            return Simple(uniqueId, username)
+        }
     }
 
     /**

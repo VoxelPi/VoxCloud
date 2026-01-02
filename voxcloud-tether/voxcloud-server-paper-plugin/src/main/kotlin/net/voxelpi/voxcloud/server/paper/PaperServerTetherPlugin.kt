@@ -11,7 +11,8 @@ object PaperServerTetherPlugin : JavaPlugin() {
         // Initialize the tether.
         try {
             tether = PaperServerTetherImpl(this, server)
-        } catch (exception: Exception) {
+        } catch (exception: Throwable) {
+            // If anything goes wrong during the initialization, kill the server.
             slF4JLogger.error("Failed to start server tether, stopping instance", exception)
             server.shutdown()
         }

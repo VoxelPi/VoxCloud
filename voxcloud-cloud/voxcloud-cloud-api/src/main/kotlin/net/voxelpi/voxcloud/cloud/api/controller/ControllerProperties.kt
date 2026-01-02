@@ -1,8 +1,8 @@
 package net.voxelpi.voxcloud.cloud.api.controller
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.storage.property.ObjectPropertyDataType
-import net.voxelpi.voxcloud.cloud.api.storage.property.Property
+import net.voxelpi.voxcloud.cloud.api.entity.property.data.ObjectPropertyDataType
+import net.voxelpi.voxcloud.cloud.api.entity.property.data.Property
 import kotlin.reflect.typeOf
 
 public object ControllerProperties {

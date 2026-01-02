@@ -10,10 +10,13 @@ import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerialize
 import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.proxy.velocity.api.dispatcher.VelocityCoroutineDispatcher
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.ProxyProperties
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
+import net.voxelpi.voxcloud.cloud.entity.CloudEntityServiceImpl
 import net.voxelpi.voxcloud.cloud.instance.proxy.InternalProxyProperties
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
@@ -72,6 +75,10 @@ class VelocityProxyTetherImpl(
 
     override val cloudVault: HikariCloudVault = HikariCloudVault()
 
+    override val entityService: CloudEntityServiceImpl = CloudEntityServiceImpl(cloudCache, cloudLink, coroutineScope)
+
+    override val entity: CloudEntitySubscription
+
     override val heartbeat: VelocityProxyHeartbeat = VelocityProxyHeartbeat(rabbitMQClient, config.heartbeat, id, logger, proxy, plugin)
 
     override val serverAdapterService: VelocityServerAdapterServiceImpl
@@ -128,8 +135,19 @@ class VelocityProxyTetherImpl(
         heartbeat.start()
         logger.info("Started heartbeat")
 
+        // Initialize the cloud entity service.
+        runBlocking {
+            entityService.init()
+        }
+
+        // Load the cloud entity of this proxy.
+        entity = runBlocking {
+            entityService.subscribeToEntity(CloudEntityCategories.PROXY).getOrThrow()
+                ?: throw IllegalStateException("Unable to load tether proxy cloud data of proxy '$id'")
+        }
+
         // Create tether proxy instance.
-        instance = TetherProxyImpl(id, cloudCache, InstancePlatform.Proxy.Velocity)
+        instance = TetherProxyImpl(id, entity, InstancePlatform.Proxy.Velocity)
         runBlocking {
             instance.properties.modify {
                 this[ProxyProperties.MAX_PLAYER_COUNT] = this[InternalProxyProperties.PING_RESPONSE]!!.maxPlayers
@@ -138,8 +156,7 @@ class VelocityProxyTetherImpl(
         logger.info("Initiated tether proxy instance")
 
         // Load instances.
-        instanceService = ProxyInstanceServiceImpl(cloudCache, cloudLink, instance, coroutineScope, logger)
-        runBlocking { instanceService.init() }
+        instanceService = runBlocking { ProxyInstanceServiceImpl.create(entityService, instance, logger).getOrThrow() }
 
         // Load services
         serverAdapterService = VelocityServerAdapterServiceImpl(this, proxy, instanceService, cloudLink, logger)
@@ -152,7 +169,7 @@ class VelocityProxyTetherImpl(
         commandService = VelocityProxyCloudCommandService(this, plugin.pluginContainer, proxy)
 
         // Handle reload.
-        cloudLink.registerHandler { packet: ProxyBoundReloadPacket, _ ->
+        cloudLink.registerHandler { _: ProxyBoundReloadPacket, _ ->
             coroutineScope.launch { reload() }
             logger.info("Reloaded configurations")
         }
@@ -179,6 +196,7 @@ class VelocityProxyTetherImpl(
         // Stop services.
         cloudUserService.cleanup()
         cloudPlayerService.cleanup()
+        instanceService.cleanup()
         instance.cleanup()
         heartbeat.stop()
         cloudLink.stop()

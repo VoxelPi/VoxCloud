@@ -17,7 +17,6 @@ import io.lettuce.core.api.coroutines
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import net.kyori.adventure.key.Key
 import net.kyori.adventure.resource.ResourcePackInfo
 import net.kyori.adventure.resource.ResourcePackRequest
 import net.kyori.adventure.text.Component
@@ -27,12 +26,12 @@ import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.mclib.proxy.velocity.api.util.minecraftProfile
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.ProxyProperties
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.api.player.PlayerProperties
-import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
+import net.voxelpi.voxcloud.cloud.api.player.PlayerTags
 import net.voxelpi.voxcloud.cloud.api.user.data.CloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.data.MutableCloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
@@ -108,6 +107,7 @@ class VelocityCloudPlayerServiceImpl(
                 try {
                     // Load user data.
                     val uniqueId = event.player.uniqueId
+                    val id = CloudId.Simple(event.player.uniqueId, event.player.username)
                     val profile = event.player.gameProfile.minecraftProfile()
                     val profileSnapshot = MinecraftProfileSnapshot(profile, Instant.now())
                     val userData = userDataStorage.load(uniqueId) ?: CloudUserData.createNewUser(profileSnapshot)
@@ -116,32 +116,27 @@ class VelocityCloudPlayerServiceImpl(
                     val session = CloudUserSession.Active.create(event.player.remoteAddress.address)
 
                     // Load properties.
-                    val propertiesData = userData.properties.mutableCopy()
-                    propertiesData[PlayerProperties.MINECRAFT_PROFILE] = profile
-                    propertiesData[PlayerProperties.PROXY] = tether.id
-                    propertiesData[PlayerProperties.SESSION] = session
-                    propertiesData[PlayerProperties.PREVIOUS_PLAY_TIME] = tether.cloudUserSessionService.recordedPlayTime(uniqueId).seconds
-                    propertiesData[PlayerProperties.FIRST_ONLINE] = (tether.cloudUserSessionService.firstRecordedOnline(uniqueId) ?: Instant.now()).epochSecond
-                    val properties = MonitoredPropertyMap.create(
-                        tether.cloudCache,
-                        VoxCloudCacheKeys.playerProperties(event.player.uniqueId),
-                        propertiesData,
-                        false,
-                    )
+                    val propertiesData = userData.properties.mutableCopy().apply {
+                        this[PlayerProperties.MINECRAFT_PROFILE] = profile
+                        this[PlayerProperties.PROXY] = tether.id
+                        this[PlayerProperties.SESSION] = session
+                        this[PlayerProperties.PREVIOUS_PLAY_TIME] = tether.cloudUserSessionService.recordedPlayTime(uniqueId).seconds
+                        this[PlayerProperties.FIRST_ONLINE] = (tether.cloudUserSessionService.firstRecordedOnline(uniqueId) ?: Instant.now()).epochSecond
+                    }
 
                     // Load tags.
-                    val tagsData = userData.tags.mutableCopy()
-                    tagsData.add(Key.key("voxcloud", "test"))
-                    val tags = MonitoredTagSet.create(
-                        tagsData,
-                        tether.cloudCache,
-                        "player",
-                        CloudId.Simple(event.player.uniqueId, event.player.username),
-                        unwatchOnDelete = false,
-                    )
+                    val tagsData = userData.tags.mutableCopy().apply {
+                        add(PlayerTags.PLAYER)
+                    }
 
-                    // Create player data.
-                    val player = VelocityCloudPlayerImpl(tether, event.player, properties, tags, tether.cloudLink, session)
+                    // Create the player entity.
+                    val entity = tether.entityService.createEntity(CloudEntityCategories.PLAYER, id, propertiesData, tagsData).getOrElse {
+                        plugin.logger.error("Unable to create cloud entity for player ${event.player.username} (${event.player.uniqueId})", it)
+                        throw IllegalStateException("Unable to create cloud entity for player ${event.player.username} (${event.player.uniqueId})", it)
+                    }
+
+                    // Create the player instance.
+                    val player = VelocityCloudPlayerImpl(tether, event.player, entity, tether.cloudLink, session)
                     players[player.uniqueId] = player
 
                     // Save player profile.
@@ -149,7 +144,7 @@ class VelocityCloudPlayerServiceImpl(
 
                     // Register minecraft identity.
                     registerPlayerIdentityOnCloud(profile.minecraftIdentity)
-                    cloudCache.connection.coroutines().set(VoxCloudCacheKeys.playerName(uniqueId), player.username)
+                    cloudCache.connection.coroutines().set(VoxCloudCacheKeys.playerName(uniqueId), player.name)
 
                     continuation.resume()
                 } catch (exception: Exception) {
@@ -178,8 +173,8 @@ class VelocityCloudPlayerServiceImpl(
         // Save user data.
         val userData = MutableCloudUserData(
             MinecraftProfileSnapshot(player.platformPlayer.gameProfile.minecraftProfile(), Instant.now()),
-            player.properties.persistentState(),
-            player.tags.persistentState(),
+            player.properties.persistentState().mutableCopy(),
+            player.tags.persistentState().mutableCopy(),
         )
         try {
             runBlocking {
@@ -190,7 +185,7 @@ class VelocityCloudPlayerServiceImpl(
             plugin.logger.error("Failed to save player data of player ${event.player}", exception)
         }
 
-        player.cleanup()
+        runBlocking { player.cleanup() }
         tether.cloudCache.connection.sync().del(
             VoxCloudCacheKeys.playerName(event.player.uniqueId),
             VoxCloudCacheKeys.playerProperties(event.player.uniqueId),

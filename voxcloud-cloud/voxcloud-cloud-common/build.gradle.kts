@@ -15,6 +15,7 @@ dependencies {
     compileOnlyApi(libs.hikaricp)
     compileOnlyApi(libs.bundles.ktor.client)
     compileOnlyApi(libs.guava)
+    compileOnlyApi(libs.kotlin.logging.jvm)
 }
 
 sourceSets {

@@ -42,7 +42,7 @@ class PlayerCommand(
 
         tether.messageService.sendPlayerInfo(
             sender,
-            player.username,
+            player.name,
             player.uniqueId.toString(),
             player.rankDisplayName(),
             player.proxy.name,

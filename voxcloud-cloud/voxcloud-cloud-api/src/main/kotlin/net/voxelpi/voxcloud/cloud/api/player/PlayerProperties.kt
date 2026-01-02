@@ -2,9 +2,9 @@ package net.voxelpi.voxcloud.cloud.api.player
 
 import net.voxelpi.mclib.api.profile.MinecraftProfile
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.storage.property.LongPropertyDataType
-import net.voxelpi.voxcloud.cloud.api.storage.property.ObjectPropertyDataType
-import net.voxelpi.voxcloud.cloud.api.storage.property.Property
+import net.voxelpi.voxcloud.cloud.api.entity.property.data.LongPropertyDataType
+import net.voxelpi.voxcloud.cloud.api.entity.property.data.ObjectPropertyDataType
+import net.voxelpi.voxcloud.cloud.api.entity.property.data.Property
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
 import kotlin.reflect.typeOf
 

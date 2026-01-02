@@ -1,24 +1,12 @@
 package net.voxelpi.voxcloud.cloud.api.instance
 
-import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
+import net.voxelpi.voxcloud.cloud.api.entity.AsyncCloudEntity
+import net.voxelpi.voxcloud.cloud.api.entity.wrapper.CloudEntityWrapper
 
 /**
  * An instance of the cloud.
  */
-public interface CloudInstance {
-
-    /**
-     * The id of the instance.
-     */
-    public val id: CloudId
-
-    /**
-     * The name of the instance.
-     */
-    public val name: String
-        get() = id.name
+public interface CloudInstance : CloudEntityWrapper {
 
     /**
      * The platform of the instance.
@@ -26,12 +14,21 @@ public interface CloudInstance {
     public val platform: InstancePlatform
 
     /**
-     * The properties of the instance.
+     * Returns an async api instance of this cloud instance.
      */
-    public val properties: PropertyMap
+    override fun async(): AsyncCloudInstance {
+        return AsyncAdapter(this)
+    }
 
-    /**
-     * The tags of the instance.
-     */
-    public val tags: TagSet
+    private class AsyncAdapter(
+        val instance: CloudInstance,
+    ) : AsyncCloudInstance {
+
+        override val entity: AsyncCloudEntity
+            get() = instance.entity.async()
+
+        override suspend fun platform(): InstancePlatform {
+            return instance.platform
+        }
+    }
 }

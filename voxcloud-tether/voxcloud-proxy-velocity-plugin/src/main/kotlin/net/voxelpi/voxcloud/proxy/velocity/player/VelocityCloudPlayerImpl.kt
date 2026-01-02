@@ -15,10 +15,9 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.title.TitlePart
 import net.voxelpi.voxcloud.cloud.adventure.CloudPlayerAudience
 import net.voxelpi.voxcloud.cloud.api.CloudId
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
-import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
 import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServer
 import net.voxelpi.voxcloud.proxy.instance.server.ProxyServerImpl
@@ -33,8 +32,7 @@ import kotlin.jvm.optionals.getOrNull
 class VelocityCloudPlayerImpl(
     override val tether: VelocityProxyTetherImpl,
     val platformPlayer: Player,
-    override val properties: MonitoredPropertyMap,
-    override val tags: MonitoredTagSet,
+    override val entity: CloudEntitySubscription,
     override val cloudLink: CloudLink,
     val session: CloudUserSession.Active,
 ) : ProxyCloudPlayerImpl(), VelocityCloudPlayer, ForwardingAudience.Single, CloudPlayerAudience {
@@ -42,7 +40,7 @@ class VelocityCloudPlayerImpl(
     override val uniqueId: UUID
         get() = platformPlayer.uniqueId
 
-    override val username: String
+    override val name: String
         get() = platformPlayer.username
 
     override val server: ProxyServerImpl?
@@ -55,9 +53,8 @@ class VelocityCloudPlayerImpl(
         return platformPlayer
     }
 
-    fun cleanup() {
-        properties.cleanup()
-        tags.cleanup()
+    suspend fun cleanup() {
+        entity.destroy()
     }
 
     override fun sendToServer(server: ProxyServer, silent: Boolean) {

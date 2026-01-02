@@ -18,6 +18,11 @@ dependencies {
     kapt(libs.velocity.api)
 
     // Libraries
+    implementation(libs.kotlin.logging.jvm) {
+        exclude(group = "org.jetbrains.kotlin")
+        exclude(group = "org.jetbrains.kotlinx")
+        exclude(group = "org.slf4j")
+    }
     implementation(libs.hikaricp)
     implementation(libs.lettuce.core)
     implementation(libs.postgresql)

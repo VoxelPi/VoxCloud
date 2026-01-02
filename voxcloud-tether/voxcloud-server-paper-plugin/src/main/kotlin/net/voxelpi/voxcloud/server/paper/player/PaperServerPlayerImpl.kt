@@ -5,10 +5,11 @@ import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.audience.ForwardingAudience
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket
 import net.minecraft.server.level.ServerPlayer
+import net.voxelpi.event.on
 import net.voxelpi.event.post
+import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityUpdateEvent
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
-import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.api.event.player.ServerTetherPlayerUpdateEvent
 import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl
 import net.voxelpi.voxcloud.server.paper.api.player.PaperServerPlayer
@@ -21,14 +22,13 @@ import java.util.UUID
 class PaperServerPlayerImpl(
     private val tether: PaperServerTetherImpl,
     override val platformPlayer: Player,
-    override val properties: MonitoredPropertyMap,
-    override val tags: MonitoredTagSet,
+    override val entity: CloudEntitySubscription,
 ) : PaperServerPlayer, ServerPlayerImpl, ForwardingAudience.Single {
 
     override val uniqueId: UUID
         get() = platformPlayer.uniqueId
 
-    override val username: String
+    override val name: String
         get() = platformPlayer.name
 
     val minecraftPlayer: ServerPlayer
@@ -57,17 +57,13 @@ class PaperServerPlayerImpl(
     }
 
     init {
-        properties.onUpdate = {
-            tether.coroutineScope.launch { tether.eventScope.post(ServerTetherPlayerUpdateEvent(this@PaperServerPlayerImpl)) }
-        }
-        tags.onUpdate = {
+        entity.on<CloudEntityUpdateEvent> {
             tether.coroutineScope.launch { tether.eventScope.post(ServerTetherPlayerUpdateEvent(this@PaperServerPlayerImpl)) }
         }
     }
 
     fun cleanup() {
-        properties.cleanup()
-        tags.cleanup()
+        entity.close()
     }
 
     override fun audience(): Audience {

@@ -1,10 +1,10 @@
 package net.voxelpi.voxcloud.cloud.api.instance.proxy
 
+import net.voxelpi.voxcloud.cloud.api.entity.property.data.IntPropertyDataType
+import net.voxelpi.voxcloud.cloud.api.entity.property.data.ObjectPropertyDataType
+import net.voxelpi.voxcloud.cloud.api.entity.property.data.Property
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
-import net.voxelpi.voxcloud.cloud.api.storage.property.IntPropertyDataType
-import net.voxelpi.voxcloud.cloud.api.storage.property.ObjectPropertyDataType
-import net.voxelpi.voxcloud.cloud.api.storage.property.Property
 import kotlin.reflect.typeOf
 
 public object ProxyProperties {

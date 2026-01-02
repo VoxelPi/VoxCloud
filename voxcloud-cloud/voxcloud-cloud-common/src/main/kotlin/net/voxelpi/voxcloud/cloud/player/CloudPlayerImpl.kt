@@ -18,11 +18,8 @@ import java.time.Instant
 
 interface CloudPlayerImpl : CloudPlayer {
 
-    override val id: CloudId
-        get() = CloudId.Simple(uniqueId, username)
-
     override val minecraftIdentity: MinecraftIdentity
-        get() = MinecraftIdentity(uniqueId, username)
+        get() = MinecraftIdentity(uniqueId, name)
 
     override val minecraftProfile: MinecraftProfile
         get() = properties[PlayerProperties.MINECRAFT_PROFILE]!!
@@ -50,6 +47,6 @@ interface CloudPlayerImpl : CloudPlayer {
     }
 
     override fun user(): CloudUser {
-        return CloudUserImpl((CloudNode.get() as CloudNodeImpl).cloudUserService, uniqueId, username)
+        return CloudUserImpl((CloudNode.get() as CloudNodeImpl).cloudUserService, uniqueId, name)
     }
 }

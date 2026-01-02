@@ -142,10 +142,16 @@ abstract class RabbitMQCloudLink(
 
     protected abstract fun setupChannel(channel: Channel)
 
-    override fun sendPacketToCloud(packet: CloudBoundPacket): Result<Unit> {
+    override fun sendPacketToCloud(packet: CloudBoundPacket, sendToSelf: Boolean): Result<Unit> {
+        if (sendToSelf) {
+            handleCloudBoundPacket(packet, nodeId)
+        }
         return sendMessageToCloud(buildMessage(packet))
     }
 
+    /**
+     * Sends a message to all nodes in the cloud, excluding this node.
+     */
     private fun sendMessageToCloud(data: ByteArray): Result<Unit> {
         if (channel == null) {
             return Result.failure(IllegalStateException("RabbitMQ client is not connected"))
@@ -163,8 +169,8 @@ abstract class RabbitMQCloudLink(
         }
     }
 
-    override fun sendMessageToCloud(message: String) {
-        sendPacketToCloud(CloudBoundMessagePacket(message)).getOrThrow()
+    override fun sendMessageToCloud(message: String, sendToSelf: Boolean) {
+        sendPacketToCloud(CloudBoundMessagePacket(message), sendToSelf).getOrThrow()
     }
 
     override fun sendPacketToController(packet: ControllerBoundPacket): Result<Unit> {

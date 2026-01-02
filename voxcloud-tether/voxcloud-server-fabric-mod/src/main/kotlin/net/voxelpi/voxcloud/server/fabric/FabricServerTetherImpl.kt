@@ -10,11 +10,14 @@ import net.minecraft.server.MinecraftServer
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
+import net.voxelpi.voxcloud.cloud.entity.CloudEntityServiceImpl
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.user.CloudUserServiceImpl
@@ -68,6 +71,10 @@ class FabricServerTetherImpl(
 
     override val cloudVault: HikariCloudVault = HikariCloudVault()
 
+    override val entityService: CloudEntityServiceImpl = CloudEntityServiceImpl(cloudCache, cloudLink, coroutineScope)
+
+    override val entity: CloudEntitySubscription
+
     override val heartbeat: FabricServerHeartbeat = FabricServerHeartbeat(rabbitMQClient, config.heartbeat, id, logger, server)
 
     override val minecraftProfileProvider: MinecraftProfileProvider = MinecraftProfileProviderImpl(cloudVault)
@@ -76,7 +83,7 @@ class FabricServerTetherImpl(
 
     override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
 
-    override val cloudPlayerService: FabricServerCloudPlayerServiceImpl = FabricServerCloudPlayerServiceImpl(this, server, cloudCache)
+    override val cloudPlayerService: FabricServerCloudPlayerServiceImpl = FabricServerCloudPlayerServiceImpl(this, server, entityService, cloudCache)
 
     override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
@@ -123,8 +130,19 @@ class FabricServerTetherImpl(
         heartbeat.start()
         logger.info("Started heartbeat")
 
+        // Initialize the cloud entity service.
+        runBlocking {
+            entityService.init()
+        }
+
+        // Load the cloud entity of this server.
+        entity = runBlocking {
+            entityService.subscribeToEntity(CloudEntityCategories.SERVER, id).getOrThrow()
+                ?: throw IllegalStateException("Unable to load tether server cloud data $id")
+        }
+
         // Create tether server instance.
-        instance = TetherServerImpl(id, cloudCache, InstancePlatform.Server.Fabric)
+        instance = TetherServerImpl(id, entity, InstancePlatform.Server.Fabric)
         runBlocking {
             instance.properties.modify {
                 this[ServerProperties.MAX_PLAYER_COUNT] = server.maxPlayers
@@ -139,8 +157,7 @@ class FabricServerTetherImpl(
         runBlocking { cloudUserService.init() }
         cloudPlayerService.init()
 
-        cloudInstanceService = ServerInstanceServiceImpl(cloudCache, cloudLink, instance, coroutineScope, logger)
-        runBlocking { cloudInstanceService.init() }
+        cloudInstanceService = ServerInstanceServiceImpl(entityService, instance)
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(

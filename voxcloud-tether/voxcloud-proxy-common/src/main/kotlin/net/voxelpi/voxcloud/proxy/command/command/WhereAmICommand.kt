@@ -44,7 +44,7 @@ class WhereAmICommand(
                 val serverId = player.server?.id
                 tether.messageService.sendWhereAmIOther(
                     sender,
-                    Component.text(player.username).color(player.rankColor()),
+                    Component.text(player.name).color(player.rankColor()),
                     proxyId,
                     serverId,
                 )

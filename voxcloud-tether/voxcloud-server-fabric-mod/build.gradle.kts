@@ -25,6 +25,11 @@ dependencies {
     // Libraries
     compileOnly(libs.kotlin.stdlib)
     modImplementation(libs.adventure.platform.fabric)
+    implementationAndShadow(libs.kotlin.logging.jvm) {
+        exclude(group = "org.jetbrains.kotlin")
+        exclude(group = "org.jetbrains.kotlinx")
+        exclude(group = "org.slf4j")
+    }
     implementationAndShadow(libs.hikaricp)
     implementationAndShadow(libs.lettuce.core) {
         exclude(group = "io.netty", module = "netty-common")

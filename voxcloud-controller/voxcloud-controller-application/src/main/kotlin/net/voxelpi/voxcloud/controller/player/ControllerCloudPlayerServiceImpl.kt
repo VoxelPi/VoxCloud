@@ -3,10 +3,7 @@ package net.voxelpi.voxcloud.controller.player
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
-import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
-import net.voxelpi.voxcloud.cloud.cache.VoxCloudCacheKeys
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundPlayerJoinPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundPlayerQuitPacket
 import net.voxelpi.voxcloud.cloud.player.CloudPlayerServiceImpl
@@ -19,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 class ControllerCloudPlayerServiceImpl(
     private val controller: ControllerImpl,
-    private val cloudCache: CloudCache,
+    private val entityService: CloudEntityService,
     private val cloudLink: ControllerCloudLink,
 ) : ControllerCloudPlayerService, CloudPlayerServiceImpl {
 
@@ -38,20 +35,10 @@ class ControllerCloudPlayerServiceImpl(
         }
     }
 
-    private suspend fun registerPlayer(uniqueId: UUID, username: String) {
-        val properties = MonitoredPropertyMap.load(
-            cloudCache,
-            VoxCloudCacheKeys.playerProperties(uniqueId),
-            false,
-        )
-        val tags = MonitoredTagSet.load(
-            cloudCache,
-            "player",
-            CloudId.Simple(uniqueId, username),
-            unwatchOnDelete = false,
-        )
-
-        val player = ControllerCloudPlayerImpl(uniqueId, username, properties, tags)
+    private suspend fun registerPlayer(uniqueId: UUID, username: String): Result<Unit> = runCatching {
+        val id = CloudId.Simple(uniqueId, username)
+        val player = ControllerCloudPlayerImpl.load(id, entityService).getOrThrow()
+            ?: throw IllegalStateException("Unable to load player data of player $id")
         this.players[player.uniqueId] = player
     }
 
@@ -65,7 +52,7 @@ class ControllerCloudPlayerServiceImpl(
     }
 
     override fun isOnline(username: String): Boolean {
-        return players.values.any { it.username == username }
+        return players.values.any { it.name == username }
     }
 
     override fun player(uniqueId: UUID): ControllerCloudPlayerImpl? {
@@ -73,7 +60,7 @@ class ControllerCloudPlayerServiceImpl(
     }
 
     override fun player(username: String): ControllerCloudPlayerImpl? {
-        return players.values.find { it.username == username }
+        return players.values.find { it.name == username }
     }
 
     override fun players(): Collection<ControllerCloudPlayerImpl> {

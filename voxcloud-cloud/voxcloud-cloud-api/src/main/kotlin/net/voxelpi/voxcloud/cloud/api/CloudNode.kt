@@ -2,6 +2,8 @@ package net.voxelpi.voxcloud.cloud.api
 
 import net.voxelpi.event.EventScope
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
+import net.voxelpi.voxcloud.cloud.api.entity.wrapper.CloudEntityWrapper
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.user.CloudUserService
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
@@ -11,18 +13,7 @@ import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 /**
  * A node that is connected to the cloud.
  */
-public interface CloudNode {
-
-    /**
-     * The cloud id of the node.
-     */
-    public val id: CloudId
-
-    /**
-     * The name of the node.
-     */
-    public val name: String
-        get() = id.name
+public interface CloudNode : CloudEntityWrapper {
 
     /**
      * The link of the cloud.
@@ -43,6 +34,11 @@ public interface CloudNode {
      * The event scope of the cloud node.
      */
     public val eventScope: EventScope
+
+    /**
+     * The entity service of the cloud.
+     */
+    public val entityService: CloudEntityService
 
     /**
      * The minecraft profile provider.

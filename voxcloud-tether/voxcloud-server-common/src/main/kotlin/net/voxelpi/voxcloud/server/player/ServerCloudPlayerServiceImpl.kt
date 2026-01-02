@@ -7,19 +7,21 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
 import net.voxelpi.voxcloud.cloud.cache.VoxCloudCacheKeys
 import net.voxelpi.voxcloud.server.api.player.ServerCloudPlayerService
 import java.util.UUID
 
 abstract class ServerCloudPlayerServiceImpl(
     protected val cache: CloudCache,
+    protected val entityService: CloudEntityService,
     protected val coroutineScope: CoroutineScope,
 ) : ServerCloudPlayerService {
 
     protected val onlinePlayers: MutableList<MinecraftIdentity> = mutableListOf()
 
     open fun init() {
-        cache.watchKey(VoxCloudCacheKeys.PLAYERS) { event ->
+        cache.watchKey(VoxCloudCacheKeys.PLAYERS) { _ ->
             coroutineScope.launch {
                 updateOnlinePlayerCache()
             }
@@ -72,7 +74,9 @@ abstract class ServerCloudPlayerServiceImpl(
         // Check if a player with that UUID is on some other server in the cloud.
         val minecraftIdentity = onlinePlayers.find { it.uniqueId == uniqueId }
         if (minecraftIdentity != null) {
-            return ServerCloudPlayerImpl.Remote(minecraftIdentity.uniqueId, minecraftIdentity.username, cache)
+            return ServerCloudPlayerImpl.Remote.load(minecraftIdentity.uniqueId, minecraftIdentity.username, entityService).getOrElse {
+                throw IllegalStateException("Unable to load player entity of player ${minecraftIdentity.uniqueId} ${minecraftIdentity.username}")
+            }
         }
 
         return null
@@ -88,7 +92,9 @@ abstract class ServerCloudPlayerServiceImpl(
         // Check if a player with that UUID is on some other server in the cloud.
         val minecraftIdentity = onlinePlayers.find { it.username == username }
         if (minecraftIdentity != null) {
-            return ServerCloudPlayerImpl.Remote(minecraftIdentity.uniqueId, minecraftIdentity.username, cache)
+            return ServerCloudPlayerImpl.Remote.load(minecraftIdentity.uniqueId, minecraftIdentity.username, entityService).getOrElse {
+                throw IllegalStateException("Unable to load player entity of player ${minecraftIdentity.uniqueId} ${minecraftIdentity.username}")
+            }
         }
 
         return null

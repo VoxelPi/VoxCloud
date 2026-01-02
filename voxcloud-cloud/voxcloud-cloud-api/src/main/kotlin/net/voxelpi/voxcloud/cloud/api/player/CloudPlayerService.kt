@@ -37,4 +37,36 @@ public interface CloudPlayerService {
      * Returns the minecraft identities of all players that are currently online on the network.
      */
     public fun playerIdentities(): Collection<MinecraftIdentity>
+
+    /**
+     * Returns an async api instance of this cloud player service.
+     */
+    public fun async(): AsyncCloudPlayerService {
+        return AsyncAdapter(this)
+    }
+
+    private class AsyncAdapter(
+        val service: CloudPlayerService,
+    ) : AsyncCloudPlayerService {
+
+        override fun isOnline(uniqueId: UUID): Boolean {
+            return service.isOnline(uniqueId)
+        }
+
+        override fun isOnline(username: String): Boolean {
+            return service.isOnline(username)
+        }
+
+        override suspend fun player(uniqueId: UUID): AsyncCloudPlayer? {
+            return service.player(uniqueId)?.let(CloudPlayer::async)
+        }
+
+        override suspend fun player(username: String): AsyncCloudPlayer? {
+            return service.player(username)?.let(CloudPlayer::async)
+        }
+
+        override fun playerIdentities(): Collection<MinecraftIdentity> {
+            return service.playerIdentities()
+        }
+    }
 }

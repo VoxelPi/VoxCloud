@@ -41,7 +41,8 @@ class VelocityProxyTetherPlugin @Inject constructor(
         // Initialize the tether.
         try {
             tether = VelocityProxyTetherImpl(this, proxy, logger)
-        } catch (exception: Exception) {
+        } catch (exception: Throwable) {
+            // If anything goes wrong during the initialization, kill the proxy.
             logger.error("Failed to start proxy tether, stopping instance", exception)
             proxy.shutdown()
         }

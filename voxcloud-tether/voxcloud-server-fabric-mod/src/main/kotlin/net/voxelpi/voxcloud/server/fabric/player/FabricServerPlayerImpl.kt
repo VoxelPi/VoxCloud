@@ -4,9 +4,10 @@ import kotlinx.coroutines.launch
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.audience.ForwardingAudience
 import net.minecraft.server.level.ServerPlayer
+import net.voxelpi.event.on
 import net.voxelpi.event.post
-import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
+import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityUpdateEvent
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
 import net.voxelpi.voxcloud.server.api.event.player.ServerTetherPlayerUpdateEvent
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherImpl
 import net.voxelpi.voxcloud.server.fabric.api.player.FabricServerPlayer
@@ -16,14 +17,13 @@ import java.util.UUID
 class FabricServerPlayerImpl(
     private val tether: FabricServerTetherImpl,
     override val platformPlayer: ServerPlayer,
-    override val properties: MonitoredPropertyMap,
-    override val tags: MonitoredTagSet,
+    override val entity: CloudEntitySubscription,
 ) : FabricServerPlayer, ServerPlayerImpl, ForwardingAudience.Single {
 
     override val uniqueId: UUID
         get() = platformPlayer.uuid
 
-    override val username: String
+    override val name: String
         get() = platformPlayer.gameProfile.name
 
     override fun audience(): Audience {
@@ -31,16 +31,12 @@ class FabricServerPlayerImpl(
     }
 
     init {
-        properties.onUpdate = {
-            tether.coroutineScope.launch { tether.eventScope.post(ServerTetherPlayerUpdateEvent(this@FabricServerPlayerImpl)) }
-        }
-        tags.onUpdate = {
+        entity.on<CloudEntityUpdateEvent> {
             tether.coroutineScope.launch { tether.eventScope.post(ServerTetherPlayerUpdateEvent(this@FabricServerPlayerImpl)) }
         }
     }
 
     fun cleanup() {
-        properties.cleanup()
-        tags.cleanup()
+        entity.close()
     }
 }

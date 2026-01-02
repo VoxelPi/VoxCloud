@@ -17,11 +17,8 @@ import java.time.Instant
 
 interface AsyncCloudPlayerImpl : AsyncCloudPlayer {
 
-    override val id: CloudId
-        get() = CloudId.Simple(uniqueId, username)
-
     override val minecraftIdentity: MinecraftIdentity
-        get() = MinecraftIdentity(uniqueId, username)
+        get() = MinecraftIdentity(uniqueId, name)
 
     override suspend fun minecraftProfile(): MinecraftProfile {
         return properties[PlayerProperties.MINECRAFT_PROFILE]!!
@@ -52,6 +49,6 @@ interface AsyncCloudPlayerImpl : AsyncCloudPlayer {
     }
 
     override fun user(): CloudUser {
-        return CloudUserImpl((CloudNode.get() as CloudNodeImpl).cloudUserService, uniqueId, username)
+        return CloudUserImpl((CloudNode.get() as CloudNodeImpl).cloudUserService, uniqueId, name)
     }
 }

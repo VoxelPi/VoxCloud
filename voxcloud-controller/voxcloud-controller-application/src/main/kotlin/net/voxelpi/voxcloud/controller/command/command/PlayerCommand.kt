@@ -19,7 +19,7 @@ class PlayerCommand {
                 context.sender().sendMessage(
                     "There are currently ${players.size} players online: ${
                         players.joinToString("\n", "\n") { player ->
-                            "  - ${player.username} (${player.uniqueId}) ${player.server?.let { "on ${it.name} (${it.id.uniqueId})" } ?: ""}"
+                            "  - ${player.name} (${player.uniqueId}) ${player.server?.let { "on ${it.name} (${it.id.uniqueId})" } ?: ""}"
                         }
                     }"
                 )
