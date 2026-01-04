@@ -1,12 +1,12 @@
 package net.voxelpi.voxcloud.controller.instance.proxy
 
-import kotlinx.coroutines.runBlocking
-import net.kyori.adventure.key.Key
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.ProxyProperties
-import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
+import net.voxelpi.voxcloud.cloud.api.instance.proxy.ProxyTags
 import net.voxelpi.voxcloud.cloud.instance.proxy.CloudProxyImpl
 import net.voxelpi.voxcloud.cloud.instance.proxy.InternalProxyProperties
 import net.voxelpi.voxcloud.controller.ControllerImpl
@@ -15,51 +15,55 @@ import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyConfig
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceImpl
 import java.nio.file.Path
 
-class ControllerProxyImpl(
+class ControllerProxyImpl private constructor(
     controller: ControllerImpl,
     override val config: ControllerProxyConfig,
+    entity: CloudEntitySubscription,
     directory: Path,
     port: Int,
-) : ControllerInstanceImpl(controller, config, directory, port), CloudProxyImpl, ControllerProxy {
+) : ControllerInstanceImpl(controller, config, entity, directory, port), CloudProxyImpl, ControllerProxy {
 
     override val platform: InstancePlatform.Proxy
         get() = config.platform
 
-    override val properties: MonitoredPropertyMap = runBlocking {
-        val initialProperties = config.properties.mutableCopy()
-        initialProperties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
-        initialProperties[ProxyProperties.PLAYERS] = emptyList()
-        initialProperties[ProxyProperties.PLAYER_COUNT] = 0
-        initialProperties[ProxyProperties.MAX_PLAYER_COUNT] = 0
-        initialProperties[InternalProxyProperties.PING_RESPONSE] = controller.config.pingResponse
-        initialProperties[InternalProxyProperties.TAB_LIST] = controller.config.tabList
-        initialProperties[InternalProxyProperties.RESOURCE_PACK] = controller.config.resourcePack
-        MonitoredPropertyMap.create(controller.cloudCache, "proxy:${id.uniqueId}:properties", initialProperties)
-    }
-
-    override val tags: MonitoredTagSet = runBlocking {
-        val initialTags = config.tags.mutableCopy()
-        initialTags.add(Key.key("voxcloud", "proxy"))
-        MonitoredTagSet.create(initialTags, controller.cloudCache, "proxy", id)
-    }
-
-    init {
-        controller.cloudCache.connection.sync().set("proxy:${id.uniqueId}:id", id.qualifier)
-    }
-
-    override fun cleanup() {
-        super.cleanup()
-        runBlocking { tags.clear() }
-        controller.cloudCache.connection.sync().del(
-            "proxy:${id.uniqueId}:id",
-            "proxy:${id.uniqueId}:properties",
-            "proxy:${id.uniqueId}:tags",
-        )
-    }
-
-    override fun delete() {
+    override suspend fun delete() {
         super.delete()
         controller.instanceService.unregisterProxy(this)
         cleanup()
+    }
+
+    companion object {
+
+        suspend fun create(
+            controller: ControllerImpl,
+            config: ControllerProxyConfig,
+            directory: Path,
+            port: Int,
+        ): Result<ControllerProxyImpl> = runCatching {
+            // Create the initial property map state of the proxy.
+            val initialProperties = config.properties.mutableCopy()
+            initialProperties[InstanceProperties.LIFECYCLE_STATE] = InstanceLifecycleState.STOPPED
+            initialProperties[ProxyProperties.PLAYERS] = emptyList()
+            initialProperties[ProxyProperties.PLAYER_COUNT] = 0
+            initialProperties[ProxyProperties.MAX_PLAYER_COUNT] = 0
+            initialProperties[InternalProxyProperties.PING_RESPONSE] = controller.config.pingResponse
+            initialProperties[InternalProxyProperties.TAB_LIST] = controller.config.tabList
+            initialProperties[InternalProxyProperties.RESOURCE_PACK] = controller.config.resourcePack
+
+            // Create the initial tag set state of the proxy.
+            val initialTags = config.tags.mutableCopy()
+            initialTags.add(ProxyTags.PROXY)
+
+            // Create the cloud entity of the proxy and subscribe to it.
+            val entity = controller.entityService.createEntity(
+                CloudEntityCategories.PROXY,
+                config.id,
+                initialProperties,
+                initialTags,
+            ).getOrThrow()
+
+            // Create and return the proxy.
+            ControllerProxyImpl(controller, config, entity, directory, port)
+        }
     }
 }

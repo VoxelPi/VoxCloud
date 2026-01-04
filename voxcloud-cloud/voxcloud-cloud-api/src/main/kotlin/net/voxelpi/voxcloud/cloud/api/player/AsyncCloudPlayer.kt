@@ -10,32 +10,15 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.mclib.api.profile.MinecraftProfile
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.storage.property.AsyncPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.AsyncTagSet
+import net.voxelpi.voxcloud.cloud.api.entity.wrapper.AsyncCloudEntityWrapper
 import net.voxelpi.voxcloud.cloud.api.user.CloudUser
 import java.time.Duration
 import java.time.Instant
-import java.util.UUID
 
 /**
  * Async API for A player that is currently online on the cloud network.
  */
-public interface AsyncCloudPlayer : Audience, Identified {
-
-    /**
-     * The unique id of the player.
-     */
-    public val uniqueId: UUID
-
-    /**
-     * The username of the player.
-     */
-    public val username: String
-
-    /**
-     * The cloud id of the player.
-     */
-    public val id: CloudId
+public interface AsyncCloudPlayer : Audience, Identified, AsyncCloudEntityWrapper {
 
     /**
      * The [MinecraftIdentity] of the player.
@@ -46,16 +29,6 @@ public interface AsyncCloudPlayer : Audience, Identified {
      * The [MinecraftProfile] of the player.
      */
     public suspend fun minecraftProfile(): MinecraftProfile
-
-    /**
-     * The property map of the player.
-     */
-    public val properties: AsyncPropertyMap
-
-    /**
-     * The tag set of the player.
-     */
-    public val tags: AsyncTagSet
 
     /**
      * The id of the proxy the player is currently on.

@@ -10,32 +10,16 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.mclib.api.profile.MinecraftProfile
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSet
+import net.voxelpi.voxcloud.cloud.api.entity.AsyncCloudEntity
+import net.voxelpi.voxcloud.cloud.api.entity.wrapper.CloudEntityWrapper
 import net.voxelpi.voxcloud.cloud.api.user.CloudUser
 import java.time.Duration
 import java.time.Instant
-import java.util.UUID
 
 /**
  * A player that is currently online on the cloud network.
  */
-public interface CloudPlayer : Audience, Identified {
-
-    /**
-     * The unique id of the player.
-     */
-    public val uniqueId: UUID
-
-    /**
-     * The username of the player.
-     */
-    public val username: String
-
-    /**
-     * The cloud id of the player.
-     */
-    public val id: CloudId
+public interface CloudPlayer : Audience, Identified, CloudEntityWrapper {
 
     /**
      * The [MinecraftIdentity] of the player.
@@ -46,16 +30,6 @@ public interface CloudPlayer : Audience, Identified {
      * The [MinecraftProfile] of the player.
      */
     public val minecraftProfile: MinecraftProfile
-
-    /**
-     * The property map of the player.
-     */
-    public val properties: PropertyMap
-
-    /**
-     * The tag set of the player.
-     */
-    public val tags: TagSet
 
     /**
      * The id of the proxy the player is currently on.
@@ -121,5 +95,55 @@ public interface CloudPlayer : Audience, Identified {
 
     override fun identity(): Identity {
         return Identity.identity(uniqueId)
+    }
+
+    /**
+     * Returns an async api instance of this cloud player.
+     */
+    override fun async(): AsyncCloudPlayer {
+        return AsyncAdapter(this)
+    }
+
+    private class AsyncAdapter(
+        val player: CloudPlayer,
+    ) : AsyncCloudPlayer {
+
+        override val entity: AsyncCloudEntity
+            get() = player.entity.async()
+
+        override val minecraftIdentity: MinecraftIdentity
+            get() = player.minecraftIdentity
+
+        override suspend fun minecraftProfile(): MinecraftProfile {
+            return player.minecraftProfile
+        }
+
+        override suspend fun proxyId(): CloudId {
+            return player.proxyId
+        }
+
+        override suspend fun serverId(): CloudId? {
+            return player.serverId
+        }
+
+        override suspend fun playTime(): Duration {
+            return player.playTime()
+        }
+
+        override suspend fun firstOnline(): Instant {
+            return player.firstOnline()
+        }
+
+        override fun sendToServer(id: CloudId, silent: Boolean) {
+            return player.sendToServer(id, silent)
+        }
+
+        override fun sendToAnyServer(tags: Set<Key>, silent: Boolean) {
+            return player.sendToAnyServer(tags, silent)
+        }
+
+        override fun user(): CloudUser {
+            return player.user()
+        }
     }
 }

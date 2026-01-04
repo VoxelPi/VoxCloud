@@ -15,4 +15,10 @@ public object ServerTags {
      * Lobby servers are servers where players are send to when they connect.
      */
     public val LOBBY: Key = Key.key("voxcloud", "lobby")
+
+    /**
+     * Tag that indicates if a server is a server.
+     * Every server has this tag.
+     */
+    public val SERVER: Key = Key.key("voxcloud", "server")
 }

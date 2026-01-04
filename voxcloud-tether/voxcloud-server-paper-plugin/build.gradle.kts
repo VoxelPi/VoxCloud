@@ -17,6 +17,11 @@ dependencies {
     paperweight.paperDevBundle("1.21.11-R0.1-SNAPSHOT")
 
     // Libraries
+    implementation(libs.kotlin.logging.jvm) {
+        exclude(group = "org.jetbrains.kotlin")
+        exclude(group = "org.jetbrains.kotlinx")
+        exclude(group = "org.slf4j")
+    }
     implementation(libs.hikaricp)
     implementation(libs.lettuce.core)
     implementation(libs.postgresql)

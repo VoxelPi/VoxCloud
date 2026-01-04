@@ -2,10 +2,9 @@ package net.voxelpi.voxcloud.controller.instance
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.CloudId
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.instance.CloudInstanceImpl
 import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactInstallation
@@ -26,6 +25,7 @@ import kotlin.io.path.notExists
 abstract class ControllerInstanceImpl(
     protected val controller: ControllerImpl,
     config: ControllerInstanceConfig,
+    override val entity: CloudEntitySubscription,
     override val directory: Path,
     override val port: Int,
 ) : CloudInstanceImpl, ControllerInstance {
@@ -42,10 +42,6 @@ abstract class ControllerInstanceImpl(
     private val _installedAddons: MutableList<ArtifactInstallation> = mutableListOf()
     override val installedAddons: List<ArtifactInstallation>
         get() = _installedAddons.toList()
-
-    abstract override val properties: MonitoredPropertyMap
-
-    abstract override val tags: MonitoredTagSet
 
     fun applicationPath(): Path? {
         return installedApplication?.path
@@ -114,13 +110,12 @@ abstract class ControllerInstanceImpl(
         process.stop()
     }
 
-    open fun cleanup() {
-        properties.cleanup()
-        tags.cleanup()
+    suspend fun cleanup() {
+        entity.destroy()
     }
 
     @OptIn(ExperimentalPathApi::class)
-    open fun delete() {
+    open suspend fun delete() {
         runCatching { directory.deleteRecursively() }
     }
 }

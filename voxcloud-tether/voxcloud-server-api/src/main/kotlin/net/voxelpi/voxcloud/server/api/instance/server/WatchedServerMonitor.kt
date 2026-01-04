@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.server.api.instance.server
 
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
+import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
 import java.util.UUID
 
 /**
@@ -25,7 +26,14 @@ public interface WatchedServerMonitor {
      */
     public var onServerRemove: (WatchedServer) -> Unit
 
+    /**
+     * The tag filter that determines if a server should be watched.
+     */
+    public val tagFilter: KeyFilter
+
+    @Deprecated("Monitor filters can be more complex", replaceWith = ReplaceWith("tagFilter.keys"), DeprecationLevel.ERROR)
     public val watchedTags: Set<Key>
+        get() = tagFilter.keys
 
     public fun isWatched(id: CloudId): Boolean
 

@@ -11,11 +11,12 @@ import net.voxelpi.mclib.server.paper.api.extension.minecraftProfile
 import net.voxelpi.mclib.server.paper.api.util.bukkitRunnable
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
-import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl
 import net.voxelpi.voxcloud.server.paper.api.player.PaperServerCloudPlayerService
 import net.voxelpi.voxcloud.server.paper.util.entityEventFromPermissionLevel
@@ -33,8 +34,9 @@ import java.util.UUID
 class PaperServerCloudPlayerServiceImpl(
     private val tether: PaperServerTetherImpl,
     private val plugin: Plugin,
+    entityService: CloudEntityService,
     cloudCache: CloudCache,
-) : ServerCloudPlayerServiceImpl(cloudCache, tether.coroutineScope), PaperServerCloudPlayerService, Listener {
+) : ServerCloudPlayerServiceImpl(cloudCache, entityService, tether.coroutineScope), PaperServerCloudPlayerService, Listener {
 
     /**
      * A map that stores data for server players that are currently in the login-process.
@@ -86,10 +88,15 @@ class PaperServerCloudPlayerServiceImpl(
             try {
                 val uniqueId = event.uniqueId
                 val profile = MinecraftProfileSnapshot(event.playerProfile.minecraftProfile(), Instant.now())
-                val properties = MonitoredPropertyMap.load(tether.cloudCache, "player:$uniqueId:properties")
-                val tags = MonitoredTagSet.load(tether.cloudCache, "player", CloudId.Simple(uniqueId, event.playerProfile.name!!), unwatchOnDelete = false)
+                val id = CloudId.Simple(uniqueId, event.playerProfile.name!!)
 
-                val player = PreJoinPlayer(uniqueId, profile, properties, tags)
+                // Load the cloud entity of the player, which was created by the proxy when the player connected to it.
+                val entity = entityService.subscribeToEntity(CloudEntityCategories.PLAYER, id).getOrElse {
+                    plugin.slF4JLogger.error("Unable to load cloud entity for player ${id.name} (${id.uniqueId})", it)
+                    throw IllegalStateException("Unable to load cloud entity for player ${id.name} (${id.uniqueId})", it)
+                } ?: throw IllegalStateException("Unable to find cloud entity for player ${id.name} (${id.uniqueId})")
+
+                val player = PreJoinPlayer(uniqueId, profile, entity)
                 inLoginServerPlayers.put(uniqueId, player)
             } catch (exception: Exception) {
                 tether.logger.error("Failed to load cloud data of player ${event.name} (${event.uniqueId})", exception)
@@ -109,7 +116,7 @@ class PaperServerCloudPlayerServiceImpl(
         }
 
         // Register the player.
-        val player = PaperServerPlayerImpl(tether, paperPlayer, preJoinPlayer.properties, preJoinPlayer.tags)
+        val player = PaperServerPlayerImpl(tether, paperPlayer, preJoinPlayer.entity)
         serverPlayers[player.uniqueId] = player
 
         // Update instance data.
@@ -187,12 +194,11 @@ class PaperServerCloudPlayerServiceImpl(
     private data class PreJoinPlayer(
         val uniqueId: UUID,
         val profile: MinecraftProfileSnapshot,
-        val properties: MonitoredPropertyMap,
-        val tags: MonitoredTagSet,
+        val entity: CloudEntitySubscription,
     ) {
 
         fun cleanup() {
-            properties.cleanup()
+            entity.close()
         }
     }
 }

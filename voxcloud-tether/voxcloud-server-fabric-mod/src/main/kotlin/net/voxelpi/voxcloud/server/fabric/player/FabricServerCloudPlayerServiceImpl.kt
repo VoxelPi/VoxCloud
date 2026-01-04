@@ -11,10 +11,11 @@ import net.minecraft.server.level.ServerPlayer
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
-import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherImpl
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherMod
 import net.voxelpi.voxcloud.server.fabric.api.player.FabricServerCloudPlayerService
@@ -28,8 +29,9 @@ import java.util.concurrent.CompletableFuture
 class FabricServerCloudPlayerServiceImpl(
     private val tether: FabricServerTetherImpl,
     private val server: MinecraftServer,
+    entityService: CloudEntityService,
     cloudCache: CloudCache,
-) : ServerCloudPlayerServiceImpl(cloudCache, tether.coroutineScope), FabricServerCloudPlayerService {
+) : ServerCloudPlayerServiceImpl(cloudCache, entityService, tether.coroutineScope), FabricServerCloudPlayerService {
 
     override val maxServerPlayerCount: Int
         get() = server.maxPlayers
@@ -53,10 +55,15 @@ class FabricServerCloudPlayerServiceImpl(
                     val profile = (handler as ServerLoginNetworkHandlerAccessor).gameProfile().minecraftProfile()
                     val profileSnapshot = MinecraftProfileSnapshot(profile, Instant.now())
                     val uniqueId = profile.uniqueId
-                    val properties = MonitoredPropertyMap.load(tether.cloudCache, "player:$uniqueId:properties")
-                    val tags = MonitoredTagSet.load(tether.cloudCache, "player", CloudId.Simple(uniqueId, profile.username), unwatchOnDelete = false)
+                    val id = CloudId.Simple(uniqueId, profile.username)
 
-                    val player = PreJoinPlayer(uniqueId, profileSnapshot, properties, tags)
+                    // Load the cloud entity of the player, which was created by the proxy when the player connected to it.
+                    val entity = entityService.subscribeToEntity(CloudEntityCategories.PLAYER, id).getOrElse {
+                        FabricServerTetherMod.logger.error("Unable to load cloud entity for player ${id.name} (${id.uniqueId})", it)
+                        throw IllegalStateException("Unable to load cloud entity for player ${id.name} (${id.uniqueId})", it)
+                    } ?: throw IllegalStateException("Unable to find cloud entity for player ${id.name} (${id.uniqueId})")
+
+                    val player = PreJoinPlayer(uniqueId, profileSnapshot, entity)
                     preJoinPlayers[uniqueId] = player
                 } catch (exception: Exception) {
                     tether.logger.error("Failed to load cloud data of player ${handler.userName}", exception)
@@ -75,7 +82,7 @@ class FabricServerCloudPlayerServiceImpl(
             }
 
             // Register the player.
-            val player = FabricServerPlayerImpl(tether, minecraftPlayer, preJoinPlayer.properties, preJoinPlayer.tags)
+            val player = FabricServerPlayerImpl(tether, minecraftPlayer, preJoinPlayer.entity)
             players[player.uniqueId] = player
 
             // Update instance data.
@@ -132,12 +139,11 @@ class FabricServerCloudPlayerServiceImpl(
     private data class PreJoinPlayer(
         val uniqueId: UUID,
         val profile: MinecraftProfileSnapshot,
-        val properties: MonitoredPropertyMap,
-        val tags: MonitoredTagSet,
+        val entity: CloudEntitySubscription,
     ) {
 
         fun cleanup() {
-            properties.cleanup()
+            entity.close()
         }
     }
 }

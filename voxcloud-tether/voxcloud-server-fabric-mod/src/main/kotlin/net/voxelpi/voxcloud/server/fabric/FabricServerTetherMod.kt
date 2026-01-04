@@ -32,7 +32,8 @@ object FabricServerTetherMod : DedicatedServerModInitializer {
             try {
                 _adventure = MinecraftServerAudiences.of(server)
                 tether = FabricServerTetherImpl(server, this)
-            } catch (exception: Exception) {
+            } catch (exception: Throwable) {
+                // If anything goes wrong during the initialization, kill the server.
                 logger.error("Failed to start server tether, stopping instance", exception)
                 server.stopServer()
             }

@@ -17,12 +17,36 @@ import net.voxelpi.mclib.api.message.MiniMessageMessageRenderer
 import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.voxcloud.cloud.api.CloudNode
 import net.voxelpi.voxcloud.cloud.api.message.placeholder.weightedVoxCloudPlaceholderResolvers
+import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
+import net.voxelpi.voxcloud.cloud.entity.CloudEntityServiceImpl
+import net.voxelpi.voxcloud.cloud.link.RabbitMQCloudLink
 import net.voxelpi.voxcloud.cloud.message.CloudMessageService
 import net.voxelpi.voxcloud.cloud.user.CloudUserServiceImpl
 import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
+import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 
 abstract class CloudNodeImpl : CloudNode {
+
+    /**
+     * The link of the cloud.
+     */
+    abstract override val cloudLink: RabbitMQCloudLink
+
+    /**
+     * The vault of the cloud.
+     */
+    abstract override val cloudVault: HikariCloudVault
+
+    /**
+     * The cache of the cloud.
+     */
+    abstract override val cloudCache: RedisCloudCache
+
+    /**
+     * The entity service of the cloud.
+     */
+    abstract override val entityService: CloudEntityServiceImpl
 
     /**
      * The configuration.

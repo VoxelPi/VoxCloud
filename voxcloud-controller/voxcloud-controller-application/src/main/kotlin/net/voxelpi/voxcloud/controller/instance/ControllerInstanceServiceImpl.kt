@@ -9,14 +9,15 @@ import com.google.gson.JsonParser
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.key.Key
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.cloud.api.CloudId
+import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapState
+import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
-import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
-import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundRegisterProxyPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundUnregisterProxyPacket
@@ -62,23 +63,25 @@ class ControllerInstanceServiceImpl(
             setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
         }.create()
 
-        controller.cloudLink.registerHandler { packet: ControllerBoundInstanceLifecycleUpdatePacket, sender: CloudId ->
+        controller.cloudLink.registerHandler { packet: ControllerBoundInstanceLifecycleUpdatePacket, _: CloudId ->
             updateInstanceLifecycle(packet.instanceId, packet.lifecycleState)
         }
 
         // Skip proxy creation if controller is in safe mode.
         if (!safeMode) {
-            createProxy()
-                .onSuccess { proxy ->
-                    proxy.prepare().getOrElse {
-                        logger.error(it) { "Failed to prepare proxy ${proxy.id}" }
-                        return@onSuccess
+            runBlocking {
+                createProxy()
+                    .onSuccess { proxy ->
+                        proxy.prepare().getOrElse {
+                            logger.error(it) { "Failed to prepare proxy ${proxy.id}" }
+                            return@onSuccess
+                        }
+                        proxy.start()
                     }
-                    proxy.start()
-                }
-                .onFailure {
-                    logger.error(it) { "Failed to start proxy. ${it.localizedMessage}" }
-                }
+                    .onFailure {
+                        logger.error(it) { "Failed to start proxy. ${it.localizedMessage}" }
+                    }
+            }
         }
 
         // Load persistent servers.
@@ -113,7 +116,7 @@ class ControllerInstanceServiceImpl(
 
         for (serverConfig in loadedServers) {
             try {
-                val serverResult = createServer(serverConfig)
+                val serverResult = runBlocking { createServer(serverConfig) }
                 if (serverResult.isFailure) {
                     logger.error(serverResult.exceptionOrNull()) { "Failed to create server '${serverConfig.id}'" }
                     continue
@@ -271,26 +274,26 @@ class ControllerInstanceServiceImpl(
         return servers.size
     }
 
-    fun createProxy(): Result<ControllerProxyImpl> {
+    suspend fun createProxy(): Result<ControllerProxyImpl> = runCatching {
         // Create configuration.
         val id = CloudId.createProxy()
-        val template = templateService.proxyTemplate() ?: return Result.failure(Exception("Proxy template is not configured"))
+        val template = templateService.proxyTemplate() ?: throw Exception("Proxy template is not configured")
         val config = ControllerProxyConfig.Template(id, template)
 
         // Create instance directory.
         val directory = controller.workspace.tempInstancesDirectory.resolve(id.name)
-        runCatching { directory.createDirectories() }.onFailure { return Result.failure(it) }
+        directory.createDirectories()
 
         // Get the proxy port.
         val port = controller.config.port
 
         // Create proxy instance.
-        val proxy = ControllerProxyImpl(controller, config, directory, port)
+        val proxy = ControllerProxyImpl.create(controller, config, directory, port).getOrThrow()
         registerProxy(proxy)
-        return Result.success(proxy)
+        proxy
     }
 
-    override fun createServer(template: ControllerServerTemplate, name: String?): Result<ControllerServerImpl> {
+    override suspend fun createServer(template: ControllerServerTemplate, name: String?): Result<ControllerServerImpl> {
         // Create configuration.
         val id = if (name != null) {
             CloudId.create(name)
@@ -300,52 +303,49 @@ class ControllerInstanceServiceImpl(
         return createServer(template.createConfig(id))
     }
 
-    fun createServer(config: ControllerServerConfig): Result<ControllerServerImpl> {
+    suspend fun createServer(config: ControllerServerConfig): Result<ControllerServerImpl> = runCatching {
         if (server(config.id.name) != null) {
             throw IllegalArgumentException("A server with the id '${config.id}' is already registered.'")
         }
 
         // Create instance directory.
         val directory = (if (config.persistent) controller.workspace.persistentInstancesDirectory else controller.workspace.tempInstancesDirectory).resolve(config.id.name)
-        runCatching { directory.createDirectories() }.onFailure { return Result.failure(it) }
+        directory.createDirectories()
 
         // Get an unused port.
         val port = serverPortAllocator.allocatePort() ?: run {
-            return Result.failure(Exception("Unable to allocate a free server port"))
+            throw Exception("Unable to allocate a free server port")
         }
 
         // Create server instance.
-        val server = ControllerServerImpl(controller, config, directory, port)
+        val server = ControllerServerImpl.create(controller, config, directory, port)
         registerServer(server)
-        return Result.success(server)
+        server
     }
 
     fun registerProxy(proxy: ControllerProxyImpl) {
         this.proxy = proxy
-        controller.cloudCache.connection.sync().set("proxy", proxy.id.qualifier)
         controller.cloudLink.sendPacketToCloud(CloudBoundRegisterProxyPacket(proxy.id))
     }
 
     fun unregisterProxy(proxy: ControllerProxyImpl) {
         this.proxy = null
-        controller.cloudCache.connection.sync().del("proxy")
         controller.cloudLink.sendPacketToCloud(CloudBoundUnregisterProxyPacket(proxy.id))
     }
 
     fun registerServer(server: ControllerServerImpl) {
         this.servers[server.id.uniqueId] = server
-        controller.cloudCache.connection.sync().sadd("servers", server.id.qualifier)
         controller.cloudLink.sendPacketToCloud(CloudBoundRegisterServerPacket(server.id))
     }
 
     fun unregisterServer(server: ControllerServerImpl) {
         this.servers.remove(server.id.uniqueId)
-        controller.cloudCache.connection.sync().srem("servers", server.id.qualifier)
         controller.cloudLink.sendPacketToCloud(CloudBoundUnregisterServerPacket(server.id))
     }
 
     fun nextServerTemplateIndex(templateId: String): Int {
         val usedIds = servers.values
+            .asSequence()
             .map(ControllerServerImpl::id)
             .filterIsInstance<CloudId.Indexed>()
             .filter { it.base == templateId }
@@ -359,6 +359,7 @@ class ControllerInstanceServiceImpl(
 
     fun nextServerTemplateIndices(templateId: String, amount: Int): List<Int> {
         val usedIds = servers.values
+            .asSequence()
             .map(ControllerServerImpl::id)
             .filterIsInstance<CloudId.Indexed>()
             .filter { it.base == templateId }

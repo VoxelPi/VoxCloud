@@ -2,9 +2,9 @@ package net.voxelpi.voxcloud.cloud.user
 
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.voxcloud.cloud.api.CloudNode
+import net.voxelpi.voxcloud.cloud.api.entity.property.PropertyMapView
+import net.voxelpi.voxcloud.cloud.api.entity.tag.TagSetView
 import net.voxelpi.voxcloud.cloud.api.player.AsyncCloudPlayer
-import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMapView
-import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSetView
 import net.voxelpi.voxcloud.cloud.api.user.CloudUser
 import net.voxelpi.voxcloud.cloud.api.user.data.CloudUserData
 import java.util.UUID
@@ -15,7 +15,7 @@ class CloudUserImpl(
     override val username: String,
 ) : CloudUser {
 
-    constructor(userServiceImpl: CloudUserServiceImpl, player: AsyncCloudPlayer) : this(userServiceImpl, player.uniqueId, player.username)
+    constructor(userServiceImpl: CloudUserServiceImpl, player: AsyncCloudPlayer) : this(userServiceImpl, player.uniqueId, player.name)
 
     constructor(userServiceImpl: CloudUserServiceImpl, data: CloudUserData) : this(userServiceImpl, data.uniqueId, data.minecraftProfile.username)
 

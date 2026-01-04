@@ -44,7 +44,7 @@ class PingCommand(
                 val player: ProxyCloudPlayer = context["player"]
 
                 val ping = player.ping
-                tether.messageService.sendPingOther(sender, Component.text(player.username).color(player.rankColor()), Component.text(ping, pingColor(ping)))
+                tether.messageService.sendPingOther(sender, Component.text(player.name).color(player.rankColor()), Component.text(ping, pingColor(ping)))
             }
         }
     }

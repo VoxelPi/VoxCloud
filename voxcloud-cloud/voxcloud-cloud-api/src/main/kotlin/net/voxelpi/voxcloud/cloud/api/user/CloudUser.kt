@@ -3,8 +3,8 @@ package net.voxelpi.voxcloud.cloud.api.user
 import net.kyori.adventure.identity.Identified
 import net.kyori.adventure.identity.Identity
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
-import net.voxelpi.voxcloud.cloud.api.storage.property.PropertyMapView
-import net.voxelpi.voxcloud.cloud.api.storage.tag.TagSetView
+import net.voxelpi.voxcloud.cloud.api.entity.property.PropertyMapView
+import net.voxelpi.voxcloud.cloud.api.entity.tag.TagSetView
 import java.util.UUID
 
 /**

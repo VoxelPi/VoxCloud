@@ -1,20 +1,18 @@
 package net.voxelpi.voxcloud.controller.player
 
+import net.voxelpi.voxcloud.cloud.api.CloudId
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.player.PlayerProperties
-import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.player.CloudPlayerImpl
 import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.api.player.ControllerCloudPlayer
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyImpl
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
-import java.util.UUID
 
-class ControllerCloudPlayerImpl(
-    override val uniqueId: UUID,
-    override val username: String,
-    override val properties: MonitoredPropertyMap,
-    override val tags: MonitoredTagSet,
+class ControllerCloudPlayerImpl private constructor(
+    override val entity: CloudEntitySubscription,
 ) : ControllerCloudPlayer, CloudPlayerImpl {
 
     override val proxy: ControllerProxyImpl
@@ -27,7 +25,18 @@ class ControllerCloudPlayerImpl(
         }
 
     internal fun cleanup() {
-        properties.cleanup()
-        tags.cleanup()
+        entity.close()
+    }
+
+    companion object {
+
+        suspend fun load(id: CloudId, entityService: CloudEntityService): Result<ControllerCloudPlayerImpl?> = runCatching {
+            // Load the players' cloud entity.
+            val entity = entityService.subscribeToEntity(CloudEntityCategories.PLAYER, id).getOrThrow()
+                ?: return@runCatching null
+
+            // Create and return the controller player instance.
+            ControllerCloudPlayerImpl(entity)
+        }
     }
 }

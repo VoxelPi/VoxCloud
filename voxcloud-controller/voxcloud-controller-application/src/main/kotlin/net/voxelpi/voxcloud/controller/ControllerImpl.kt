@@ -5,17 +5,20 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
-import net.kyori.adventure.key.Key
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.CloudNodeImpl
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.controller.ControllerProperties
+import net.voxelpi.voxcloud.cloud.api.controller.ControllerTags
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapState
+import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.serialization.configurate.VoxCloudConfigurateSerializers
-import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
+import net.voxelpi.voxcloud.cloud.entity.CloudEntityServiceImpl
 import net.voxelpi.voxcloud.cloud.instance.proxy.InternalProxyProperties
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundReloadPacket
@@ -84,11 +87,9 @@ object ControllerImpl : CloudNodeImpl(), Controller {
 
     override val cloudVault: HikariCloudVault = HikariCloudVault()
 
-    override lateinit var properties: MonitoredPropertyMap
-        private set
+    override val entityService: CloudEntityServiceImpl = CloudEntityServiceImpl(cloudCache, cloudLink, coroutineScope)
 
-    override lateinit var tags: MonitoredTagSet
-        private set
+    override lateinit var entity: CloudEntitySubscription
 
     override val artifactService: ArtifactServiceImpl = ArtifactServiceImpl(
         configDirectory = workspace.artifactConfigDirectory,
@@ -103,7 +104,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
 
     override val cloudUserDataStorage: CloudUserDataStorage = CloudUserDataStorage(cloudVault, minecraftProfileProvider)
 
-    override val cloudPlayerService: ControllerCloudPlayerServiceImpl = ControllerCloudPlayerServiceImpl(this, cloudCache, cloudLink)
+    override val cloudPlayerService: ControllerCloudPlayerServiceImpl = ControllerCloudPlayerServiceImpl(this, entityService, cloudLink)
 
     override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
@@ -162,15 +163,6 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         }
         logger.info { "Connected to cloud vault database" }
 
-        // Setup controller cache data.
-        runBlocking {
-            cloudCache.connection.sync().set("controller", id.qualifier)
-            properties = MonitoredPropertyMap.create(cloudCache, "controller:properties") {
-                this[ControllerProperties.ID] = id
-            }
-            tags = MonitoredTagSet.create(setOf(Key.key("voxcloud", "test")), cloudCache, "controller", id, "controller:tags", false)
-        }
-
         // Start cloud link.
         cloudLink.start().onFailure {
             logger.error(it) { "Failed to start controller cloud link" }
@@ -183,6 +175,25 @@ object ControllerImpl : CloudNodeImpl(), Controller {
             exitProcess(1)
         }
         logger.info { "Started cloud link" }
+
+        // Initialize the cloud entity service.
+        runBlocking {
+            entityService.init()
+        }
+
+        // Setup controller cache data.
+        runBlocking {
+            val initialProperties = MutablePropertyMapState().apply {
+                this[ControllerProperties.ID] = id
+            }
+            val initialTags = MutableTagSetState().apply {
+                add(ControllerTags.CONTROLLER)
+            }
+            entity = entityService.createEntity(CloudEntityCategories.CONTROLLER, id, initialProperties, initialTags).getOrElse {
+                logger.error(it) { "Failed to create controller cloud entity" }
+                exitProcess(1)
+            }
+        }
 
         // Load user sessions.
         runBlocking { cloudUserSessionService.createTables() }

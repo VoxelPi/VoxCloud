@@ -7,9 +7,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.key.Key
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
+import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapState
+import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.registerVoxCloudTypeAdapters
-import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
-import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.user.data.CloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.data.MutableCloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider

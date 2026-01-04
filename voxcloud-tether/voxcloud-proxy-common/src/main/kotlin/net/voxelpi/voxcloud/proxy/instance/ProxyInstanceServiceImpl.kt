@@ -1,65 +1,54 @@
 package net.voxelpi.voxcloud.proxy.instance
 
-import io.lettuce.core.api.coroutines
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import net.kyori.adventure.key.Key
+import net.voxelpi.event.on
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.link.registerCloudHandler
-import net.voxelpi.voxcloud.cloud.api.storage.property.MonitoredPropertyMap
-import net.voxelpi.voxcloud.cloud.api.storage.tag.MonitoredTagSet
-import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundRegisterServerPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundUnregisterServerPacket
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntityMonitor
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.event.CloudEntityStartTrackingEvent
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.event.CloudEntityStopTrackingEvent
+import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
 import net.voxelpi.voxcloud.proxy.TetherProxyImpl
 import net.voxelpi.voxcloud.proxy.api.instance.ProxyInstanceService
-import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
 import net.voxelpi.voxcloud.proxy.instance.server.ProxyServerImpl
 import org.slf4j.Logger
 import java.util.UUID
 
-class ProxyInstanceServiceImpl(
-    private val cache: RedisCloudCache,
-    private val link: ProxyCloudLink,
+class ProxyInstanceServiceImpl private constructor(
+    private val monitor: CloudEntityMonitor,
     private val proxy: TetherProxyImpl,
-    private val coroutineScope: CoroutineScope,
     private val logger: Logger,
 ) : ProxyInstanceService {
 
     private val servers: MutableMap<UUID, ProxyServerImpl> = mutableMapOf()
 
     init {
-        link.registerCloudHandler { packet: CloudBoundRegisterServerPacket, sender ->
-            coroutineScope.launch(Dispatchers.IO) { registerServer(packet.serverId) }
+        monitor.on { event: CloudEntityStartTrackingEvent ->
+            registerServer(event.entity)
         }
-        link.registerCloudHandler { packet: CloudBoundUnregisterServerPacket, sender ->
-            coroutineScope.launch(Dispatchers.IO) { unregisterServer(packet.serverId) }
+        monitor.on { event: CloudEntityStopTrackingEvent ->
+            unregisterServer(event.entity.id)
         }
+        monitor.trackedEntities.values.forEach(this::registerServer)
     }
 
-    suspend fun init() {
-        cache.connection.coroutines().smembers("servers").collect { qualifier ->
-            registerServer(CloudId.fromQualifier(qualifier))
-        }
-    }
-
-    private suspend fun registerServer(id: CloudId) {
-        val uniqueId = id.uniqueId
+    private fun registerServer(entity: CloudEntitySubscription) {
+        val uniqueId = entity.id.uniqueId
         if (servers.containsKey(uniqueId)) {
-            return
+            logger.error("Duplicate server key $uniqueId")
+            throw IllegalStateException("Duplicate server key $uniqueId")
         }
 
-        val serverProperties = MonitoredPropertyMap.load(cache, "server:$uniqueId:properties")
-        val serverTags = MonitoredTagSet.load(cache, "server", id)
-        val server = ProxyServerImpl(id, serverProperties, serverTags)
+        val server = ProxyServerImpl(entity)
         this.servers[server.id.uniqueId] = server
-        logger.info("Registered server '${id.name}' (${id.uniqueId})")
+        logger.info("Registered server '${server.name}' (${server.uniqueId})")
     }
 
     private fun unregisterServer(id: CloudId) {
         val server = this.servers.remove(id.uniqueId) ?: return
-        logger.info("Unregistered server '${id.name}' (${id.uniqueId})")
+        logger.info("Unregistered server '${server.id.name}' (${server.id.uniqueId})")
     }
 
     override fun instance(id: CloudId): ProxyInstanceImpl? {
@@ -108,7 +97,7 @@ class ProxyInstanceServiceImpl(
         return serverCount() + 1
     }
 
-    override fun proxy(): TetherProxyImpl? {
+    override fun proxy(): TetherProxyImpl {
         return proxy
     }
 
@@ -148,5 +137,24 @@ class ProxyInstanceServiceImpl(
 
     override fun serverCount(): Int {
         return servers.size
+    }
+
+    fun cleanup() {
+        monitor.close()
+    }
+
+    companion object {
+
+        suspend fun create(
+            entityService: CloudEntityService,
+            proxy: TetherProxyImpl,
+            logger: Logger,
+        ): Result<ProxyInstanceServiceImpl> = runCatching {
+            val monitor = entityService.createEntityMonitor(CloudEntityCategories.SERVER, KeyFilter.Always).getOrElse {
+                throw IllegalStateException("Failed to create server monitor", it)
+            }
+
+            ProxyInstanceServiceImpl(monitor, proxy, logger)
+        }
     }
 }

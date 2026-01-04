@@ -1,11 +1,11 @@
 package net.voxelpi.voxcloud.cloud.api.instance.server
 
+import net.voxelpi.voxcloud.cloud.api.entity.property.data.IntPropertyDataType
+import net.voxelpi.voxcloud.cloud.api.entity.property.data.ObjectPropertyDataType
+import net.voxelpi.voxcloud.cloud.api.entity.property.data.Property
+import net.voxelpi.voxcloud.cloud.api.entity.property.data.StringPropertyDataType
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
-import net.voxelpi.voxcloud.cloud.api.storage.property.IntPropertyDataType
-import net.voxelpi.voxcloud.cloud.api.storage.property.ObjectPropertyDataType
-import net.voxelpi.voxcloud.cloud.api.storage.property.Property
-import net.voxelpi.voxcloud.cloud.api.storage.property.StringPropertyDataType
 import kotlin.reflect.typeOf
 
 public object ServerProperties {

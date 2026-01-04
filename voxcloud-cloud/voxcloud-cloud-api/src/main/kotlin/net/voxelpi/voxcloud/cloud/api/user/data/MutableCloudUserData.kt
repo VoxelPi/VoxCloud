@@ -1,8 +1,8 @@
 package net.voxelpi.voxcloud.cloud.api.user.data
 
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
-import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
-import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
+import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapState
+import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 
 public data class MutableCloudUserData(
     override val minecraftProfileSnapshot: MinecraftProfileSnapshot,

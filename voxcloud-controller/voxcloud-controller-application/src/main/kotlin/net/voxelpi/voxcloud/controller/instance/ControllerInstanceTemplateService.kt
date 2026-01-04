@@ -10,9 +10,9 @@ import com.google.gson.stream.JsonReader
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.kyori.adventure.key.Key
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
+import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapState
+import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
-import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyTemplate

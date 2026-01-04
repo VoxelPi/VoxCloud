@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.controller.command.command
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
@@ -38,10 +39,11 @@ class ProxyCommand {
                     return@handler
                 }
 
-                val proxy = controller.instanceService.createProxy().getOrElse { exception ->
-                    context.sender().sendMessage("Failed to create proxy. ${exception.message}")
-                    return@handler
-                }
+                val proxy = runBlocking { controller.instanceService.createProxy() }
+                    .getOrElse { exception ->
+                        context.sender().sendMessage("Failed to create proxy. ${exception.message}")
+                        return@handler
+                    }
                 context.sender().sendMessage("Created proxy '${proxy.id}' (${proxy.id.uniqueId})")
                 proxy.prepare().getOrElse {
                     context.sender().sendMessage("Failed to prepare proxy ${proxy.id}: ${it::class.simpleName} ${it.message ?: ""}")

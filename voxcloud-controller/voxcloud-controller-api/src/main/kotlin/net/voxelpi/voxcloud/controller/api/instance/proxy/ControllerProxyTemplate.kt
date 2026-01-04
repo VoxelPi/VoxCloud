@@ -1,8 +1,8 @@
 package net.voxelpi.voxcloud.controller.api.instance.proxy
 
+import net.voxelpi.voxcloud.cloud.api.entity.property.state.PropertyMapState
+import net.voxelpi.voxcloud.cloud.api.entity.tag.state.TagSetState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.cloud.api.storage.property.state.PropertyMapState
-import net.voxelpi.voxcloud.cloud.api.storage.tag.state.TagSetState
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceTemplate
 

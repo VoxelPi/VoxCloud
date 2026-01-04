@@ -13,14 +13,16 @@ import kotlin.reflect.KClass
 public interface CloudLink {
 
     /**
-     * Sends the given [packet] to all nodes in the cloud, except the sending node itself.
+     * Sends the given [packet] to all nodes in the cloud.
+     * If [sendToSelf] is set, this includes the sending node itself, otherwise it is excluded.
      */
-    public fun sendPacketToCloud(packet: CloudBoundPacket): Result<Unit>
+    public fun sendPacketToCloud(packet: CloudBoundPacket, sendToSelf: Boolean = false): Result<Unit>
 
     /**
      * Sends the given [message] to all nodes in the cloud, except the sending node itself.
+     * If [sendToSelf] is set, this includes the sending node itself, otherwise it is excluded.
      */
-    public fun sendMessageToCloud(message: String)
+    public fun sendMessageToCloud(message: String, sendToSelf: Boolean = false)
 
     /**
      * Sends the given [packet] to the cloud controller.

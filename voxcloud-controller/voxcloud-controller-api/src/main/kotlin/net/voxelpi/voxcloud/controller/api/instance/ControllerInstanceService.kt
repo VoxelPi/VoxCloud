@@ -44,5 +44,5 @@ public interface ControllerInstanceService : CloudInstanceService {
      * Creates and registers a new server instance using the given [template].
      * If [name] is non-null, that name is used for the cloud id of the server, otherwise the name is based on the template id.
      */
-    public fun createServer(template: ControllerServerTemplate, name: String? = null): Result<ControllerServer>
+    public suspend fun createServer(template: ControllerServerTemplate, name: String? = null): Result<ControllerServer>
 }

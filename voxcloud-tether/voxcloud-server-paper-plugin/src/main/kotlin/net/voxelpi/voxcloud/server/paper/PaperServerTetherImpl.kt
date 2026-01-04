@@ -8,10 +8,13 @@ import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.server.paper.api.dispatcher.PaperAsyncCoroutineDispatcher
 import net.voxelpi.mclib.server.paper.api.serialization.configurate.PaperMCLibConfigurateSerializers
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
+import net.voxelpi.voxcloud.cloud.entity.CloudEntityServiceImpl
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.user.CloudUserServiceImpl
@@ -68,6 +71,10 @@ class PaperServerTetherImpl(
 
     override val cloudVault: HikariCloudVault = HikariCloudVault()
 
+    override val entityService: CloudEntityServiceImpl = CloudEntityServiceImpl(cloudCache, cloudLink, coroutineScope)
+
+    override val entity: CloudEntitySubscription
+
     override val heartbeat: PaperServerHeartbeat = PaperServerHeartbeat(rabbitMQClient, config.heartbeat, id, logger, server, plugin)
 
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
@@ -76,7 +83,7 @@ class PaperServerTetherImpl(
 
     override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
 
-    override val cloudPlayerService: PaperServerCloudPlayerServiceImpl = PaperServerCloudPlayerServiceImpl(this, plugin, cloudCache)
+    override val cloudPlayerService: PaperServerCloudPlayerServiceImpl = PaperServerCloudPlayerServiceImpl(this, plugin, entityService, cloudCache)
 
     override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
@@ -124,8 +131,19 @@ class PaperServerTetherImpl(
         heartbeat.start()
         logger.info("Started heartbeat")
 
+        // Initialize the cloud entity service.
+        runBlocking {
+            entityService.init()
+        }
+
+        // Load the cloud entity of this server.
+        entity = runBlocking {
+            entityService.subscribeToEntity(CloudEntityCategories.SERVER, id).getOrThrow()
+                ?: throw IllegalStateException("Unable to load tether server cloud data $id")
+        }
+
         // Create tether server instance.
-        instance = TetherServerImpl(id, cloudCache, InstancePlatform.Server.Paper)
+        instance = TetherServerImpl(id, entity, InstancePlatform.Server.Paper)
         runBlocking {
             instance.properties.modify {
                 this[ServerProperties.MAX_PLAYER_COUNT] = plugin.server.maxPlayers
@@ -140,8 +158,7 @@ class PaperServerTetherImpl(
         runBlocking { cloudUserService.init() }
         cloudPlayerService.init()
 
-        cloudInstanceService = ServerInstanceServiceImpl(cloudCache, cloudLink, instance, coroutineScope, logger)
-        runBlocking { cloudInstanceService.init() }
+        cloudInstanceService = ServerInstanceServiceImpl(entityService, instance)
 
         // Send lifecycle state update to cloud.
         cloudLink.sendPacketToController(

@@ -2,10 +2,10 @@ package net.voxelpi.voxcloud.cloud.api.user.data
 
 import net.voxelpi.mclib.api.profile.MinecraftProfile
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
-import net.voxelpi.voxcloud.cloud.api.storage.property.state.MutablePropertyMapState
-import net.voxelpi.voxcloud.cloud.api.storage.property.state.PropertyMapState
-import net.voxelpi.voxcloud.cloud.api.storage.tag.state.MutableTagSetState
-import net.voxelpi.voxcloud.cloud.api.storage.tag.state.TagSetState
+import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapState
+import net.voxelpi.voxcloud.cloud.api.entity.property.state.PropertyMapState
+import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
+import net.voxelpi.voxcloud.cloud.api.entity.tag.state.TagSetState
 import java.util.UUID
 
 /**

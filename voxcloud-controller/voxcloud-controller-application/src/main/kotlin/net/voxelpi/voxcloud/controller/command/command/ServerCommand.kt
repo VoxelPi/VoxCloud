@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.controller.command.command
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
@@ -81,10 +82,11 @@ class ServerCommand {
                         return@handler
                     }
 
-                    val server = controller.instanceService.createServer(template.createConfig(serverId)).getOrElse { exception ->
-                        context.sender().sendMessage("Failed to create server '$serverId'. ${exception.message}")
-                        return@handler
-                    }
+                    val server = runBlocking { controller.instanceService.createServer(template.createConfig(serverId)) }
+                        .getOrElse { exception ->
+                            context.sender().sendMessage("Failed to create server '$serverId'. ${exception.message}")
+                            return@handler
+                        }
                     context.sender().sendMessage("Created server '${server.id}' (${server.id.uniqueId})")
                     server.prepare().getOrElse {
                         context.sender().sendMessage("Failed to prepare server ${server.id}: ${it::class.simpleName} ${it.message ?: ""}")

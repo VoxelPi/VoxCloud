@@ -1,64 +1,72 @@
 package net.voxelpi.voxcloud.server.instance.server.monitor
 
-import net.kyori.adventure.key.Key
+import net.voxelpi.event.on
 import net.voxelpi.voxcloud.cloud.api.CloudId
+import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityUpdateEvent
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntityMonitor
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.event.CloudEntityStartTrackingEvent
+import net.voxelpi.voxcloud.cloud.api.entity.monitor.event.CloudEntityStopTrackingEvent
+import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
 import net.voxelpi.voxcloud.server.api.instance.server.WatchedServer
 import net.voxelpi.voxcloud.server.api.instance.server.WatchedServerMonitor
 import java.util.UUID
 
 class WatchedServerMonitorImpl(
-    private val monitorService: WatchedServerMonitorService,
-    override val watchedTags: Set<Key>,
+    private val entityMonitor: CloudEntityMonitor,
 ) : WatchedServerMonitor {
-
-    val uniqueId: UUID = UUID.randomUUID()
 
     override var onServerAdd: (WatchedServer) -> Unit = {}
     override var onServerUpdate: (WatchedServer) -> Unit = {}
     override var onServerRemove: (WatchedServer) -> Unit = {}
 
-    internal val watchedServers: MutableSet<CloudId> = mutableSetOf()
-
-    internal fun shouldBeWatched(tags: Set<Key>): Boolean {
-        return tags.containsAll(watchedTags)
+    init {
+        entityMonitor.on { event: CloudEntityStartTrackingEvent ->
+            val server = WatchedServerImpl(event.entity)
+            onServerAdd(server)
+        }
+        entityMonitor.on { event: CloudEntityStopTrackingEvent ->
+            val server = WatchedServerImpl(event.entity)
+            onServerRemove(server)
+        }
+        entityMonitor.on { event: CloudEntityUpdateEvent ->
+            val server = WatchedServerImpl(event.entity)
+            onServerUpdate(server)
+        }
     }
 
+    override val tagFilter: KeyFilter
+        get() = entityMonitor.tagFilter
+
     override fun isWatched(id: CloudId): Boolean {
-        return id in watchedServers
+        return id in entityMonitor.trackedEntities.keys
     }
 
     override fun server(id: CloudId): WatchedServer? {
         if (!isWatched(id)) {
             return null
         }
-        return monitorService.watchedServer(id)
+        return entityMonitor.trackedEntities[id]?.let(::WatchedServerImpl)
     }
 
     override fun server(uniqueId: UUID): WatchedServer? {
-        val server = monitorService.watchedServer(uniqueId) ?: return null
-        if (!isWatched(server.id)) {
-            return null
-        }
-        return server
+        val id = entityMonitor.trackedEntities.keys.find { it.uniqueId == uniqueId } ?: return null
+        return server(id)
     }
 
     override fun server(name: String): WatchedServer? {
-        val server = monitorService.watchedServers().find { it.name == name } ?: return null
-        if (!isWatched(server.id)) {
-            return null
-        }
-        return server
+        val id = entityMonitor.trackedEntities.keys.find { it.name == name } ?: return null
+        return server(id)
     }
 
     override fun servers(): Collection<WatchedServer> {
-        return monitorService.watchedServers().filter { isWatched(it.id) }
+        return entityMonitor.trackedEntities.values.map(::WatchedServerImpl)
     }
 
     override fun serverCount(): Int {
-        return monitorService.watchedServers().count { isWatched(it.id) }
+        return entityMonitor.trackedEntities.size
     }
 
     override fun close() {
-        monitorService.destroyServerMonitor(uniqueId)
+        entityMonitor.close()
     }
 }
