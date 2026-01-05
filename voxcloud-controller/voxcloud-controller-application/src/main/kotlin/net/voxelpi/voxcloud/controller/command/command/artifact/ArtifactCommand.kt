@@ -12,6 +12,9 @@ import org.incendo.cloud.kotlin.extension.buildAndRegister
 import org.incendo.cloud.kotlin.extension.suggestionProvider
 import org.incendo.cloud.parser.standard.StringParser
 import org.incendo.cloud.suggestion.SuggestionProvider
+import java.time.Duration
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import kotlin.time.measureTime
 
 class ArtifactCommand {
@@ -102,6 +105,17 @@ class ArtifactCommand {
                 controller.coroutineScope.launch(Dispatchers.IO) {
                     @Suppress("UNCHECKED_CAST")
                     artifact as Artifact<*, *, ArtifactFilter, *, *, ArtifactVersion>
+
+                    val lastFetched = artifact.data.fetched
+                    if (Duration.between(lastFetched, Instant.now()) > Duration.of(1, ChronoUnit.HOURS)) {
+                        val duration = measureTime {
+                            artifact.fetch().getOrElse {
+                                context.sender().sendMessage("Failed to fetch artifact ${artifact.id}: ${it::class.simpleName} ${it.message ?: ""}")
+                            }
+                        }
+                        context.sender().sendMessage("Fetched artifact ${artifact.id} in $duration")
+                    }
+
                     val latestVersion = artifact.latestVersion(tag.filter)
                     if (latestVersion != null && tag.version == latestVersion) {
                         context.sender().sendMessage("The tag $tagId of the artifact $artifactId is already up to date.")
