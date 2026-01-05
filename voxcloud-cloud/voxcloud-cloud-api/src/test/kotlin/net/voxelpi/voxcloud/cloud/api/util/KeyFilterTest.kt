@@ -11,7 +11,7 @@ class KeyFilterTest {
     @Test
     fun `test simple filter`() {
         val filter = containsAll("network:lobby", "voxcloud:online") or containsAny("test:debug")
-        assertEquals("(X ⊆ {network:lobby, voxcloud:online}) or (test:debug ∈ X)", filter.toString())
+        assertEquals("({network:lobby, voxcloud:online} ⊆ X) or (test:debug ∈ X)", filter.toString())
 
         assertEquals(
             setOf(

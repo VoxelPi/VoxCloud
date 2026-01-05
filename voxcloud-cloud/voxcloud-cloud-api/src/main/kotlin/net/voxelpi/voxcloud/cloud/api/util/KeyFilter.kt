@@ -2,14 +2,26 @@ package net.voxelpi.voxcloud.cloud.api.util
 
 import net.kyori.adventure.key.Key
 
+/**
+ * A key filter, takes a collection of keys and outputs a boolean if they meet the requirements.
+ */
 public interface KeyFilter {
 
+    /**
+     * Checks if the given set of [keys] meets the requirements of the filter.
+     */
     public operator fun contains(keys: Set<Key>): Boolean
 
+    /**
+     * Checks if the given set of [keys] meets the requirements of the filter.
+     */
     public fun containsKeys(keys: Set<String>): Boolean {
         return keys.map(Key::key).toSet() in this
     }
 
+    /**
+     * All keys that are checked by the filter.
+     */
     public val keys: Set<Key>
 
     @JvmRecord
@@ -23,12 +35,12 @@ public interface KeyFilter {
             get() = expected
 
         override fun toString(): String {
-            return "X = ${expected.joinToString(", ", "{", "}")}"
+            return "${expected.joinToString(", ", "{", "}")} = X"
         }
     }
 
     @JvmRecord
-    public data class Superset(val required: Set<Key>) : KeyFilter {
+    public data class Subset(val required: Set<Key>) : KeyFilter {
 
         override fun contains(keys: Set<Key>): Boolean {
             return keys.containsAll(required)
@@ -38,7 +50,7 @@ public interface KeyFilter {
             get() = required
 
         override fun toString(): String {
-            return "X ⊆ ${required.joinToString(", ", "{", "}")}"
+            return "${required.joinToString(", ", "{", "}")} ⊆ X"
         }
     }
 
@@ -235,65 +247,87 @@ public interface KeyFilter {
         }
     }
 
-    public infix fun and(other: KeyFilter): KeyFilter {
-        if (this == other) {
-            return this
-        }
-        return AndFilters(this, other)
+    public infix fun and(other: KeyFilter): KeyFilter = when {
+        this == other -> this
+        this == Always -> other
+        this == Never -> Never
+        other == Always -> this
+        other == Never -> Never
+
+        else -> AndFilters(this, other)
     }
 
-    public infix fun nand(other: KeyFilter): KeyFilter {
-        if (this == other) {
-            return NotFilter(this)
-        }
-        return NandFilters(this, other)
+    public infix fun nand(other: KeyFilter): KeyFilter = when {
+        this == other -> not(this)
+        this == Always -> not(other)
+        this == Never -> Always
+        other == Always -> not(this)
+        other == Never -> Always
+
+        else -> NandFilters(this, other)
     }
 
-    public infix fun or(other: KeyFilter): KeyFilter {
-        if (this == other) {
-            return this
-        }
-        return OrFilters(this, other)
+    public infix fun or(other: KeyFilter): KeyFilter = when {
+        this == other -> this
+        this == Always -> Always
+        this == Never -> other
+        other == Always -> Always
+        other == Never -> this
+
+        else -> OrFilters(this, other)
     }
 
-    public infix fun nor(other: KeyFilter): KeyFilter {
-        if (this == other) {
-            return NotFilter(this)
-        }
-        return NorFilters(this, other)
+    public infix fun nor(other: KeyFilter): KeyFilter = when {
+        this == other -> not(this)
+        this == Always -> Never
+        this == Never -> not(other)
+        other == Always -> Never
+        other == Never -> not(this)
+
+        else -> NorFilters(this, other)
     }
 
-    public infix fun xor(other: KeyFilter): KeyFilter {
-        if (this == other) {
-            return Never
-        }
-        return XorFilters(this, other)
+    public infix fun xor(other: KeyFilter): KeyFilter = when {
+        this == other -> Never
+        this == Always -> not(other)
+        this == Never -> other
+        other == Always -> not(this)
+        other == Never -> this
+
+        else -> XorFilters(this, other)
     }
 
-    public infix fun xnor(other: KeyFilter): KeyFilter {
-        if (this == other) {
-            return Always
-        }
-        return XnorFilters(this, other)
+    public infix fun xnor(other: KeyFilter): KeyFilter = when {
+        this == other -> Always
+        this == Always -> other
+        this == Never -> not(other)
+        other == Always -> this
+        other == Never -> not(this)
+
+        else -> XnorFilters(this, other)
     }
 }
 
-public fun not(filter: KeyFilter): KeyFilter {
-    return when (filter) {
-        KeyFilter.Always -> KeyFilter.Never
-        KeyFilter.Never -> KeyFilter.Always
-        is KeyFilter.AnyFilter -> KeyFilter.NoneFilter(filter.filters)
-        is KeyFilter.NoneFilter -> KeyFilter.AnyFilter(filter.filters)
-        else -> KeyFilter.NotFilter(filter)
-    }
+public fun not(filter: KeyFilter): KeyFilter = when (filter) {
+    KeyFilter.Always -> KeyFilter.Never
+    KeyFilter.Never -> KeyFilter.Always
+    is KeyFilter.AnyFilter -> KeyFilter.NoneFilter(filter.filters)
+    is KeyFilter.NoneFilter -> KeyFilter.AnyFilter(filter.filters)
+    is KeyFilter.NotFilter -> filter.filter
+    is KeyFilter.AndFilters -> KeyFilter.NandFilters(filter.filter1, filter.filter2)
+    is KeyFilter.NandFilters -> KeyFilter.AndFilters(filter.filter1, filter.filter2)
+    is KeyFilter.OrFilters -> KeyFilter.NorFilters(filter.filter1, filter.filter2)
+    is KeyFilter.NorFilters -> KeyFilter.OrFilters(filter.filter1, filter.filter2)
+    is KeyFilter.XorFilters -> KeyFilter.XnorFilters(filter.filter1, filter.filter2)
+    is KeyFilter.XnorFilters -> KeyFilter.XorFilters(filter.filter1, filter.filter2)
+
+    else -> KeyFilter.NotFilter(filter)
 }
 
-public fun containsAll(keys: Collection<Key>): KeyFilter {
-    return when (keys.size) {
-        0 -> KeyFilter.Always
-        1 -> KeyFilter.Contains(keys.first())
-        else -> KeyFilter.Superset(keys.toSet())
-    }
+public fun containsAll(keys: Collection<Key>): KeyFilter = when (keys.size) {
+    0 -> KeyFilter.Always
+    1 -> KeyFilter.Contains(keys.first())
+    else -> KeyFilter.Subset(keys.toSet())
 }
 
 public fun containsAll(vararg keys: Key): KeyFilter {
@@ -304,24 +338,20 @@ public fun containsAll(vararg keys: String): KeyFilter {
     return containsAll(keys.map(Key::key))
 }
 
-public fun all(filters: Collection<KeyFilter>): KeyFilter {
-    return when (filters.size) {
-        0 -> KeyFilter.Always
-        1 -> filters.first()
-        else -> KeyFilter.AllFilters(filters)
-    }
+public fun all(filters: Collection<KeyFilter>): KeyFilter = when (filters.size) {
+    0 -> KeyFilter.Always
+    1 -> filters.first()
+    else -> KeyFilter.AllFilters(filters)
 }
 
 public fun all(vararg filters: KeyFilter): KeyFilter {
     return all(filters.toList())
 }
 
-public fun containsAny(keys: Collection<Key>): KeyFilter {
-    return when (keys.size) {
-        0 -> KeyFilter.Never
-        1 -> KeyFilter.Contains(keys.first())
-        else -> KeyFilter.Superset(keys.toSet())
-    }
+public fun containsAny(keys: Collection<Key>): KeyFilter = when (keys.size) {
+    0 -> KeyFilter.Never
+    1 -> KeyFilter.Contains(keys.first())
+    else -> KeyFilter.Subset(keys.toSet())
 }
 
 public fun containsAny(vararg keys: Key): KeyFilter {
@@ -332,12 +362,10 @@ public fun containsAny(vararg keys: String): KeyFilter {
     return containsAny(keys.map(Key::key))
 }
 
-public fun any(filters: Collection<KeyFilter>): KeyFilter {
-    return when (filters.size) {
-        0 -> KeyFilter.Never
-        1 -> filters.first()
-        else -> KeyFilter.AnyFilter(filters)
-    }
+public fun any(filters: Collection<KeyFilter>): KeyFilter = when (filters.size) {
+    0 -> KeyFilter.Never
+    1 -> filters.first()
+    else -> KeyFilter.AnyFilter(filters)
 }
 
 public fun any(vararg filters: KeyFilter): KeyFilter {
@@ -356,12 +384,10 @@ public fun containsNone(vararg keys: String): KeyFilter {
     return containsNone(keys.map(Key::key))
 }
 
-public fun none(filters: Collection<KeyFilter>): KeyFilter {
-    return when (filters.size) {
-        0 -> KeyFilter.Always
-        1 -> not(filters.first())
-        else -> KeyFilter.NoneFilter(filters)
-    }
+public fun none(filters: Collection<KeyFilter>): KeyFilter = when (filters.size) {
+    0 -> KeyFilter.Always
+    1 -> not(filters.first())
+    else -> KeyFilter.NoneFilter(filters)
 }
 
 public fun none(vararg filters: KeyFilter): KeyFilter {
