@@ -43,6 +43,15 @@ public sealed interface InstancePlatform {
                     else -> null
                 }
             }
+
+            /**
+             * Returns all existing proxy platforms.
+             */
+            public fun values(): Set<Proxy> {
+                return setOf(
+                    Velocity,
+                )
+            }
         }
     }
 
@@ -83,6 +92,16 @@ public sealed interface InstancePlatform {
                     else -> null
                 }
             }
+
+            /**
+             * Returns all existing server platforms.
+             */
+            public fun values(): Set<Server> {
+                return setOf(
+                    Paper,
+                    Fabric,
+                )
+            }
         }
     }
 
@@ -99,6 +118,17 @@ public sealed interface InstancePlatform {
                 "fabric" -> Server.Fabric
                 else -> null
             }
+        }
+
+        /**
+         * Returns all existing instance platforms.
+         */
+        public fun values(): Set<InstancePlatform> {
+            return setOf(
+                Proxy.Velocity,
+                Server.Paper,
+                Server.Fabric,
+            )
         }
     }
 }

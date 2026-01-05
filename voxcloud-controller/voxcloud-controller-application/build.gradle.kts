@@ -1,9 +1,15 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import com.github.jengelman.gradle.plugins.shadow.transformers.Log4j2PluginsCacheFileTransformer
 
 plugins {
     id("voxcloud.build")
     alias(libs.plugins.shadow)
     application
+}
+
+val embeddedTethers by configurations.creating {
+    isCanBeResolved = false
+    isCanBeResolved = true
 }
 
 dependencies {
@@ -53,14 +59,44 @@ dependencies {
 
     // Commands
     implementation(libs.bundles.cloud)
+
+    embeddedTethers(project(path = projects.voxcloudTether.voxcloudServerPaperPlugin.path, configuration = "tetherEmbed"))
+    embeddedTethers(project(path = projects.voxcloudTether.voxcloudServerFabricMod.path, configuration = "tetherEmbed"))
+    embeddedTethers(project(path = projects.voxcloudTether.voxcloudProxyVelocityPlugin.path, configuration = "tetherEmbed"))
 }
 
 application {
     mainClass.set("net.voxelpi.voxcloud.controller.MainKt")
 }
 
+val tetherArtifacts = embeddedTethers.incoming.artifactView {
+    componentFilter { it is ProjectComponentIdentifier }
+}.artifacts
+
+val tetherFiles = tetherArtifacts.artifactFiles
+
+tasks.processResources {
+    dependsOn(tetherFiles.buildDependencies)
+    from(tetherFiles) {
+        into("tethers")
+        rename { original ->
+            when {
+                original.contains("paper", ignoreCase = true) -> "voxcloud-tether-paper.jar"
+                original.contains("fabric", ignoreCase = true) -> "voxcloud-tether-fabric.jar"
+                original.contains("velocity", ignoreCase = true) -> "voxcloud-tether-velocity.jar"
+                else -> original
+            }
+        }
+    }
+}
+
 tasks {
-    shadowJar {
+    named<ShadowJar>("shadowJar") {
+        archiveBaseName = "voxcloud-controller"
+        archiveClassifier = ""
+
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        mergeServiceFiles()
         transform(Log4j2PluginsCacheFileTransformer::class.java)
     }
 

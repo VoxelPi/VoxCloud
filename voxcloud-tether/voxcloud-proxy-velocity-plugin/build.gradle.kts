@@ -5,6 +5,21 @@ plugins {
     alias(libs.plugins.blossom)
 }
 
+val tetherEmbed by configurations.creating {
+    isCanBeConsumed = true
+    isCanBeResolved = false
+
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
+        attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
+        attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements.JAR))
+    }
+
+    // Publish shadowJar as the outgoing artifact for this configuration
+    outgoing.artifact(tasks.named("shadowJar"))
+}
+
 repositories {
     maven { url = uri("https://repo.papermc.io/repository/maven-public/") }
 }

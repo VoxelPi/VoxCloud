@@ -128,6 +128,12 @@ object ControllerImpl : CloudNodeImpl(), Controller {
 
         // Setup to workspace directory.
         workspace.setup()
+        workspace.loadTetherJars().onFailure {
+            logger.error(it) { "Unable to load tether jars" }
+
+            workspace.cleanup()
+            exitProcess(1)
+        }
 
         // Start RabbitMQ client.
         rabbitMQClient.connect().onFailure {

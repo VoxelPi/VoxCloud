@@ -14,12 +14,14 @@ import org.apache.commons.io.file.PathUtils
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.div
 import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
+import kotlin.io.path.name
 import kotlin.io.path.notExists
 
 abstract class ControllerInstanceImpl(
@@ -80,6 +82,10 @@ abstract class ControllerInstanceImpl(
                 throw IllegalStateException("Failed to install addon ${addon.artifact} @ ${addon.tag}", it)
             }
         }
+
+        // Copy tether jar
+        val tetherJarPath = controller.workspace.tetherJar(platform)
+        tetherJarPath.copyTo(addonsDirectory / tetherJarPath.name, overwrite = true)
 
         // Copy includes.
         for (include in config.includes) {

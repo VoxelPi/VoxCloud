@@ -49,7 +49,7 @@ dokka = "2.1.0"
 indra = "4.0.0"
 ktlint = "14.0.1"
 paperweight = "2.0.0-beta.19"
-shadow = "8.3.9" # Version 9.3.0 doesn't seem to merge log4j configs.
+shadow = "9.3.0" # Version 9.3.0 doesn't seem to merge log4j configs.
 
 [libraries]
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
