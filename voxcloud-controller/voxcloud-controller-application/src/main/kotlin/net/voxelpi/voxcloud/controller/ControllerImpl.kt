@@ -13,7 +13,7 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.controller.ControllerProperties
 import net.voxelpi.voxcloud.cloud.api.controller.ControllerTags
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapState
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.serialization.configurate.VoxCloudConfigurateSerializers

@@ -4,9 +4,6 @@ import net.kyori.adventure.key.Key
 import net.voxelpi.event.EventScope
 import net.voxelpi.event.EventScopeProvider
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntityMonitor
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntityTagIndexSubscription
 import net.voxelpi.voxcloud.cloud.api.entity.property.state.PropertyMapState
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.TagSetState
 import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
@@ -120,12 +117,20 @@ public interface CloudEntityService : EventScopeProvider {
     ): Result<CloudEntityTagIndexSubscription>
 
     /**
-     * Creates a cloud entity monitor.
-     * That is an entity that subscribes to all cloud entities whose tags match the given filter.
+     * Creates a new [CloudEntityMonitor] for the given [category].
      */
     public suspend fun createEntityMonitor(
         category: CloudEntityCategory.Identified,
         tagFilter: KeyFilter,
-        descriptor: String = "generic ${category.id} monitor",
+        descriptor: String = "generic ${category.id} filter",
     ): Result<CloudEntityMonitor>
+
+    /**
+     * Creates a new [CloudEntityTracker] for the given [category].
+     */
+    public suspend fun createEntityTracker(
+        category: CloudEntityCategory.Identified,
+        tagFilter: KeyFilter,
+        descriptor: String = "generic ${category.id} monitor",
+    ): Result<CloudEntityTracker>
 }

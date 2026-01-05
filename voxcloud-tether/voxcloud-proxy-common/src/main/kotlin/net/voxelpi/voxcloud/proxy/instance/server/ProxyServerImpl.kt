@@ -1,6 +1,6 @@
 package net.voxelpi.voxcloud.proxy.instance.server
 
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.instance.server.CloudServerImpl

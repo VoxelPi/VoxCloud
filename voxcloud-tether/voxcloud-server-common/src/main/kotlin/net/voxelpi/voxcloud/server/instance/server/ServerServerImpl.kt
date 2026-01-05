@@ -4,7 +4,7 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.AsyncCloudEntity
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.instance.server.AsyncCloudServerImpl

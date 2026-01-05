@@ -1,4 +1,4 @@
-package net.voxelpi.voxcloud.cloud.api.entity.monitor
+package net.voxelpi.voxcloud.cloud.api.entity
 
 import net.voxelpi.event.EventScopeProvider
 import net.voxelpi.voxcloud.cloud.api.entity.tag.TagIndex

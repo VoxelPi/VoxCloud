@@ -7,8 +7,8 @@ import net.minecraft.network.protocol.game.ClientboundEntityEventPacket
 import net.minecraft.server.level.ServerPlayer
 import net.voxelpi.event.on
 import net.voxelpi.event.post
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityUpdateEvent
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
 import net.voxelpi.voxcloud.server.api.event.player.ServerTetherPlayerUpdateEvent
 import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl

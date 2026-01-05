@@ -14,11 +14,12 @@ import net.voxelpi.event.post
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.AsyncCloudEntity
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategory
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityMonitor
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTagIndexSubscription
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityCreateEvent
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityDestroyEvent
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntityTagIndexSubscription
 import net.voxelpi.voxcloud.cloud.api.entity.property.state.PropertyMapState
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.TagSetState
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
@@ -46,7 +47,6 @@ class CloudEntityServiceImpl(
     private val existingEntities: MutableMap<String, MutableSet<CloudId>> = mutableMapOf()
     private val liveEntities: MutableMap<String, MutableMap<CloudId, LiveCloudEntity>> = mutableMapOf()
     private val liveTagIndices: MutableMap<String, MutableMap<Key, LiveEntityTagIndex>> = mutableMapOf()
-    private val monitors: MutableMap<String, MutableList<CloudEntityMonitorImpl>> = mutableMapOf()
 
     suspend fun init() {
         val cmd = cache.connection.coroutines()
@@ -339,14 +339,20 @@ class CloudEntityServiceImpl(
         return liveTagIndex.createSubscription()
     }
 
-    override suspend fun createEntityMonitor(category: CloudEntityCategory.Identified, tagFilter: KeyFilter, descriptor: String): Result<CloudEntityMonitorImpl> = runCatching {
+    override suspend fun createEntityMonitor(category: CloudEntityCategory.Identified, tagFilter: KeyFilter, descriptor: String): Result<CloudEntityMonitor> = runCatching {
         if (category.id !in knownCategories) {
-            throw IllegalArgumentException("Unknown entity category ${category.id}")
+            throw IllegalArgumentException("Unknown entity category ${category.id} for filter $descriptor")
         }
 
-        val monitor = CloudEntityMonitorImpl.create(this, coroutineScope, category, tagFilter, descriptor).getOrThrow()
-        monitors[category.id]?.add(monitor)
-        monitor
+        CloudEntityMonitorImpl.create(this, coroutineScope, category, tagFilter, descriptor).getOrThrow()
+    }
+
+    override suspend fun createEntityTracker(category: CloudEntityCategory.Identified, tagFilter: KeyFilter, descriptor: String): Result<CloudEntityTrackerImpl> = runCatching {
+        if (category.id !in knownCategories) {
+            throw IllegalArgumentException("Unknown entity category ${category.id} for monitor $descriptor")
+        }
+
+        CloudEntityTrackerImpl.create(this, coroutineScope, category, tagFilter, descriptor).getOrThrow()
     }
 
     /**
@@ -437,7 +443,6 @@ class CloudEntityServiceImpl(
         existingEntities[category.id] = mutableSetOf()
         liveEntities[category.id] = mutableMapOf()
         liveTagIndices[category.id] = mutableMapOf()
-        monitors[category.id] = mutableListOf()
 
         when (category) {
             is CloudEntityCategory.Identified -> cache.connection.async().sadd("entity-categories:identified", category.id)

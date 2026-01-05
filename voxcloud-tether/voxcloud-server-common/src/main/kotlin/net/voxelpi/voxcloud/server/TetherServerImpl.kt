@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.server
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.instance.server.CloudServerImpl

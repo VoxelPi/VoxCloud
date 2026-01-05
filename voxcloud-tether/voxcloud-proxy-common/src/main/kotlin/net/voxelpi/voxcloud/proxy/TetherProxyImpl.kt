@@ -2,7 +2,7 @@ package net.voxelpi.voxcloud.proxy
 
 import kotlinx.coroutines.runBlocking
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.instance.proxy.CloudProxyImpl
 import net.voxelpi.voxcloud.proxy.api.TetherProxy

@@ -8,10 +8,10 @@ import net.voxelpi.event.post
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategory
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTagIndexSubscription
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudTagIndexAddEntityEvent
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudTagIndexRemoveEntityEvent
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudTagIndexUpdateEntitiesEvent
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntityTagIndexSubscription
 import net.voxelpi.voxcloud.cloud.api.entity.tag.TagIndex
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.TagIndexSnapshot
 import net.voxelpi.voxcloud.cloud.entity.CloudEntityServiceImpl

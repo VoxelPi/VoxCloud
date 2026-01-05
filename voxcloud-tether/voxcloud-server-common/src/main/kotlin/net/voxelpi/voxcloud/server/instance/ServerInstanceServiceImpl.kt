@@ -195,7 +195,7 @@ class ServerInstanceServiceImpl(
             tagFilter
         }
 
-        val monitor = entityService.createEntityMonitor(CloudEntityCategories.SERVER, actualFilter, descriptor).getOrThrow()
+        val monitor = entityService.createEntityTracker(CloudEntityCategories.SERVER, actualFilter, descriptor).getOrThrow()
         WatchedServerMonitorImpl(monitor)
     }
 }

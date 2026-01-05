@@ -6,8 +6,8 @@ import net.kyori.adventure.audience.ForwardingAudience
 import net.minecraft.server.level.ServerPlayer
 import net.voxelpi.event.on
 import net.voxelpi.event.post
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityUpdateEvent
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
 import net.voxelpi.voxcloud.server.api.event.player.ServerTetherPlayerUpdateEvent
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherImpl
 import net.voxelpi.voxcloud.server.fabric.api.player.FabricServerPlayer

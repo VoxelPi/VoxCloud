@@ -13,36 +13,39 @@ import net.voxelpi.event.on
 import net.voxelpi.event.post
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategory
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityMonitor
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTagIndexSubscription
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityCreateEvent
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityDestroyEvent
+import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityMonitorEvents
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudTagIndexAddEntityEvent
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudTagIndexRemoveEntityEvent
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudTagIndexUpdateEntitiesEvent
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntityMonitor
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntityTagIndexSubscription
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.event.CloudEntityMonitorEvent
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.event.CloudEntityStartTrackingEvent
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.event.CloudEntityStopTrackingEvent
 import net.voxelpi.voxcloud.cloud.api.entity.tag.TagIndex
 import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
 
-class CloudEntityMonitorImpl private constructor(
-    private val entityService: CloudEntityService,
-    private val coroutineScope: CoroutineScope,
+open class CloudEntityMonitorImpl protected constructor(
+    protected val entityService: CloudEntityService,
+    protected val coroutineScope: CoroutineScope,
     override val category: CloudEntityCategory,
     override val tagFilter: KeyFilter,
-    val descriptor: String,
+    override val descriptor: String,
     private val tagIndices: Map<Key, CloudEntityTagIndexSubscription>,
 ) : CloudEntityMonitor {
 
     override val eventScope: EventScope = eventScope()
-
     private val trackingEventScope = eventScope()
 
-    override val trackedEntities: MutableMap<CloudId, CloudEntitySubscription> = mutableMapOf()
+    override val entityIds: MutableSet<CloudId> = mutableSetOf()
     private val modificationMutex = Mutex()
+
+    /**
+     * Returns all tags of the entity with the given [id] that are relevant to the [tagFilter].
+     */
+    fun filteredTagsOfEntity(id: CloudId): Set<Key> {
+        return tagIndices.values.filter { id in it }.map(TagIndex::tag).toSet()
+    }
 
     init {
         entityService.eventScope.register(trackingEventScope)
@@ -50,151 +53,131 @@ class CloudEntityMonitorImpl private constructor(
             subscription.eventScope.register(trackingEventScope)
         }
 
+        // Handle entity creation events. (Entity could meet filter requirements on creation)
         trackingEventScope.on { event: CloudEntityCreateEvent ->
             if (event.entityCategory != category) {
                 return@on
             }
-            checkEntityTrackStatus(event.entityId)
+            checkEntityFilterStatus(event.entityId)
         }
+
+        // Handle entity destruction events. (A entity that doesn't exist anymore should no longer be in the filter)
         trackingEventScope.on { event: CloudEntityDestroyEvent ->
             if (event.entityCategory != category) {
                 return@on
             }
             coroutineScope.launch(Dispatchers.IO) {
                 // Make sure the entity is no longer subscribed to.
-                updateEntityTrackStatus(event.entityId, false)
+                updateEntityMonitorStatus(event.entityId, false)
             }
         }
 
+        // Handle tag index changes.
         trackingEventScope.on { event: CloudTagIndexAddEntityEvent ->
             logger.debug { "Monitor $descriptor received tag index add entity event: ${event.addedEntity} ∈ ${event.tag}" }
-            checkEntityTrackStatus(event.addedEntity)
+            checkEntityFilterStatus(event.addedEntity)
         }
         trackingEventScope.on { event: CloudTagIndexRemoveEntityEvent ->
             logger.debug { "Monitor $descriptor received tag index remove entity event: ${event.removedEntity} ∉ ${event.tag}" }
-            checkEntityTrackStatus(event.removedEntity)
+            checkEntityFilterStatus(event.removedEntity)
         }
         trackingEventScope.on { event: CloudTagIndexUpdateEntitiesEvent ->
             logger.debug { "Monitor $descriptor received tag index update entities event: ${event.tag} = ${event.afterEntities.joinToString(", ", "{", "}")}" }
-            checkEntitiesTrackStatus(event.afterEntities)
+            checkEntitiesFilterStatus(event.afterEntities)
         }
     }
 
-    /**
-     * Returns all tags of the entity with the given [id] that are relevant to the [tagFilter] of this monitor.
-     */
-    private fun relevantTagsOfEntity(id: CloudId): Set<Key> {
-        return tagIndices.values.filter { id in it }.map(TagIndex::tag).toSet()
-    }
-
-    private suspend fun initialize() {
+    protected suspend fun initialize() {
         // Subscribe to all existing valid entities.
         val entityIds = entityService.entityIds(category)
-        logger.debug { "Monitor $descriptor found ${entityIds.size} entities in the category $category, filter=$tagFilter" }
+        logger.debug { "Monitor $descriptor found ${entityIds.size} entities in the category ${category.id}, filter=$tagFilter" }
         for (entity in entityIds) {
-            val relevantTags = relevantTagsOfEntity(entity)
+            val relevantTags = filteredTagsOfEntity(entity)
             val shouldBeTracked = relevantTags in tagFilter
             logger.debug { "  - ${entity.name} has the following tags: ${relevantTags.joinToString(", ", "{", "}")} -> $shouldBeTracked" }
             if (shouldBeTracked) {
-                subscribeToEntity(entity)
+                selectEntity(entity)
             }
         }
     }
 
     /**
-     * Check if the entity with the given [id] should be tracked.
-     * If the tracking status is not consistent with the current tracking state an update is performed.
+     * Check if the entity with the given [id] meets the requirements of the filter.
+     * If the result is not consistent with the current status an update is performed.
      */
-    private fun checkEntityTrackStatus(id: CloudId) {
-        val tags = relevantTagsOfEntity(id)
+    private fun checkEntityFilterStatus(id: CloudId) {
+        val tags = filteredTagsOfEntity(id)
         val shouldBeTracked = tags in tagFilter
         coroutineScope.launch(Dispatchers.IO) {
-            updateEntityTrackStatus(id, shouldBeTracked)
+            updateEntityMonitorStatus(id, shouldBeTracked)
         }
     }
 
     /**
-     * Check if the entities with the given [ids] should be tracked.
-     * If their tracking status is not consistent with their current tracking state an update is performed.
+     * Check if the entities with the given [ids] meets the requirements of the filter.
+     * If their results are not consistent with their current status an update is performed.
      */
-    private fun checkEntitiesTrackStatus(ids: Set<CloudId>) {
+    private fun checkEntitiesFilterStatus(ids: Set<CloudId>) {
         if (ids.isNotEmpty()) {
-            val entities = ids.associateWith { relevantTagsOfEntity(it) in tagFilter }
+            val entities = ids.associateWith { filteredTagsOfEntity(it) in tagFilter }
             coroutineScope.launch(Dispatchers.IO) {
                 for ((id, status) in entities) {
-                    updateEntityTrackStatus(id, status)
+                    updateEntityMonitorStatus(id, status)
                 }
             }
         }
     }
 
-    private suspend fun updateEntityTrackStatus(id: CloudId, shouldBeTracked: Boolean) {
-        val isEntityTracked = id in trackedEntities
+    private suspend fun updateEntityMonitorStatus(id: CloudId, shouldBeSelected: Boolean) {
+        val isEntitySelected = id in entityIds
 
         // If the "is" and "should" state are equal, we don't have to perform an action.
-        if (isEntityTracked == shouldBeTracked) {
+        if (isEntitySelected == shouldBeSelected) {
             return
         }
 
-        if (shouldBeTracked) {
-            subscribeToEntity(id)
+        if (shouldBeSelected) {
+            selectEntity(id)
         } else {
-            unsubscribeFromEntity(id)
+            unselectEntity(id)
         }
     }
 
-    private suspend fun subscribeToEntity(id: CloudId) {
+    protected open suspend fun selectEntity(id: CloudId) {
         // Entity is not tracked but should be tracked.
-        val subscription = entityService.subscribeToEntity(category, id).getOrElse {
-            logger.error(it) { "Monitor $descriptor failed to subscribe to ${category.id} entity $id in monitor" }
-            return
-        } ?: run {
-            logger.error { "Monitor $descriptor tried to subscribe to missing ${category.id} entity $id in monitor" }
-            return
-        }
-
         modificationMutex.withLock {
-            // Register the entity.
-            trackedEntities[subscription.id] = subscription
-
-            // Add subscription as source to this event scope.
-            subscription.eventScope.register(eventScope)
+            entityIds.add(id)
         }
 
         // Send event to node.
-        eventScope.post(CloudEntityStartTrackingEvent(subscription))
+        eventScope.post(CloudEntityMonitorEvents.SelectEntity(this, id))
     }
 
-    private suspend fun unsubscribeFromEntity(id: CloudId) {
-        val subscription = modificationMutex.withLock {
-            // Entity is tracked but not should be tracked.
-            val subscription = trackedEntities.remove(id) ?: run {
-                logger.error { "Monitor $descriptor tried to unsubscribe to missing ${category.id} entity $id in monitor" }
-                return
-            }
-
-            // Remove subscription as source from this event scope.
-            subscription.eventScope.unregister(eventScope)
-            subscription
+    protected open suspend fun unselectEntity(id: CloudId) {
+        modificationMutex.withLock {
+            entityIds.remove(id)
         }
 
         // Send event to node.
-        eventScope.post(CloudEntityStopTrackingEvent(subscription))
+        eventScope.post(CloudEntityMonitorEvents.UnselectEntity(this, id))
     }
 
     override fun close() {
-        eventScope.post(CloudEntityMonitorEvent.Close)
+        // Cleanup resources.
+        entityService.eventScope.unregister(trackingEventScope)
         for (subscription in tagIndices.values) {
             subscription.eventScope.unregister(trackingEventScope)
             subscription.close()
         }
-        for (subscription in trackedEntities.values) {
-            subscription.eventScope.unregister(eventScope)
-            eventScope.post(CloudEntityStopTrackingEvent(subscription))
-            subscription.close()
+
+        // Fire close event.
+        eventScope.post(CloudEntityMonitorEvents.Closed(this))
+
+        // Fire unselect event for all selected entities.
+        for (id in entityIds) {
+            eventScope.post(CloudEntityMonitorEvents.UnselectEntity(this, id))
         }
-        trackedEntities.clear()
-        entityService.eventScope.unregister(trackingEventScope)
+        entityIds.clear()
     }
 
     companion object {
@@ -212,9 +195,9 @@ class CloudEntityMonitorImpl private constructor(
                 }
             }
 
-            val monitor = CloudEntityMonitorImpl(entityService, coroutineScope, category, tagFilter, descriptor, tagIndices)
-            monitor.initialize()
-            monitor
+            val filter = CloudEntityMonitorImpl(entityService, coroutineScope, category, tagFilter, descriptor, tagIndices)
+            filter.initialize()
+            filter
         }
 
         private val logger = KotlinLogging.logger {}

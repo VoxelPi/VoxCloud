@@ -15,7 +15,7 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.title.TitlePart
 import net.voxelpi.voxcloud.cloud.adventure.CloudPlayerAudience
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession

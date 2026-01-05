@@ -5,10 +5,9 @@ import net.voxelpi.event.on
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntityMonitor
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.event.CloudEntityStartTrackingEvent
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.event.CloudEntityStopTrackingEvent
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTracker
+import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityMonitorEvents
 import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
 import net.voxelpi.voxcloud.proxy.TetherProxyImpl
 import net.voxelpi.voxcloud.proxy.api.instance.ProxyInstanceService
@@ -17,7 +16,7 @@ import org.slf4j.Logger
 import java.util.UUID
 
 class ProxyInstanceServiceImpl private constructor(
-    private val monitor: CloudEntityMonitor,
+    private val tacker: CloudEntityTracker,
     private val proxy: TetherProxyImpl,
     private val logger: Logger,
 ) : ProxyInstanceService {
@@ -25,13 +24,13 @@ class ProxyInstanceServiceImpl private constructor(
     private val servers: MutableMap<UUID, ProxyServerImpl> = mutableMapOf()
 
     init {
-        monitor.on { event: CloudEntityStartTrackingEvent ->
+        tacker.on { event: CloudEntityMonitorEvents.StartTrackingEntity ->
             registerServer(event.entity)
         }
-        monitor.on { event: CloudEntityStopTrackingEvent ->
+        tacker.on { event: CloudEntityMonitorEvents.StopTrackingEntity ->
             unregisterServer(event.entity.id)
         }
-        monitor.trackedEntities.values.forEach(this::registerServer)
+        tacker.entities.values.forEach(this::registerServer)
     }
 
     private fun registerServer(entity: CloudEntitySubscription) {
@@ -140,7 +139,7 @@ class ProxyInstanceServiceImpl private constructor(
     }
 
     fun cleanup() {
-        monitor.close()
+        tacker.close()
     }
 
     companion object {
@@ -150,11 +149,11 @@ class ProxyInstanceServiceImpl private constructor(
             proxy: TetherProxyImpl,
             logger: Logger,
         ): Result<ProxyInstanceServiceImpl> = runCatching {
-            val monitor = entityService.createEntityMonitor(CloudEntityCategories.SERVER, KeyFilter.Always).getOrElse {
+            val tracker = entityService.createEntityTracker(CloudEntityCategories.SERVER, KeyFilter.Always, "proxy-server-tracker").getOrElse {
                 throw IllegalStateException("Failed to create server monitor", it)
             }
 
-            ProxyInstanceServiceImpl(monitor, proxy, logger)
+            ProxyInstanceServiceImpl(tracker, proxy, logger)
         }
     }
 }

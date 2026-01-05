@@ -9,9 +9,9 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntity
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategory
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityPropertiesUpdateEvent
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityTagsUpdateEvent
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.entity.property.state.PropertyMapState
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.TagSetState
 import net.voxelpi.voxcloud.cloud.api.entity.wrapper.CloudEntityWrapper

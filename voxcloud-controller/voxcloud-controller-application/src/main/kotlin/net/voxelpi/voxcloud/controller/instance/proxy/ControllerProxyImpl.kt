@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.controller.instance.proxy
 
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
-import net.voxelpi.voxcloud.cloud.api.entity.monitor.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
