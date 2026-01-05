@@ -1,7 +1,6 @@
 package net.voxelpi.voxcloud.server.fabric.player
 
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
@@ -87,10 +86,9 @@ class FabricServerCloudPlayerServiceImpl(
 
             // Update instance data.
             tether.coroutineScope.launch(Dispatchers.IO) {
-                delay(50)
                 tether.instance.properties.modify {
-                    this[ServerProperties.PLAYERS] = server.playerList.players.map { InstancePlayerInfo(it.uuid, it.gameProfile.name) }
-                    this[ServerProperties.PLAYER_COUNT] = server.playerCount
+                    this[ServerProperties.PLAYERS] = players.entries.map { InstancePlayerInfo(it.key, it.value.name) }
+                    this[ServerProperties.PLAYER_COUNT] = players.size
                 }
             }
         }
@@ -101,10 +99,9 @@ class FabricServerCloudPlayerServiceImpl(
 
             // Update instance data.
             tether.coroutineScope.launch(Dispatchers.IO) {
-                delay(50)
                 tether.instance.properties.modify {
-                    this[ServerProperties.PLAYERS] = server.playerList.players.map { InstancePlayerInfo(it.uuid, it.gameProfile.name) }
-                    this[ServerProperties.PLAYER_COUNT] = server.playerCount
+                    this[ServerProperties.PLAYERS] = players.entries.map { InstancePlayerInfo(it.key, it.value.name) }
+                    this[ServerProperties.PLAYER_COUNT] = players.size
                 }
             }
         }
