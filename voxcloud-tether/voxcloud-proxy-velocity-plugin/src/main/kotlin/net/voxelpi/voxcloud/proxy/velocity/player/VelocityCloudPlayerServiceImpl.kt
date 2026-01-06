@@ -177,6 +177,7 @@ class VelocityCloudPlayerServiceImpl(
             plugin.logger.error("Failed to save player data of player ${event.player}", exception)
         }
 
+        tether.joinQueueService.playerLeaveQueue(player)
         runBlocking { player.cleanup() }
 
         if (!proxy.isShuttingDown) {
@@ -207,6 +208,13 @@ class VelocityCloudPlayerServiceImpl(
         val server = tether.serverAdapterService.adapter(event.player.currentServer.get().server).server
         runBlocking {
             player.properties[PlayerProperties.SERVER] = server.id
+        }
+
+        // Leave queue if new server is not a lobby.
+        if (ServerTags.LOBBY !in server.tags) {
+            tether.joinQueueService.playerLeaveQueue(player)?.let { queue ->
+                tether.messageService.sendQueueLeaveQueue(player, miniMessage().deserialize(queue.name))
+            }
         }
 
         // Set tab list decorations.
