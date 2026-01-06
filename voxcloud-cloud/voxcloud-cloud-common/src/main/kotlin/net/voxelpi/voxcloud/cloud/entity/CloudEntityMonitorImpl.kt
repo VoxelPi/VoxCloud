@@ -19,9 +19,7 @@ import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTagIndexSubscription
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityCreateEvent
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityDestroyEvent
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityMonitorEvents
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudTagIndexAddEntityEvent
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudTagIndexRemoveEntityEvent
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudTagIndexUpdateEntitiesEvent
+import net.voxelpi.voxcloud.cloud.api.entity.event.TagIndexEvents
 import net.voxelpi.voxcloud.cloud.api.entity.tag.TagIndex
 import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
 
@@ -73,15 +71,15 @@ open class CloudEntityMonitorImpl protected constructor(
         }
 
         // Handle tag index changes.
-        trackingEventScope.on { event: CloudTagIndexAddEntityEvent ->
+        trackingEventScope.on { event: TagIndexEvents.AddEntity ->
             logger.debug { "Monitor $descriptor received tag index add entity event: ${event.addedEntity} ∈ ${event.tag}" }
             checkEntityFilterStatus(event.addedEntity)
         }
-        trackingEventScope.on { event: CloudTagIndexRemoveEntityEvent ->
+        trackingEventScope.on { event: TagIndexEvents.RemoveEntity ->
             logger.debug { "Monitor $descriptor received tag index remove entity event: ${event.removedEntity} ∉ ${event.tag}" }
             checkEntityFilterStatus(event.removedEntity)
         }
-        trackingEventScope.on { event: CloudTagIndexUpdateEntitiesEvent ->
+        trackingEventScope.on { event: TagIndexEvents.UpdateEntities ->
             logger.debug { "Monitor $descriptor received tag index update entities event: ${event.tag} = ${event.afterEntities.joinToString(", ", "{", "}")}" }
             checkEntitiesFilterStatus(event.afterEntities)
         }

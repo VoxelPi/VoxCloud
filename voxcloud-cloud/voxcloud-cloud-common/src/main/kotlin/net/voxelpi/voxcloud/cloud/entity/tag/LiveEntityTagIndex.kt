@@ -9,9 +9,7 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategory
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTagIndexSubscription
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudTagIndexAddEntityEvent
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudTagIndexRemoveEntityEvent
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudTagIndexUpdateEntitiesEvent
+import net.voxelpi.voxcloud.cloud.api.entity.event.TagIndexEvents
 import net.voxelpi.voxcloud.cloud.api.entity.tag.TagIndex
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.TagIndexSnapshot
 import net.voxelpi.voxcloud.cloud.entity.CloudEntityServiceImpl
@@ -94,15 +92,18 @@ class LiveEntityTagIndex private constructor(
         liveVersion = version
 
         // Post an event for the node.
-        eventScope.post(CloudTagIndexUpdateEntitiesEvent(tag, liveState))
+        eventScope.post(TagIndexEvents.UpdateEntities(tag, liveState))
     }
 
     fun handleEntityCreation(entity: CloudId) {
-        liveState.add(entity)
+        val change = liveState.add(entity)
         liveVersion += 1
 
         // Post an event for the node.
-        eventScope.post(CloudTagIndexAddEntityEvent(tag, entity))
+        // Only do this if there was a change to the local state as the (local) events only reflect the local state.
+        if (change) {
+            eventScope.post(TagIndexEvents.AddEntity(tag, entity))
+        }
     }
 
     fun handleEntityDestruction(entity: CloudId) {
@@ -112,30 +113,39 @@ class LiveEntityTagIndex private constructor(
         }
 
         // Remove entity from set.
-        liveState.remove(entity)
+        val change = liveState.remove(entity)
         liveVersion += 1
 
         // Post an event for the node.
-        eventScope.post(CloudTagIndexRemoveEntityEvent(tag, entity))
+        // Only do this if there was a change to the local state as the (local) events only reflect the local state.
+        if (change) {
+            eventScope.post(TagIndexEvents.RemoveEntity(tag, entity))
+        }
     }
 
     fun handlePacket(packet: CloudBoundEntityTagSetAddTagsPacket) {
         if (tag in packet.addedTags) {
-            liveState.add(packet.id)
+            val change = liveState.add(packet.id)
             liveVersion += 1
 
             // Post an event for the node.
-            eventScope.post(CloudTagIndexAddEntityEvent(tag, packet.id))
+            // Only do this if there was a change to the local state as the (local) events only reflect the local state.
+            if (change) {
+                eventScope.post(TagIndexEvents.AddEntity(tag, packet.id))
+            }
         }
     }
 
     fun handlePacket(packet: CloudBoundEntityTagSetRemoveTagsPacket) {
         if (tag in packet.removedTags) {
-            liveState.remove(packet.id)
+            val change = liveState.remove(packet.id)
             liveVersion += 1
 
             // Post an event for the node.
-            eventScope.post(CloudTagIndexRemoveEntityEvent(tag, packet.id))
+            // Only do this if there was a change to the local state as the (local) events only reflect the local state.
+            if (change) {
+                eventScope.post(TagIndexEvents.RemoveEntity(tag, packet.id))
+            }
         }
     }
 
