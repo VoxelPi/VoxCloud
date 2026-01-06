@@ -229,6 +229,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         instanceService.proxy()?.stop()
         instanceService.servers().forEach(ControllerServerImpl::stop)
         heartbeat.stop()
+        coroutineScope.cancel("Controller Shutdown")
         cloudLink.stop()
         rabbitMQClient.disconnect()
         cloudCache.connection.sync().flushdb()
@@ -236,7 +237,6 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         cloudVault.disconnect()
         console.cleanup()
         workspace.cleanup()
-        coroutineScope.cancel("Controller Shutdown")
 
         // Unregister cloud provider.
         ControllerCloudBridge.unregister()

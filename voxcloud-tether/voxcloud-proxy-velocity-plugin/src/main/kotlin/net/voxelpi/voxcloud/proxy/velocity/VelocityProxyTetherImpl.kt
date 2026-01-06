@@ -203,11 +203,11 @@ class VelocityProxyTetherImpl(
         instanceService.cleanup()
         instance.cleanup()
         heartbeat.stop()
+        coroutineScope.cancel("Proxy shutdown")
         cloudLink.stop()
         rabbitMQClient.disconnect()
         cloudCache.shutdown()
         cloudVault.disconnect()
-        coroutineScope.cancel("Proxy shutdown")
 
         // Unregister cloud provider.
         VelocityCloudBridge.unregister()

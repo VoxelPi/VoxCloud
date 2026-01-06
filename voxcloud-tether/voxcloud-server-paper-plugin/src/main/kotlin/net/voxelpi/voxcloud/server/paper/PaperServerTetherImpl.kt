@@ -184,11 +184,11 @@ class PaperServerTetherImpl(
         cloudPlayerService.cleanup()
         instance.cleanup()
         heartbeat.stop()
+        coroutineScope.cancel("Server shutdown")
         cloudLink.stop()
         rabbitMQClient.disconnect()
         cloudCache.shutdown()
         cloudVault.disconnect()
-        coroutineScope.cancel("Server shutdown")
 
         // Unregister cloud provider.
         PaperCloudBridge.unregister()
