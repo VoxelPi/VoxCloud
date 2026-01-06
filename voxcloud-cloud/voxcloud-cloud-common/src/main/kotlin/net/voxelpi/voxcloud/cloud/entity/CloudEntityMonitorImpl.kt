@@ -16,8 +16,7 @@ import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategory
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityMonitor
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTagIndexSubscription
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityCreateEvent
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityDestroyEvent
+import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityLifecycleEvents
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityMonitorEvents
 import net.voxelpi.voxcloud.cloud.api.entity.event.TagIndexEvents
 import net.voxelpi.voxcloud.cloud.api.entity.tag.TagIndex
@@ -75,7 +74,7 @@ open class CloudEntityMonitorImpl protected constructor(
         }
 
         // Handle entity creation events. (Entity could meet filter requirements on creation)
-        trackingEventScope.on { event: CloudEntityCreateEvent ->
+        trackingEventScope.on { event: CloudEntityLifecycleEvents.Created ->
             if (event.entityCategory != category) {
                 return@on
             }
@@ -83,7 +82,7 @@ open class CloudEntityMonitorImpl protected constructor(
         }
 
         // Handle entity destruction events. (A entity that doesn't exist anymore should no longer be in the filter)
-        trackingEventScope.on { event: CloudEntityDestroyEvent ->
+        trackingEventScope.on { event: CloudEntityLifecycleEvents.Destroyed ->
             if (event.entityCategory != category) {
                 return@on
             }

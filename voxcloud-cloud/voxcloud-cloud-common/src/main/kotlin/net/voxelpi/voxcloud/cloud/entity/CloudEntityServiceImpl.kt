@@ -18,8 +18,7 @@ import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityMonitor
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTagIndexSubscription
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityCreateEvent
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityDestroyEvent
+import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityLifecycleEvents
 import net.voxelpi.voxcloud.cloud.api.entity.property.state.PropertyMapState
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.TagSetState
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
@@ -379,9 +378,9 @@ class CloudEntityServiceImpl(
     private fun handleEntityCreation(category: CloudEntityCategory, id: CloudId, initialTags: Set<Key>?) {
         val entity = liveEntities[category.id]?.get(id)
         if (entity != null) {
-            eventScope.post(CloudEntityCreateEvent.Tracked(entity))
+            eventScope.post(CloudEntityLifecycleEvents.Created.Tracked(entity))
         } else {
-            eventScope.post(CloudEntityCreateEvent.Untracked(category, id))
+            eventScope.post(CloudEntityLifecycleEvents.Created.Untracked(category, id))
         }
 
         // Send tag index updates for all initial tags.
@@ -428,8 +427,8 @@ class CloudEntityServiceImpl(
         // Remove the live entity.
         val entity = liveEntities[category.id]?.remove(id)?.let { liveEntity ->
             // Post event to event scopes.
-            eventScope.post(CloudEntityDestroyEvent.Tracked(liveEntity))
-            liveEntity.eventScope.post(CloudEntityDestroyEvent.Tracked(liveEntity))
+            eventScope.post(CloudEntityLifecycleEvents.Destroyed.Tracked(liveEntity))
+            liveEntity.eventScope.post(CloudEntityLifecycleEvents.Destroyed.Tracked(liveEntity))
 
             // Deactivate the live entity.
             liveEntity.deactivate()
@@ -437,7 +436,7 @@ class CloudEntityServiceImpl(
         }
         if (entity == null) {
             // Fire event locally on node.
-            eventScope.post(CloudEntityDestroyEvent.Untracked(category, id))
+            eventScope.post(CloudEntityLifecycleEvents.Destroyed.Untracked(category, id))
         }
 
         // Send tag index updates for all initial tags.
