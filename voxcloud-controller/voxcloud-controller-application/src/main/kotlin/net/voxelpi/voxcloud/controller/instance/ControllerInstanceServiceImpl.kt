@@ -18,6 +18,7 @@ import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceTags
 import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundRegisterProxyPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundUnregisterProxyPacket
@@ -148,6 +149,11 @@ class ControllerInstanceServiceImpl(
             proxy.lastHeartbeatTime = System.currentTimeMillis()
             controller.coroutineScope.launch(Dispatchers.IO) {
                 proxy.properties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
+                if (lifecycleState == InstanceLifecycleState.STARTED) {
+                    proxy.tags.add(InstanceTags.ONLINE)
+                } else {
+                    proxy.tags.remove(InstanceTags.ONLINE)
+                }
             }
 
             // Register existing servers if proxy was just started.
@@ -166,6 +172,11 @@ class ControllerInstanceServiceImpl(
             server.lastHeartbeatTime = System.currentTimeMillis()
             controller.coroutineScope.launch(Dispatchers.IO) {
                 server.properties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
+                if (lifecycleState == InstanceLifecycleState.STARTED) {
+                    server.tags.add(InstanceTags.ONLINE)
+                } else {
+                    server.tags.remove(InstanceTags.ONLINE)
+                }
             }
             logger.info { "Server '${instanceId.name}' is now ${lifecycleState.id}" }
 
