@@ -351,7 +351,7 @@ public fun all(vararg filters: KeyFilter): KeyFilter {
 public fun containsAny(keys: Collection<Key>): KeyFilter = when (keys.size) {
     0 -> KeyFilter.Never
     1 -> KeyFilter.Contains(keys.first())
-    else -> KeyFilter.Subset(keys.toSet())
+    else -> KeyFilter.AnyFilter(keys.map { containsAll(it) }.toSet())
 }
 
 public fun containsAny(vararg keys: Key): KeyFilter {
