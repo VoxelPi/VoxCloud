@@ -28,7 +28,7 @@ class ControllerProxyImpl private constructor(
 
     override suspend fun delete() {
         super.delete()
-        controller.instanceService.unregisterProxy(this)
+        controller.instanceService.handleProxyDelete()
         cleanup()
     }
 

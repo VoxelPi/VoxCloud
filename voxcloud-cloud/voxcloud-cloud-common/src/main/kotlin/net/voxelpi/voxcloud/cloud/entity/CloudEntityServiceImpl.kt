@@ -164,6 +164,22 @@ class CloudEntityServiceImpl(
         return knownCategories.values.toSet()
     }
 
+    override fun entityExists(category: CloudEntityCategory.Singleton): Boolean {
+        return existingEntities[category.id]?.isNotEmpty() ?: false
+    }
+
+    override fun entityExists(category: CloudEntityCategory, id: CloudId): Boolean {
+        return existingEntities[category.id]?.contains(id) ?: false
+    }
+
+    override fun entityExists(category: CloudEntityCategory, uniqueId: UUID): Boolean {
+        return existingEntities[category.id]?.any { it.uniqueId == uniqueId } ?: false
+    }
+
+    override fun entityExists(category: CloudEntityCategory, name: String): Boolean {
+        return existingEntities[category.id]?.any { it.name == name } ?: false
+    }
+
     override fun entityIds(category: CloudEntityCategory): Set<CloudId> {
         return existingEntities[category.id] ?: emptySet()
     }
@@ -341,7 +357,8 @@ class CloudEntityServiceImpl(
 
     override suspend fun createEntityMonitor(category: CloudEntityCategory.Identified, tagFilter: KeyFilter, descriptor: String): Result<CloudEntityMonitor> = runCatching {
         if (category.id !in knownCategories) {
-            throw IllegalArgumentException("Unknown entity category ${category.id} for filter $descriptor")
+            registerCategory(category)
+            logger.trace { "Created new entity category ${category.id} for monitor $descriptor" }
         }
 
         CloudEntityMonitorImpl.create(this, coroutineScope, category, tagFilter, descriptor).getOrThrow()
@@ -349,7 +366,8 @@ class CloudEntityServiceImpl(
 
     override suspend fun createEntityTracker(category: CloudEntityCategory.Identified, tagFilter: KeyFilter, descriptor: String): Result<CloudEntityTrackerImpl> = runCatching {
         if (category.id !in knownCategories) {
-            throw IllegalArgumentException("Unknown entity category ${category.id} for monitor $descriptor")
+            registerCategory(category)
+            logger.trace { "Created new entity category ${category.id} for tracker $descriptor" }
         }
 
         CloudEntityTrackerImpl.create(this, coroutineScope, category, tagFilter, descriptor).getOrThrow()

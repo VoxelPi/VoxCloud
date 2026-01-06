@@ -19,10 +19,6 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceTags
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundRegisterProxyPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundRegisterServerPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundUnregisterProxyPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterMultipleServersPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
@@ -37,6 +33,7 @@ import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerTempl
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyImpl
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.instance.server.ServerPortAllocator
+import org.jetbrains.annotations.ApiStatus
 import java.util.UUID
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -300,7 +297,7 @@ class ControllerInstanceServiceImpl(
 
         // Create proxy instance.
         val proxy = ControllerProxyImpl.create(controller, config, directory, port).getOrThrow()
-        registerProxy(proxy)
+        this.proxy = proxy
         proxy
     }
 
@@ -330,28 +327,18 @@ class ControllerInstanceServiceImpl(
 
         // Create server instance.
         val server = ControllerServerImpl.create(controller, config, directory, port)
-        registerServer(server)
+        this.servers[server.id.uniqueId] = server
         server
     }
 
-    fun registerProxy(proxy: ControllerProxyImpl) {
-        this.proxy = proxy
-        controller.cloudLink.sendPacketToCloud(CloudBoundRegisterProxyPacket(proxy.id))
-    }
-
-    fun unregisterProxy(proxy: ControllerProxyImpl) {
+    @ApiStatus.Internal
+    fun handleProxyDelete() {
         this.proxy = null
-        controller.cloudLink.sendPacketToCloud(CloudBoundUnregisterProxyPacket(proxy.id))
     }
 
-    fun registerServer(server: ControllerServerImpl) {
-        this.servers[server.id.uniqueId] = server
-        controller.cloudLink.sendPacketToCloud(CloudBoundRegisterServerPacket(server.id))
-    }
-
-    fun unregisterServer(server: ControllerServerImpl) {
-        this.servers.remove(server.id.uniqueId)
-        controller.cloudLink.sendPacketToCloud(CloudBoundUnregisterServerPacket(server.id))
+    @ApiStatus.Internal
+    fun handleServerDelete(id: CloudId) {
+        this.servers.remove(id.uniqueId)
     }
 
     fun nextServerTemplateIndex(templateId: String): Int {

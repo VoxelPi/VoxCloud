@@ -22,6 +22,7 @@ import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityMonitorEvents
 import net.voxelpi.voxcloud.cloud.api.entity.event.TagIndexEvents
 import net.voxelpi.voxcloud.cloud.api.entity.tag.TagIndex
 import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
+import java.util.UUID
 
 open class CloudEntityMonitorImpl protected constructor(
     protected val entityService: CloudEntityService,
@@ -36,6 +37,8 @@ open class CloudEntityMonitorImpl protected constructor(
     private val trackingEventScope = eventScope()
 
     override val entityIds: MutableSet<CloudId> = mutableSetOf()
+    private val entityNames: MutableMap<String, CloudId> = mutableMapOf()
+    private val entityUniqueIds: MutableMap<UUID, CloudId> = mutableMapOf()
     private val modificationMutex = Mutex()
 
     /**
@@ -43,6 +46,26 @@ open class CloudEntityMonitorImpl protected constructor(
      */
     fun filteredTagsOfEntity(id: CloudId): Set<Key> {
         return tagIndices.values.filter { id in it }.map(TagIndex::tag).toSet()
+    }
+
+    override fun contains(id: CloudId): Boolean {
+        return id in entityIds
+    }
+
+    override fun contains(uniqueId: UUID): Boolean {
+        return uniqueId in entityUniqueIds
+    }
+
+    override fun contains(name: String): Boolean {
+        return name in entityNames
+    }
+
+    override fun entityId(name: String): CloudId? {
+        return entityNames[name]
+    }
+
+    override fun entityId(uniqueId: UUID): CloudId? {
+        return entityUniqueIds[uniqueId]
     }
 
     init {
@@ -72,15 +95,15 @@ open class CloudEntityMonitorImpl protected constructor(
 
         // Handle tag index changes.
         trackingEventScope.on { event: TagIndexEvents.AddEntity ->
-            logger.debug { "Monitor $descriptor received tag index add entity event: ${event.addedEntity} ∈ ${event.tag}" }
+            logger.trace { "Monitor $descriptor received tag index add entity event: ${event.addedEntity} ∈ ${event.tag}" }
             checkEntityFilterStatus(event.addedEntity)
         }
         trackingEventScope.on { event: TagIndexEvents.RemoveEntity ->
-            logger.debug { "Monitor $descriptor received tag index remove entity event: ${event.removedEntity} ∉ ${event.tag}" }
+            logger.trace { "Monitor $descriptor received tag index remove entity event: ${event.removedEntity} ∉ ${event.tag}" }
             checkEntityFilterStatus(event.removedEntity)
         }
         trackingEventScope.on { event: TagIndexEvents.UpdateEntities ->
-            logger.debug { "Monitor $descriptor received tag index update entities event: ${event.tag} = ${event.afterEntities.joinToString(", ", "{", "}")}" }
+            logger.trace { "Monitor $descriptor received tag index update entities event: ${event.tag} = ${event.afterEntities.joinToString(", ", "{", "}")}" }
             checkEntitiesFilterStatus(event.afterEntities)
         }
     }
@@ -88,11 +111,11 @@ open class CloudEntityMonitorImpl protected constructor(
     protected suspend fun initialize() {
         // Subscribe to all existing valid entities.
         val entityIds = entityService.entityIds(category)
-        logger.debug { "Monitor $descriptor found ${entityIds.size} entities in the category ${category.id}, filter=$tagFilter" }
+        logger.trace { "Monitor $descriptor found ${entityIds.size} entities in the category ${category.id}, filter=$tagFilter" }
         for (entity in entityIds) {
             val relevantTags = filteredTagsOfEntity(entity)
             val shouldBeTracked = relevantTags in tagFilter
-            logger.debug { "  - ${entity.name} has the following tags: ${relevantTags.joinToString(", ", "{", "}")} -> $shouldBeTracked" }
+            logger.trace { "  - ${entity.name} has the following tags: ${relevantTags.joinToString(", ", "{", "}")} -> $shouldBeTracked" }
             if (shouldBeTracked) {
                 selectEntity(entity)
             }
@@ -145,6 +168,8 @@ open class CloudEntityMonitorImpl protected constructor(
         // Entity is not tracked but should be tracked.
         modificationMutex.withLock {
             entityIds.add(id)
+            entityNames[id.name] = id
+            entityUniqueIds[id.uniqueId] = id
         }
 
         // Send event to node.
@@ -154,6 +179,8 @@ open class CloudEntityMonitorImpl protected constructor(
     protected open suspend fun unselectEntity(id: CloudId) {
         modificationMutex.withLock {
             entityIds.remove(id)
+            entityNames.remove(id.name)
+            entityUniqueIds.remove(id.uniqueId)
         }
 
         // Send event to node.
@@ -176,6 +203,8 @@ open class CloudEntityMonitorImpl protected constructor(
             eventScope.post(CloudEntityMonitorEvents.UnselectEntity(this, id))
         }
         entityIds.clear()
+        entityNames.clear()
+        entityUniqueIds.clear()
     }
 
     companion object {

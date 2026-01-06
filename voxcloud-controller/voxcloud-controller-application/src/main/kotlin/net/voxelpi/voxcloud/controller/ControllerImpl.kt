@@ -104,7 +104,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
 
     override val cloudUserDataStorage: CloudUserDataStorage = CloudUserDataStorage(cloudVault, minecraftProfileProvider)
 
-    override val cloudPlayerService: ControllerCloudPlayerServiceImpl = ControllerCloudPlayerServiceImpl(this, entityService, cloudLink)
+    override val cloudPlayerService: ControllerCloudPlayerServiceImpl = ControllerCloudPlayerServiceImpl(entityService)
 
     override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
@@ -200,6 +200,9 @@ object ControllerImpl : CloudNodeImpl(), Controller {
                 exitProcess(1)
             }
         }
+
+        // Initialize player service.
+        runBlocking { cloudPlayerService.init() }.getOrThrow()
 
         // Load user sessions.
         runBlocking { cloudUserSessionService.createTables() }

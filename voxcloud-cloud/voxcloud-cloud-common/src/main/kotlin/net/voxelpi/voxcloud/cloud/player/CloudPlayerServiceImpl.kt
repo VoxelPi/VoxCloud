@@ -12,7 +12,7 @@ interface CloudPlayerServiceImpl : CloudPlayerService {
 
     override fun players(): Collection<CloudPlayerImpl>
 
-    override fun playerIdentities(): Collection<MinecraftIdentity> {
-        return players().map(CloudPlayerImpl::minecraftIdentity)
+    override fun playerIdentities(): Set<MinecraftIdentity> {
+        return players().map(CloudPlayerImpl::minecraftIdentity).toSet()
     }
 }

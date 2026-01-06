@@ -16,6 +16,7 @@ import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTagIndexSubscription
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTracker
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityMonitorEvents
 import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
+import java.util.UUID
 
 class CloudEntityTrackerImpl private constructor(
     entityService: CloudEntityService,
@@ -30,6 +31,18 @@ class CloudEntityTrackerImpl private constructor(
 
     override val entities: MutableMap<CloudId, CloudEntitySubscription> = mutableMapOf()
     private val modificationMutex = Mutex()
+
+    override fun get(id: CloudId): CloudEntitySubscription? {
+        return entities[id]
+    }
+
+    override fun get(name: String): CloudEntitySubscription? {
+        return entities[entityId(name)]
+    }
+
+    override fun get(uniqueId: UUID): CloudEntitySubscription? {
+        return entities[entityId(uniqueId)]
+    }
 
     override suspend fun selectEntity(id: CloudId) {
         super.selectEntity(id)

@@ -31,6 +31,27 @@ public interface CloudEntityService : EventScopeProvider {
     public fun entityCategories(): Set<CloudEntityCategory>
 
     /**
+     * Check if an entity in the given singleton [category] exists.
+     * Since [category] is a singleton, there must be at most one entity in that category.
+     */
+    public fun entityExists(category: CloudEntityCategory.Singleton): Boolean
+
+    /**
+     * Check if an entity in the given [category] exists with the given [id].
+     */
+    public fun entityExists(category: CloudEntityCategory, id: CloudId): Boolean
+
+    /**
+     * Check if an entity in the given [category] exists with the given [uniqueId].
+     */
+    public fun entityExists(category: CloudEntityCategory, uniqueId: UUID): Boolean
+
+    /**
+     * Check if an entity in the given [category] exists with the given [name].
+     */
+    public fun entityExists(category: CloudEntityCategory, name: String): Boolean
+
+    /**
      * Gets the cloud id of the [category] singleton entity.
      * Since [category] is a singleton, there must be at most one entity in that category.
      */

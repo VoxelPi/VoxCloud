@@ -10,7 +10,6 @@ import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.mclib.server.paper.api.extension.minecraftProfile
 import net.voxelpi.mclib.server.paper.api.util.bukkitRunnable
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
@@ -35,8 +34,7 @@ class PaperServerCloudPlayerServiceImpl(
     private val tether: PaperServerTetherImpl,
     private val plugin: Plugin,
     entityService: CloudEntityService,
-    cloudCache: CloudCache,
-) : ServerCloudPlayerServiceImpl(cloudCache, entityService, tether.coroutineScope), PaperServerCloudPlayerService, Listener {
+) : ServerCloudPlayerServiceImpl(entityService), PaperServerCloudPlayerService, Listener {
 
     /**
      * A map that stores data for server players that are currently in the login-process.

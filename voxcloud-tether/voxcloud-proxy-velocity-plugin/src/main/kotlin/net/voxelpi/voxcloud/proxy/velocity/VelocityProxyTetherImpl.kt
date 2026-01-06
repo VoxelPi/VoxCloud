@@ -92,7 +92,7 @@ class VelocityProxyTetherImpl(
 
     override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
 
-    override val cloudPlayerService: VelocityCloudPlayerServiceImpl = VelocityCloudPlayerServiceImpl(this, proxy, plugin, cloudCache, cloudLink, cloudUserDataStorage)
+    override val cloudPlayerService: VelocityCloudPlayerServiceImpl = VelocityCloudPlayerServiceImpl(this, proxy, plugin, cloudLink, cloudUserDataStorage)
 
     override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
@@ -164,7 +164,6 @@ class VelocityProxyTetherImpl(
         // Load services
         serverAdapterService = VelocityServerAdapterServiceImpl(this, proxy, instanceService, cloudLink, logger)
         runBlocking { cloudUserService.init() }
-        cloudPlayerService.init()
         cloudPlayerService.resourcePackSource = instance.properties[InternalProxyProperties.RESOURCE_PACK]!!
         cloudPlayerService.tabList = instance.properties[InternalProxyProperties.TAB_LIST]!!
 
@@ -199,7 +198,6 @@ class VelocityProxyTetherImpl(
 
         // Stop services.
         cloudUserService.cleanup()
-        cloudPlayerService.cleanup()
         instanceService.cleanup()
         instance.cleanup()
         heartbeat.stop()

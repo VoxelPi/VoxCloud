@@ -30,7 +30,7 @@ class ControllerServerImpl private constructor(
 
     override suspend fun delete() {
         super.delete()
-        controller.instanceService.unregisterServer(this)
+        controller.instanceService.handleServerDelete(id)
         cleanup()
     }
 

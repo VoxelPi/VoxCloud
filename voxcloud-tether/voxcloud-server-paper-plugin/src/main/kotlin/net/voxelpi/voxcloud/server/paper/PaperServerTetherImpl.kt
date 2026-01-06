@@ -83,7 +83,7 @@ class PaperServerTetherImpl(
 
     override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
 
-    override val cloudPlayerService: PaperServerCloudPlayerServiceImpl = PaperServerCloudPlayerServiceImpl(this, plugin, entityService, cloudCache)
+    override val cloudPlayerService: PaperServerCloudPlayerServiceImpl = PaperServerCloudPlayerServiceImpl(this, plugin, entityService)
 
     override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
@@ -156,7 +156,6 @@ class PaperServerTetherImpl(
 
         // Initialize services.
         runBlocking { cloudUserService.init() }
-        cloudPlayerService.init()
 
         cloudInstanceService = ServerInstanceServiceImpl(entityService, instance)
 
@@ -181,7 +180,6 @@ class PaperServerTetherImpl(
 
         // Stop services.
         cloudUserService.cleanup()
-        cloudPlayerService.cleanup()
         instance.cleanup()
         heartbeat.stop()
         coroutineScope.cancel("Server shutdown")

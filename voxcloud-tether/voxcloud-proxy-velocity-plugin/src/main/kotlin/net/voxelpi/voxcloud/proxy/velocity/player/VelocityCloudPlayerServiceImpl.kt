@@ -13,7 +13,6 @@ import com.velocitypowered.api.event.player.ServerPostConnectEvent
 import com.velocitypowered.api.event.player.configuration.PlayerConfigurationEvent
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.ProxyServer
-import io.lettuce.core.api.coroutines
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -25,7 +24,6 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.mclib.proxy.velocity.api.util.minecraftProfile
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.ProxyProperties
@@ -36,7 +34,6 @@ import net.voxelpi.voxcloud.cloud.api.user.data.CloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.data.MutableCloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
 import net.voxelpi.voxcloud.cloud.api.util.ResourcePackService
-import net.voxelpi.voxcloud.cloud.cache.VoxCloudCacheKeys
 import net.voxelpi.voxcloud.cloud.config.ProxyConfig
 import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
 import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
@@ -56,10 +53,9 @@ class VelocityCloudPlayerServiceImpl(
     private val tether: VelocityProxyTetherImpl,
     private val proxy: ProxyServer,
     private val plugin: VelocityProxyTetherPlugin,
-    cloudCache: CloudCache,
     cloudLink: ProxyCloudLink,
     private val userDataStorage: CloudUserDataStorage,
-) : ProxyCloudPlayerServiceImpl(cloudCache, cloudLink), VelocityCloudPlayerService {
+) : ProxyCloudPlayerServiceImpl(cloudLink), VelocityCloudPlayerService {
 
     private val players: MutableMap<UUID, VelocityCloudPlayerImpl> = mutableMapOf()
 
@@ -142,10 +138,6 @@ class VelocityCloudPlayerServiceImpl(
                     // Save player profile.
                     plugin.tether.minecraftProfileProvider.saveProfileSnapshot(profileSnapshot)
 
-                    // Register minecraft identity.
-                    registerPlayerIdentityOnCloud(profile.minecraftIdentity)
-                    cloudCache.connection.coroutines().set(VoxCloudCacheKeys.playerName(uniqueId), player.name)
-
                     continuation.resume()
                 } catch (exception: Exception) {
                     tether.logger.error("Unable to create player cache data", exception)
@@ -186,11 +178,6 @@ class VelocityCloudPlayerServiceImpl(
         }
 
         runBlocking { player.cleanup() }
-        tether.cloudCache.connection.sync().del(
-            VoxCloudCacheKeys.playerName(event.player.uniqueId),
-            VoxCloudCacheKeys.playerProperties(event.player.uniqueId),
-            VoxCloudCacheKeys.playerTags(event.player.uniqueId),
-        )
 
         if (!proxy.isShuttingDown) {
             runBlocking {
@@ -204,9 +191,6 @@ class VelocityCloudPlayerServiceImpl(
 
                 // Set tab list decorations for all players.
                 refreshTabListHeaderAndFooter()
-
-                // Unregister minecraft identity.
-                unregisterPlayerIdentityOnCloud(event.player.uniqueId, event.player.username)
             }
         }
     }

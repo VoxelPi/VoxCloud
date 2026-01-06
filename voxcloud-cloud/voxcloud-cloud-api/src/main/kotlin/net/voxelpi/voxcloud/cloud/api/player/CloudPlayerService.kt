@@ -36,7 +36,7 @@ public interface CloudPlayerService {
     /**
      * Returns the minecraft identities of all players that are currently online on the network.
      */
-    public fun playerIdentities(): Collection<MinecraftIdentity>
+    public fun playerIdentities(): Set<MinecraftIdentity>
 
     /**
      * Returns an async api instance of this cloud player service.
@@ -65,7 +65,7 @@ public interface CloudPlayerService {
             return service.player(username)?.let(CloudPlayer::async)
         }
 
-        override fun playerIdentities(): Collection<MinecraftIdentity> {
+        override fun playerIdentities(): Set<MinecraftIdentity> {
             return service.playerIdentities()
         }
     }

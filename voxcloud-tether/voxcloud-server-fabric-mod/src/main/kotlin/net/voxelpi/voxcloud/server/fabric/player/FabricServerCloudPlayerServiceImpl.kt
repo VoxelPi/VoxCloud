@@ -9,7 +9,6 @@ import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.voxcloud.cloud.api.CloudId
-import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
@@ -29,8 +28,7 @@ class FabricServerCloudPlayerServiceImpl(
     private val tether: FabricServerTetherImpl,
     private val server: MinecraftServer,
     entityService: CloudEntityService,
-    cloudCache: CloudCache,
-) : ServerCloudPlayerServiceImpl(cloudCache, entityService, tether.coroutineScope), FabricServerCloudPlayerService {
+) : ServerCloudPlayerServiceImpl(entityService), FabricServerCloudPlayerService {
 
     override val maxServerPlayerCount: Int
         get() = server.maxPlayers

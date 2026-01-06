@@ -83,7 +83,7 @@ class FabricServerTetherImpl(
 
     override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
 
-    override val cloudPlayerService: FabricServerCloudPlayerServiceImpl = FabricServerCloudPlayerServiceImpl(this, server, entityService, cloudCache)
+    override val cloudPlayerService: FabricServerCloudPlayerServiceImpl = FabricServerCloudPlayerServiceImpl(this, server, entityService)
 
     override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
 
@@ -155,7 +155,6 @@ class FabricServerTetherImpl(
 
         // Initialize services.
         runBlocking { cloudUserService.init() }
-        cloudPlayerService.init()
 
         cloudInstanceService = ServerInstanceServiceImpl(entityService, instance)
 
@@ -180,7 +179,6 @@ class FabricServerTetherImpl(
 
         // Stop services.
         cloudUserService.cleanup()
-        cloudPlayerService.cleanup()
         instance.cleanup()
         heartbeat.stop()
         coroutineScope.cancel("Server shutdown")

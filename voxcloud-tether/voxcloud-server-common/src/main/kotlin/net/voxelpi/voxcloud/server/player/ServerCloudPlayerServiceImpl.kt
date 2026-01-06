@@ -1,48 +1,14 @@
 package net.voxelpi.voxcloud.server.player
 
-import io.lettuce.core.api.coroutines
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
-import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
-import net.voxelpi.voxcloud.cloud.cache.VoxCloudCacheKeys
 import net.voxelpi.voxcloud.server.api.player.ServerCloudPlayerService
 import java.util.UUID
 
 abstract class ServerCloudPlayerServiceImpl(
-    protected val cache: CloudCache,
     protected val entityService: CloudEntityService,
-    protected val coroutineScope: CoroutineScope,
 ) : ServerCloudPlayerService {
-
-    protected val onlinePlayers: MutableList<MinecraftIdentity> = mutableListOf()
-
-    open fun init() {
-        cache.watchKey(VoxCloudCacheKeys.PLAYERS) { _ ->
-            coroutineScope.launch {
-                updateOnlinePlayerCache()
-            }
-        }
-        runBlocking {
-            updateOnlinePlayerCache()
-        }
-    }
-
-    private suspend fun updateOnlinePlayerCache() {
-        onlinePlayers.clear()
-        onlinePlayers.addAll(
-            cache.connection.coroutines().hgetall(VoxCloudCacheKeys.PLAYERS).toList().map {
-                MinecraftIdentity(UUID.fromString(it.key), it.value)
-            }
-        )
-    }
-
-    open fun cleanup() {
-        cache.unwatchKey(VoxCloudCacheKeys.PLAYERS)
-    }
 
     override fun isOnline(uniqueId: UUID): Boolean {
         // Check if a player with that UUID is on this server.
@@ -51,7 +17,7 @@ abstract class ServerCloudPlayerServiceImpl(
         }
 
         // Check if a player with that UUID is on some other server in the cloud.
-        return onlinePlayers.any { it.uniqueId == uniqueId }
+        return entityService.entityExists(CloudEntityCategories.PLAYER, uniqueId)
     }
 
     override fun isOnline(username: String): Boolean {
@@ -61,47 +27,41 @@ abstract class ServerCloudPlayerServiceImpl(
         }
 
         // Check if a player with that name is on some other server in the cloud.
-        return onlinePlayers.any { it.username == username }
+        return entityService.entityExists(CloudEntityCategories.PLAYER, username)
     }
 
     override suspend fun player(uniqueId: UUID): ServerCloudPlayerImpl? {
         // Check if a player with that UUID is on this server.
-        val serverPlayer = serverPlayer(uniqueId)
-        if (serverPlayer != null) {
+        serverPlayer(uniqueId)?.let { serverPlayer ->
             return ServerCloudPlayerImpl.Local(serverPlayer)
         }
 
         // Check if a player with that UUID is on some other server in the cloud.
-        val minecraftIdentity = onlinePlayers.find { it.uniqueId == uniqueId }
-        if (minecraftIdentity != null) {
-            return ServerCloudPlayerImpl.Remote.load(minecraftIdentity.uniqueId, minecraftIdentity.username, entityService).getOrElse {
-                throw IllegalStateException("Unable to load player entity of player ${minecraftIdentity.uniqueId} ${minecraftIdentity.username}")
-            }
-        }
+        val entityId = entityService.entityId(CloudEntityCategories.PLAYER, uniqueId)
+            ?: return null
 
-        return null
+        // Return remote player.
+        return entityService.entity(CloudEntityCategories.PLAYER, entityId)?.let(ServerCloudPlayerImpl::Remote)
+            ?: throw IllegalStateException("Unable to load player entity of player ${entityId.name} (${entityId.uniqueId})")
     }
 
     override suspend fun player(username: String): ServerCloudPlayerImpl? {
-        // Check if a player with that UUID is on this server.
-        val serverPlayer = serverPlayer(username)
-        if (serverPlayer != null) {
+        // Check if a player with that username is on this server.
+        serverPlayer(username)?.let { serverPlayer ->
             return ServerCloudPlayerImpl.Local(serverPlayer)
         }
 
-        // Check if a player with that UUID is on some other server in the cloud.
-        val minecraftIdentity = onlinePlayers.find { it.username == username }
-        if (minecraftIdentity != null) {
-            return ServerCloudPlayerImpl.Remote.load(minecraftIdentity.uniqueId, minecraftIdentity.username, entityService).getOrElse {
-                throw IllegalStateException("Unable to load player entity of player ${minecraftIdentity.uniqueId} ${minecraftIdentity.username}")
-            }
-        }
+        // Check if a player with that username is on some other server in the cloud.
+        val entityId = entityService.entityId(CloudEntityCategories.PLAYER, username)
+            ?: return null
 
-        return null
+        // Return remote player.
+        return entityService.entity(CloudEntityCategories.PLAYER, entityId)?.let(ServerCloudPlayerImpl::Remote)
+            ?: throw IllegalStateException("Unable to load player entity of player ${entityId.name} (${entityId.uniqueId})")
     }
 
-    override fun playerIdentities(): Collection<MinecraftIdentity> {
-        return onlinePlayers
+    override fun playerIdentities(): Set<MinecraftIdentity> {
+        return entityService.entityIds(CloudEntityCategories.PLAYER).map { MinecraftIdentity(it.uniqueId, it.name) }.toSet()
     }
 
     abstract override fun serverPlayer(uniqueId: UUID): ServerPlayerImpl?
