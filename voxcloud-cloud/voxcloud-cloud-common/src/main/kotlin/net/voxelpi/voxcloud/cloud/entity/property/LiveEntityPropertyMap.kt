@@ -9,7 +9,7 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.cache.gsonSet
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategory
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityPropertiesUpdateEvent
+import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityStateEvents
 import net.voxelpi.voxcloud.cloud.api.entity.property.PropertyMap
 import net.voxelpi.voxcloud.cloud.api.entity.property.data.Property
 import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapPatch
@@ -59,7 +59,7 @@ class LiveEntityPropertyMap private constructor(
         liveVersion = result.version
 
         // Send event to node.
-        entity.eventScope.post(CloudEntityPropertiesUpdateEvent(entity, before, liveState.mutableCopy()))
+        entity.eventScope.post(CloudEntityStateEvents.PropertyMapUpdate(entity, before, liveState.mutableCopy()))
 
         // Send event to cloud.
         linkModifyProperties(patch, result.version)
@@ -101,7 +101,7 @@ class LiveEntityPropertyMap private constructor(
         liveVersion = version
 
         // Send event to node.
-        entity.eventScope.post(CloudEntityPropertiesUpdateEvent(entity, before, liveState.mutableCopy()))
+        entity.eventScope.post(CloudEntityStateEvents.PropertyMapUpdate(entity, before, liveState.mutableCopy()))
     }
 
     suspend fun handlePacket(packet: CloudBoundEntityPropertyMapApplyPatchPacket) {

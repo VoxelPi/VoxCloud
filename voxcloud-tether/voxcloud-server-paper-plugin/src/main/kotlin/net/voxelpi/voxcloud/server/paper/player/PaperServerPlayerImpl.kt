@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer
 import net.voxelpi.event.on
 import net.voxelpi.event.post
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityUpdateEvent
+import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityStateEvents
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
 import net.voxelpi.voxcloud.server.api.event.player.ServerTetherPlayerUpdateEvent
 import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl
@@ -57,7 +57,7 @@ class PaperServerPlayerImpl(
     }
 
     init {
-        entity.on<CloudEntityUpdateEvent> {
+        entity.on<CloudEntityStateEvents> {
             tether.coroutineScope.launch { tether.eventScope.post(ServerTetherPlayerUpdateEvent(this@PaperServerPlayerImpl)) }
         }
     }

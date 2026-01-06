@@ -10,8 +10,7 @@ import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntity
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategory
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityPropertiesUpdateEvent
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityTagsUpdateEvent
+import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityStateEvents
 import net.voxelpi.voxcloud.cloud.api.entity.property.state.PropertyMapState
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.TagSetState
 import net.voxelpi.voxcloud.cloud.api.entity.wrapper.CloudEntityWrapper
@@ -101,7 +100,7 @@ class LiveCloudEntity(
         val after = properties.state()
 
         // Fire an event.
-        eventScope.post(CloudEntityPropertiesUpdateEvent(this, before, after))
+        eventScope.post(CloudEntityStateEvents.PropertyMapUpdate(this, before, after))
     }
 
     suspend fun handlePacket(packet: CloudBoundEntityTagSetAddTagsPacket) {
@@ -110,7 +109,7 @@ class LiveCloudEntity(
         val after = tags.state()
 
         // Fire an event.
-        eventScope.post(CloudEntityTagsUpdateEvent(this, before, after))
+        eventScope.post(CloudEntityStateEvents.TagSetUpdate(this, before, after))
     }
 
     suspend fun handlePacket(packet: CloudBoundEntityTagSetRemoveTagsPacket) {
@@ -119,7 +118,7 @@ class LiveCloudEntity(
         val after = tags.state()
 
         // Fire an event.
-        eventScope.post(CloudEntityTagsUpdateEvent(this, before, after))
+        eventScope.post(CloudEntityStateEvents.TagSetUpdate(this, before, after))
     }
 
     class Subscription(

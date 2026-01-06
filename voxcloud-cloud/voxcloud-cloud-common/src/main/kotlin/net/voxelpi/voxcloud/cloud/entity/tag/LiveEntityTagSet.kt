@@ -9,7 +9,7 @@ import net.voxelpi.event.post
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategory
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityTagsUpdateEvent
+import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityStateEvents
 import net.voxelpi.voxcloud.cloud.api.entity.tag.TagSet
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.TagSetSnapshot
@@ -60,7 +60,7 @@ class LiveEntityTagSet private constructor(
         liveState.add(tag)
 
         // Send event to node.
-        entity.eventScope.post(CloudEntityTagsUpdateEvent(entity, before, liveState.mutableCopy()))
+        entity.eventScope.post(CloudEntityStateEvents.TagSetUpdate(entity, before, liveState.mutableCopy()))
 
         // Send event to cloud.
         linkAddTagsToSet(setOf(tag), newVersion)
@@ -79,7 +79,7 @@ class LiveEntityTagSet private constructor(
         liveState.remove(tag)
 
         // Send event to node.
-        entity.eventScope.post(CloudEntityTagsUpdateEvent(entity, before, liveState.mutableCopy()))
+        entity.eventScope.post(CloudEntityStateEvents.TagSetUpdate(entity, before, liveState.mutableCopy()))
 
         // Send event to cloud.
         linkRemoveTagsFromSet(setOf(tag), newVersion)
@@ -98,7 +98,7 @@ class LiveEntityTagSet private constructor(
         liveState.addAll(tags)
 
         // Send event to node.
-        entity.eventScope.post(CloudEntityTagsUpdateEvent(entity, before, liveState.mutableCopy()))
+        entity.eventScope.post(CloudEntityStateEvents.TagSetUpdate(entity, before, liveState.mutableCopy()))
 
         // Send event to cloud.
         linkAddTagsToSet(tags, newVersion)
@@ -117,7 +117,7 @@ class LiveEntityTagSet private constructor(
         liveState.removeAll(tags)
 
         // Send event to node.
-        entity.eventScope.post(CloudEntityTagsUpdateEvent(entity, before, liveState.mutableCopy()))
+        entity.eventScope.post(CloudEntityStateEvents.TagSetUpdate(entity, before, liveState.mutableCopy()))
 
         // Send event to cloud.
         linkRemoveTagsFromSet(tags, newVersion)
@@ -135,7 +135,7 @@ class LiveEntityTagSet private constructor(
         liveState.clear()
 
         // Send event to node.
-        entity.eventScope.post(CloudEntityTagsUpdateEvent(entity, before, liveState.mutableCopy()))
+        entity.eventScope.post(CloudEntityStateEvents.TagSetUpdate(entity, before, liveState.mutableCopy()))
 
         // Send event to cloud.
         linkRemoveTagsFromSet(removed, newVersion)
@@ -170,7 +170,7 @@ class LiveEntityTagSet private constructor(
         liveVersion = version
 
         // Send event to node.
-        entity.eventScope.post(CloudEntityTagsUpdateEvent(entity, before, liveState.mutableCopy()))
+        entity.eventScope.post(CloudEntityStateEvents.TagSetUpdate(entity, before, liveState.mutableCopy()))
     }
 
     suspend fun handlePacket(packet: CloudBoundEntityTagSetAddTagsPacket) {

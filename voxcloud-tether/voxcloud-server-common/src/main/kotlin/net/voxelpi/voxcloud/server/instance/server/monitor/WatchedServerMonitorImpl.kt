@@ -4,7 +4,7 @@ import net.voxelpi.event.on
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTracker
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityMonitorEvents
-import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityUpdateEvent
+import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityStateEvents
 import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
 import net.voxelpi.voxcloud.server.api.instance.server.WatchedServer
 import net.voxelpi.voxcloud.server.api.instance.server.WatchedServerMonitor
@@ -27,7 +27,7 @@ class WatchedServerMonitorImpl(
             val server = WatchedServerImpl(event.entity)
             onServerRemove(server)
         }
-        tracker.on { event: CloudEntityUpdateEvent ->
+        tracker.on { event: CloudEntityStateEvents ->
             val server = WatchedServerImpl(event.entity)
             onServerUpdate(server)
         }
