@@ -69,7 +69,7 @@ class FabricServerTetherImpl(
 
     override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
 
-    override val cloudVault: HikariCloudVault = HikariCloudVault()
+    override val cloudVault: HikariCloudVault = HikariCloudVault(id)
 
     override val entityService: CloudEntityServiceImpl = CloudEntityServiceImpl(cloudCache, cloudLink, coroutineScope)
 

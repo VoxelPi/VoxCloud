@@ -2,12 +2,15 @@ package net.voxelpi.voxcloud.cloud.vault
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
+import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import java.io.IOException
 import javax.sql.DataSource
 
-class HikariCloudVault() : CloudVault() {
+class HikariCloudVault(
+    private val instanceId: CloudId,
+) : CloudVault() {
 
     override val dataSource: DataSource
         get() = hikariDataSource ?: throw IOException("Cloud vault is not connected")
@@ -23,16 +26,20 @@ class HikariCloudVault() : CloudVault() {
             Class.forName("org.postgresql.Driver")
 
             // Configure connection pool.
-            val hikariConfig = HikariConfig()
-            hikariConfig.jdbcUrl = "jdbc:postgresql://${config.host}:${config.port}/${config.database}"
-            hikariConfig.username = config.username
-            hikariConfig.password = config.password
+            val hikariConfig = HikariConfig().apply {
+                jdbcUrl = "jdbc:postgresql://${config.host}:${config.port}/${config.database}"
+                username = config.username
+                password = config.password
 
-            // Enable tcpKeepAlive.
-            hikariConfig.addDataSourceProperty("tcpKeepAlive", "true")
+                maximumPoolSize = config.maximumPoolSize
 
-            // Set pool name.
-            hikariConfig.poolName = "voxcloud-vault"
+                // Driver specific properties
+                addDataSourceProperty("tcpKeepAlive", "true") // Enable tcpKeepAlive.
+                addDataSourceProperty("ApplicationName", "VoxCloud ${instanceId.qualifier}")
+
+                // Set pool name.
+                poolName = "voxcloud-vault"
+            }
 
             // Create connection pool.
             hikariDataSource = HikariDataSource(hikariConfig)
@@ -58,5 +65,6 @@ class HikariCloudVault() : CloudVault() {
         val database: String,
         val username: String,
         val password: String,
+        val maximumPoolSize: Int,
     )
 }
