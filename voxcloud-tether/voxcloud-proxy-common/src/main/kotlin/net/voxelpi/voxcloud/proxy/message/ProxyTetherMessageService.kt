@@ -83,6 +83,30 @@ interface ProxyTetherMessageService : TetherMessageService {
         @Placeholder("ping") ping: Component,
     )
 
+    @Message("command.queue.not_in_queue")
+    fun sendQueueNotInQueue(
+        @Receiver receiver: Audience,
+    )
+
+    @Message("command.queue.join_queue")
+    fun sendQueueJoinQueue(
+        @Receiver receiver: Audience,
+        @Placeholder("queue") queue: Component,
+    )
+
+    @Message("command.queue.leave_queue")
+    fun sendQueueLeaveQueue(
+        @Receiver receiver: Audience,
+        @Placeholder("queue") queue: Component,
+    )
+
+    // region common error messages
+
+    @Message("error.error_occurred")
+    fun sendErrorGeneric(
+        @Receiver receiver: Audience,
+    )
+
     @Message("error.player_not_found")
     fun sendErrorPlayerNotFound(
         @Receiver receiver: Audience,
@@ -104,4 +128,12 @@ interface ProxyTetherMessageService : TetherMessageService {
     fun sendErrorNoLobbyFound(
         @Receiver receiver: Audience,
     )
+
+    @Message("error.queue_not_found")
+    fun sendErrorNoQueueFound(
+        @Receiver receiver: Audience,
+        @Placeholder("queue") queue: String,
+    )
+
+    // endregion
 }

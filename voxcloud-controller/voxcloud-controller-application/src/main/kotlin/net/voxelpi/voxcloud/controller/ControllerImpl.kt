@@ -253,6 +253,7 @@ object ControllerImpl : CloudNodeImpl(), Controller {
         instanceService.proxy()?.let {
             runBlocking {
                 it.properties.modify {
+                    this[InternalProxyProperties.JOIN_QUEUES] = config.joinQueues
                     this[InternalProxyProperties.TAB_LIST] = config.tabList
                     this[InternalProxyProperties.PING_RESPONSE] = config.pingResponse
                     this[InternalProxyProperties.RESOURCE_PACK] = config.resourcePack

@@ -31,6 +31,7 @@ import net.voxelpi.voxcloud.proxy.TetherProxyImpl
 import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyCloudLink
 import net.voxelpi.voxcloud.proxy.message.ProxyTetherMessageService
+import net.voxelpi.voxcloud.proxy.player.ProxyPlayerQueueService
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityCloudBridge
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
 import net.voxelpi.voxcloud.proxy.velocity.command.VelocityProxyCloudCommandService
@@ -43,7 +44,7 @@ import org.spongepowered.configurate.gson.GsonConfigurationLoader
 class VelocityProxyTetherImpl(
     val plugin: VelocityProxyTetherPlugin,
     val proxy: ProxyServer,
-    val logger: Logger,
+    override val logger: Logger,
 ) : ProxyTetherImpl(), VelocityProxyTether {
 
     override val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + VelocityCoroutineDispatcher(proxy, plugin))
@@ -94,6 +95,8 @@ class VelocityProxyTetherImpl(
     override val cloudPlayerService: VelocityCloudPlayerServiceImpl = VelocityCloudPlayerServiceImpl(this, proxy, plugin, cloudCache, cloudLink, cloudUserDataStorage)
 
     override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
+
+    override val joinQueueService: ProxyPlayerQueueService
 
     private val pingService: PingService
 
@@ -166,6 +169,7 @@ class VelocityProxyTetherImpl(
         cloudPlayerService.tabList = instance.properties[InternalProxyProperties.TAB_LIST]!!
 
         pingService = PingService(proxy, plugin, instance.properties[InternalProxyProperties.PING_RESPONSE]!!)
+        joinQueueService = runBlocking { ProxyPlayerQueueService.create(this@VelocityProxyTetherImpl, instance.properties[InternalProxyProperties.JOIN_QUEUES]!!) }.getOrThrow()
         commandService = VelocityProxyCloudCommandService(this, plugin.pluginContainer, proxy)
 
         // Handle reload.
@@ -209,7 +213,8 @@ class VelocityProxyTetherImpl(
         VelocityCloudBridge.unregister()
     }
 
-    fun reload() {
+    suspend fun reload() {
+        joinQueueService.loadConfig(instance.properties[InternalProxyProperties.JOIN_QUEUES]!!)
         cloudPlayerService.tabList = instance.properties[InternalProxyProperties.TAB_LIST]!!
         pingService.config = instance.properties[InternalProxyProperties.PING_RESPONSE]!!
         cloudPlayerService.resourcePackSource = instance.properties[InternalProxyProperties.RESOURCE_PACK]!!

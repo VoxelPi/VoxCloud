@@ -3,6 +3,7 @@ package net.voxelpi.voxcloud.proxy.command
 import net.kyori.adventure.text.Component
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.command.command.HubCommand
+import net.voxelpi.voxcloud.proxy.command.command.JoinCommand
 import net.voxelpi.voxcloud.proxy.command.command.PingCommand
 import net.voxelpi.voxcloud.proxy.command.command.PlayerCommand
 import net.voxelpi.voxcloud.proxy.command.command.UserCommand
@@ -24,6 +25,7 @@ abstract class ProxyCloudCommandService<C : ProxyCloudCommandSource<*, *>> {
 
     protected fun registerCommonCommands(tether: ProxyTetherImpl) {
         HubCommand(tether).register(commandManager)
+        JoinCommand.register(commandManager)
         PingCommand(tether).register(commandManager)
         PlayerCommand(tether).register(commandManager)
         UserCommand(tether).register(commandManager)

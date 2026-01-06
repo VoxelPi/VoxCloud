@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.cloud.config
 
+import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.link.protocol.proxybound.ProxyBoundPacket
 import net.voxelpi.voxcloud.cloud.api.util.ResourcePackService.ResourcePackSource
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
@@ -7,6 +8,7 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable
 @JvmRecord
 @ConfigSerializable
 data class ProxyConfig(
+    val joinQueues: JoinQueues,
     val tabList: TabList,
     val serverList: PingResponse,
     val resourcePack: ResourcePackSource,
@@ -27,4 +29,18 @@ data class ProxyConfig(
         val showSamplePlayers: Boolean,
         val protocolText: String?,
     )
+
+    @JvmRecord
+    @ConfigSerializable
+    data class JoinQueues(
+        val queues: Map<String, Queue>,
+    ) {
+
+        @JvmRecord
+        @ConfigSerializable
+        data class Queue(
+            val name: String,
+            val tags: Set<Key>,
+        )
+    }
 }

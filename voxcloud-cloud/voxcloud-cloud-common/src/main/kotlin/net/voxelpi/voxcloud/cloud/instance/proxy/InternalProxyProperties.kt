@@ -8,6 +8,12 @@ import kotlin.reflect.typeOf
 
 object InternalProxyProperties {
 
+    val JOIN_QUEUES: Property<ProxyConfig.JoinQueues> = Property.persistent(
+        "voxcloud",
+        "join_queues",
+        ObjectPropertyDataType(typeOf<ProxyConfig.JoinQueues>()),
+    )
+
     val PING_RESPONSE: Property<ProxyConfig.PingResponse> = Property.persistent(
         "voxcloud",
         "ping_response",

@@ -48,13 +48,22 @@
                 "  <dark_gray>-</dark_gray> <yellow>Last Online</yellow><dark_gray>:</dark_gray> <last_online>",
                 "  <dark_gray>-</dark_gray> <yellow>Play Time</yellow><dark_gray>:</dark_gray> <play_time>"
             ]
+        },
+        "queue": {
+            "not_in_queue": "<prefix> You are currently in <red>no</red> queue",
+            "join_queue": "<prefix> You <green>joined</green> the queue <yellow><queue></yellow>",
+            "leave_queue": "<prefix> You <red>left</red> the queue <yellow><queue></yellow>"
         }
     },
     "error": {
+        "error_occurred": "<prefix> An <red>Error occurred</red> whilst performing this action",
         "only_players": "<prefix> <red>Only players</red> can perform this action",
         "player_not_found": "<prefix> The player <yellow><player></yellow> is <red>not online</red>",
         "user_not_found": "<prefix> The user <yellow><user></yellow> does <red>not exist</red>",
+
         "already_on_lobby": "<prefix> You are <red>already</red> on the <yellow>lobby</yellow>",
-        "no_lobby_found": "<prefix> There is currently <red>no lobby server</red> to connect to"
+        "no_lobby_found": "<prefix> There is currently <red>no lobby server</red> to connect to",
+
+        "queue_not_found": "<prefix> <red>No queue</red> with the name <yellow><queue></yellow> exists"
     }
 }

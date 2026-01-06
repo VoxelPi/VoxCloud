@@ -46,6 +46,7 @@ class ControllerProxyImpl private constructor(
             initialProperties[ProxyProperties.PLAYERS] = emptyList()
             initialProperties[ProxyProperties.PLAYER_COUNT] = 0
             initialProperties[ProxyProperties.MAX_PLAYER_COUNT] = 0
+            initialProperties[InternalProxyProperties.JOIN_QUEUES] = ControllerImpl.config.joinQueues
             initialProperties[InternalProxyProperties.PING_RESPONSE] = controller.config.pingResponse
             initialProperties[InternalProxyProperties.TAB_LIST] = controller.config.tabList
             initialProperties[InternalProxyProperties.RESOURCE_PACK] = controller.config.resourcePack

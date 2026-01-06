@@ -20,6 +20,7 @@ data class ControllerConfig(
     override val heartbeat: Heartbeat.Config,
     override val cache: RedisCloudCache.Config,
     override val vault: HikariCloudVault.Config,
+    val joinQueues: ProxyConfig.JoinQueues,
     val pingResponse: ProxyConfig.PingResponse,
     val tabList: ProxyConfig.TabList,
     val resourcePack: ResourcePackService.ResourcePackSource,
