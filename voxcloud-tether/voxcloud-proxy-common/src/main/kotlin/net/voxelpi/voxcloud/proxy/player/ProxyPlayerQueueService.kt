@@ -11,12 +11,13 @@ import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.api.util.containsAll
 import net.voxelpi.voxcloud.cloud.api.util.containsAny
 import net.voxelpi.voxcloud.cloud.config.ProxyConfig
-import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayer
+import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayerService
 import java.util.UUID
 
 class ProxyPlayerQueueService private constructor(
-    var tether: ProxyTetherImpl,
+    val entityService: CloudEntityService,
+    val playerService: ProxyCloudPlayerService,
     config: ProxyConfig.JoinQueues,
     monitors: Map<String, CloudEntityMonitor>,
 ) {
@@ -57,7 +58,7 @@ class ProxyPlayerQueueService private constructor(
         val previousMonitors = monitors.toMutableMap()
 
         // Load new monitors.
-        val newMonitors = createMonitors(tether.entityService, config).getOrElse { return }
+        val newMonitors = createMonitors(entityService, config).getOrElse { return }
         monitors.clear()
         monitors.putAll(newMonitors)
         this.config = config
@@ -86,7 +87,7 @@ class ProxyPlayerQueueService private constructor(
             handledPlayers.add(playerUniqueId)
 
             // Handle player
-            val player = tether.cloudPlayerService.player(playerUniqueId) ?: continue
+            val player = playerService.player(playerUniqueId) ?: continue
             player.sendToServer(server)
         }
         queuedPlayers.keys.removeAll(handledPlayers)
@@ -96,7 +97,7 @@ class ProxyPlayerQueueService private constructor(
         val playerUniqueIds = queuedPlayers.filter { it.value == queue }.keys
         queuedPlayers.keys.removeAll(playerUniqueIds)
 
-        val players = playerUniqueIds.mapNotNull(tether.cloudPlayerService::player)
+        val players = playerUniqueIds.mapNotNull(playerService::player)
         players.forEach { it.sendToServer(server) }
     }
 
@@ -123,9 +124,13 @@ class ProxyPlayerQueueService private constructor(
             monitors
         }
 
-        suspend fun create(tether: ProxyTetherImpl, config: ProxyConfig.JoinQueues): Result<ProxyPlayerQueueService> = runCatching {
-            val monitors = createMonitors(tether.entityService, config).getOrThrow()
-            ProxyPlayerQueueService(tether, config, monitors)
+        suspend fun create(
+            entityService: CloudEntityService,
+            playerService: ProxyCloudPlayerService,
+            config: ProxyConfig.JoinQueues,
+        ): Result<ProxyPlayerQueueService> = runCatching {
+            val monitors = createMonitors(entityService, config).getOrThrow()
+            ProxyPlayerQueueService(entityService, playerService, config, monitors)
         }
     }
 }

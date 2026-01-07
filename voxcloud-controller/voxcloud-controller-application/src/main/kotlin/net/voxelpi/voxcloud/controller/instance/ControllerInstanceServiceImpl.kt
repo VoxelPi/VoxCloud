@@ -7,6 +7,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -23,17 +24,20 @@ import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundI
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterMultipleServersPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
-import net.voxelpi.voxcloud.controller.ControllerImpl
+import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyConfig
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerConfig
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerTemplate
+import net.voxelpi.voxcloud.controller.api.link.ControllerCloudLink
+import net.voxelpi.voxcloud.controller.api.link.registerHandler
 import net.voxelpi.voxcloud.controller.instance.proxy.ControllerProxyImpl
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.instance.server.ServerPortAllocator
 import org.jetbrains.annotations.ApiStatus
+import java.nio.file.Path
 import java.util.UUID
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -45,15 +49,19 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 
 class ControllerInstanceServiceImpl(
-    private val controller: ControllerImpl,
+    private val application: ControllerApplication,
+    private val coroutineScope: CoroutineScope,
+    private val link: ControllerCloudLink,
     private val templateService: ControllerInstanceTemplateService,
+    private val persistentInstancesDirectory: Path,
+    private val tempInstancesDirectory: Path,
 ) : ControllerInstanceService {
 
     private var proxy: ControllerProxyImpl? = null
 
     private val servers: MutableMap<UUID, ControllerServerImpl> = mutableMapOf()
 
-    private val serverPortAllocator = ServerPortAllocator(controller.config.serverPorts)
+    private val serverPortAllocator = ServerPortAllocator(application.config.serverPorts)
 
     fun init(safeMode: Boolean) {
         val gson = GsonBuilder().apply {
@@ -61,7 +69,7 @@ class ControllerInstanceServiceImpl(
             setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
         }.create()
 
-        controller.cloudLink.registerHandler { packet: ControllerBoundInstanceLifecycleUpdatePacket, _: CloudId ->
+        link.registerHandler { packet: ControllerBoundInstanceLifecycleUpdatePacket, _: CloudId ->
             updateInstanceLifecycle(packet.instanceId, packet.lifecycleState)
         }
 
@@ -84,7 +92,7 @@ class ControllerInstanceServiceImpl(
 
         // Load persistent servers.
         val loadedServers: MutableList<ControllerServerConfig> = mutableListOf()
-        for (serverFolder in controller.workspace.persistentInstancesDirectory.listDirectoryEntries()) {
+        for (serverFolder in persistentInstancesDirectory.listDirectoryEntries()) {
             try {
                 // Only look at folders.
                 if (!serverFolder.isDirectory()) {
@@ -144,7 +152,7 @@ class ControllerInstanceServiceImpl(
         if (proxy != null && instanceId.qualifier == proxy.id.qualifier) {
             proxy.lifecycleState = lifecycleState
             proxy.lastHeartbeatTime = System.currentTimeMillis()
-            controller.coroutineScope.launch(Dispatchers.IO) {
+            coroutineScope.launch(Dispatchers.IO) {
                 proxy.properties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
                 if (lifecycleState == InstanceLifecycleState.STARTED) {
                     proxy.tags.add(InstanceTags.ONLINE)
@@ -156,7 +164,7 @@ class ControllerInstanceServiceImpl(
             // Register existing servers if proxy was just started.
             if (lifecycleState == InstanceLifecycleState.STARTED) {
                 val onlineServers = servers.values.filter { it.lifecycleState == InstanceLifecycleState.STARTED }.map { it.id to it.port }
-                controller.cloudLink.sendPacketToProxy(ProxyBoundRegisterMultipleServersPacket(onlineServers))
+                link.sendPacketToProxy(ProxyBoundRegisterMultipleServersPacket(onlineServers))
             }
 
             logger.info { "Proxy is now ${lifecycleState.id}" }
@@ -167,7 +175,7 @@ class ControllerInstanceServiceImpl(
         if (server != null) {
             server.lifecycleState = lifecycleState
             server.lastHeartbeatTime = System.currentTimeMillis()
-            controller.coroutineScope.launch(Dispatchers.IO) {
+            coroutineScope.launch(Dispatchers.IO) {
                 server.properties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
                 if (lifecycleState == InstanceLifecycleState.STARTED) {
                     server.tags.add(InstanceTags.ONLINE)
@@ -181,8 +189,8 @@ class ControllerInstanceServiceImpl(
             if (proxy?.process?.alive == true) {
                 when (lifecycleState) {
                     InstanceLifecycleState.STARTING -> {}
-                    InstanceLifecycleState.STARTED -> ControllerImpl.cloudLink.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.id, server.port))
-                    InstanceLifecycleState.STOPPING -> ControllerImpl.cloudLink.sendPacketToProxy(ProxyBoundUnregisterServerPacket(server.id))
+                    InstanceLifecycleState.STARTED -> ControllerApplication.link.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.id, server.port))
+                    InstanceLifecycleState.STOPPING -> ControllerApplication.link.sendPacketToProxy(ProxyBoundUnregisterServerPacket(server.id))
                     InstanceLifecycleState.STOPPED -> {}
                 }
             }
@@ -209,25 +217,29 @@ class ControllerInstanceServiceImpl(
     }
 
     override fun instance(name: String): ControllerInstanceImpl? {
-        return instances().find { it.id.name == name }
+        val proxy = this.proxy
+        if (proxy != null && name == proxy.id.name) {
+            return proxy
+        }
+        return server(name)
     }
 
     override fun instance(base: String, index: Int): ControllerInstanceImpl? {
         return instance("$base-$index")
     }
 
-    override fun instances(): Collection<ControllerInstanceImpl> {
-        val instances = mutableListOf<ControllerInstanceImpl>()
-        instances.addAll(servers.values)
+    override fun instances(): Map<CloudId, ControllerInstanceImpl> {
+        val instances = mutableMapOf<CloudId, ControllerInstanceImpl>()
+        instances.putAll(servers.values.associateBy { it.id })
         val proxy = this.proxy
         if (proxy != null) {
-            instances.add(proxy)
+            instances[proxy.id] = proxy
         }
         return instances
     }
 
-    override fun instanceIds(): Collection<CloudId> {
-        val instances = mutableListOf<CloudId>()
+    override fun instanceIds(): Set<CloudId> {
+        val instances = mutableSetOf<CloudId>()
         instances.addAll(servers.values.map(ControllerServerImpl::id))
         val proxy = this.proxy
         if (proxy != null) {
@@ -260,8 +272,8 @@ class ControllerInstanceServiceImpl(
         return server("$base-$index")
     }
 
-    override fun servers(): Collection<ControllerServerImpl> {
-        return servers.values
+    override fun servers(): Map<CloudId, ControllerServerImpl> {
+        return servers.values.associateBy { it.id }
     }
 
     override fun findAllServers(tags: Set<Key>): Collection<ControllerServer> {
@@ -274,8 +286,8 @@ class ControllerInstanceServiceImpl(
         return findAllServers(tags).randomOrNull()
     }
 
-    override fun serverIds(): Collection<CloudId> {
-        return servers.values.map(ControllerServerImpl::id)
+    override fun serverIds(): Set<CloudId> {
+        return servers.values.map(ControllerServerImpl::id).toSet()
     }
 
     override fun serverCount(): Int {
@@ -289,14 +301,14 @@ class ControllerInstanceServiceImpl(
         val config = ControllerProxyConfig.Template(id, template)
 
         // Create instance directory.
-        val directory = controller.workspace.tempInstancesDirectory.resolve(id.name)
+        val directory = tempInstancesDirectory.resolve(id.name)
         directory.createDirectories()
 
         // Get the proxy port.
-        val port = controller.config.port
+        val port = application.config.port
 
         // Create proxy instance.
-        val proxy = ControllerProxyImpl.create(controller, config, directory, port).getOrThrow()
+        val proxy = ControllerProxyImpl.create(application.controller, application.cloud.entityService, config, directory, port).getOrThrow()
         this.proxy = proxy
         proxy
     }
@@ -317,7 +329,7 @@ class ControllerInstanceServiceImpl(
         }
 
         // Create instance directory.
-        val directory = (if (config.persistent) controller.workspace.persistentInstancesDirectory else controller.workspace.tempInstancesDirectory).resolve(config.id.name)
+        val directory = (if (config.persistent) persistentInstancesDirectory else tempInstancesDirectory).resolve(config.id.name)
         directory.createDirectories()
 
         // Get an unused port.
@@ -326,7 +338,7 @@ class ControllerInstanceServiceImpl(
         }
 
         // Create server instance.
-        val server = ControllerServerImpl.create(controller, config, directory, port)
+        val server = ControllerServerImpl.create(application.controller, application.cloud.entityService, config, directory, port)
         this.servers[server.id.uniqueId] = server
         server
     }

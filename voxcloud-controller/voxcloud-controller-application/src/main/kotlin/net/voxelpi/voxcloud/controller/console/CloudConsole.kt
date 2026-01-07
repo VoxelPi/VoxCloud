@@ -8,7 +8,7 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger
 import net.minecrell.terminalconsole.SimpleTerminalConsole
 import net.minecrell.terminalconsole.TerminalConsoleAppender
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
-import net.voxelpi.voxcloud.controller.ControllerImpl
+import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.command.CloudCommandSender
 import org.incendo.cloud.exception.ArgumentParseException
@@ -20,7 +20,7 @@ import org.jline.utils.InfoCmp
 import kotlin.concurrent.thread
 
 class CloudConsole(
-    private val controller: ControllerImpl,
+    private val controller: ControllerApplication,
     private val commandManager: CloudCommandManager,
 ) : SimpleTerminalConsole(), CloudCommandSender {
 

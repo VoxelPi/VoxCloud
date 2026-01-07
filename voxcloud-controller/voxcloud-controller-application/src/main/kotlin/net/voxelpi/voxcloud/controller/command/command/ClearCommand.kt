@@ -9,7 +9,7 @@ class ClearCommand {
 
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
-        val controller = event.controller
+        val controller = event.application
         val commandManager = event.commandManager
 
         commandManager.buildAndRegister("clear", Description.description("Clears the console")) {

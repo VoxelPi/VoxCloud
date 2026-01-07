@@ -27,7 +27,7 @@ import kotlin.io.path.div
 import kotlin.io.path.notExists
 import kotlin.io.path.writeText
 
-class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion>(
+class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, out S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion>(
     override val id: String,
     override val source: S,
     override val config: C,

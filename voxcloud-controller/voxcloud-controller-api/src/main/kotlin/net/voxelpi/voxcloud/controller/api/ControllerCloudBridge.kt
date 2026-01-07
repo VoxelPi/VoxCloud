@@ -1,10 +1,9 @@
 package net.voxelpi.voxcloud.controller.api
 
-import net.voxelpi.voxcloud.cloud.api.CloudBridge
+import net.voxelpi.event.EventScope
+import net.voxelpi.voxcloud.cloud.api.CloudContext
+import net.voxelpi.voxcloud.cloud.api.NodeCloudBridge
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
-import net.voxelpi.voxcloud.cloud.api.user.CloudUserService
-import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
-import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import net.voxelpi.voxcloud.controller.api.link.ControllerCloudLink
 import org.jetbrains.annotations.ApiStatus
@@ -12,63 +11,45 @@ import org.jetbrains.annotations.ApiStatus
 /**
  * Provides access to the controller cloud api.
  */
-public object ControllerCloudBridge {
+public object ControllerCloudBridge : ControllerAccess {
 
     /**
      * The [Controller] instance of this controller.
      */
-    public val controller: Controller
-        get() = _controller ?: throw IllegalStateException("No implementation of the VoxCloud controller API is loaded")
+    public val node: Controller
+        get() = _node ?: throw IllegalStateException("No implementation of the VoxCloud controller API is loaded")
 
-    /**
-     * The [CloudVault] of the cloud.
-     */
-    public val vault: CloudVault
-        get() = controller.cloudVault
+    override val eventScope: EventScope
+        get() = node.eventScope
 
-    /**
-     * The [CloudCache] of the cloud.
-     */
-    public val cache: CloudCache
-        get() = controller.cloudCache
+    override val cloud: CloudContext
+        get() = node.cloud
 
-    /**
-     * The [ControllerCloudLink] of the cloud.
-     */
-    public val link: ControllerCloudLink
-        get() = controller.cloudLink
+    override val controller: ControllerContext
+        get() = node.controller
 
-    /**
-     * The minecraft profile provider of the cloud.
-     */
-    public val minecraftProfileProvider: MinecraftProfileProvider
-        get() = controller.minecraftProfileProvider
+    override val vault: CloudVault
+        get() = node.vault
 
-    /**
-     * The user session service of the cloud.
-     */
-    public val userSessionService: CloudUserSessionService
-        get() = controller.cloudUserSessionService
+    override val cache: CloudCache
+        get() = node.cache
 
-    /**
-     * The user service of the cloud.
-     */
-    public val userService: CloudUserService
-        get() = controller.cloudUserService
+    override val link: ControllerCloudLink
+        get() = node.link
 
     //region Internals
-    private var _controller: Controller? = null
+    private var _node: Controller? = null
 
     @ApiStatus.Internal
     public fun register(controller: Controller) {
-        CloudBridge.register(controller)
-        this._controller = controller
+        NodeCloudBridge.register(controller)
+        this._node = controller
     }
 
     @ApiStatus.Internal
     public fun unregister() {
-        this._controller = null
-        CloudBridge.unregister()
+        this._node = null
+        NodeCloudBridge.unregister()
     }
     //endregion
 }

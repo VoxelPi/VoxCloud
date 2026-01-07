@@ -22,7 +22,7 @@ class ProxyCloudPlayerParser<C> : ArgumentParser<C, ProxyCloudPlayer>, BlockingS
         val tether = commandContext[ProxyCloudCommandService.PROXY_TETHER_KEY]
 
         val input = commandInput.readString()
-        val player = tether.cloudPlayerService.player(input)
+        val player = tether.proxy.playerService.player(input)
             ?: return ArgumentParseResult.failure(PlayerParseException(input, commandContext))
 
         return ArgumentParseResult.success(player)
@@ -30,7 +30,7 @@ class ProxyCloudPlayerParser<C> : ArgumentParser<C, ProxyCloudPlayer>, BlockingS
 
     override fun suggestions(context: CommandContext<C?>, input: CommandInput): Iterable<Suggestion> {
         val tether = context[ProxyCloudCommandService.PROXY_TETHER_KEY]
-        return tether.cloudPlayerService.playerIdentities().map(MinecraftIdentity::username).map(Suggestion::suggestion)
+        return tether.proxy.playerService.playerIdentities().map(MinecraftIdentity::username).map(Suggestion::suggestion)
     }
 
     class PlayerParseException(

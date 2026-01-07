@@ -28,7 +28,7 @@ class HubCommand(
                 }
 
                 // Check if there is any open lobby server currently online.
-                val server = tether.instanceService.findAnyServer(setOf(ServerTags.LOBBY, ServerTags.OPEN))
+                val server = tether.proxy.instanceService.findAnyServer(setOf(ServerTags.LOBBY, ServerTags.OPEN))
                 if (server == null) {
                     tether.messageService.sendErrorNoLobbyFound(player)
                     return@handler

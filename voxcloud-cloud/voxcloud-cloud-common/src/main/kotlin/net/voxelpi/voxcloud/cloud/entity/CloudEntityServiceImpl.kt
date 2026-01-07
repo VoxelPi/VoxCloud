@@ -179,6 +179,10 @@ class CloudEntityServiceImpl(
         return existingEntities[category.id]?.any { it.name == name } ?: false
     }
 
+    override fun entityCount(category: CloudEntityCategory): Int {
+        return existingEntities[category.id]?.count() ?: 0
+    }
+
     override fun entityIds(category: CloudEntityCategory): Set<CloudId> {
         return existingEntities[category.id] ?: emptySet()
     }
@@ -231,6 +235,18 @@ class CloudEntityServiceImpl(
     override fun entity(category: CloudEntityCategory, uniqueId: UUID): AsyncCloudEntity? {
         val id = entityId(category, uniqueId) ?: return null
         return entity(category, id)
+    }
+
+    override fun entities(category: CloudEntityCategory): Map<CloudId, AsyncCloudEntity> {
+        return entityIds(category).associateWith { id ->
+            // Check if there is a live entity for the given entity cloud id.
+            (liveEntities[category.id] ?: emptyMap())[id]?.let { liveEntity ->
+                return@associateWith liveEntity.async()
+            }
+
+            // Create and return a new remote cloud entity for the entity.
+            RemoteCloudEntity(cache, link, this, id, category)
+        }
     }
 
     override suspend fun createEntity(category: CloudEntityCategory, id: CloudId, properties: PropertyMapState, tags: TagSetState): Result<CloudEntitySubscription> = runCatching {

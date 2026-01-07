@@ -3,9 +3,8 @@ package net.voxelpi.voxcloud.proxy.player
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToLobbyPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerTagPacket
-import net.voxelpi.voxcloud.cloud.player.CloudPlayerServiceImpl
-import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
-import net.voxelpi.voxcloud.proxy.api.ProxyTether
+import net.voxelpi.voxcloud.cloud.player.AbstractCloudPlayerServiceImpl
+import net.voxelpi.voxcloud.proxy.api.ProxyCloudBridge
 import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
 import net.voxelpi.voxcloud.proxy.api.link.registerHandler
 import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayerService
@@ -13,11 +12,11 @@ import java.util.UUID
 
 abstract class ProxyCloudPlayerServiceImpl(
     protected val cloudLink: ProxyCloudLink,
-) : ProxyCloudPlayerService, CloudPlayerServiceImpl {
+) : ProxyCloudPlayerService, AbstractCloudPlayerServiceImpl {
 
     init {
         cloudLink.registerHandler { packet: ProxyBoundSendPlayersToServerPacket, _ ->
-            val server = (ProxyTether.get() as ProxyTetherImpl).instanceService.server(packet.serverId) ?: return@registerHandler
+            val server = ProxyCloudBridge.proxy.instanceService.server(packet.serverId) ?: return@registerHandler
             val players = packet.players.mapNotNull(::player)
 
             for (player in players) {
@@ -25,7 +24,7 @@ abstract class ProxyCloudPlayerServiceImpl(
             }
         }
         cloudLink.registerHandler { packet: ProxyBoundSendPlayersToServerTagPacket, _ ->
-            val server = (ProxyTether.get() as ProxyTetherImpl).instanceService.findAnyServer(packet.serverTags) ?: return@registerHandler
+            val server = ProxyCloudBridge.proxy.instanceService.findAnyServer(packet.serverTags) ?: return@registerHandler
             val players = packet.players.mapNotNull(::player)
 
             for (player in players) {

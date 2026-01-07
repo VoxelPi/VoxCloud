@@ -19,7 +19,7 @@ object JoinCommand : ProxyCloudCommand {
             required("queue", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val tether = context[ProxyCloudCommandService.PROXY_TETHER_KEY]
-                    tether.joinQueueService.joinQueueIds()
+                    tether.proxy.joinQueueService.joinQueueIds()
                 }
             }
 
@@ -34,12 +34,12 @@ object JoinCommand : ProxyCloudCommand {
                 }
                 val player = sender.player
 
-                if (queueId !in tether.joinQueueService.joinQueueIds()) {
+                if (queueId !in tether.proxy.joinQueueService.joinQueueIds()) {
                     tether.messageService.sendErrorNoQueueFound(sender, queueId)
                     return@handler
                 }
 
-                val queue = tether.joinQueueService.playerJoinQueue(player, queueId).getOrElse {
+                val queue = tether.proxy.joinQueueService.playerJoinQueue(player, queueId).getOrElse {
                     tether.messageService.sendErrorGeneric(sender)
                     tether.logger.error("Unable to add player ${player.name} to queue $queueId", it)
                     return@handler
@@ -63,7 +63,7 @@ object JoinCommand : ProxyCloudCommand {
                 }
                 val player = sender.player
 
-                val queue = tether.joinQueueService.playerLeaveQueue(player)
+                val queue = tether.proxy.joinQueueService.playerLeaveQueue(player)
                 if (queue != null) {
                     tether.messageService.sendQueueLeaveQueue(sender, miniMessage().deserialize(queue.name))
                 } else {

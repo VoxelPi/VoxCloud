@@ -27,7 +27,7 @@ class WhereAmI2Command(
                 val fullInfo = context.flags().isPresent("full")
 
                 val proxyId = tether.id
-                val serverId = player.player.platformPlayer.currentServer.getOrNull()?.let { tether.serverAdapterService.adapter(it.server).server.id }
+                val serverId = player.player.platformPlayer.currentServer.getOrNull()?.let { tether.proxy.serverAdapterService.adapter(it.server).server.id }
 
                 if (fullInfo) {
                     player.player.platformPlayer.sendRichMessage("You are on server: ${serverId?.qualifier} proxy: ${proxyId.qualifier}")

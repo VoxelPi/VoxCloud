@@ -27,7 +27,7 @@ class UserCommand(
             literal("user")
             required("user", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
-                    tether.cloudUserService.userIdentities().map(MinecraftIdentity::username)
+                    tether.cloud.userService.userIdentities().map(MinecraftIdentity::username)
                 }
             }
 
@@ -40,7 +40,7 @@ class UserCommand(
             literal("user")
             required("user", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
-                    tether.cloudUserService.userIdentities().map(MinecraftIdentity::username)
+                    tether.cloud.userService.userIdentities().map(MinecraftIdentity::username)
                 }
             }
             literal("info")
@@ -55,12 +55,12 @@ class UserCommand(
         val user = if (userIdentification.length <= 16) {
             // Parse identifier as username.
             val username = userIdentification
-            runBlocking { tether.cloudUserService.user(username) }
+            runBlocking { tether.cloud.userService.user(username) }
         } else if (userIdentification.length == 36) {
             // Parse identifier as UUID.
             try {
                 val uniqueId = UUID.fromString(userIdentification)
-                runBlocking { tether.cloudUserService.user(uniqueId) }
+                runBlocking { tether.cloud.userService.user(uniqueId) }
             } catch (_: IllegalArgumentException) {
                 tether.messageService.sendErrorUserNotFound(context.sender(), userIdentification)
                 return
@@ -76,9 +76,9 @@ class UserCommand(
         }
 
         val (playTime, firstOnline, lastOnline) = runBlocking {
-            val playTime = async { tether.cloudUserSessionService.formattedPlayTime(user) }
-            val firstOnline = async { tether.cloudUserSessionService.formattedFirstOnline(user) }
-            val lastOnline = async { tether.cloudUserSessionService.formattedLastOnline(user) }
+            val playTime = async { tether.cloud.userSessionService.formattedPlayTime(user) }
+            val firstOnline = async { tether.cloud.userSessionService.formattedFirstOnline(user) }
+            val lastOnline = async { tether.cloud.userSessionService.formattedLastOnline(user) }
 
             return@runBlocking Triple(playTime.await(), firstOnline.await(), lastOnline.await())
         }

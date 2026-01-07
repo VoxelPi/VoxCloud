@@ -1,7 +1,6 @@
 package net.voxelpi.voxcloud.controller.command.parser
 
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategory
-import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import org.incendo.cloud.caption.CaptionVariable
 import org.incendo.cloud.context.CommandContext
@@ -16,15 +15,18 @@ import org.incendo.cloud.suggestion.Suggestion
 class CloudEntityCategoryParser<C : Any> : ArgumentParser<C, CloudEntityCategory>, BlockingSuggestionProvider<C> {
 
     override fun parse(commandContext: CommandContext<C>, commandInput: CommandInput): ArgumentParseResult<CloudEntityCategory> {
+        val entityService = commandContext[CloudCommandManager.ENTITY_SERVICE_KEY]
+
         val input = commandInput.readString()
-        val category = ControllerImpl.entityService.entityCategory(input)
+        val category = entityService.entityCategory(input)
             ?: return ArgumentParseResult.failure(CloudEntityCategoryParseException(input, commandContext))
 
         return ArgumentParseResult.success(category)
     }
 
     override fun suggestions(context: CommandContext<C?>, input: CommandInput): Iterable<Suggestion> {
-        return ControllerImpl.entityService.entityCategories().map(CloudEntityCategory::id).map(Suggestion::suggestion)
+        val entityService = context[CloudCommandManager.ENTITY_SERVICE_KEY]
+        return entityService.entityCategories().map(CloudEntityCategory::id).map(Suggestion::suggestion)
     }
 
     class CloudEntityCategoryParseException(

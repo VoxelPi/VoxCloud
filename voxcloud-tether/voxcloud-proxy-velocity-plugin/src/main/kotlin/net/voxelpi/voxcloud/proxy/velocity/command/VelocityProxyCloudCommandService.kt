@@ -46,7 +46,7 @@ class VelocityProxyCloudCommandService(
 
     private fun mapPlatformCommandSource(platformSource: CommandSource): VelocityProxyCloudCommandSource {
         return when (platformSource) {
-            is Player -> ProxyCloudCommandSource.Player(platformSource, tether.cloudPlayerService.player(platformSource))
+            is Player -> ProxyCloudCommandSource.Player(platformSource, tether.proxy.playerService.player(platformSource))
             else -> ProxyCloudCommandSource.System(platformSource, platformSource)
         }
     }

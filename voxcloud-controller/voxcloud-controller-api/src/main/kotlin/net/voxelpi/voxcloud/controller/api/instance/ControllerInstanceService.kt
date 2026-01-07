@@ -18,9 +18,11 @@ public interface ControllerInstanceService : CloudInstanceService {
 
     override fun instance(base: String, index: Int): ControllerInstance?
 
-    override fun instances(): Collection<ControllerInstance>
+    public fun instances(): Map<CloudId, ControllerInstance>
 
-    override fun instanceCount(): Int
+    public fun instanceIds(): Set<CloudId>
+
+    public fun instanceCount(): Int
 
     override fun proxy(): ControllerProxy?
 
@@ -32,7 +34,7 @@ public interface ControllerInstanceService : CloudInstanceService {
 
     override fun server(base: String, index: Int): ControllerServer?
 
-    override fun servers(): Collection<ControllerServer>
+    override fun servers(): Map<CloudId, ControllerServer>
 
     override fun findAllServers(tags: Set<Key>): Collection<ControllerServer>
 

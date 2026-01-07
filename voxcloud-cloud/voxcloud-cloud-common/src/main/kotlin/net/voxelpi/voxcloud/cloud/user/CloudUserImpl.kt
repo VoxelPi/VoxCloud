@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.cloud.user
 
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
-import net.voxelpi.voxcloud.cloud.api.CloudNode
+import net.voxelpi.voxcloud.cloud.api.NodeCloudBridge
 import net.voxelpi.voxcloud.cloud.api.entity.property.PropertyMapView
 import net.voxelpi.voxcloud.cloud.api.entity.tag.TagSetView
 import net.voxelpi.voxcloud.cloud.api.player.AsyncCloudPlayer
@@ -20,7 +20,7 @@ class CloudUserImpl(
     constructor(userServiceImpl: CloudUserServiceImpl, data: CloudUserData) : this(userServiceImpl, data.uniqueId, data.minecraftProfile.username)
 
     override suspend fun minecraftProfile(): MinecraftProfileSnapshot {
-        return CloudNode.get().minecraftProfileProvider.profile(uniqueId)!!
+        return NodeCloudBridge.cloud.minecraftProfileProvider.profile(uniqueId)!!
     }
 
     override suspend fun properties(): PropertyMapView {

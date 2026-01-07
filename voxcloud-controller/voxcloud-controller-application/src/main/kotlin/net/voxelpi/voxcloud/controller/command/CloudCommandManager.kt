@@ -2,8 +2,10 @@ package net.voxelpi.voxcloud.controller.command
 
 import net.kyori.adventure.text.Component
 import net.voxelpi.event.post
-import net.voxelpi.voxcloud.controller.ControllerImpl
+import net.voxelpi.voxcloud.cloud.entity.CloudEntityServiceImpl
+import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.api.Controller
+import net.voxelpi.voxcloud.controller.artifact.ArtifactServiceImpl
 import net.voxelpi.voxcloud.controller.command.command.ClearCommand
 import net.voxelpi.voxcloud.controller.command.command.EntityCommand
 import net.voxelpi.voxcloud.controller.command.command.InstanceCommand
@@ -19,6 +21,9 @@ import net.voxelpi.voxcloud.controller.command.command.artifact.LocalArtifactCom
 import net.voxelpi.voxcloud.controller.command.command.artifact.ModrinthArtifactCommand
 import net.voxelpi.voxcloud.controller.command.parser.CloudEntityCategoryParser
 import net.voxelpi.voxcloud.controller.command.parser.CloudEntityParser
+import net.voxelpi.voxcloud.controller.instance.ControllerInstanceServiceImpl
+import net.voxelpi.voxcloud.controller.instance.ControllerInstanceTemplateService
+import net.voxelpi.voxcloud.controller.player.ControllerPlayerServiceImpl
 import org.incendo.cloud.CommandManager
 import org.incendo.cloud.caption.Caption
 import org.incendo.cloud.caption.CaptionProvider
@@ -31,21 +36,26 @@ import org.incendo.cloud.kotlin.extension.registerHandler
 import kotlin.reflect.full.createInstance
 
 class CloudCommandManager(
-    private val controller: ControllerImpl,
+    private val application: ControllerApplication,
 ) : CommandManager<CloudCommandSender>(
         ExecutionCoordinator.simpleCoordinator(),
         CommandRegistrationHandler.nullCommandRegistrationHandler(),
     ) {
 
-    private val eventScope = controller.eventScope.createSubScope()
+    private val eventScope = application.eventScope.createSubScope()
 
     init {
         // Register captions.
         captionRegistry().registerProvider(
             CaptionProvider.constantProvider<CloudCommandSender>()
+                .putCaption(ARGUMENT_PARES_FAILURE_ARTIFACT, "Unknown artifact '<input>'")
                 .putCaption(ARGUMENT_PARES_FAILURE_CLOUD_ENTITY_CATEGORY, "Unknown cloud entity category '<input>'")
                 .putCaption(ARGUMENT_PARES_FAILURE_CLOUD_ENTITY, "Unknown <category> '<input>'")
                 .putCaption(ARGUMENT_PARES_FAILURE_CLOUD_ID, "Invalid cloud id '<input>'")
+                .putCaption(ARGUMENT_PARES_FAILURE_CONTROLLER_INSTANCE, "Unknown instance '<input>'")
+                .putCaption(ARGUMENT_PARES_FAILURE_CONTROLLER_SERVER, "Unknown server '<input>'")
+                .putCaption(ARGUMENT_PARES_FAILURE_CONTROLLER_SERVER_TEMPLATE, "Unknown server template '<input>'")
+                .putCaption(ARGUMENT_PARES_FAILURE_CONTROLLER_PLAYER, "Unknown player '<input>'")
                 .build()
         )
 
@@ -70,14 +80,21 @@ class CloudCommandManager(
 
         // Register command preprocessor.
         registerCommandPreProcessor { context ->
-            context.commandContext().store(CONTROLLER_KEY, ControllerImpl)
+            context.commandContext().apply {
+                store(ARTIFACT_SERVICE_KEY, ControllerApplication.controller.artifactService)
+                store(CONTROLLER_KEY, ControllerApplication)
+                store(ENTITY_SERVICE_KEY, ControllerApplication.cloud.entityService)
+                store(INSTANCE_SERVICE_KEY, application.controller.instanceService)
+                store(INSTANCE_TEMPLATE_SERVICE_KEY, application.controller.instanceTemplateService)
+                store(PLAYER_SERVICE_KEY, application.controller.playerService)
+            }
         }
 
         // Register all commands.
         registerCommands()
 
         // Post registration event.
-        eventScope.post(CommandsRegistrationEvent(controller, this))
+        eventScope.post(CommandsRegistrationEvent(application, this))
     }
 
     override fun hasPermission(sender: CloudCommandSender, permission: String): Boolean {
@@ -108,10 +125,20 @@ class CloudCommandManager(
     }
 
     companion object {
+        val ARTIFACT_SERVICE_KEY: CloudKey<ArtifactServiceImpl> = cloudKey("artifact_service")
         val CONTROLLER_KEY: CloudKey<Controller> = cloudKey("controller")
+        val ENTITY_SERVICE_KEY: CloudKey<CloudEntityServiceImpl> = cloudKey("entity_service")
+        val INSTANCE_SERVICE_KEY: CloudKey<ControllerInstanceServiceImpl> = cloudKey("instance_service")
+        val INSTANCE_TEMPLATE_SERVICE_KEY: CloudKey<ControllerInstanceTemplateService> = cloudKey("instance_template_service")
+        val PLAYER_SERVICE_KEY: CloudKey<ControllerPlayerServiceImpl> = cloudKey("player_service")
 
         val ARGUMENT_PARES_FAILURE_CLOUD_ID = Caption.of("argument.parse.failure.cloud_id")
         val ARGUMENT_PARES_FAILURE_CLOUD_ENTITY = Caption.of("argument.parse.failure.cloud_entity")
         val ARGUMENT_PARES_FAILURE_CLOUD_ENTITY_CATEGORY = Caption.of("argument.parse.failure.cloud_entity_category")
+        val ARGUMENT_PARES_FAILURE_CONTROLLER_INSTANCE = Caption.of("argument.parse.failure.controller_instance")
+        val ARGUMENT_PARES_FAILURE_CONTROLLER_SERVER = Caption.of("argument.parse.failure.controller_server")
+        val ARGUMENT_PARES_FAILURE_CONTROLLER_SERVER_TEMPLATE = Caption.of("argument.parse.failure.controller_server_template")
+        val ARGUMENT_PARES_FAILURE_CONTROLLER_PLAYER = Caption.of("argument.parse.failure.controller_proxy")
+        val ARGUMENT_PARES_FAILURE_ARTIFACT = Caption.of("argument.parse.failure.artifact")
     }
 }

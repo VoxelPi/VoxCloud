@@ -1,6 +1,5 @@
 package net.voxelpi.voxcloud.cloud.api.instance
 
-import kotlinx.coroutines.flow.Flow
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.AsyncCloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.AsyncCloudServer
@@ -27,21 +26,6 @@ public interface AsyncCloudInstanceService {
      * Returns the instance with the given [base] and [index], or null if no such instance exists.
      */
     public suspend fun instance(base: String, index: Int): AsyncCloudInstance?
-
-    /**
-     * Returns all currently registered instances.
-     */
-    public fun instances(): Flow<AsyncCloudInstance>
-
-    /**
-     * Returns the ids of all currently registered instances.
-     */
-    public fun instanceIds(): Collection<CloudId>
-
-    /**
-     * Returns the number of currently registered instances.
-     */
-    public fun instanceCount(): Int
 
     /**
      * Returns the proxy instance.
@@ -71,12 +55,12 @@ public interface AsyncCloudInstanceService {
     /**
      * Returns all currently registered servers.
      */
-    public fun servers(): Flow<AsyncCloudServer>
+    public fun servers(): Map<CloudId, AsyncCloudServer>
 
     /**
      * Returns the ids of all currently registered server.
      */
-    public fun serverIds(): Collection<CloudId>
+    public fun serverIds(): Set<CloudId>
 
     /**
      * Returns the number of currently registered servers.

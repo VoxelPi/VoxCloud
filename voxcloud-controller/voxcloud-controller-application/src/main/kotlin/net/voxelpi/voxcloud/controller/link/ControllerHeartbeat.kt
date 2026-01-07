@@ -53,7 +53,7 @@ class ControllerHeartbeat(
             sendCloudHeartbeat()
         }
         heartbeatMonitorTask = fixedRateTimer("heartbeat-receiver", daemon = true, period = config.interval * 450) {
-            for (instance in instanceService.instances()) {
+            for (instance in instanceService.instances().values) {
                 if (instance.lifecycleState != InstanceLifecycleState.STARTED) {
                     continue
                 }

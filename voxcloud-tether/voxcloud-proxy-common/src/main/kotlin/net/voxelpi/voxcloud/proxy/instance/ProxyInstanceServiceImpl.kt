@@ -9,7 +9,7 @@ import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTracker
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityMonitorEvents
 import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
-import net.voxelpi.voxcloud.proxy.TetherProxyImpl
+import net.voxelpi.voxcloud.proxy.AbstractProxyContextImpl
 import net.voxelpi.voxcloud.proxy.api.instance.ProxyInstanceService
 import net.voxelpi.voxcloud.proxy.instance.server.ProxyServerImpl
 import org.slf4j.Logger
@@ -17,7 +17,7 @@ import java.util.UUID
 
 class ProxyInstanceServiceImpl private constructor(
     private val tacker: CloudEntityTracker,
-    private val proxy: TetherProxyImpl,
+    private val proxy: AbstractProxyContextImpl,
     private val logger: Logger,
 ) : ProxyInstanceService {
 
@@ -78,25 +78,7 @@ class ProxyInstanceServiceImpl private constructor(
         return server(base, index)
     }
 
-    override fun instances(): Collection<ProxyInstanceImpl> {
-        val instances = mutableListOf<ProxyInstanceImpl>()
-        instances.addAll(servers.values)
-        instances.add(proxy)
-        return instances
-    }
-
-    override fun instanceIds(): Collection<CloudId> {
-        val instances = mutableListOf<CloudId>()
-        instances.addAll(servers.values.map(ProxyServerImpl::id))
-        instances.add(proxy.id)
-        return instances
-    }
-
-    override fun instanceCount(): Int {
-        return serverCount() + 1
-    }
-
-    override fun proxy(): TetherProxyImpl {
+    override fun proxy(): AbstractProxyContextImpl {
         return proxy
     }
 
@@ -116,8 +98,8 @@ class ProxyInstanceServiceImpl private constructor(
         return server("$base-$index")
     }
 
-    override fun servers(): Collection<ProxyServerImpl> {
-        return servers.values
+    override fun servers(): Map<CloudId, ProxyServerImpl> {
+        return servers.values.associateBy(ProxyServerImpl::id)
     }
 
     override fun findAllServers(tags: Set<Key>): Collection<ProxyServerImpl> {
@@ -130,8 +112,8 @@ class ProxyInstanceServiceImpl private constructor(
         return findAllServers(tags).randomOrNull()
     }
 
-    override fun serverIds(): Collection<CloudId> {
-        return servers.values.map(ProxyServerImpl::id)
+    override fun serverIds(): Set<CloudId> {
+        return servers.values.map(ProxyServerImpl::id).toSet()
     }
 
     override fun serverCount(): Int {
@@ -146,7 +128,7 @@ class ProxyInstanceServiceImpl private constructor(
 
         suspend fun create(
             entityService: CloudEntityService,
-            proxy: TetherProxyImpl,
+            proxy: AbstractProxyContextImpl,
             logger: Logger,
         ): Result<ProxyInstanceServiceImpl> = runCatching {
             val tracker = entityService.createEntityTracker(CloudEntityCategories.SERVER, KeyFilter.Always, "proxy-server-tracker").getOrElse {

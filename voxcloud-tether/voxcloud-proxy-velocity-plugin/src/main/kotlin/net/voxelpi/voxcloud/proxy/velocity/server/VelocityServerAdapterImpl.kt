@@ -17,7 +17,7 @@ class VelocityServerAdapterImpl(
     }
 
     override fun players(): Collection<VelocityCloudPlayer> {
-        return platformServer.playersConnected.map(tether.cloudPlayerService::player)
+        return platformServer.playersConnected.map(tether.proxy.playerService::player)
     }
 
     fun cleanup() {

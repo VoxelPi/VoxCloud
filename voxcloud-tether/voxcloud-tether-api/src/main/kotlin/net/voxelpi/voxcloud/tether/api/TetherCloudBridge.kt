@@ -1,74 +1,55 @@
 package net.voxelpi.voxcloud.tether.api
 
-import net.voxelpi.voxcloud.cloud.api.CloudBridge
+import net.voxelpi.event.EventScope
+import net.voxelpi.voxcloud.cloud.api.CloudContext
+import net.voxelpi.voxcloud.cloud.api.NodeCloudBridge
 import net.voxelpi.voxcloud.cloud.api.cache.CloudCache
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
-import net.voxelpi.voxcloud.cloud.api.user.CloudUserService
-import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
-import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
 import org.jetbrains.annotations.ApiStatus
 
 /**
  * Provides access to the tether cloud api.
  */
-public object TetherCloudBridge {
+public object TetherCloudBridge : TetherAccess {
 
     /**
      * The [Tether] instance of this tether.
      */
-    public val tether: Tether
-        get() = _tether ?: throw IllegalStateException("No implementation of the VoxCloud tether api is loaded.")
+    public val node: Tether
+        get() = _node ?: throw IllegalStateException("No implementation of the VoxCloud tether api is loaded.")
 
-    /**
-     * The [CloudVault] of the cloud.
-     */
-    public val vault: CloudVault
-        get() = tether.cloudVault
+    override val cloud: CloudContext
+        get() = node.cloud
 
-    /**
-     * The [CloudCache] of the cloud.
-     */
-    public val cache: CloudCache
-        get() = tether.cloudCache
+    override val instance: InstanceContext
+        get() = node.instance
 
-    /**
-     * The [CloudLink] of the cloud.
-     */
-    public val link: CloudLink
-        get() = tether.cloudLink
+    override val eventScope: EventScope
+        get() = node.eventScope
 
-    /**
-     * The minecraft profile provider of the cloud.
-     */
-    public val minecraftProfileProvider: MinecraftProfileProvider
-        get() = tether.minecraftProfileProvider
+    override val vault: CloudVault
+        get() = node.vault
 
-    /**
-     * The user session service of the cloud.
-     */
-    public val userSessionService: CloudUserSessionService
-        get() = tether.cloudUserSessionService
+    override val cache: CloudCache
+        get() = node.cache
 
-    /**
-     * The user service of the cloud.
-     */
-    public val userService: CloudUserService
-        get() = tether.cloudUserService
+    override val link: CloudLink
+        get() = node.link
 
     //region Internals
-    private var _tether: Tether? = null
+    private var _node: Tether? = null
 
     @ApiStatus.Internal
     public fun register(tether: Tether) {
-        CloudBridge.register(tether)
-        this._tether = tether
+        NodeCloudBridge.register(tether)
+        this._node = tether
     }
 
     @ApiStatus.Internal
     public fun unregister() {
-        this._tether = null
-        CloudBridge.unregister()
+        this._node = null
+        NodeCloudBridge.unregister()
     }
     //endregion
 }

@@ -7,6 +7,7 @@ import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactFilter
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactVersion
+import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
 import net.voxelpi.voxcloud.controller.util.FIllDownloadsAPI
 import org.incendo.cloud.kotlin.extension.buildAndRegister
@@ -23,7 +24,7 @@ class FillArtifactCommand {
     @OptIn(DelicateCoroutinesApi::class)
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
-        val controller = event.controller
+        val application = event.application
         val commandManager = event.commandManager
 
         // Install command for fill artifacts.
@@ -31,23 +32,26 @@ class FillArtifactCommand {
             literal("install")
             literal("fill")
             required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
-                    controller.artifactService.artifactsWithSource(FillArtifactSource::class).keys
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    artifactService.artifactsWithSource(FillArtifactSource::class).keys
                 }
             }
 
             required("version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
                     artifact.data.data.versions.keys
                 }
             }
             optional("build", integerParser(0)) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val versionId: String = context["version"]
@@ -59,8 +63,9 @@ class FillArtifactCommand {
             }
             optional("download", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val versionId: String = context["version"]
@@ -76,8 +81,9 @@ class FillArtifactCommand {
             }
 
             handler { context ->
+                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = controller.artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId] ?: run {
+                val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
@@ -102,7 +108,7 @@ class FillArtifactCommand {
 
                 val artifactVersion = FillArtifactVersion(versionId, buildId, download)
 
-                controller.coroutineScope.launch(Dispatchers.IO) {
+                application.coroutineScope.launch(Dispatchers.IO) {
                     val (value, duration) = measureTimedValue {
                         artifact.install(artifactVersion).getOrElse {
                             context.sender().sendMessage("Failed to install artifact: ${it.message}")
@@ -121,29 +127,33 @@ class FillArtifactCommand {
             literal("fill")
 
             required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
-                    controller.artifactService.artifactsWithSource(FillArtifactSource::class).keys
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    artifactService.artifactsWithSource(FillArtifactSource::class).keys
                 }
             }
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
+                    val artifact = artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
                     artifact.tags.keys
                 }
             }
             required("version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
                     artifact.data.data.versions.keys
                 }
             }
             optional("download", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val versionId: String = context["version"]
@@ -153,8 +163,9 @@ class FillArtifactCommand {
             optional("channel", enumParser(FIllDownloadsAPI.Channel::class.java))
 
             handler { context ->
+                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = controller.artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId] ?: run {
+                val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
@@ -172,7 +183,7 @@ class FillArtifactCommand {
 
                 val filter = FillArtifactFilter(versionId, download, channel)
 
-                controller.coroutineScope.launch(Dispatchers.IO) {
+                application.coroutineScope.launch(Dispatchers.IO) {
                     commandCreateTag(context, artifact, tagId, filter)
                 }
             }

@@ -2,7 +2,7 @@ package net.voxelpi.voxcloud.proxy.api.player
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.player.CloudPlayer
-import net.voxelpi.voxcloud.proxy.api.TetherProxy
+import net.voxelpi.voxcloud.proxy.api.ProxyContext
 import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServer
 
 public interface ProxyCloudPlayer : CloudPlayer {
@@ -10,7 +10,7 @@ public interface ProxyCloudPlayer : CloudPlayer {
     /**
      * The proxy the player is currently on.
      */
-    public val proxy: TetherProxy
+    public val proxy: ProxyContext
 
     /**
      * The server the player is currently on.

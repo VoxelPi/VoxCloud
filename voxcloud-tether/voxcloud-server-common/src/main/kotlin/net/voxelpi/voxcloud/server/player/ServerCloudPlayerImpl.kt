@@ -1,10 +1,10 @@
 package net.voxelpi.voxcloud.server.player
 
 import net.voxelpi.voxcloud.cloud.api.entity.AsyncCloudEntity
-import net.voxelpi.voxcloud.cloud.player.AsyncCloudPlayerImpl
+import net.voxelpi.voxcloud.cloud.player.AbstractAsyncCloudPlayerImpl
 import net.voxelpi.voxcloud.server.api.player.ServerCloudPlayer
 
-sealed class ServerCloudPlayerImpl : AsyncCloudPlayerImpl, ServerCloudPlayer {
+sealed class ServerCloudPlayerImpl : AbstractAsyncCloudPlayerImpl, ServerCloudPlayer {
 
     class Local(
         val player: ServerPlayerImpl,

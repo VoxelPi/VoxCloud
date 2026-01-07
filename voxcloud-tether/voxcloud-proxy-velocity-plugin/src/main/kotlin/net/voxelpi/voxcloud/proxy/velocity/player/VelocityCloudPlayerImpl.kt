@@ -23,7 +23,6 @@ import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServer
 import net.voxelpi.voxcloud.proxy.instance.server.ProxyServerImpl
 import net.voxelpi.voxcloud.proxy.player.ProxyCloudPlayerImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
-import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityCloudPlayer
 import net.voxelpi.voxcloud.proxy.velocity.server.VelocityServerAdapterImpl
 import java.util.UUID
@@ -44,7 +43,7 @@ class VelocityCloudPlayerImpl(
         get() = platformPlayer.username
 
     override val server: ProxyServerImpl?
-        get() = platformPlayer.currentServer.getOrNull()?.let { tether.serverAdapterService.adapter(it.server).server }
+        get() = platformPlayer.currentServer.getOrNull()?.let { tether.proxy.serverAdapterService.adapter(it.server).server }
 
     override val ping: Long
         get() = platformPlayer.ping
@@ -67,12 +66,12 @@ class VelocityCloudPlayerImpl(
     }
 
     override fun sendToServer(id: CloudId, silent: Boolean) {
-        val server = VelocityProxyTether.get().instanceService.server(id) ?: return
+        val server = tether.proxy.instanceService.server(id) ?: return
         sendToServer(server, silent)
     }
 
     override fun sendToAnyServer(tags: Set<Key>, silent: Boolean) {
-        val server = VelocityProxyTether.get().instanceService.findAnyServer(tags) ?: return
+        val server = tether.proxy.instanceService.findAnyServer(tags) ?: return
         sendToServer(server, silent)
     }
 
@@ -83,7 +82,7 @@ class VelocityCloudPlayerImpl(
         }
 
         // Check if there is any open lobby server currently online.
-        val server = tether.instanceService.findAnyServer(setOf(ServerTags.LOBBY, ServerTags.OPEN))
+        val server = tether.proxy.instanceService.findAnyServer(setOf(ServerTags.LOBBY, ServerTags.OPEN))
         if (server == null) {
             if (!silent) {
                 tether.messageService.sendErrorNoLobbyFound(this)

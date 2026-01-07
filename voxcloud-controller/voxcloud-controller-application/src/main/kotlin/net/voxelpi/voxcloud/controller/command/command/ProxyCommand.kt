@@ -5,6 +5,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
+import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
 import org.incendo.cloud.kotlin.extension.buildAndRegister
 
@@ -12,12 +13,13 @@ class ProxyCommand {
 
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
-        val controller = event.controller
+        val application = event.application
         val commandManager = event.commandManager
 
         commandManager.buildAndRegister("proxy") {
             handler { context ->
-                val proxy = controller.instanceService.proxy()
+                val instanceService = context[CloudCommandManager.INSTANCE_SERVICE_KEY]
+                val proxy = instanceService.proxy()
                 if (proxy == null) {
                     context.sender().sendMessage("There is currently no registered proxy")
                     return@handler
@@ -32,14 +34,16 @@ class ProxyCommand {
             flag("offline", aliases = arrayOf("o"))
 
             handler { context ->
+                val instanceService = context[CloudCommandManager.INSTANCE_SERVICE_KEY]
+
                 val offline = context.flags().isPresent("offline")
 
-                if (controller.instanceService.proxy() != null) {
+                if (instanceService.proxy() != null) {
                     context.sender().sendMessage("There is already a registered proxy.")
                     return@handler
                 }
 
-                val proxy = runBlocking { controller.instanceService.createProxy() }
+                val proxy = runBlocking { instanceService.createProxy() }
                     .getOrElse { exception ->
                         context.sender().sendMessage("Failed to create proxy. ${exception.message}")
                         return@handler
@@ -58,7 +62,9 @@ class ProxyCommand {
             literal("start")
 
             handler { context ->
-                val proxy = controller.instanceService.proxy()
+                val instanceService = context[CloudCommandManager.INSTANCE_SERVICE_KEY]
+
+                val proxy = instanceService.proxy()
                 if (proxy == null) {
                     context.sender().sendMessage("There is currently no registered proxy")
                     return@handler
@@ -77,7 +83,9 @@ class ProxyCommand {
             literal("stop")
 
             handler { context ->
-                val proxy = controller.instanceService.proxy()
+                val instanceService = context[CloudCommandManager.INSTANCE_SERVICE_KEY]
+
+                val proxy = instanceService.proxy()
                 if (proxy == null) {
                     context.sender().sendMessage("There is currently no registered proxy")
                     return@handler
@@ -96,13 +104,15 @@ class ProxyCommand {
             literal("delete")
 
             handler { context ->
-                val proxy = controller.instanceService.proxy()
+                val instanceService = context[CloudCommandManager.INSTANCE_SERVICE_KEY]
+
+                val proxy = instanceService.proxy()
                 if (proxy == null) {
                     context.sender().sendMessage("There is currently no registered proxy")
                     return@handler
                 }
 
-                controller.coroutineScope.launch(Dispatchers.IO) {
+                application.coroutineScope.launch(Dispatchers.IO) {
                     if (proxy.lifecycleState == InstanceLifecycleState.STARTED || proxy.lifecycleState == InstanceLifecycleState.STARTING) {
                         proxy.stop()
                     }
@@ -115,7 +125,9 @@ class ProxyCommand {
             literal("info")
 
             handler { context ->
-                val proxy = controller.instanceService.proxy()
+                val instanceService = context[CloudCommandManager.INSTANCE_SERVICE_KEY]
+
+                val proxy = instanceService.proxy()
                 if (proxy == null) {
                     context.sender().sendMessage("There is currently no registered proxy")
                     return@handler

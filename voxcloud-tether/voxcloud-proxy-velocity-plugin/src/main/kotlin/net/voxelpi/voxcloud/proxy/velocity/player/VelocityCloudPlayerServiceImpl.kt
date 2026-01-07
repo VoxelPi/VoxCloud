@@ -26,6 +26,7 @@ import net.voxelpi.mclib.proxy.velocity.api.util.minecraftProfile
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceTags
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.ProxyProperties
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.api.player.PlayerProperties
@@ -116,8 +117,8 @@ class VelocityCloudPlayerServiceImpl(
                         this[PlayerProperties.MINECRAFT_PROFILE] = profile
                         this[PlayerProperties.PROXY] = tether.id
                         this[PlayerProperties.SESSION] = session
-                        this[PlayerProperties.PREVIOUS_PLAY_TIME] = tether.cloudUserSessionService.recordedPlayTime(uniqueId).seconds
-                        this[PlayerProperties.FIRST_ONLINE] = (tether.cloudUserSessionService.firstRecordedOnline(uniqueId) ?: Instant.now()).epochSecond
+                        this[PlayerProperties.PREVIOUS_PLAY_TIME] = tether.cloud.userSessionService.recordedPlayTime(uniqueId).seconds
+                        this[PlayerProperties.FIRST_ONLINE] = (tether.cloud.userSessionService.firstRecordedOnline(uniqueId) ?: Instant.now()).epochSecond
                     }
 
                     // Load tags.
@@ -126,17 +127,17 @@ class VelocityCloudPlayerServiceImpl(
                     }
 
                     // Create the player entity.
-                    val entity = tether.entityService.createEntity(CloudEntityCategories.PLAYER, id, propertiesData, tagsData).getOrElse {
+                    val entity = tether.cloud.entityService.createEntity(CloudEntityCategories.PLAYER, id, propertiesData, tagsData).getOrElse {
                         plugin.logger.error("Unable to create cloud entity for player ${event.player.username} (${event.player.uniqueId})", it)
                         throw IllegalStateException("Unable to create cloud entity for player ${event.player.username} (${event.player.uniqueId})", it)
                     }
 
                     // Create the player instance.
-                    val player = VelocityCloudPlayerImpl(tether, event.player, entity, tether.cloudLink, session)
+                    val player = VelocityCloudPlayerImpl(tether, event.player, entity, tether.link, session)
                     players[player.uniqueId] = player
 
                     // Save player profile.
-                    plugin.tether.minecraftProfileProvider.saveProfileSnapshot(profileSnapshot)
+                    plugin.tether.cloud.minecraftProfileProvider.saveProfileSnapshot(profileSnapshot)
 
                     continuation.resume()
                 } catch (exception: Exception) {
@@ -170,14 +171,14 @@ class VelocityCloudPlayerServiceImpl(
         )
         try {
             runBlocking {
-                launch(Dispatchers.IO) { tether.cloudUserSessionService.storeActiveSession(player.uniqueId, player.session) }
-                launch(Dispatchers.IO) { tether.cloudUserDataStorage.save(userData) }
+                launch(Dispatchers.IO) { tether.cloud.userSessionService.storeActiveSession(player.uniqueId, player.session) }
+                launch(Dispatchers.IO) { tether.cloud.userDataStorage.save(userData) }
             }
         } catch (exception: Exception) {
             plugin.logger.error("Failed to save player data of player ${event.player}", exception)
         }
 
-        tether.joinQueueService.playerLeaveQueue(player)
+        tether.proxy.joinQueueService.playerLeaveQueue(player)
         runBlocking { player.cleanup() }
 
         if (!proxy.isShuttingDown) {
@@ -204,15 +205,15 @@ class VelocityCloudPlayerServiceImpl(
 
     @Subscribe(order = PostOrder.FIRST)
     fun handle(event: ServerPostConnectEvent) {
-        val player = tether.cloudPlayerService.player(event.player)
-        val server = tether.serverAdapterService.adapter(event.player.currentServer.get().server).server
+        val player = tether.proxy.playerService.player(event.player)
+        val server = tether.proxy.serverAdapterService.adapter(event.player.currentServer.get().server).server
         runBlocking {
             player.properties[PlayerProperties.SERVER] = server.id
         }
 
         // Leave queue if new server is not a lobby.
         if (ServerTags.LOBBY !in server.tags) {
-            tether.joinQueueService.playerLeaveQueue(player)?.let { queue ->
+            tether.proxy.joinQueueService.playerLeaveQueue(player)?.let { queue ->
                 tether.messageService.sendQueueLeaveQueue(player, miniMessage().deserialize(queue.name))
             }
         }
@@ -223,7 +224,7 @@ class VelocityCloudPlayerServiceImpl(
 
     @Subscribe
     fun handle(event: PlayerChooseInitialServerEvent) {
-        val lobby = (tether.instanceService.findAnyServer(INITIAL_SERVER_TAGS)?.adapter as VelocityServerAdapterImpl?)?.platformServer
+        val lobby = (tether.proxy.instanceService.findAnyServer(INITIAL_SERVER_TAGS)?.adapter as VelocityServerAdapterImpl?)?.platformServer
         event.setInitialServer(lobby)
     }
 
@@ -282,7 +283,7 @@ class VelocityCloudPlayerServiceImpl(
 
     @Subscribe
     fun handle(event: KickedFromServerEvent) {
-        val lobbyServer = tether.instanceService.findAllServers(INITIAL_SERVER_TAGS).filterNot { it.name == event.server.serverInfo.name }.randomOrNull()
+        val lobbyServer = tether.proxy.instanceService.findAllServers(INITIAL_SERVER_TAGS).filterNot { it.name == event.server.serverInfo.name }.randomOrNull()
         if (lobbyServer == null) {
             event.result = KickedFromServerEvent.DisconnectPlayer.create(event.serverKickReason.getOrDefault(Component.empty()))
             return
@@ -315,6 +316,6 @@ class VelocityCloudPlayerServiceImpl(
     }
 
     companion object {
-        val INITIAL_SERVER_TAGS = setOf(ServerTags.OPEN, ServerTags.LOBBY)
+        val INITIAL_SERVER_TAGS = setOf(ServerTags.OPEN, ServerTags.LOBBY, InstanceTags.ONLINE)
     }
 }
