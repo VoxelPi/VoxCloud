@@ -130,7 +130,7 @@ public interface CloudEntityService : EventScopeProvider {
     /**
      * Gets a weak subscription to a live entity instance if a live entity instance exists for that entity.
      */
-    public suspend fun weakEntitySubscription(
+    public fun weakEntitySubscription(
         category: CloudEntityCategory,
         id: CloudId,
     ): CloudEntitySubscription?

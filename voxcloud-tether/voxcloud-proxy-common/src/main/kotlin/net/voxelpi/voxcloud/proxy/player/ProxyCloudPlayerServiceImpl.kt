@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.proxy.player
 
+import net.kyori.adventure.identity.Identified
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToLobbyPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerTagPacket
@@ -43,6 +44,8 @@ abstract class ProxyCloudPlayerServiceImpl(
     abstract override fun player(uniqueId: UUID): ProxyCloudPlayerImpl?
 
     abstract override fun player(username: String): ProxyCloudPlayerImpl?
+
+    abstract override fun player(identity: Identified): ProxyCloudPlayerImpl?
 
     abstract override fun players(): Collection<ProxyCloudPlayerImpl>
 }

@@ -8,23 +8,23 @@ import java.util.UUID
 
 interface AbstractAsyncCloudInstanceServiceImpl : AsyncCloudInstanceService {
 
-    override suspend fun instance(id: CloudId): AbstractAsyncCloudInstanceImpl?
+    override fun instance(id: CloudId): AbstractAsyncCloudInstanceImpl?
 
-    override suspend fun instance(uniqueId: UUID): AbstractAsyncCloudInstanceImpl?
+    override fun instance(uniqueId: UUID): AbstractAsyncCloudInstanceImpl?
 
-    override suspend fun instance(name: String): AbstractAsyncCloudInstanceImpl?
+    override fun instance(name: String): AbstractAsyncCloudInstanceImpl?
 
-    override suspend fun instance(base: String, index: Int): AbstractAsyncCloudInstanceImpl?
+    override fun instance(base: String, index: Int): AbstractAsyncCloudInstanceImpl?
 
-    override suspend fun proxy(): AbstractAsyncCloudProxyImpl?
+    override fun proxy(): AbstractAsyncCloudProxyImpl?
 
-    override suspend fun server(id: CloudId): AbstractAsyncCloudServerImpl?
+    override fun server(id: CloudId): AbstractAsyncCloudServerImpl?
 
-    override suspend fun server(uniqueId: UUID): AbstractAsyncCloudServerImpl?
+    override fun server(uniqueId: UUID): AbstractAsyncCloudServerImpl?
 
-    override suspend fun server(name: String): AbstractAsyncCloudServerImpl?
+    override fun server(name: String): AbstractAsyncCloudServerImpl?
 
-    override suspend fun server(base: String, index: Int): AbstractAsyncCloudServerImpl?
+    override fun server(base: String, index: Int): AbstractAsyncCloudServerImpl?
 
     override fun servers(): Map<CloudId, AbstractAsyncCloudServerImpl>
 }

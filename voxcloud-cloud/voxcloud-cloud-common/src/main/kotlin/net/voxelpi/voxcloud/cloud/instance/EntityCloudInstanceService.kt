@@ -13,7 +13,7 @@ class EntityCloudInstanceService(
     private val entityService: CloudEntityService,
 ) : AbstractAsyncCloudInstanceServiceImpl {
 
-    override suspend fun instance(id: CloudId): AbstractAsyncCloudInstanceImpl? {
+    override fun instance(id: CloudId): AbstractAsyncCloudInstanceImpl? {
         proxy()?.let { proxy ->
             if (proxy.id == id) {
                 return proxy
@@ -22,7 +22,7 @@ class EntityCloudInstanceService(
         return server(id)
     }
 
-    override suspend fun instance(uniqueId: UUID): AbstractAsyncCloudInstanceImpl? {
+    override fun instance(uniqueId: UUID): AbstractAsyncCloudInstanceImpl? {
         proxy()?.let { proxy ->
             if (proxy.uniqueId == uniqueId) {
                 return proxy
@@ -31,7 +31,7 @@ class EntityCloudInstanceService(
         return server(uniqueId)
     }
 
-    override suspend fun instance(name: String): AbstractAsyncCloudInstanceImpl? {
+    override fun instance(name: String): AbstractAsyncCloudInstanceImpl? {
         proxy()?.let { proxy ->
             if (proxy.name == name) {
                 return proxy
@@ -40,28 +40,28 @@ class EntityCloudInstanceService(
         return server(name)
     }
 
-    override suspend fun instance(base: String, index: Int): AbstractAsyncCloudInstanceImpl? {
+    override fun instance(base: String, index: Int): AbstractAsyncCloudInstanceImpl? {
         val name = CloudId.create(base, index).name
         return instance(name)
     }
 
-    override suspend fun proxy(): AbstractAsyncCloudProxyImpl? {
+    override fun proxy(): AbstractAsyncCloudProxyImpl? {
         return entityService.entity(CloudEntityCategories.PROXY)?.let(::EntityCloudProxy)
     }
 
-    override suspend fun server(id: CloudId): AbstractAsyncCloudServerImpl? {
+    override fun server(id: CloudId): AbstractAsyncCloudServerImpl? {
         return entityService.entity(CloudEntityCategories.SERVER, id)?.let(::EntityCloudServer)
     }
 
-    override suspend fun server(uniqueId: UUID): AbstractAsyncCloudServerImpl? {
+    override fun server(uniqueId: UUID): AbstractAsyncCloudServerImpl? {
         return entityService.entity(CloudEntityCategories.SERVER, uniqueId)?.let(::EntityCloudServer)
     }
 
-    override suspend fun server(name: String): AbstractAsyncCloudServerImpl? {
+    override fun server(name: String): AbstractAsyncCloudServerImpl? {
         return entityService.entity(CloudEntityCategories.SERVER, name)?.let(::EntityCloudServer)
     }
 
-    override suspend fun server(base: String, index: Int): AbstractAsyncCloudServerImpl? {
+    override fun server(base: String, index: Int): AbstractAsyncCloudServerImpl? {
         val name = CloudId.create(base, index).name
         return entityService.entity(CloudEntityCategories.SERVER, name)?.let(::EntityCloudServer)
     }

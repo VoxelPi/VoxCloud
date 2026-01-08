@@ -331,7 +331,7 @@ class CloudEntityServiceImpl(
         liveEntity.createSubscription().getOrThrow()
     }
 
-    override suspend fun weakEntitySubscription(category: CloudEntityCategory, id: CloudId): CloudEntitySubscription? {
+    override fun weakEntitySubscription(category: CloudEntityCategory, id: CloudId): CloudEntitySubscription? {
         if (category.id !in knownCategories) {
             return null
         }

@@ -3,14 +3,15 @@ package net.voxelpi.voxcloud.cloud.player
 import net.kyori.adventure.key.Key
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.mclib.api.profile.MinecraftProfile
-import net.voxelpi.voxcloud.cloud.CloudContextImpl
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.NodeCloudBridge
 import net.voxelpi.voxcloud.cloud.api.player.AsyncCloudPlayer
 import net.voxelpi.voxcloud.cloud.api.player.PlayerProperties
+import net.voxelpi.voxcloud.cloud.api.player.state.CloudPlayerState
+import net.voxelpi.voxcloud.cloud.api.player.state.MutableCloudPlayerState
+import net.voxelpi.voxcloud.cloud.api.user.state.CloudUserState
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerTagPacket
-import net.voxelpi.voxcloud.cloud.user.CloudUserImpl
 import java.time.Duration
 import java.time.Instant
 
@@ -32,11 +33,11 @@ interface AbstractAsyncCloudPlayerImpl : AsyncCloudPlayer {
     }
 
     override suspend fun playTime(): Duration {
-        return NodeCloudBridge.cloud.userSessionService.playTime(this.user())
+        return NodeCloudBridge.cloud.userSessionService.playTime(this)
     }
 
     override suspend fun firstOnline(): Instant {
-        return NodeCloudBridge.cloud.userSessionService.firstOnline(this.user())
+        return NodeCloudBridge.cloud.userSessionService.firstOnline(this)
     }
 
     override fun sendToServer(id: CloudId, silent: Boolean) {
@@ -47,7 +48,11 @@ interface AbstractAsyncCloudPlayerImpl : AsyncCloudPlayer {
         NodeCloudBridge.link.sendPacketToProxy(ProxyBoundSendPlayersToServerTagPacket(setOf(uniqueId), tags, silent))
     }
 
-    override fun user(): CloudUserImpl {
-        return CloudUserImpl((NodeCloudBridge.cloud as CloudContextImpl).userService, uniqueId, name)
+    override suspend fun playerState(): CloudPlayerState {
+        return MutableCloudPlayerState(entity.entityState().mutableCopy())
+    }
+
+    override suspend fun userState(): CloudUserState {
+        return playerState().userState()
     }
 }

@@ -16,6 +16,7 @@ import com.velocitypowered.api.proxy.ProxyServer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import net.kyori.adventure.identity.Identified
 import net.kyori.adventure.resource.ResourcePackInfo
 import net.kyori.adventure.resource.ResourcePackRequest
 import net.kyori.adventure.text.Component
@@ -31,13 +32,13 @@ import net.voxelpi.voxcloud.cloud.api.instance.proxy.ProxyProperties
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.api.player.PlayerProperties
 import net.voxelpi.voxcloud.cloud.api.player.PlayerTags
-import net.voxelpi.voxcloud.cloud.api.user.data.CloudUserData
-import net.voxelpi.voxcloud.cloud.api.user.data.MutableCloudUserData
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
+import net.voxelpi.voxcloud.cloud.api.user.state.CloudUserState
 import net.voxelpi.voxcloud.cloud.api.util.ResourcePackService
 import net.voxelpi.voxcloud.cloud.config.ProxyConfig
-import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
+import net.voxelpi.voxcloud.cloud.user.storage.CloudUserDataStorage
 import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
+import net.voxelpi.voxcloud.proxy.player.ProxyCloudPlayerImpl
 import net.voxelpi.voxcloud.proxy.player.ProxyCloudPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherPlugin
@@ -70,6 +71,7 @@ class VelocityCloudPlayerServiceImpl(
 
     init {
         proxy.eventManager.register(plugin, this)
+        runBlocking { tether.cloud.minecraftProfileProvider.createTables() }
     }
 
     override fun isOnline(uniqueId: UUID): Boolean {
@@ -93,6 +95,10 @@ class VelocityCloudPlayerServiceImpl(
         return players[velocityPlayer.uniqueId]!!
     }
 
+    override fun player(identity: Identified): ProxyCloudPlayerImpl? {
+        return players[identity.identity().uuid()]
+    }
+
     override fun players(): Collection<VelocityCloudPlayerImpl> {
         return players.values
     }
@@ -107,7 +113,7 @@ class VelocityCloudPlayerServiceImpl(
                     val id = CloudId.Simple(event.player.uniqueId, event.player.username)
                     val profile = event.player.gameProfile.minecraftProfile()
                     val profileSnapshot = MinecraftProfileSnapshot(profile, Instant.now())
-                    val userData = userDataStorage.load(uniqueId) ?: CloudUserData.createNewUser(profileSnapshot)
+                    val userData = userDataStorage.load(uniqueId) ?: CloudUserState.createNewUser(profileSnapshot)
 
                     // Create session.
                     val session = CloudUserSession.Active.create(event.player.remoteAddress.address)
@@ -164,15 +170,11 @@ class VelocityCloudPlayerServiceImpl(
         val player = players.remove(event.player.uniqueId) ?: return
 
         // Save user data.
-        val userData = MutableCloudUserData(
-            MinecraftProfileSnapshot(player.platformPlayer.gameProfile.minecraftProfile(), Instant.now()),
-            player.properties.persistentState().mutableCopy(),
-            player.tags.persistentState().mutableCopy(),
-        )
+        val userState = player.userState()
         try {
             runBlocking {
                 launch(Dispatchers.IO) { tether.cloud.userSessionService.storeActiveSession(player.uniqueId, player.session) }
-                launch(Dispatchers.IO) { tether.cloud.userDataStorage.save(userData) }
+                launch(Dispatchers.IO) { userDataStorage.save(userState.entityState()) }
             }
         } catch (exception: Exception) {
             plugin.logger.error("Failed to save player data of player ${event.player}", exception)

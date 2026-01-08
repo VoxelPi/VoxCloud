@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.cloud.player
 
+import net.kyori.adventure.identity.Identified
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
@@ -9,12 +10,16 @@ class EntityCloudPlayerService(
     private val entityService: CloudEntityService,
 ) : AbstractAsyncCloudPlayerServiceImpl {
 
-    override suspend fun player(uniqueId: UUID): EntityCloudPlayer? {
+    override fun player(uniqueId: UUID): EntityCloudPlayer? {
         return entityService.entity(CloudEntityCategories.PLAYER, uniqueId)?.let(::EntityCloudPlayer)
     }
 
-    override suspend fun player(username: String): EntityCloudPlayer? {
+    override fun player(username: String): EntityCloudPlayer? {
         return entityService.entity(CloudEntityCategories.PLAYER, username)?.let(::EntityCloudPlayer)
+    }
+
+    override fun player(identity: Identified): AbstractAsyncCloudPlayerImpl? {
+        return entityService.entity(CloudEntityCategories.PLAYER, identity.identity().uuid())?.let(::EntityCloudPlayer)
     }
 
     override fun isOnline(uniqueId: UUID): Boolean {

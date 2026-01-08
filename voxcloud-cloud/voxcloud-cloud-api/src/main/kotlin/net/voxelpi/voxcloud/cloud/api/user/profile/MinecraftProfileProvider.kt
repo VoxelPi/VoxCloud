@@ -2,10 +2,27 @@ package net.voxelpi.voxcloud.cloud.api.user.profile
 
 import net.kyori.adventure.identity.Identified
 import net.kyori.adventure.identity.Identity
+import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import java.util.UUID
 
 public interface MinecraftProfileProvider {
+
+    /**
+     * Gets the identity of the player with the given [username] using the given [lookupStrategy].
+     */
+    public suspend fun identity(
+        username: String,
+        lookupStrategy: LookupStrategy = LookupStrategy.VAULT_MOJANG,
+    ): MinecraftIdentity?
+
+    /**
+     * Gets the identity of the player with the given [uniqueId] using the given [lookupStrategy].
+     */
+    public suspend fun identity(
+        uniqueId: UUID,
+        lookupStrategy: LookupStrategy = LookupStrategy.VAULT_MOJANG,
+    ): MinecraftIdentity?
 
     /**
      * Gets the profile of the player with the given [username] using the given [lookupStrategy].

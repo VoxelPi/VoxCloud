@@ -26,7 +26,7 @@ class VelocityProxyContextImpl private constructor(
     override val entity: CloudEntitySubscription,
 ) : AbstractProxyContextImpl(tether, InstancePlatform.Proxy.Velocity), VelocityProxyContext {
 
-    override val playerService: VelocityCloudPlayerServiceImpl = VelocityCloudPlayerServiceImpl(tether, minecraftProxy, plugin, link, cloud.userDataStorage)
+    override val playerService: VelocityCloudPlayerServiceImpl = VelocityCloudPlayerServiceImpl(tether, minecraftProxy, plugin, link, cloud.userService.dataStorage)
 
     override val instanceService: ProxyInstanceServiceImpl = runBlocking { ProxyInstanceServiceImpl.create(cloud.entityService, this@VelocityProxyContextImpl, tether.logger).getOrThrow() }
 

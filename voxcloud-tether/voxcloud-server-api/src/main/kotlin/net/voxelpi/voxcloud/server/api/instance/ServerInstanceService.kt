@@ -16,23 +16,23 @@ public interface ServerInstanceService : AsyncCloudInstanceService {
 
     public val proxyId: CloudId?
 
-    override suspend fun instance(id: CloudId): ServerInstance?
+    override fun instance(id: CloudId): ServerInstance?
 
-    override suspend fun instance(uniqueId: UUID): ServerInstance?
+    override fun instance(uniqueId: UUID): ServerInstance?
 
-    override suspend fun instance(name: String): ServerInstance?
+    override fun instance(name: String): ServerInstance?
 
-    override suspend fun instance(base: String, index: Int): ServerInstance?
+    override fun instance(base: String, index: Int): ServerInstance?
 
-    override suspend fun proxy(): ServerProxy?
+    override fun proxy(): ServerProxy?
 
-    override suspend fun server(id: CloudId): ServerServer?
+    override fun server(id: CloudId): ServerServer?
 
-    override suspend fun server(uniqueId: UUID): ServerServer?
+    override fun server(uniqueId: UUID): ServerServer?
 
-    override suspend fun server(name: String): ServerServer?
+    override fun server(name: String): ServerServer?
 
-    override suspend fun server(base: String, index: Int): ServerServer?
+    override fun server(base: String, index: Int): ServerServer?
 
     override fun servers(): Map<CloudId, ServerServer>
 

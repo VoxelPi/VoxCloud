@@ -1,7 +1,6 @@
 package net.voxelpi.voxcloud.cloud.api.entity.tag
 
 import net.kyori.adventure.key.Key
-import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.TagSetState
 
 /**
@@ -23,13 +22,4 @@ public interface AsyncTagSetView {
      * Gets the current state of the tag set.
      */
     public suspend fun state(): TagSetState
-
-    /**
-     * Gets the current state of the tag set but without ephemeral tags.
-     */
-    public suspend fun persistentState(): MutableTagSetState {
-        val state = state().mutableCopy()
-        state.data.removeAll { it.value().startsWith("temp/") }
-        return state
-    }
 }

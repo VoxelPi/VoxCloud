@@ -4,6 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
+import net.kyori.adventure.identity.Identified
 import net.kyori.adventure.text.Component
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
@@ -120,6 +121,10 @@ class FabricServerCloudPlayerServiceImpl(
     override fun serverPlayer(username: String): FabricServerPlayerImpl? {
         val minecraftPlayer = server.playerList.getPlayer(username) ?: return null
         return players[minecraftPlayer.uuid]
+    }
+
+    override fun serverPlayer(identity: Identified): FabricServerPlayerImpl? {
+        return players[identity.identity().uuid()]
     }
 
     override fun serverPlayer(minecraftPlayer: ServerPlayer): FabricServerPlayerImpl {

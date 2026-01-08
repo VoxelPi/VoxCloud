@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.controller.player
 
+import net.kyori.adventure.identity.Identified
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTracker
@@ -36,6 +37,10 @@ class ControllerPlayerServiceImpl(
 
     override fun player(username: String): ControllerCloudPlayerImpl? {
         return tracker[username]?.let { ControllerCloudPlayerImpl(controller, it) }
+    }
+
+    override fun player(identity: Identified): ControllerCloudPlayerImpl? {
+        return tracker[identity.identity().uuid()]?.let { ControllerCloudPlayerImpl(controller, it) }
     }
 
     override fun players(): Collection<ControllerCloudPlayerImpl> {

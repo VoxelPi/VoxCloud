@@ -5,6 +5,7 @@ import com.comphenix.protocol.ProtocolLibrary
 import com.comphenix.protocol.events.PacketAdapter
 import com.comphenix.protocol.events.PacketEvent
 import kotlinx.coroutines.runBlocking
+import net.kyori.adventure.identity.Identified
 import net.kyori.adventure.text.Component
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.mclib.server.paper.api.extension.minecraftProfile
@@ -18,6 +19,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
 import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl
 import net.voxelpi.voxcloud.server.paper.api.player.PaperServerCloudPlayerService
+import net.voxelpi.voxcloud.server.paper.api.player.PaperServerPlayer
 import net.voxelpi.voxcloud.server.paper.util.entityEventFromPermissionLevel
 import net.voxelpi.voxcloud.server.player.ServerCloudPlayerServiceImpl
 import org.bukkit.entity.Player
@@ -73,6 +75,10 @@ class PaperServerCloudPlayerServiceImpl(
 
     override fun serverPlayer(paperPlayer: Player): PaperServerPlayerImpl {
         return serverPlayers[paperPlayer.uniqueId]!!
+    }
+
+    override fun serverPlayer(identity: Identified): PaperServerPlayer? {
+        return serverPlayers[identity.identity().uuid()]
     }
 
     override fun serverPlayers(): Collection<PaperServerPlayerImpl> {

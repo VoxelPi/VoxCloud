@@ -34,15 +34,6 @@ public interface PropertyMapView {
     public fun state(): MutablePropertyMapState
 
     /**
-     * Gets the current state of the property map but without ephemeral properties.
-     */
-    public fun persistentState(): PropertyMapState {
-        val state = state()
-        state.data.keys.removeAll { it.value().startsWith("temp/") }
-        return state
-    }
-
-    /**
      * Returns an async api instance of this property map view.
      */
     public fun async(): AsyncPropertyMapView {

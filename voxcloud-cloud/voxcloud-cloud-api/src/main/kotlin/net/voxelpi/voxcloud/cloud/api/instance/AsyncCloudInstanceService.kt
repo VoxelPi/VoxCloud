@@ -10,47 +10,47 @@ public interface AsyncCloudInstanceService {
     /**
      * Returns the instance with the given [id], or null if no such instance exists.
      */
-    public suspend fun instance(id: CloudId): AsyncCloudInstance?
+    public fun instance(id: CloudId): AsyncCloudInstance?
 
     /**
      * Returns the instance with the given [uniqueId], or null if no such instance exists.
      */
-    public suspend fun instance(uniqueId: UUID): AsyncCloudInstance?
+    public fun instance(uniqueId: UUID): AsyncCloudInstance?
 
     /**
      * Returns the instance with the given [name], or null if no such instance exists.
      */
-    public suspend fun instance(name: String): AsyncCloudInstance?
+    public fun instance(name: String): AsyncCloudInstance?
 
     /**
      * Returns the instance with the given [base] and [index], or null if no such instance exists.
      */
-    public suspend fun instance(base: String, index: Int): AsyncCloudInstance?
+    public fun instance(base: String, index: Int): AsyncCloudInstance?
 
     /**
      * Returns the proxy instance.
      */
-    public suspend fun proxy(): AsyncCloudProxy?
+    public fun proxy(): AsyncCloudProxy?
 
     /**
      * Returns the server with the given [id], or null if no such server exists.
      */
-    public suspend fun server(id: CloudId): AsyncCloudServer?
+    public fun server(id: CloudId): AsyncCloudServer?
 
     /**
      * Returns the server with the given [uniqueId], or null if no such server exists.
      */
-    public suspend fun server(uniqueId: UUID): AsyncCloudServer?
+    public fun server(uniqueId: UUID): AsyncCloudServer?
 
     /**
      * Returns the server with the given [name], or null if no such server exists.
      */
-    public suspend fun server(name: String): AsyncCloudServer?
+    public fun server(name: String): AsyncCloudServer?
 
     /**
      * Returns the server with the given [base] and [index], or null if no such server exists.
      */
-    public suspend fun server(base: String, index: Int): AsyncCloudServer?
+    public fun server(base: String, index: Int): AsyncCloudServer?
 
     /**
      * Returns all currently registered servers.

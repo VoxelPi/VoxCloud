@@ -34,8 +34,8 @@ class PlayerCommand(
         val player: ProxyCloudPlayer = context["player"]
 
         val (playTime, firstOnline) = runBlocking {
-            val playTime = async { tether.cloud.userSessionService.formattedPlayTime(player.user()) }
-            val firstOnline = async { tether.cloud.userSessionService.formattedFirstOnline(player.user()) }
+            val playTime = async { tether.cloud.userSessionService.formattedPlayTime(player.async()) }
+            val firstOnline = async { tether.cloud.userSessionService.formattedFirstOnline(player.async()) }
 
             return@runBlocking Pair(playTime.await(), firstOnline.await())
         }

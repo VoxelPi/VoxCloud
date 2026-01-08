@@ -85,7 +85,7 @@ class UserCommand(
 
         tether.messageService.sendUserInfo(
             context.sender(),
-            user.username,
+            user.name,
             user.uniqueId.toString(),
             user.isOnline().toComponent(),
             user.rankDisplayName(),

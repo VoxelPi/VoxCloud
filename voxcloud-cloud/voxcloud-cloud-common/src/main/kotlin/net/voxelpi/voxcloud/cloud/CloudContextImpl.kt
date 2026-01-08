@@ -8,8 +8,7 @@ import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.entity.CloudEntityServiceImpl
 import net.voxelpi.voxcloud.cloud.instance.EntityCloudInstanceService
 import net.voxelpi.voxcloud.cloud.player.EntityCloudPlayerService
-import net.voxelpi.voxcloud.cloud.user.CloudUserServiceImpl
-import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
+import net.voxelpi.voxcloud.cloud.user.AsyncCloudUserServiceImpl
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
 
@@ -20,17 +19,15 @@ class CloudContextImpl(
     coroutineScope: CoroutineScope,
 ) : CloudContext {
 
-    override val entityService: CloudEntityServiceImpl = CloudEntityServiceImpl(cache, link, coroutineScope)
-
     override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(vault)
 
-    override val playerService: EntityCloudPlayerService = EntityCloudPlayerService(entityService)
+    override val entityService: CloudEntityServiceImpl = CloudEntityServiceImpl(cache, link, coroutineScope)
 
     override val instanceService: EntityCloudInstanceService = EntityCloudInstanceService(entityService)
 
-    val userDataStorage: CloudUserDataStorage = CloudUserDataStorage(vault, minecraftProfileProvider)
+    override val playerService: EntityCloudPlayerService = EntityCloudPlayerService(entityService)
 
-    override val userService: CloudUserServiceImpl = CloudUserServiceImpl(playerService, userDataStorage)
+    override val userService: AsyncCloudUserServiceImpl = AsyncCloudUserServiceImpl(vault, playerService, minecraftProfileProvider)
 
     override val userSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(vault)
 
@@ -42,7 +39,6 @@ class CloudContextImpl(
         userSessionService.createTables()
 
         // Load users.
-        userDataStorage.init()
         userService.init()
     }
 

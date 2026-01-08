@@ -3,6 +3,7 @@ package net.voxelpi.voxcloud.cloud.user.profile
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.mclib.api.profile.MinecraftProfile
 import net.voxelpi.mclib.api.profile.MinecraftProfileProperty
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
@@ -46,6 +47,14 @@ class MinecraftProfileProviderImpl(
             statement.setLong(7, profileSnapshot.fetched.epochSecond)
             statement.execute()
         }
+    }
+
+    override suspend fun identity(username: String, lookupStrategy: MinecraftProfileProvider.LookupStrategy): MinecraftIdentity? {
+        return profile(username, lookupStrategy)?.profile?.let { MinecraftIdentity(it.uniqueId, it.username) }
+    }
+
+    override suspend fun identity(uniqueId: UUID, lookupStrategy: MinecraftProfileProvider.LookupStrategy): MinecraftIdentity? {
+        return profile(uniqueId, lookupStrategy)?.profile?.let { MinecraftIdentity(it.uniqueId, it.username) }
     }
 
     override suspend fun profile(username: String, lookupStrategy: MinecraftProfileProvider.LookupStrategy): MinecraftProfileSnapshot? {
@@ -131,17 +140,6 @@ class MinecraftProfileProviderImpl(
         return null
     }
 
-    private fun parseProfileFromResultSet(resultSet: ResultSet): MinecraftProfileSnapshot {
-        val uniqueId = resultSet.getObject("profile_uuid") as UUID
-        val username = resultSet.getString("profile_username")
-        val properties: List<MinecraftProfileProperty> = Gson().fromJson(
-            resultSet.getString("profile_properties"),
-            typeOf<List<MinecraftProfileProperty>>().javaType,
-        )
-        val fetched = Instant.ofEpochSecond(resultSet.getLong("fetched"))
-        return MinecraftProfileSnapshot(MinecraftProfile(uniqueId, username, properties), fetched)
-    }
-
     /**
      * A provider that uses online players to fetch minecraft profiles.
      */
@@ -166,18 +164,74 @@ class MinecraftProfileProviderImpl(
     @Suppress("ktlint:standard:max-line-length")
     companion object {
         @Language("PostgreSQL")
-        private const val STATEMENT_CREATE_TABLE = "CREATE TABLE IF NOT EXISTS voxcloud_minecraft_profiles (profile_uuid UUID NOT NULL PRIMARY KEY, profile_username VARCHAR(16) NOT NULL, profile_properties JSON NOT NULL, fetched TIMESTAMP NOT NULL);"
+        private val STATEMENT_CREATE_TABLE = """
+            CREATE TABLE IF NOT EXISTS voxcloud_minecraft_profiles (
+                profile_uuid UUID NOT NULL PRIMARY KEY,
+                profile_username VARCHAR(16) NOT NULL,
+                profile_properties JSON NOT NULL,
+                fetched TIMESTAMP NOT NULL
+            )
+            ;
+        """.trimIndent()
 
         @Language("PostgreSQL")
-        private const val STATEMENT_INSERT_PROFILE = "INSERT INTO voxcloud_minecraft_profiles (profile_uuid, profile_username, profile_properties, fetched) VALUES (?, ?, ?::json, to_timestamp(?)) ON CONFLICT (profile_uuid) DO UPDATE SET profile_username=?, profile_properties=?::json, fetched=to_timestamp(?);"
+        private val STATEMENT_INSERT_PROFILE = """
+            INSERT INTO voxcloud_minecraft_profiles (
+                profile_uuid,
+                profile_username,
+                profile_properties,
+                fetched
+            )
+            VALUES (?, ?, ?::json, to_timestamp(?))
+            ON CONFLICT (profile_uuid) DO UPDATE SET profile_username=?, profile_properties=?::json, fetched=to_timestamp(?)
+            ;
+        """.trimIndent()
 
         @Language("PostgreSQL")
-        private const val STATEMENT_SELECT_PROFILE_WITH_UUID = "SELECT profile_uuid, profile_username, profile_properties, extract(epoch FROM fetched) as fetched FROM voxcloud_minecraft_profiles WHERE profile_uuid=?;"
+        private val STATEMENT_SELECT_PROFILE_WITH_UUID = """
+            SELECT
+                profile_uuid, 
+                profile_username, 
+                profile_properties, 
+                extract(epoch FROM fetched) as fetched 
+            FROM voxcloud_minecraft_profiles 
+            WHERE profile_uuid=?
+            ;
+        """.trimIndent()
 
         @Language("PostgreSQL")
-        private const val STATEMENT_SELECT_PROFILE_WITH_NAME = "SELECT profile_uuid, profile_username, profile_properties, extract(epoch FROM fetched) as fetched FROM voxcloud_minecraft_profiles WHERE profile_username=? ORDER BY `fetched` DESC LIMIT 1;"
+        private val STATEMENT_SELECT_PROFILE_WITH_NAME = """
+            SELECT
+                profile_uuid,
+                profile_username,
+                profile_properties,
+                extract(epoch FROM fetched) as fetched
+            FROM voxcloud_minecraft_profiles
+            WHERE profile_username=?
+            ORDER BY fetched DESC
+            LIMIT 1
+            ;
+        """.trimIndent()
 
         @Language("PostgreSQL")
-        private const val STATEMENT_SELECT_UUID_WITH_NAME = "SELECT profile_uuid FROM voxcloud_minecraft_profiles WHERE profile_username=? ORDER BY `fetched` DESC LIMIT 1;"
+        private val STATEMENT_SELECT_UUID_WITH_NAME = """
+            SELECT profile_uuid
+            FROM voxcloud_minecraft_profiles
+            WHERE profile_username=?
+            ORDER BY fetched DESC
+            LIMIT 1
+            ;
+        """.trimIndent()
+
+        fun parseProfileFromResultSet(resultSet: ResultSet): MinecraftProfileSnapshot {
+            val uniqueId = resultSet.getObject("profile_uuid") as UUID
+            val username = resultSet.getString("profile_username")
+            val properties: List<MinecraftProfileProperty> = Gson().fromJson(
+                resultSet.getString("profile_properties"),
+                typeOf<List<MinecraftProfileProperty>>().javaType,
+            )
+            val fetched = Instant.ofEpochSecond(resultSet.getLong("fetched"))
+            return MinecraftProfileSnapshot(MinecraftProfile(uniqueId, username, properties), fetched)
+        }
     }
 }

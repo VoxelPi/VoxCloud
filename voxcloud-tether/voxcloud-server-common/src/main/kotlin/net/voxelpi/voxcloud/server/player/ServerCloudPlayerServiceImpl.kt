@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.server.player
 
+import net.kyori.adventure.identity.Identified
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
@@ -30,7 +31,7 @@ abstract class ServerCloudPlayerServiceImpl(
         return entityService.entityExists(CloudEntityCategories.PLAYER, username)
     }
 
-    override suspend fun player(uniqueId: UUID): ServerCloudPlayerImpl? {
+    override fun player(uniqueId: UUID): ServerCloudPlayerImpl? {
         // Check if a player with that UUID is on this server.
         serverPlayer(uniqueId)?.let { serverPlayer ->
             return ServerCloudPlayerImpl.Local(serverPlayer)
@@ -45,7 +46,7 @@ abstract class ServerCloudPlayerServiceImpl(
             ?: throw IllegalStateException("Unable to load player entity of player ${entityId.name} (${entityId.uniqueId})")
     }
 
-    override suspend fun player(username: String): ServerCloudPlayerImpl? {
+    override fun player(username: String): ServerCloudPlayerImpl? {
         // Check if a player with that username is on this server.
         serverPlayer(username)?.let { serverPlayer ->
             return ServerCloudPlayerImpl.Local(serverPlayer)
@@ -58,6 +59,10 @@ abstract class ServerCloudPlayerServiceImpl(
         // Return remote player.
         return entityService.entity(CloudEntityCategories.PLAYER, entityId)?.let(ServerCloudPlayerImpl::Remote)
             ?: throw IllegalStateException("Unable to load player entity of player ${entityId.name} (${entityId.uniqueId})")
+    }
+
+    override fun player(identity: Identified): ServerCloudPlayerImpl? {
+        return player(identity.identity().uuid())
     }
 
     override fun playerIdentities(): Set<MinecraftIdentity> {

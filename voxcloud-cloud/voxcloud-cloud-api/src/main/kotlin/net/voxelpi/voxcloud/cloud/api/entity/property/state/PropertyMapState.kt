@@ -19,7 +19,17 @@ public interface PropertyMapState : PropertyMapView {
         return json
     }
 
+    /**
+     * Creates a mutable copy of this property map state.
+     */
     public fun mutableCopy(): MutablePropertyMapState {
         return MutablePropertyMapState(data.toMutableMap())
+    }
+
+    /**
+     * Creates a modified copy of this property map state.
+     */
+    public fun modify(action: (MutablePropertyMapState) -> Unit): PropertyMapState {
+        return mutableCopy().apply(action)
     }
 }

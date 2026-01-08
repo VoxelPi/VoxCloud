@@ -27,7 +27,7 @@ class ServerInstanceServiceImpl(
     override val proxyId: CloudId?
         get() = entityService.entityId(CloudEntityCategories.PROXY)
 
-    override suspend fun instance(id: CloudId): ServerInstanceImpl? {
+    override fun instance(id: CloudId): ServerInstanceImpl? {
         // Check if the id is of the proxy.
         if (id == proxyId) {
             return ServerProxyImpl.load(id, entityService)
@@ -37,7 +37,7 @@ class ServerInstanceServiceImpl(
         return server(id)
     }
 
-    override suspend fun instance(uniqueId: UUID): ServerInstanceImpl? {
+    override fun instance(uniqueId: UUID): ServerInstanceImpl? {
         // Check if the unique id is of the proxy.
         if (uniqueId == proxyId?.uniqueId && proxyId != null) {
             return ServerProxyImpl.load(proxyId!!, entityService)
@@ -47,7 +47,7 @@ class ServerInstanceServiceImpl(
         return server(uniqueId)
     }
 
-    override suspend fun instance(name: String): ServerInstanceImpl? {
+    override fun instance(name: String): ServerInstanceImpl? {
         // Check if the name is of the proxy.
         if (name == proxyId?.name && proxyId != null) {
             return ServerProxyImpl.load(proxyId!!, entityService)
@@ -57,15 +57,15 @@ class ServerInstanceServiceImpl(
         return server(name)
     }
 
-    override suspend fun instance(base: String, index: Int): ServerInstanceImpl? {
+    override fun instance(base: String, index: Int): ServerInstanceImpl? {
         return instance(CloudId.create(base, index).name)
     }
 
-    override suspend fun proxy(): ServerProxyImpl? {
+    override fun proxy(): ServerProxyImpl? {
         return proxyId?.let { ServerProxyImpl.load(proxyId!!, entityService) }
     }
 
-    override suspend fun server(id: CloudId): ServerServerImpl? {
+    override fun server(id: CloudId): ServerServerImpl? {
         // Check if the id is of the tether server.
         if (id == tetherServer.id) {
             return ServerServerImpl.Tether(tetherServer)
@@ -85,7 +85,7 @@ class ServerInstanceServiceImpl(
         return null
     }
 
-    override suspend fun server(uniqueId: UUID): ServerServerImpl? {
+    override fun server(uniqueId: UUID): ServerServerImpl? {
         // Check if the id is of the tether server.
         if (uniqueId == tetherServer.id.uniqueId) {
             return ServerServerImpl.Tether(tetherServer)
@@ -103,7 +103,7 @@ class ServerInstanceServiceImpl(
         return ServerServerImpl.Remote.fetch(id, entityService)
     }
 
-    override suspend fun server(name: String): ServerServerImpl? {
+    override fun server(name: String): ServerServerImpl? {
         // Check if the id is of the tether server.
         if (name == tetherServer.id.name) {
             return ServerServerImpl.Tether(tetherServer)
@@ -121,7 +121,7 @@ class ServerInstanceServiceImpl(
         return ServerServerImpl.Remote.fetch(id, entityService)
     }
 
-    override suspend fun server(base: String, index: Int): ServerServerImpl? {
+    override fun server(base: String, index: Int): ServerServerImpl? {
         return server("$base-$index")
     }
 

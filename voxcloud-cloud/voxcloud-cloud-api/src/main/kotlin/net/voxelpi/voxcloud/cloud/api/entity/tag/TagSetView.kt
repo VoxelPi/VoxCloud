@@ -29,15 +29,6 @@ public interface TagSetView {
     public fun state(): TagSetState
 
     /**
-     * Gets the current state of the tag set but without ephemeral tags.
-     */
-    public fun persistentState(): TagSetState {
-        val state = state().mutableCopy()
-        state.data.removeAll { it.value().startsWith("temp/") }
-        return state
-    }
-
-    /**
      * Returns an async api instance of this tag set view.
      */
     public fun async(): AsyncTagSetView {
