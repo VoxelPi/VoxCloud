@@ -9,25 +9,29 @@ import net.voxelpi.event.post
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityStateEvents
 import net.voxelpi.voxcloud.server.api.event.player.ServerTetherPlayerUpdateEvent
+import net.voxelpi.voxcloud.server.fabric.FabricServerContextImpl
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherImpl
 import net.voxelpi.voxcloud.server.fabric.api.player.FabricServerPlayer
-import net.voxelpi.voxcloud.server.player.ServerPlayerImpl
+import net.voxelpi.voxcloud.server.player.AbstractServerPlayerImpl
 import java.util.UUID
 
 class FabricServerPlayerImpl(
     private val tether: FabricServerTetherImpl,
-    override val platformPlayer: ServerPlayer,
+    override val minecraftPlayer: ServerPlayer,
     override val entity: CloudEntitySubscription,
-) : FabricServerPlayer, ServerPlayerImpl, ForwardingAudience.Single {
+) : FabricServerPlayer, AbstractServerPlayerImpl, ForwardingAudience.Single {
 
     override val uniqueId: UUID
-        get() = platformPlayer.uuid
+        get() = minecraftPlayer.uuid
 
     override val name: String
-        get() = platformPlayer.gameProfile.name
+        get() = minecraftPlayer.gameProfile.name
+
+    override val server: FabricServerContextImpl
+        get() = tether.server
 
     override fun audience(): Audience {
-        return platformPlayer
+        return minecraftPlayer
     }
 
     init {

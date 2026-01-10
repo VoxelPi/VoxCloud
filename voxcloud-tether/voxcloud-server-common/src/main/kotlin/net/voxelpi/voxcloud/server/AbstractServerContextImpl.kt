@@ -7,7 +7,7 @@ import net.voxelpi.voxcloud.cloud.instance.server.AbstractCloudServerImpl
 import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
 import net.voxelpi.voxcloud.server.api.ServerContext
 import net.voxelpi.voxcloud.server.instance.ServerInstanceServiceImpl
-import net.voxelpi.voxcloud.server.player.ServerCloudPlayerServiceImpl
+import net.voxelpi.voxcloud.server.player.AbstractServerPlayerServiceImpl
 
 abstract class AbstractServerContextImpl(
     open val tether: ServerTetherImpl,
@@ -17,7 +17,7 @@ abstract class AbstractServerContextImpl(
     override val id: CloudId
         get() = tether.id
 
-    abstract override val playerService: ServerCloudPlayerServiceImpl
+    abstract override val playerService: AbstractServerPlayerServiceImpl
 
     abstract override val instanceService: ServerInstanceServiceImpl
 

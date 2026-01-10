@@ -11,28 +11,32 @@ import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityStateEvents
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
 import net.voxelpi.voxcloud.server.api.event.player.ServerTetherPlayerUpdateEvent
+import net.voxelpi.voxcloud.server.paper.PaperServerContextImpl
 import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl
 import net.voxelpi.voxcloud.server.paper.api.player.PaperServerPlayer
 import net.voxelpi.voxcloud.server.paper.util.entityEventFromPermissionLevel
-import net.voxelpi.voxcloud.server.player.ServerPlayerImpl
+import net.voxelpi.voxcloud.server.player.AbstractServerPlayerImpl
 import org.bukkit.craftbukkit.entity.CraftPlayer
 import org.bukkit.entity.Player
 import java.util.UUID
 
 class PaperServerPlayerImpl(
     private val tether: PaperServerTetherImpl,
-    override val platformPlayer: Player,
+    override val paperPlayer: Player,
     override val entity: CloudEntitySubscription,
-) : PaperServerPlayer, ServerPlayerImpl, ForwardingAudience.Single {
+) : PaperServerPlayer, AbstractServerPlayerImpl, ForwardingAudience.Single {
 
     override val uniqueId: UUID
-        get() = platformPlayer.uniqueId
+        get() = paperPlayer.uniqueId
 
     override val name: String
-        get() = platformPlayer.name
+        get() = paperPlayer.name
 
     val minecraftPlayer: ServerPlayer
-        get() = (platformPlayer as CraftPlayer).handle
+        get() = (paperPlayer as CraftPlayer).handle
+
+    override val server: PaperServerContextImpl
+        get() = tether.server
 
     /**
      * Update the op permission level of the players client, by sending an entity event packet.
@@ -40,7 +44,7 @@ class PaperServerPlayerImpl(
      */
     fun updateClientPermissionLevel(level: Int = 4) {
         // Check if the player has the permission.
-        if (!platformPlayer.hasPermission(VoxCloudPermissions.CLIENT_OP)) {
+        if (!paperPlayer.hasPermission(VoxCloudPermissions.CLIENT_OP)) {
             return
         }
 
@@ -67,6 +71,6 @@ class PaperServerPlayerImpl(
     }
 
     override fun audience(): Audience {
-        return platformPlayer
+        return paperPlayer
     }
 }

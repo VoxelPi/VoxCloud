@@ -10,7 +10,7 @@ import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
 import net.voxelpi.voxcloud.server.api.link.ServerCloudLink
 import net.voxelpi.voxcloud.server.instance.ServerInstanceServiceImpl
 import net.voxelpi.voxcloud.server.paper.api.PaperServerContext
-import net.voxelpi.voxcloud.server.paper.player.PaperServerCloudPlayerServiceImpl
+import net.voxelpi.voxcloud.server.paper.player.PaperServerPlayerServiceImpl
 import org.bukkit.Server
 
 class PaperServerContextImpl(
@@ -21,7 +21,7 @@ class PaperServerContextImpl(
     override val entity: CloudEntitySubscription,
 ) : AbstractServerContextImpl(tether, InstancePlatform.Server.Paper), PaperServerContext {
 
-    override val playerService: PaperServerCloudPlayerServiceImpl = PaperServerCloudPlayerServiceImpl(tether, tether.plugin, cloud.entityService)
+    override val playerService: PaperServerPlayerServiceImpl = PaperServerPlayerServiceImpl(tether, tether.plugin, cloud.entityService)
 
     override val instanceService: ServerInstanceServiceImpl = ServerInstanceServiceImpl(cloud.entityService, this)
 

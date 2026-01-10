@@ -17,19 +17,19 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherImpl
 import net.voxelpi.voxcloud.server.fabric.FabricServerTetherMod
-import net.voxelpi.voxcloud.server.fabric.api.player.FabricServerCloudPlayerService
+import net.voxelpi.voxcloud.server.fabric.api.player.FabricServerPlayerService
 import net.voxelpi.voxcloud.server.fabric.extensions.minecraftProfile
 import net.voxelpi.voxcloud.server.fabric.mixin.ServerLoginNetworkHandlerAccessor
-import net.voxelpi.voxcloud.server.player.ServerCloudPlayerServiceImpl
+import net.voxelpi.voxcloud.server.player.AbstractServerPlayerServiceImpl
 import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.CompletableFuture
 
-class FabricServerCloudPlayerServiceImpl(
+class FabricServerPlayerServiceImpl(
     private val tether: FabricServerTetherImpl,
     private val server: MinecraftServer,
     entityService: CloudEntityService,
-) : ServerCloudPlayerServiceImpl(entityService), FabricServerCloudPlayerService {
+) : AbstractServerPlayerServiceImpl(entityService), FabricServerPlayerService {
 
     override val maxServerPlayerCount: Int
         get() = server.maxPlayers
@@ -70,7 +70,7 @@ class FabricServerCloudPlayerServiceImpl(
                 future.complete(Unit)
             }
         }
-        ServerPlayConnectionEvents.JOIN.register { handler, _, server ->
+        ServerPlayConnectionEvents.JOIN.register { handler, _, _ ->
             val minecraftPlayer = handler.player
 
             // Load the player data.
@@ -91,7 +91,7 @@ class FabricServerCloudPlayerServiceImpl(
                 }
             }
         }
-        ServerPlayConnectionEvents.DISCONNECT.register { handler, server ->
+        ServerPlayConnectionEvents.DISCONNECT.register { handler, _ ->
             // Unregister the player.
             preJoinPlayers.remove(handler.player.uuid)?.cleanup()
             players.remove(handler.player.uuid)?.cleanup()
@@ -106,32 +106,32 @@ class FabricServerCloudPlayerServiceImpl(
         }
     }
 
-    override fun isOnThisServer(uniqueId: UUID): Boolean {
+    override fun isOnline(uniqueId: UUID): Boolean {
         return server.playerList.getPlayer(uniqueId) != null
     }
 
-    override fun isOnThisServer(username: String): Boolean {
+    override fun isOnline(username: String): Boolean {
         return server.playerList.getPlayer(username) != null
     }
 
-    override fun serverPlayer(uniqueId: UUID): FabricServerPlayerImpl? {
+    override fun player(uniqueId: UUID): FabricServerPlayerImpl? {
         return players[uniqueId]
     }
 
-    override fun serverPlayer(username: String): FabricServerPlayerImpl? {
+    override fun player(username: String): FabricServerPlayerImpl? {
         val minecraftPlayer = server.playerList.getPlayer(username) ?: return null
         return players[minecraftPlayer.uuid]
     }
 
-    override fun serverPlayer(identity: Identified): FabricServerPlayerImpl? {
+    override fun player(identity: Identified): FabricServerPlayerImpl? {
         return players[identity.identity().uuid()]
     }
 
-    override fun serverPlayer(minecraftPlayer: ServerPlayer): FabricServerPlayerImpl {
+    override fun player(minecraftPlayer: ServerPlayer): FabricServerPlayerImpl {
         return players[minecraftPlayer.uuid]!!
     }
 
-    override fun serverPlayers(): Collection<FabricServerPlayerImpl> {
+    override fun players(): Collection<FabricServerPlayerImpl> {
         return players.values
     }
 

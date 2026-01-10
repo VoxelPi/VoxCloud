@@ -18,10 +18,9 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlayerInfo
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.api.player.VoxCloudPermissions
 import net.voxelpi.voxcloud.server.paper.PaperServerTetherImpl
-import net.voxelpi.voxcloud.server.paper.api.player.PaperServerCloudPlayerService
-import net.voxelpi.voxcloud.server.paper.api.player.PaperServerPlayer
+import net.voxelpi.voxcloud.server.paper.api.player.PaperServerPlayerService
 import net.voxelpi.voxcloud.server.paper.util.entityEventFromPermissionLevel
-import net.voxelpi.voxcloud.server.player.ServerCloudPlayerServiceImpl
+import net.voxelpi.voxcloud.server.player.AbstractServerPlayerServiceImpl
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
@@ -32,11 +31,11 @@ import org.bukkit.plugin.Plugin
 import java.time.Instant
 import java.util.UUID
 
-class PaperServerCloudPlayerServiceImpl(
+class PaperServerPlayerServiceImpl(
     private val tether: PaperServerTetherImpl,
     private val plugin: Plugin,
     entityService: CloudEntityService,
-) : ServerCloudPlayerServiceImpl(entityService), PaperServerCloudPlayerService, Listener {
+) : AbstractServerPlayerServiceImpl(entityService), PaperServerPlayerService, Listener {
 
     /**
      * A map that stores data for server players that are currently in the login-process.
@@ -46,7 +45,7 @@ class PaperServerCloudPlayerServiceImpl(
     /**
      * A map that stores all currently online server players.
      */
-    private val serverPlayers: MutableMap<UUID, PaperServerPlayerImpl> = mutableMapOf()
+    private val players: MutableMap<UUID, PaperServerPlayerImpl> = mutableMapOf()
 
     init {
         plugin.server.pluginManager.registerEvents(this, plugin)
@@ -56,33 +55,33 @@ class PaperServerCloudPlayerServiceImpl(
     override val maxServerPlayerCount: Int
         get() = plugin.server.maxPlayers
 
-    override fun isOnThisServer(uniqueId: UUID): Boolean {
+    override fun isOnline(uniqueId: UUID): Boolean {
         return plugin.server.getPlayer(uniqueId) != null
     }
 
-    override fun isOnThisServer(username: String): Boolean {
+    override fun isOnline(username: String): Boolean {
         return plugin.server.getPlayerExact(username) != null
     }
 
-    override fun serverPlayer(uniqueId: UUID): PaperServerPlayerImpl? {
-        return serverPlayers[uniqueId]
+    override fun player(uniqueId: UUID): PaperServerPlayerImpl? {
+        return players[uniqueId]
     }
 
-    override fun serverPlayer(username: String): PaperServerPlayerImpl? {
+    override fun player(username: String): PaperServerPlayerImpl? {
         val paperPlayer = plugin.server.getPlayerExact(username) ?: return null
-        return serverPlayers[paperPlayer.uniqueId]
+        return players[paperPlayer.uniqueId]
     }
 
-    override fun serverPlayer(paperPlayer: Player): PaperServerPlayerImpl {
-        return serverPlayers[paperPlayer.uniqueId]!!
+    override fun player(identity: Identified): PaperServerPlayerImpl? {
+        return players[identity.identity().uuid()]
     }
 
-    override fun serverPlayer(identity: Identified): PaperServerPlayer? {
-        return serverPlayers[identity.identity().uuid()]
+    override fun player(paperPlayer: Player): PaperServerPlayerImpl {
+        return players[paperPlayer.uniqueId]!!
     }
 
-    override fun serverPlayers(): Collection<PaperServerPlayerImpl> {
-        return serverPlayers.values
+    override fun players(): Collection<PaperServerPlayerImpl> {
+        return players.values
     }
 
     @EventHandler
@@ -121,7 +120,7 @@ class PaperServerCloudPlayerServiceImpl(
 
         // Register the player.
         val player = PaperServerPlayerImpl(tether, paperPlayer, preJoinPlayer.entity)
-        serverPlayers[player.uniqueId] = player
+        players[player.uniqueId] = player
 
         // Update instance data.
         bukkitRunnable {
@@ -136,7 +135,7 @@ class PaperServerCloudPlayerServiceImpl(
         // Update player client permission level.
         bukkitRunnable {
             if (paperPlayer.isOnline) {
-                serverPlayer(paperPlayer).updateClientPermissionLevel()
+                player(paperPlayer).updateClientPermissionLevel()
             }
         }.runTaskLater(plugin, 10L)
     }
@@ -145,7 +144,7 @@ class PaperServerCloudPlayerServiceImpl(
     fun handle(event: PlayerQuitEvent) {
         // Unregister the player.
         inLoginServerPlayers.remove(event.player.uniqueId)?.cleanup()
-        serverPlayers.remove(event.player.uniqueId)?.cleanup()
+        players.remove(event.player.uniqueId)?.cleanup()
 
         // Update instance data.
         bukkitRunnable {

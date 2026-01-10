@@ -10,7 +10,7 @@ import net.voxelpi.voxcloud.server.AbstractServerContextImpl
 import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
 import net.voxelpi.voxcloud.server.api.link.ServerCloudLink
 import net.voxelpi.voxcloud.server.fabric.api.FabricServerContext
-import net.voxelpi.voxcloud.server.fabric.player.FabricServerCloudPlayerServiceImpl
+import net.voxelpi.voxcloud.server.fabric.player.FabricServerPlayerServiceImpl
 import net.voxelpi.voxcloud.server.instance.ServerInstanceServiceImpl
 
 class FabricServerContextImpl(
@@ -21,7 +21,7 @@ class FabricServerContextImpl(
     override val entity: CloudEntitySubscription,
 ) : AbstractServerContextImpl(tether, InstancePlatform.Server.Fabric), FabricServerContext {
 
-    override val playerService: FabricServerCloudPlayerServiceImpl = FabricServerCloudPlayerServiceImpl(tether, minecraftServer, cloud.entityService)
+    override val playerService: FabricServerPlayerServiceImpl = FabricServerPlayerServiceImpl(tether, minecraftServer, cloud.entityService)
 
     override val instanceService: ServerInstanceServiceImpl = ServerInstanceServiceImpl(cloud.entityService, this)
 
