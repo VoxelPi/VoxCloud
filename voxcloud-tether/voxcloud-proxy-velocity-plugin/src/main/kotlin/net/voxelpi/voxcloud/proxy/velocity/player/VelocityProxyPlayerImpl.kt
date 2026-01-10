@@ -21,20 +21,21 @@ import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
 import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServer
 import net.voxelpi.voxcloud.proxy.instance.server.ProxyServerImpl
-import net.voxelpi.voxcloud.proxy.player.ProxyCloudPlayerImpl
+import net.voxelpi.voxcloud.proxy.player.AbstractProxyPlayerImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
-import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityCloudPlayer
+import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyContext
+import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityProxyPlayer
 import net.voxelpi.voxcloud.proxy.velocity.server.VelocityServerAdapterImpl
 import java.util.UUID
 import kotlin.jvm.optionals.getOrNull
 
-class VelocityCloudPlayerImpl(
+class VelocityProxyPlayerImpl(
     override val tether: VelocityProxyTetherImpl,
     val platformPlayer: Player,
     override val entity: CloudEntitySubscription,
     override val cloudLink: CloudLink,
     val session: CloudUserSession.Active,
-) : ProxyCloudPlayerImpl(), VelocityCloudPlayer, ForwardingAudience.Single, CloudPlayerAudience {
+) : AbstractProxyPlayerImpl(), VelocityProxyPlayer, ForwardingAudience.Single, CloudPlayerAudience {
 
     override val uniqueId: UUID
         get() = platformPlayer.uniqueId
@@ -47,6 +48,9 @@ class VelocityCloudPlayerImpl(
 
     override val ping: Long
         get() = platformPlayer.ping
+
+    override val proxy: VelocityProxyContext
+        get() = tether.proxy
 
     override fun audience(): Audience {
         return platformPlayer

@@ -5,20 +5,20 @@ import net.voxelpi.voxcloud.cloud.api.player.CloudPlayer
 import net.voxelpi.voxcloud.proxy.api.ProxyContext
 import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServer
 
-public interface ProxyCloudPlayer : CloudPlayer {
+public interface ProxyPlayer : CloudPlayer {
 
     /**
      * The proxy the player is currently on.
      */
     public val proxy: ProxyContext
 
+    override val proxyId: CloudId
+        get() = proxy.id
+
     /**
      * The server the player is currently on.
      */
     public val server: ProxyServer?
-
-    override val proxyId: CloudId
-        get() = proxy.id
 
     override val serverId: CloudId?
         get() = server?.id

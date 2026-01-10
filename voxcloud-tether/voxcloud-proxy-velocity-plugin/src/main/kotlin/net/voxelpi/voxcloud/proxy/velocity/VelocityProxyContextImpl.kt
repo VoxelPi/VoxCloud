@@ -14,7 +14,7 @@ import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyCloudLink
 import net.voxelpi.voxcloud.proxy.player.ProxyPlayerQueueService
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyContext
-import net.voxelpi.voxcloud.proxy.velocity.player.VelocityCloudPlayerServiceImpl
+import net.voxelpi.voxcloud.proxy.velocity.player.VelocityProxyPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.velocity.server.VelocityServerAdapterServiceImpl
 
 class VelocityProxyContextImpl private constructor(
@@ -26,7 +26,7 @@ class VelocityProxyContextImpl private constructor(
     override val entity: CloudEntitySubscription,
 ) : AbstractProxyContextImpl(tether, InstancePlatform.Proxy.Velocity), VelocityProxyContext {
 
-    override val playerService: VelocityCloudPlayerServiceImpl = VelocityCloudPlayerServiceImpl(tether, minecraftProxy, plugin, link, cloud.userService.dataStorage)
+    override val playerService: VelocityProxyPlayerServiceImpl = VelocityProxyPlayerServiceImpl(tether, minecraftProxy, plugin, link, cloud.userService.dataStorage)
 
     override val instanceService: ProxyInstanceServiceImpl = runBlocking { ProxyInstanceServiceImpl.create(cloud.entityService, this@VelocityProxyContextImpl, tether.logger).getOrThrow() }
 

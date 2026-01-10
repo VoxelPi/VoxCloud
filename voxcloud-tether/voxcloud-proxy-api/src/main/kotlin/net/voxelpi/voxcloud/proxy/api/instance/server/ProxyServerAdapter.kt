@@ -1,6 +1,6 @@
 package net.voxelpi.voxcloud.proxy.api.instance.server
 
-import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayer
+import net.voxelpi.voxcloud.proxy.api.player.ProxyPlayer
 
 public interface ProxyServerAdapter {
 
@@ -12,5 +12,5 @@ public interface ProxyServerAdapter {
     /**
      * Returns all players that are currently on the server.
      */
-    public fun players(): Collection<ProxyCloudPlayer>
+    public fun players(): Collection<ProxyPlayer>
 }

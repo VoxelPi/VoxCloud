@@ -11,13 +11,13 @@ import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.api.util.containsAll
 import net.voxelpi.voxcloud.cloud.api.util.containsAny
 import net.voxelpi.voxcloud.cloud.config.ProxyConfig
-import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayer
-import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayerService
+import net.voxelpi.voxcloud.proxy.api.player.ProxyPlayer
+import net.voxelpi.voxcloud.proxy.api.player.ProxyPlayerService
 import java.util.UUID
 
 class ProxyPlayerQueueService private constructor(
     val entityService: CloudEntityService,
-    val playerService: ProxyCloudPlayerService,
+    val playerService: ProxyPlayerService,
     config: ProxyConfig.JoinQueues,
     monitors: Map<String, CloudEntityMonitor>,
 ) {
@@ -35,7 +35,7 @@ class ProxyPlayerQueueService private constructor(
         initializeConfig()
     }
 
-    fun playerJoinQueue(player: ProxyCloudPlayer, queue: String): Result<ProxyConfig.JoinQueues.Queue?> = runCatching {
+    fun playerJoinQueue(player: ProxyPlayer, queue: String): Result<ProxyConfig.JoinQueues.Queue?> = runCatching {
         require(queue in config.queues) { "Unknown join queue '$queue'. Available: ${config.queues.keys.joinToString(", ")}" }
 
         // Try direct connect
@@ -49,7 +49,7 @@ class ProxyPlayerQueueService private constructor(
         config.queues[queue]
     }
 
-    fun playerLeaveQueue(player: ProxyCloudPlayer): ProxyConfig.JoinQueues.Queue? {
+    fun playerLeaveQueue(player: ProxyPlayer): ProxyConfig.JoinQueues.Queue? {
         val queueId = queuedPlayers.remove(player.uniqueId) ?: return null
         return config.queues[queueId]
     }
@@ -126,7 +126,7 @@ class ProxyPlayerQueueService private constructor(
 
         suspend fun create(
             entityService: CloudEntityService,
-            playerService: ProxyCloudPlayerService,
+            playerService: ProxyPlayerService,
             config: ProxyConfig.JoinQueues,
         ): Result<ProxyPlayerQueueService> = runCatching {
             val monitors = createMonitors(entityService, config).getOrThrow()

@@ -11,7 +11,7 @@ import net.voxelpi.voxcloud.proxy.api.link.registerHandler
 import net.voxelpi.voxcloud.proxy.api.player.ProxyPlayerService
 import java.util.UUID
 
-abstract class ProxyPlayerServiceImpl(
+abstract class AbstractProxyPlayerServiceImpl(
     protected val cloudLink: ProxyCloudLink,
 ) : ProxyPlayerService, AbstractCloudPlayerServiceImpl {
 
@@ -41,11 +41,11 @@ abstract class ProxyPlayerServiceImpl(
         }
     }
 
-    abstract override fun player(uniqueId: UUID): ProxyPlayerImpl?
+    abstract override fun player(uniqueId: UUID): AbstractProxyPlayerImpl?
 
-    abstract override fun player(username: String): ProxyPlayerImpl?
+    abstract override fun player(username: String): AbstractProxyPlayerImpl?
 
-    abstract override fun player(identity: Identified): ProxyPlayerImpl?
+    abstract override fun player(identity: Identified): AbstractProxyPlayerImpl?
 
-    abstract override fun players(): Collection<ProxyPlayerImpl>
+    abstract override fun players(): Collection<AbstractProxyPlayerImpl>
 }

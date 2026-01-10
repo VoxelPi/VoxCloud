@@ -3,7 +3,7 @@ package net.voxelpi.voxcloud.proxy.command.command
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
-import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayer
+import net.voxelpi.voxcloud.proxy.api.player.ProxyPlayer
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommand
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommandSource
 import net.voxelpi.voxcloud.proxy.command.parser.proxyCloudPlayerParser
@@ -31,7 +31,7 @@ class PlayerCommand(
 
     private fun handlePlayerInfo(context: CommandContext<out ProxyCloudCommandSource<*, *>>) {
         val sender = context.sender()
-        val player: ProxyCloudPlayer = context["player"]
+        val player: ProxyPlayer = context["player"]
 
         val (playTime, firstOnline) = runBlocking {
             val playTime = async { tether.cloud.userSessionService.formattedPlayTime(player.async()) }

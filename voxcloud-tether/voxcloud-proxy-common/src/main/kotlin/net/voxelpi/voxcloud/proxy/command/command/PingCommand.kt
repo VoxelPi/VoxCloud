@@ -4,7 +4,7 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextColor
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
-import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayer
+import net.voxelpi.voxcloud.proxy.api.player.ProxyPlayer
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommand
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommandSource
 import net.voxelpi.voxcloud.proxy.command.parser.proxyCloudPlayerParser
@@ -41,7 +41,7 @@ class PingCommand(
             handler { context ->
                 val sender = context.sender()
 
-                val player: ProxyCloudPlayer = context["player"]
+                val player: ProxyPlayer = context["player"]
 
                 val ping = player.ping
                 tether.messageService.sendPingOther(sender, Component.text(player.name).color(player.rankColor()), Component.text(ping, pingColor(ping)))

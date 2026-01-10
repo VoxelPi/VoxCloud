@@ -6,7 +6,7 @@ import net.voxelpi.voxcloud.cloud.instance.proxy.AbstractCloudProxyImpl
 import net.voxelpi.voxcloud.proxy.api.ProxyContext
 import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceImpl
 import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceServiceImpl
-import net.voxelpi.voxcloud.proxy.player.ProxyCloudPlayerServiceImpl
+import net.voxelpi.voxcloud.proxy.player.AbstractProxyPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.player.ProxyPlayerQueueService
 
 abstract class AbstractProxyContextImpl(
@@ -17,7 +17,7 @@ abstract class AbstractProxyContextImpl(
     override val id: CloudId
         get() = tether.id
 
-    abstract override val playerService: ProxyCloudPlayerServiceImpl
+    abstract override val playerService: AbstractProxyPlayerServiceImpl
 
     abstract override val instanceService: ProxyInstanceServiceImpl
 

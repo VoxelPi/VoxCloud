@@ -38,11 +38,11 @@ import net.voxelpi.voxcloud.cloud.api.util.ResourcePackService
 import net.voxelpi.voxcloud.cloud.config.ProxyConfig
 import net.voxelpi.voxcloud.cloud.user.storage.CloudUserDataStorage
 import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
-import net.voxelpi.voxcloud.proxy.player.ProxyCloudPlayerImpl
-import net.voxelpi.voxcloud.proxy.player.ProxyCloudPlayerServiceImpl
+import net.voxelpi.voxcloud.proxy.player.AbstractProxyPlayerImpl
+import net.voxelpi.voxcloud.proxy.player.AbstractProxyPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherPlugin
-import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityCloudPlayerService
+import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityProxyPlayerService
 import net.voxelpi.voxcloud.proxy.velocity.server.VelocityServerAdapterImpl
 import java.net.URI
 import java.time.Duration
@@ -51,15 +51,15 @@ import java.util.UUID
 import kotlin.jvm.optionals.getOrDefault
 import kotlin.jvm.optionals.getOrElse
 
-class VelocityCloudPlayerServiceImpl(
+class VelocityProxyPlayerServiceImpl(
     private val tether: VelocityProxyTetherImpl,
     private val proxy: ProxyServer,
     private val plugin: VelocityProxyTetherPlugin,
     cloudLink: ProxyCloudLink,
     private val userDataStorage: CloudUserDataStorage,
-) : ProxyCloudPlayerServiceImpl(cloudLink), VelocityCloudPlayerService {
+) : AbstractProxyPlayerServiceImpl(cloudLink), VelocityProxyPlayerService {
 
-    private val players: MutableMap<UUID, VelocityCloudPlayerImpl> = mutableMapOf()
+    private val players: MutableMap<UUID, VelocityProxyPlayerImpl> = mutableMapOf()
 
     var resourcePackSource: ResourcePackService.ResourcePackSource? = null
 
@@ -82,24 +82,24 @@ class VelocityCloudPlayerServiceImpl(
         return proxy.getPlayer(username).isPresent
     }
 
-    override fun player(uniqueId: UUID): VelocityCloudPlayerImpl? {
+    override fun player(uniqueId: UUID): VelocityProxyPlayerImpl? {
         return players[uniqueId]
     }
 
-    override fun player(username: String): VelocityCloudPlayerImpl? {
+    override fun player(username: String): VelocityProxyPlayerImpl? {
         val velocityPlayer = proxy.getPlayer(username).getOrElse { return null }
         return players[velocityPlayer.uniqueId]
     }
 
-    override fun player(velocityPlayer: Player): VelocityCloudPlayerImpl {
+    override fun player(velocityPlayer: Player): VelocityProxyPlayerImpl {
         return players[velocityPlayer.uniqueId]!!
     }
 
-    override fun player(identity: Identified): ProxyCloudPlayerImpl? {
+    override fun player(identity: Identified): AbstractProxyPlayerImpl? {
         return players[identity.identity().uuid()]
     }
 
-    override fun players(): Collection<VelocityCloudPlayerImpl> {
+    override fun players(): Collection<VelocityProxyPlayerImpl> {
         return players.values
     }
 
@@ -139,7 +139,7 @@ class VelocityCloudPlayerServiceImpl(
                     }
 
                     // Create the player instance.
-                    val player = VelocityCloudPlayerImpl(tether, event.player, entity, tether.link, session)
+                    val player = VelocityProxyPlayerImpl(tether, event.player, entity, tether.link, session)
                     players[player.uniqueId] = player
 
                     // Save player profile.
@@ -295,7 +295,7 @@ class VelocityCloudPlayerServiceImpl(
         event.result = KickedFromServerEvent.RedirectPlayer.create(lobby, tether.messageService.playerSendToServer(lobby.serverInfo.name))
     }
 
-    private fun generateTabListHeader(player: VelocityCloudPlayerImpl, base: Collection<String>): Component {
+    private fun generateTabListHeader(player: VelocityProxyPlayerImpl, base: Collection<String>): Component {
         return miniMessage().deserialize(
             base.joinToString("\n"),
             Placeholder.parsed("server", player.server?.name ?: "---"),
@@ -303,7 +303,7 @@ class VelocityCloudPlayerServiceImpl(
         )
     }
 
-    private fun generateTabListFooter(player: VelocityCloudPlayerImpl, base: Collection<String>): Component {
+    private fun generateTabListFooter(player: VelocityProxyPlayerImpl, base: Collection<String>): Component {
         return miniMessage().deserialize(
             base.joinToString("\n"),
             Placeholder.parsed("server", player.server?.name ?: "---"),
