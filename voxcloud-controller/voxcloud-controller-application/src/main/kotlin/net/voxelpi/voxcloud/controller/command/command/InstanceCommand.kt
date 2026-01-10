@@ -1,47 +1,38 @@
 package net.voxelpi.voxcloud.controller.command.command
 
 import net.voxelpi.event.annotation.Subscribe
+import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
+import net.voxelpi.voxcloud.controller.command.parser.instanceParser
+import net.voxelpi.voxcloud.controller.instance.ControllerInstanceImpl
 import org.incendo.cloud.kotlin.extension.buildAndRegister
 import org.incendo.cloud.kotlin.extension.getOrNull
-import org.incendo.cloud.kotlin.extension.suggestionProvider
 import org.incendo.cloud.parser.standard.BooleanParser.booleanParser
 import org.incendo.cloud.parser.standard.StringParser.greedyStringParser
-import org.incendo.cloud.parser.standard.StringParser.stringParser
-import org.incendo.cloud.suggestion.SuggestionProvider
 
 class InstanceCommand {
 
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
-        val controller = event.controller
         val commandManager = event.commandManager
 
         commandManager.buildAndRegister("instances") {
             literal("list")
 
             handler { context ->
-                context.sender().sendMessage("There are currently ${controller.instanceService.servers().size} servers online")
+                val instanceService = context[CloudCommandManager.INSTANCE_SERVICE_KEY]
+                context.sender().sendMessage("There are currently ${instanceService.servers().size} servers online")
             }
         }
 
         commandManager.buildAndRegister("instance") {
-            required("instance", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    controller.instanceService.instances().map { it.id.name }
-                }
-            }
+            required("instance", instanceParser())
             literal("execute")
             required("command", greedyStringParser())
 
             handler { context ->
-                val instanceName: String = context["instance"]
+                val instance: ControllerInstanceImpl = context["instance"]
                 val command: String = context["command"]
-
-                val instance = controller.instanceService.instance(instanceName) ?: run {
-                    context.sender().sendMessage("Unknown instance '$instanceName'")
-                    return@handler
-                }
 
                 instance.process.executeCommand(command)
                 context.sender().sendMessage("Command executed")
@@ -49,21 +40,12 @@ class InstanceCommand {
         }
 
         commandManager.buildAndRegister("instance") {
-            required("instance", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    controller.instanceService.instances().map { it.id.name }
-                }
-            }
+            required("instance", instanceParser())
             literal("logs")
             optional("value", booleanParser()) {}
 
             handler { context ->
-                val instanceName: String = context["instance"]
-
-                val instance = controller.instanceService.instance(instanceName) ?: run {
-                    context.sender().sendMessage("Unknown instance '$instanceName'")
-                    return@handler
-                }
+                val instance: ControllerInstanceImpl = context["instance"]
 
                 val value: Boolean = context.getOrNull("value") ?: !instance.process.logOutput
                 instance.process.logOutput = value
@@ -71,20 +53,11 @@ class InstanceCommand {
         }
 
         commandManager.buildAndRegister("instance") {
-            required("instance", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    controller.instanceService.instances().map { it.id.name }
-                }
-            }
+            required("instance", instanceParser())
             literal("start")
 
             handler { context ->
-                val instanceName: String = context["instance"]
-
-                val instance = controller.instanceService.instance(instanceName) ?: run {
-                    context.sender().sendMessage("Unknown instance '$instanceName'")
-                    return@handler
-                }
+                val instance: ControllerInstanceImpl = context["instance"]
 
                 if (instance.process.alive) {
                     context.sender().sendMessage("Instance is already started")
@@ -96,20 +69,11 @@ class InstanceCommand {
         }
 
         commandManager.buildAndRegister("instance") {
-            required("instance", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    controller.instanceService.instances().map { it.id.name }
-                }
-            }
+            required("instance", instanceParser())
             literal("stop")
 
             handler { context ->
-                val instanceName: String = context["instance"]
-
-                val instance = controller.instanceService.instance(instanceName) ?: run {
-                    context.sender().sendMessage("Unknown instance '$instanceName'")
-                    return@handler
-                }
+                val instance: ControllerInstanceImpl = context["instance"]
 
                 if (!instance.process.alive) {
                     context.sender().sendMessage("Instance is already stopped")
@@ -121,20 +85,11 @@ class InstanceCommand {
         }
 
         commandManager.buildAndRegister("instance") {
-            required("instance", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    controller.instanceService.instances().map { it.id.name }
-                }
-            }
+            required("instance", instanceParser())
             literal("kill")
 
             handler { context ->
-                val instanceName: String = context["instance"]
-
-                val instance = controller.instanceService.instance(instanceName) ?: run {
-                    context.sender().sendMessage("Unknown instance '$instanceName'")
-                    return@handler
-                }
+                val instance: ControllerInstanceImpl = context["instance"]
 
                 if (!instance.process.alive) {
                     context.sender().sendMessage("Instance is already stopped")
@@ -147,20 +102,11 @@ class InstanceCommand {
         }
 
         commandManager.buildAndRegister("instance") {
-            required("instance", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, input ->
-                    controller.instanceService.instances().map { it.id.name }
-                }
-            }
+            required("instance", instanceParser())
             literal("info")
 
             handler { context ->
-                val instanceName: String = context["instance"]
-
-                val instance = controller.instanceService.instance(instanceName) ?: run {
-                    context.sender().sendMessage("Unknown instance '$instanceName'")
-                    return@handler
-                }
+                val instance: ControllerInstanceImpl = context["instance"]
 
                 val propertiesState = instance.properties.state()
                 val propertiesMessage = propertiesState.data.toList().joinToString("\n") { "  - ${it.first}: ${it.second}" }

@@ -1,8 +1,6 @@
 package net.voxelpi.voxcloud.cloud.api.player
 
 import net.kyori.adventure.audience.Audience
-import net.kyori.adventure.identity.Identified
-import net.kyori.adventure.identity.Identity
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage
@@ -12,44 +10,16 @@ import net.voxelpi.mclib.api.profile.MinecraftProfile
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.AsyncCloudEntity
 import net.voxelpi.voxcloud.cloud.api.entity.wrapper.CloudEntityWrapper
+import net.voxelpi.voxcloud.cloud.api.player.state.CloudPlayerState
 import net.voxelpi.voxcloud.cloud.api.user.CloudUser
+import net.voxelpi.voxcloud.cloud.api.user.state.CloudUserState
 import java.time.Duration
 import java.time.Instant
 
 /**
  * A player that is currently online on the cloud network.
  */
-public interface CloudPlayer : Audience, Identified, CloudEntityWrapper {
-
-    /**
-     * The [MinecraftIdentity] of the player.
-     */
-    public val minecraftIdentity: MinecraftIdentity
-
-    /**
-     * The [MinecraftProfile] of the player.
-     */
-    public val minecraftProfile: MinecraftProfile
-
-    /**
-     * The id of the proxy the player is currently on.
-     */
-    public val proxyId: CloudId
-
-    /**
-     * The id of the server the player is currently on.
-     */
-    public val serverId: CloudId?
-
-    /**
-     * The total play time of the player, include the current active session.
-     */
-    public fun playTime(): Duration
-
-    /**
-     * The first time the player has been on the network.
-     */
-    public fun firstOnline(): Instant
+public interface CloudPlayer : CloudPlayerView, CloudUser, Audience, CloudEntityWrapper {
 
     /**
      * Sends a message with the MiniMessage format to this source.
@@ -87,15 +57,6 @@ public interface CloudPlayer : Audience, Identified, CloudEntityWrapper {
      * If the player is already on a lobby server, nothing happens.
      */
     public fun sendToAnyLobby(silent: Boolean = false)
-
-    /**
-     * Gets the [CloudUser] of this player.
-     */
-    public fun user(): CloudUser
-
-    override fun identity(): Identity {
-        return Identity.identity(uniqueId)
-    }
 
     /**
      * Returns an async api instance of this cloud player.
@@ -142,8 +103,12 @@ public interface CloudPlayer : Audience, Identified, CloudEntityWrapper {
             return player.sendToAnyServer(tags, silent)
         }
 
-        override fun user(): CloudUser {
-            return player.user()
+        override suspend fun playerState(): CloudPlayerState {
+            return player.playerState()
+        }
+
+        override suspend fun userState(): CloudUserState {
+            return player.userState()
         }
     }
 }

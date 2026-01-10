@@ -10,44 +10,29 @@ import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerialize
 import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.proxy.velocity.api.dispatcher.VelocityCoroutineDispatcher
-import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
-import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.CloudContextImpl
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
-import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.cloud.api.instance.proxy.ProxyProperties
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
-import net.voxelpi.voxcloud.cloud.entity.CloudEntityServiceImpl
-import net.voxelpi.voxcloud.cloud.instance.proxy.InternalProxyProperties
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
-import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundReloadPacket
-import net.voxelpi.voxcloud.cloud.user.CloudUserServiceImpl
-import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
-import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
-import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
-import net.voxelpi.voxcloud.proxy.TetherProxyImpl
-import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.link.RabbitMQProxyCloudLink
 import net.voxelpi.voxcloud.proxy.message.ProxyTetherMessageService
-import net.voxelpi.voxcloud.proxy.player.ProxyPlayerQueueService
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityCloudBridge
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
 import net.voxelpi.voxcloud.proxy.velocity.command.VelocityProxyCloudCommandService
 import net.voxelpi.voxcloud.proxy.velocity.link.VelocityProxyHeartbeat
-import net.voxelpi.voxcloud.proxy.velocity.player.VelocityCloudPlayerServiceImpl
-import net.voxelpi.voxcloud.proxy.velocity.server.VelocityServerAdapterServiceImpl
 import org.slf4j.Logger
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 
 class VelocityProxyTetherImpl(
     val plugin: VelocityProxyTetherPlugin,
-    val proxy: ProxyServer,
+    val minecraftProxy: ProxyServer,
     override val logger: Logger,
 ) : ProxyTetherImpl(), VelocityProxyTether {
 
-    override val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + VelocityCoroutineDispatcher(proxy, plugin))
+    override val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + VelocityCoroutineDispatcher(minecraftProxy, plugin))
 
     private val configWrapper = ConfigurationWrapper.create<VelocityProxyTetherConfig>(
         plugin.dataDirectory.resolve("config.json"),
@@ -66,39 +51,19 @@ class VelocityProxyTetherImpl(
 
     override val messageService: ProxyTetherMessageService = createMessageService()
 
-    override val instance: TetherProxyImpl
-
     val rabbitMQClient: RabbitMQClient = RabbitMQClient("proxy", config.rabbitMQClient)
 
-    override val cloudLink: RabbitMQProxyCloudLink = RabbitMQProxyCloudLink(id, rabbitMQClient, logger)
+    override val link: RabbitMQProxyCloudLink = RabbitMQProxyCloudLink(id, rabbitMQClient, logger)
 
-    override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
+    override val cache: RedisCloudCache = RedisCloudCache(config.cache)
 
-    override val cloudVault: HikariCloudVault = HikariCloudVault(id)
+    override val vault: HikariCloudVault = HikariCloudVault(id)
 
-    override val entityService: CloudEntityServiceImpl = CloudEntityServiceImpl(cloudCache, cloudLink, coroutineScope)
+    override val heartbeat: VelocityProxyHeartbeat = VelocityProxyHeartbeat(rabbitMQClient, config.heartbeat, id, logger, minecraftProxy, plugin)
 
-    override val entity: CloudEntitySubscription
+    override val cloud: CloudContextImpl
 
-    override val heartbeat: VelocityProxyHeartbeat = VelocityProxyHeartbeat(rabbitMQClient, config.heartbeat, id, logger, proxy, plugin)
-
-    override val serverAdapterService: VelocityServerAdapterServiceImpl
-
-    override val instanceService: ProxyInstanceServiceImpl
-
-    override val minecraftProfileProvider: MinecraftProfileProviderImpl = MinecraftProfileProviderImpl(cloudVault)
-
-    override val cloudUserDataStorage: CloudUserDataStorage = CloudUserDataStorage(cloudVault, minecraftProfileProvider)
-
-    override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
-
-    override val cloudPlayerService: VelocityCloudPlayerServiceImpl = VelocityCloudPlayerServiceImpl(this, proxy, plugin, cloudLink, cloudUserDataStorage)
-
-    override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
-
-    override val joinQueueService: ProxyPlayerQueueService
-
-    private val pingService: PingService
+    override val proxy: VelocityProxyContextImpl
 
     override val commandService: VelocityProxyCloudCommandService
 
@@ -114,21 +79,21 @@ class VelocityProxyTetherImpl(
         logger.info("Connected to cloud messaging broker")
 
         // Connect to the cloud cache.
-        cloudCache.connect().onFailure {
+        cache.connect().onFailure {
             logger.error("Failed to connect to cache database")
             throw it
         }
         logger.info("Connected to cloud cache database")
 
         // Connect to the cloud vault.
-        cloudVault.connect(config.vault).onFailure {
+        vault.connect(config.vault).onFailure {
             logger.error("Failed to connect to vault database. ${it.message}")
             throw it
         }
         logger.info("Connected to cloud vault database")
 
         // Start cloud link.
-        cloudLink.start().onFailure {
+        link.start().onFailure {
             logger.error("Failed to start proxy cloud link")
             throw it
         }
@@ -138,88 +103,49 @@ class VelocityProxyTetherImpl(
         heartbeat.start()
         logger.info("Started heartbeat")
 
-        // Initialize the cloud entity service.
-        runBlocking {
-            entityService.init()
-        }
+        // Create the cloud context.
+        cloud = CloudContextImpl(cache, link, vault, coroutineScope)
+        runBlocking { cloud.init() }
+        logger.info("Created the cloud context")
 
-        // Load the cloud entity of this proxy.
-        entity = runBlocking {
-            entityService.subscribeToEntity(CloudEntityCategories.PROXY).getOrThrow()
-                ?: throw IllegalStateException("Unable to load tether proxy cloud data of proxy '$id'")
-        }
+        // Create the server context.
+        proxy = runBlocking { VelocityProxyContextImpl.create(this@VelocityProxyTetherImpl, plugin, cloud, link, minecraftProxy) }.getOrThrow()
+        logger.info("Created the paper server context")
 
-        // Create tether proxy instance.
-        instance = TetherProxyImpl(id, entity, InstancePlatform.Proxy.Velocity)
-        runBlocking {
-            instance.properties.modify {
-                this[ProxyProperties.MAX_PLAYER_COUNT] = this[InternalProxyProperties.PING_RESPONSE]!!.maxPlayers
-            }
-        }
-        logger.info("Initiated tether proxy instance")
-
-        // Load instances.
-        instanceService = runBlocking { ProxyInstanceServiceImpl.create(entityService, instance, logger).getOrThrow() }
-
-        // Load services
-        serverAdapterService = VelocityServerAdapterServiceImpl(this, proxy, instanceService, cloudLink, logger)
-        runBlocking { cloudUserService.init() }
-        cloudPlayerService.resourcePackSource = instance.properties[InternalProxyProperties.RESOURCE_PACK]!!
-        cloudPlayerService.tabList = instance.properties[InternalProxyProperties.TAB_LIST]!!
-
-        pingService = PingService(proxy, plugin, instance.properties[InternalProxyProperties.PING_RESPONSE]!!)
-        joinQueueService = runBlocking { ProxyPlayerQueueService.create(this@VelocityProxyTetherImpl, instance.properties[InternalProxyProperties.JOIN_QUEUES]!!) }.getOrThrow()
-        commandService = VelocityProxyCloudCommandService(this, plugin.pluginContainer, proxy)
+        commandService = VelocityProxyCloudCommandService(this, plugin.pluginContainer, minecraftProxy)
 
         // Handle reload.
-        cloudLink.registerHandler { _: ProxyBoundReloadPacket, _ ->
+        link.registerHandler { _: ProxyBoundReloadPacket, _ ->
             coroutineScope.launch { reload() }
             logger.info("Reloaded configurations")
         }
 
         // Send lifecycle state update to cloud.
-        cloudLink.sendPacketToController(
-            ControllerBoundInstanceLifecycleUpdatePacket(
-                instance.id,
-                InstanceLifecycleState.STARTED,
-            )
-        )
+        sendLifecycleUpdate(InstanceLifecycleState.STARTED)
         logger.info("VoxCloud tether has been successfully started")
     }
 
     internal fun destroy() {
         // Send lifecycle state update to cloud.
-        cloudLink.sendPacketToController(
-            ControllerBoundInstanceLifecycleUpdatePacket(
-                instance.id,
-                InstanceLifecycleState.STOPPING,
-            )
-        )
+        sendLifecycleUpdate(InstanceLifecycleState.STOPPING)
 
         // Stop services.
-        cloudUserService.cleanup()
-        instanceService.cleanup()
-        instance.cleanup()
+        proxy.cleanup()
+        cloud.cleanup()
+
+        // Cleanup resources.
         heartbeat.stop()
         coroutineScope.cancel("Proxy shutdown")
-        cloudLink.stop()
+        link.stop()
         rabbitMQClient.disconnect()
-        cloudCache.shutdown()
-        cloudVault.disconnect()
+        cache.shutdown()
+        vault.disconnect()
 
         // Unregister cloud provider.
         VelocityCloudBridge.unregister()
     }
 
     suspend fun reload() {
-        joinQueueService.loadConfig(instance.properties[InternalProxyProperties.JOIN_QUEUES]!!)
-        cloudPlayerService.tabList = instance.properties[InternalProxyProperties.TAB_LIST]!!
-        pingService.config = instance.properties[InternalProxyProperties.PING_RESPONSE]!!
-        cloudPlayerService.resourcePackSource = instance.properties[InternalProxyProperties.RESOURCE_PACK]!!
-        coroutineScope.launch {
-            instance.properties.modify {
-                this[ProxyProperties.MAX_PLAYER_COUNT] = this[InternalProxyProperties.PING_RESPONSE]!!.maxPlayers
-            }
-        }
+        proxy.reload()
     }
 }

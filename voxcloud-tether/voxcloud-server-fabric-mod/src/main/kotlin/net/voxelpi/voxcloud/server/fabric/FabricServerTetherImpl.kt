@@ -10,35 +10,22 @@ import net.minecraft.server.MinecraftServer
 import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerializers
 import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
-import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
-import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.CloudContextImpl
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
-import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
-import net.voxelpi.voxcloud.cloud.api.user.profile.MinecraftProfileProvider
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
-import net.voxelpi.voxcloud.cloud.entity.CloudEntityServiceImpl
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
-import net.voxelpi.voxcloud.cloud.user.CloudUserServiceImpl
-import net.voxelpi.voxcloud.cloud.user.data.CloudUserDataStorage
-import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
-import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.server.ServerTetherImpl
-import net.voxelpi.voxcloud.server.TetherServerImpl
-import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
 import net.voxelpi.voxcloud.server.fabric.api.FabricCloudBridge
 import net.voxelpi.voxcloud.server.fabric.api.FabricServerTether
 import net.voxelpi.voxcloud.server.fabric.link.FabricServerHeartbeat
-import net.voxelpi.voxcloud.server.fabric.player.FabricServerCloudPlayerServiceImpl
-import net.voxelpi.voxcloud.server.instance.ServerInstanceServiceImpl
 import net.voxelpi.voxcloud.server.link.RabbitMQServerCloudLink
 import net.voxelpi.voxcloud.server.message.ServerTetherMessageService
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 
 class FabricServerTetherImpl(
-    private val server: MinecraftServer,
+    private val minecraftServer: MinecraftServer,
     private val mod: FabricServerTetherMod,
 ) : ServerTetherImpl(), FabricServerTether {
 
@@ -61,35 +48,19 @@ class FabricServerTetherImpl(
 
     override val messageService: ServerTetherMessageService = createMessageService()
 
-    override val instance: TetherServerImpl
-
     val rabbitMQClient: RabbitMQClient = RabbitMQClient("server-$id", config.rabbitMQClient)
 
-    override val cloudLink: RabbitMQServerCloudLink = RabbitMQServerCloudLink(id, rabbitMQClient, logger)
+    override val link: RabbitMQServerCloudLink = RabbitMQServerCloudLink(id, rabbitMQClient, logger)
 
-    override val cloudCache: RedisCloudCache = RedisCloudCache(config.cache)
+    override val cache: RedisCloudCache = RedisCloudCache(config.cache)
 
-    override val cloudVault: HikariCloudVault = HikariCloudVault(id)
+    override val vault: HikariCloudVault = HikariCloudVault(id)
 
-    override val entityService: CloudEntityServiceImpl = CloudEntityServiceImpl(cloudCache, cloudLink, coroutineScope)
+    override val heartbeat: FabricServerHeartbeat = FabricServerHeartbeat(rabbitMQClient, config.heartbeat, id, logger, minecraftServer)
 
-    override val entity: CloudEntitySubscription
+    override val cloud: CloudContextImpl
 
-    override val heartbeat: FabricServerHeartbeat = FabricServerHeartbeat(rabbitMQClient, config.heartbeat, id, logger, server)
-
-    override val minecraftProfileProvider: MinecraftProfileProvider = MinecraftProfileProviderImpl(cloudVault)
-
-    override val cloudUserDataStorage: CloudUserDataStorage = CloudUserDataStorage(cloudVault, minecraftProfileProvider)
-
-    override val cloudUserSessionService: CloudUserSessionServiceImpl = CloudUserSessionServiceImpl(cloudVault)
-
-    override val cloudPlayerService: FabricServerCloudPlayerServiceImpl = FabricServerCloudPlayerServiceImpl(this, server, entityService)
-
-    override val cloudUserService: CloudUserServiceImpl = CloudUserServiceImpl(cloudPlayerService, cloudUserDataStorage)
-
-    override val cloudPlayerAudienceHandler: CloudPlayerAudienceHandler
-
-    override val cloudInstanceService: ServerInstanceServiceImpl
+    override val server: FabricServerContextImpl
 
     val logger: ComponentLogger
         get() = mod.logger
@@ -106,21 +77,21 @@ class FabricServerTetherImpl(
         logger.info("Connected to cloud messaging broker")
 
         // Connect to the cloud cache.
-        cloudCache.connect().onFailure {
+        cache.connect().onFailure {
             logger.error("Failed to connect to cache database")
             throw it
         }
         logger.info("Connected to cloud cache database")
 
         // Connect to the cloud vault.
-        cloudVault.connect(config.vault).onFailure {
+        vault.connect(config.vault).onFailure {
             logger.error("Failed to connect to vault database. ${it.message}")
             throw it
         }
         logger.info("Connected to cloud vault database")
 
         // Start cloud link.
-        cloudLink.start().onFailure {
+        link.start().onFailure {
             logger.error("Failed to start server cloud link")
             throw it
         }
@@ -130,36 +101,17 @@ class FabricServerTetherImpl(
         heartbeat.start()
         logger.info("Started heartbeat")
 
-        // Initialize the cloud entity service.
-        runBlocking {
-            entityService.init()
-        }
+        // Create the cloud context.
+        cloud = CloudContextImpl(cache, link, vault, coroutineScope)
+        runBlocking { cloud.init() }
+        logger.info("Created the cloud context")
 
-        // Load the cloud entity of this server.
-        entity = runBlocking {
-            entityService.subscribeToEntity(CloudEntityCategories.SERVER, id).getOrThrow()
-                ?: throw IllegalStateException("Unable to load tether server cloud data $id")
-        }
-
-        // Create tether server instance.
-        instance = TetherServerImpl(id, entity, InstancePlatform.Server.Fabric)
-        runBlocking {
-            instance.properties.modify {
-                this[ServerProperties.MAX_PLAYER_COUNT] = server.maxPlayers
-            }
-        }
-        logger.info("Initiated tether server instance")
-
-        // Create instance services.
-        cloudPlayerAudienceHandler = CloudPlayerAudienceHandler(cloudLink, cloudPlayerService)
-
-        // Initialize services.
-        runBlocking { cloudUserService.init() }
-
-        cloudInstanceService = ServerInstanceServiceImpl(entityService, instance)
+        // Create the server context.
+        server = runBlocking { FabricServerContextImpl.create(this@FabricServerTetherImpl, cloud, link, minecraftServer) }.getOrThrow()
+        logger.info("Created the paper server context")
 
         // Send lifecycle state update to cloud.
-        cloudLink.sendPacketToController(
+        link.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 InstanceLifecycleState.STARTED,
@@ -170,7 +122,7 @@ class FabricServerTetherImpl(
 
     internal fun destroy() {
         // Send lifecycle state update to cloud.
-        cloudLink.sendPacketToController(
+        link.sendPacketToController(
             ControllerBoundInstanceLifecycleUpdatePacket(
                 instance.id,
                 InstanceLifecycleState.STOPPING,
@@ -178,14 +130,16 @@ class FabricServerTetherImpl(
         )
 
         // Stop services.
-        cloudUserService.cleanup()
-        instance.cleanup()
+        server.cleanup()
+        cloud.cleanup()
+
+        // Cleanup resources.
         heartbeat.stop()
         coroutineScope.cancel("Server shutdown")
-        cloudLink.stop()
+        link.stop()
         rabbitMQClient.disconnect()
-        cloudCache.shutdown()
-        cloudVault.disconnect()
+        cache.shutdown()
+        vault.disconnect()
 
         // Unregister cloud provider.
         FabricCloudBridge.unregister()

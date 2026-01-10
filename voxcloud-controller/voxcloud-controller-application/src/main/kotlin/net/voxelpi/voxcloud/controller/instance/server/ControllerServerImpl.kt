@@ -1,32 +1,29 @@
 package net.voxelpi.voxcloud.controller.instance.server
 
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
-import net.voxelpi.voxcloud.cloud.instance.server.CloudServerImpl
-import net.voxelpi.voxcloud.controller.ControllerImpl
+import net.voxelpi.voxcloud.cloud.instance.server.AbstractCloudServerImpl
+import net.voxelpi.voxcloud.controller.ControllerContextImpl
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerConfig
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceImpl
 import java.nio.file.Path
 
 class ControllerServerImpl private constructor(
-    controller: ControllerImpl,
+    controller: ControllerContextImpl,
     override val config: ControllerServerConfig,
     entity: CloudEntitySubscription,
     directory: Path,
     port: Int,
-) : ControllerInstanceImpl(controller, config, entity, directory, port), CloudServerImpl, ControllerServer {
+) : ControllerInstanceImpl(controller, config, entity, directory, port), AbstractCloudServerImpl, ControllerServer {
 
     override val platform: InstancePlatform.Server = config.platform
-
-    init {
-        controller.cloudCache.connection.sync().set("server:${id.uniqueId}:id", id.qualifier)
-    }
 
     override suspend fun delete() {
         super.delete()
@@ -37,7 +34,8 @@ class ControllerServerImpl private constructor(
     companion object {
 
         suspend fun create(
-            controller: ControllerImpl,
+            controller: ControllerContextImpl,
+            entityService: CloudEntityService,
             config: ControllerServerConfig,
             directory: Path,
             port: Int,
@@ -54,7 +52,7 @@ class ControllerServerImpl private constructor(
             initialTags.add(ServerTags.SERVER)
 
             // Create the cloud entity of the server and subscribe to it.
-            val entity = controller.entityService.createEntity(
+            val entity = entityService.createEntity(
                 CloudEntityCategories.SERVER,
                 config.id,
                 initialProperties,

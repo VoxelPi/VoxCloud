@@ -2,7 +2,7 @@ package net.voxelpi.voxcloud.cloud.user.session
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.voxelpi.voxcloud.cloud.api.user.CloudUser
+import net.voxelpi.voxcloud.cloud.api.user.AsyncCloudUser
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSessionService
 import net.voxelpi.voxcloud.cloud.api.vault.CloudVault
@@ -34,7 +34,7 @@ class CloudUserSessionServiceImpl(
         }
     }
 
-    override suspend fun sessions(user: CloudUser): Iterable<CloudUserSession> {
+    override suspend fun sessions(user: AsyncCloudUser): Iterable<CloudUserSession> {
         val sessions = mutableListOf<CloudUserSession>()
 
         // Get all recorded sessions from the database.
@@ -56,7 +56,7 @@ class CloudUserSessionServiceImpl(
         return sessions
     }
 
-    override suspend fun firstSession(user: CloudUser): CloudUserSession {
+    override suspend fun firstSession(user: AsyncCloudUser): CloudUserSession {
         // First try to get the first recorded session of the user.
         firstRecordedSession(user.uniqueId)?.let { return it }
 
@@ -64,7 +64,7 @@ class CloudUserSessionServiceImpl(
         activeUserSessionProvider.activeSession(user)?.let { return it }
 
         // Throw an exception, because a cloud user should always have at least one session.
-        throw IllegalStateException("Unable to fetch first session of user ${user.username} ${user.uniqueId}")
+        throw IllegalStateException("Unable to fetch first session of user ${user.name} ${user.uniqueId}")
     }
 
     suspend fun firstRecordedSession(uniqueId: UUID): CloudUserSession.Recorded? {
@@ -82,14 +82,14 @@ class CloudUserSessionServiceImpl(
         return null
     }
 
-    override suspend fun lastSession(user: CloudUser): CloudUserSession {
+    override suspend fun lastSession(user: AsyncCloudUser): CloudUserSession {
         // Get the active session if the player is currently online.
         activeUserSessionProvider.activeSession(user)?.let { return it }
 
         // If this failed, get the last recorded session of the user.
         lastRecordedSession(user.uniqueId)?.let { return it }
 
-        throw IllegalStateException("Unable to fetch last session of user ${user.username} ${user.uniqueId}")
+        throw IllegalStateException("Unable to fetch last session of user ${user.name} ${user.uniqueId}")
     }
 
     suspend fun lastRecordedSession(uniqueId: UUID): CloudUserSession.Recorded? {
@@ -107,7 +107,7 @@ class CloudUserSessionServiceImpl(
         return null
     }
 
-    override suspend fun firstOnline(user: CloudUser): Instant {
+    override suspend fun firstOnline(user: AsyncCloudUser): Instant {
         return firstSession(user).begin
     }
 
@@ -115,7 +115,7 @@ class CloudUserSessionServiceImpl(
         return firstRecordedSession(uniqueId)?.begin
     }
 
-    override suspend fun lastOnline(user: CloudUser): Instant {
+    override suspend fun lastOnline(user: AsyncCloudUser): Instant {
         return when (val lastSession = lastSession(user)) {
             is CloudUserSession.Recorded -> lastSession.end
             is CloudUserSession.Active -> Instant.now()
@@ -126,7 +126,7 @@ class CloudUserSessionServiceImpl(
         return lastRecordedSession(uniqueId)?.end
     }
 
-    override suspend fun playTime(user: CloudUser): Duration {
+    override suspend fun playTime(user: AsyncCloudUser): Duration {
         // Get the total playtime of all recorded user sessions of the user.
         val recordedPlaytime = recordedPlayTime(user.uniqueId)
 
@@ -185,11 +185,11 @@ class CloudUserSessionServiceImpl(
         /**
          * Returns the active session of the player corresponding to the given [user].
          */
-        suspend fun activeSession(user: CloudUser): CloudUserSession.Active?
+        suspend fun activeSession(user: AsyncCloudUser): CloudUserSession.Active?
 
         data object None : ActiveUserSessionProvider {
 
-            override suspend fun activeSession(user: CloudUser): CloudUserSession.Active? {
+            override suspend fun activeSession(user: AsyncCloudUser): CloudUserSession.Active? {
                 return null
             }
         }

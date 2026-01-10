@@ -3,7 +3,6 @@ package net.voxelpi.voxcloud.controller.command.parser
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.AsyncCloudEntity
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategory
-import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import org.incendo.cloud.caption.CaptionVariable
 import org.incendo.cloud.context.CommandContext
@@ -18,18 +17,20 @@ import org.incendo.cloud.suggestion.Suggestion
 class CloudEntityParser<C : Any> : ArgumentParser<C, AsyncCloudEntity>, BlockingSuggestionProvider<C> {
 
     override fun parse(commandContext: CommandContext<C>, commandInput: CommandInput): ArgumentParseResult<AsyncCloudEntity> {
+        val entityService = commandContext[CloudCommandManager.ENTITY_SERVICE_KEY]
         val category: CloudEntityCategory = commandContext["category"]
 
         val input = commandInput.readString()
-        val entity = ControllerImpl.entityService.entity(category, input)
+        val entity = entityService.entity(category, input)
             ?: return ArgumentParseResult.failure(CloudEntityParseException(category, input, commandContext))
 
         return ArgumentParseResult.success(entity)
     }
 
     override fun suggestions(context: CommandContext<C?>, input: CommandInput): Iterable<Suggestion> {
+        val entityService = context[CloudCommandManager.ENTITY_SERVICE_KEY]
         val category: CloudEntityCategory = context["category"]
-        return ControllerImpl.entityService.entityIds(category).map(CloudId::name).map(Suggestion::suggestion)
+        return entityService.entityIds(category).map(CloudId::name).map(Suggestion::suggestion)
     }
 
     class CloudEntityParseException(

@@ -13,10 +13,10 @@ import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapState
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.controller.ControllerImpl
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyTemplate
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerTemplate
+import java.nio.file.Path
 import kotlin.io.path.bufferedReader
 import kotlin.io.path.div
 import kotlin.io.path.isRegularFile
@@ -25,7 +25,11 @@ import kotlin.io.path.name
 import kotlin.io.path.nameWithoutExtension
 import kotlin.io.path.notExists
 
-class ControllerInstanceTemplateService(private val controller: ControllerImpl) {
+class ControllerInstanceTemplateService(
+    private val templatesDirectory: Path,
+) {
+    private val serverTemplatesDirectory: Path
+        get() = templatesDirectory / "servers"
 
     private val logger = KotlinLogging.logger {}
 
@@ -40,7 +44,7 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
         }.create()
 
         // Check that the proxy template config exists.
-        val proxyTemplateConfig = controller.workspace.templatesDirectory / "proxy.json"
+        val proxyTemplateConfig = templatesDirectory / "proxy.json"
         if (proxyTemplateConfig.notExists()) {
             logger.error { "Proxy template config doesn't exist." }
         }
@@ -53,7 +57,7 @@ class ControllerInstanceTemplateService(private val controller: ControllerImpl) 
             logger.error(proxyTemplateResult.exceptionOrNull()) { "Failed to load proxy template" }
         }
 
-        for (templateFile in controller.workspace.serverTemplatesDirectory.listDirectoryEntries("*.json")) {
+        for (templateFile in serverTemplatesDirectory.listDirectoryEntries("*.json")) {
             try {
                 if (!templateFile.isRegularFile()) {
                     continue

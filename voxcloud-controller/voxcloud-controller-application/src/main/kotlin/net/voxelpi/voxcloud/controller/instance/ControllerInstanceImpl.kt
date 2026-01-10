@@ -5,8 +5,9 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.cloud.instance.CloudInstanceImpl
-import net.voxelpi.voxcloud.controller.ControllerImpl
+import net.voxelpi.voxcloud.cloud.instance.AbstractCloudInstanceImpl
+import net.voxelpi.voxcloud.controller.ControllerApplication
+import net.voxelpi.voxcloud.controller.ControllerContextImpl
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactInstallation
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceConfig
@@ -25,12 +26,12 @@ import kotlin.io.path.name
 import kotlin.io.path.notExists
 
 abstract class ControllerInstanceImpl(
-    protected val controller: ControllerImpl,
+    protected val controller: ControllerContextImpl,
     config: ControllerInstanceConfig,
     override val entity: CloudEntitySubscription,
     override val directory: Path,
     override val port: Int,
-) : CloudInstanceImpl, ControllerInstance {
+) : AbstractCloudInstanceImpl, ControllerInstance {
 
     private val logger = KotlinLogging.logger {}
 
@@ -84,12 +85,12 @@ abstract class ControllerInstanceImpl(
         }
 
         // Copy tether jar
-        val tetherJarPath = controller.workspace.tetherJar(platform)
+        val tetherJarPath = ControllerApplication.workspace.tetherJar(platform)
         tetherJarPath.copyTo(addonsDirectory / tetherJarPath.name, overwrite = true)
 
         // Copy includes.
         for (include in config.includes) {
-            val sourcePath = controller.workspace.includesDirectory.resolve(include)
+            val sourcePath = ControllerApplication.workspace.includesDirectory.resolve(include)
             if (sourcePath.notExists()) {
                 logger.warn { "Could not include '$include', because it doesn't exist" }
                 continue

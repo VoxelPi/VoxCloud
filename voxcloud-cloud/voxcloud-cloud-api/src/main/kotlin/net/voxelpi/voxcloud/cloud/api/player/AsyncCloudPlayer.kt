@@ -1,54 +1,18 @@
 package net.voxelpi.voxcloud.cloud.api.player
 
 import net.kyori.adventure.audience.Audience
-import net.kyori.adventure.identity.Identified
-import net.kyori.adventure.identity.Identity
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
-import net.voxelpi.mclib.api.profile.MinecraftIdentity
-import net.voxelpi.mclib.api.profile.MinecraftProfile
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.wrapper.AsyncCloudEntityWrapper
-import net.voxelpi.voxcloud.cloud.api.user.CloudUser
-import java.time.Duration
-import java.time.Instant
+import net.voxelpi.voxcloud.cloud.api.user.AsyncCloudUser
 
 /**
  * Async API for A player that is currently online on the cloud network.
  */
-public interface AsyncCloudPlayer : Audience, Identified, AsyncCloudEntityWrapper {
-
-    /**
-     * The [MinecraftIdentity] of the player.
-     */
-    public val minecraftIdentity: MinecraftIdentity
-
-    /**
-     * The [MinecraftProfile] of the player.
-     */
-    public suspend fun minecraftProfile(): MinecraftProfile
-
-    /**
-     * The id of the proxy the player is currently on.
-     */
-    public suspend fun proxyId(): CloudId
-
-    /**
-     * The id of the server the player is currently on.
-     */
-    public suspend fun serverId(): CloudId?
-
-    /**
-     * The total play time of the player, include the current active session.
-     */
-    public suspend fun playTime(): Duration
-
-    /**
-     * The first time the player has been on the network.
-     */
-    public suspend fun firstOnline(): Instant
+public interface AsyncCloudPlayer : AsyncCloudPlayerView, AsyncCloudUser, Audience, AsyncCloudEntityWrapper {
 
     /**
      * Sends a message with the MiniMessage format to this source.
@@ -80,13 +44,4 @@ public interface AsyncCloudPlayer : Audience, Identified, AsyncCloudEntityWrappe
      * Sends the player to any server that has the given [tags].
      */
     public fun sendToAnyServer(tags: Set<Key>, silent: Boolean = false)
-
-    /**
-     * Gets the [CloudUser] of this player.
-     */
-    public fun user(): CloudUser
-
-    override fun identity(): Identity {
-        return Identity.identity(uniqueId)
-    }
 }

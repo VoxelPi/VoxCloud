@@ -32,21 +32,6 @@ public interface CloudInstanceService {
     public fun instance(base: String, index: Int): CloudInstance?
 
     /**
-     * Returns all currently registered instances.
-     */
-    public fun instances(): Collection<CloudInstance>
-
-    /**
-     * Returns the ids of all currently registered instances.
-     */
-    public fun instanceIds(): Collection<CloudId>
-
-    /**
-     * Returns the number of currently registered instances.
-     */
-    public fun instanceCount(): Int
-
-    /**
      * Returns the proxy instance.
      */
     public fun proxy(): CloudProxy?
@@ -84,12 +69,12 @@ public interface CloudInstanceService {
     /**
      * Returns all currently registered servers.
      */
-    public fun servers(): Collection<CloudServer>
+    public fun servers(): Map<CloudId, CloudServer>
 
     /**
      * Returns the ids of all currently registered server.
      */
-    public fun serverIds(): Collection<CloudId>
+    public fun serverIds(): Set<CloudId>
 
     /**
      * Returns the number of currently registered servers.

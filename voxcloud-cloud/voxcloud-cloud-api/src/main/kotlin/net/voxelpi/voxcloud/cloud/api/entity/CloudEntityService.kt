@@ -52,6 +52,11 @@ public interface CloudEntityService : EventScopeProvider {
     public fun entityExists(category: CloudEntityCategory, name: String): Boolean
 
     /**
+     * Returns the number of entities that currently exist in the given [category].
+     */
+    public fun entityCount(category: CloudEntityCategory): Int
+
+    /**
      * Gets the cloud id of the [category] singleton entity.
      * Since [category] is a singleton, there must be at most one entity in that category.
      */
@@ -94,6 +99,11 @@ public interface CloudEntityService : EventScopeProvider {
     public fun entity(category: CloudEntityCategory, uniqueId: UUID): AsyncCloudEntity?
 
     /**
+     * Gets all entities of the given [category].
+     */
+    public fun entities(category: CloudEntityCategory): Map<CloudId, AsyncCloudEntity>
+
+    /**
      * Creates a new cloud entity and subscribes to it.
      *
      * @param category The category in which the entity should be created.
@@ -120,7 +130,7 @@ public interface CloudEntityService : EventScopeProvider {
     /**
      * Gets a weak subscription to a live entity instance if a live entity instance exists for that entity.
      */
-    public suspend fun weakEntitySubscription(
+    public fun weakEntitySubscription(
         category: CloudEntityCategory,
         id: CloudId,
     ): CloudEntitySubscription?

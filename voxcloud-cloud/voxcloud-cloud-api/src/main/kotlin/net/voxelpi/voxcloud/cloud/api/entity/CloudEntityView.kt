@@ -3,6 +3,8 @@ package net.voxelpi.voxcloud.cloud.api.entity
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.property.AsyncPropertyMapView
 import net.voxelpi.voxcloud.cloud.api.entity.property.PropertyMapView
+import net.voxelpi.voxcloud.cloud.api.entity.state.CloudEntityState
+import net.voxelpi.voxcloud.cloud.api.entity.state.MutableCloudEntityState
 import net.voxelpi.voxcloud.cloud.api.entity.tag.AsyncTagSetView
 import net.voxelpi.voxcloud.cloud.api.entity.tag.TagSetView
 import java.util.UUID
@@ -40,6 +42,13 @@ public interface CloudEntityView {
      * The tags of the entity.
      */
     public val tags: TagSetView
+
+    /**
+     * Creates a copy of the entities current state.
+     */
+    public fun entityState(): CloudEntityState {
+        return MutableCloudEntityState(id, category, properties.state().mutableCopy(), tags.state().mutableCopy())
+    }
 
     /**
      * Returns an async api instance of this cloud entity view.

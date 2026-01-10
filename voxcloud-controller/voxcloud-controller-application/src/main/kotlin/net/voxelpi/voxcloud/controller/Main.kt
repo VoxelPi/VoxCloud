@@ -12,7 +12,7 @@ class VoxCloudCommand : CliktCommand(name = "voxcloud") {
         val options = ControllerOptions(
             safeMode = safeMode,
         )
-        ControllerImpl.start(options)
+        ControllerApplication.start(options)
     }
 }
 

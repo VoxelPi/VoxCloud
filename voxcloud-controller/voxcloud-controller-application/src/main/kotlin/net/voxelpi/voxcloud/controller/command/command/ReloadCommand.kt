@@ -9,12 +9,12 @@ class ReloadCommand {
 
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
-        val controller = event.controller
+        val application = event.application
         val commandManager = event.commandManager
 
         commandManager.buildAndRegister("reload", Description.description("Reloads the cloud configuration")) {
-            handler { context ->
-                controller.reload()
+            handler { _ ->
+                application.reload()
             }
         }
     }

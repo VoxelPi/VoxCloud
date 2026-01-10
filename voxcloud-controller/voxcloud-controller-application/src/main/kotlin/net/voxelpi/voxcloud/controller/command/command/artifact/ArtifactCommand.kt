@@ -7,7 +7,10 @@ import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.controller.api.artifact.Artifact
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFilter
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactVersion
+import net.voxelpi.voxcloud.controller.artifact.ArtifactImpl
+import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
+import net.voxelpi.voxcloud.controller.command.parser.artifactParser
 import org.incendo.cloud.kotlin.extension.buildAndRegister
 import org.incendo.cloud.kotlin.extension.suggestionProvider
 import org.incendo.cloud.parser.standard.StringParser
@@ -22,7 +25,7 @@ class ArtifactCommand {
     @OptIn(DelicateCoroutinesApi::class)
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
-        val controller = event.controller
+        val controller = event.application
         val commandManager = event.commandManager
 
         commandManager.buildAndRegister("artifact") {
@@ -30,9 +33,11 @@ class ArtifactCommand {
 
             handler { context ->
                 controller.coroutineScope.launch(Dispatchers.IO) {
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+
                     val fetchedArtifacts = mutableSetOf<String>()
                     val duration = measureTime {
-                        for (artifact in controller.artifactService.artifacts.values) {
+                        for (artifact in artifactService.artifacts.values) {
                             artifact.fetch().getOrElse {
                                 context.sender().sendMessage("Failed to fetch artifact ${artifact.id}: ${it::class.simpleName} ${it.message}")
                                 continue
@@ -47,18 +52,10 @@ class ArtifactCommand {
 
         commandManager.buildAndRegister("artifact") {
             literal("fetch")
-            required("artifact", StringParser.stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
-                    controller.artifactService.artifacts.keys
-                }
-            }
+            required("artifact", artifactParser())
 
             handler { context ->
-                val artifactId: String = context["artifact"]
-                val artifact = controller.artifactService.artifacts[artifactId] ?: run {
-                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
-                    return@handler
-                }
+                val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]
 
                 controller.coroutineScope.launch(Dispatchers.IO) {
                     val duration = measureTime {
@@ -75,30 +72,20 @@ class ArtifactCommand {
         commandManager.buildAndRegister("artifact") {
             literal("tag")
             literal("update")
-
-            required("artifact", StringParser.stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
-                    controller.artifactService.artifacts.keys
-                }
-            }
+            required("artifact", artifactParser())
             required("tag", StringParser.stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
+                    val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]
                     artifact.tags.keys
                 }
             }
 
             handler { context ->
-                val artifactId: String = context["artifact"]
-                val artifact = controller.artifactService.artifacts[artifactId] ?: run {
-                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
-                    return@handler
-                }
+                val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]
 
                 val tagId: String = context["tag"]
                 val tag = artifact.tags[tagId] ?: run {
-                    context.sender().sendMessage("No tag with the id '$tagId' exists for the artifact $artifactId")
+                    context.sender().sendMessage("No tag with the id '$tagId' exists for the artifact ${artifact.id}")
                     return@handler
                 }
 
@@ -118,15 +105,15 @@ class ArtifactCommand {
 
                     val latestVersion = artifact.latestVersion(tag.filter)
                     if (latestVersion != null && tag.version == latestVersion) {
-                        context.sender().sendMessage("The tag $tagId of the artifact $artifactId is already up to date.")
+                        context.sender().sendMessage("The tag $tagId of the artifact ${artifact.id} is already up to date.")
                         return@launch
                     }
 
                     val change = artifact.updateTag(tagId).getOrElse {
-                        context.sender().sendMessage("Failed to update tag '$tagId' of the artifact $artifactId")
+                        context.sender().sendMessage("Failed to update tag '$tagId' of the artifact ${artifact.id}")
                         return@launch
                     }
-                    context.sender().sendMessage("Updated tag '$tagId' of the artifact $artifactId: ${change.from} -> ${change.to}")
+                    context.sender().sendMessage("Updated tag '$tagId' of the artifact ${artifact.id}: ${change.from} -> ${change.to}")
                 }
             }
         }
@@ -134,19 +121,10 @@ class ArtifactCommand {
         commandManager.buildAndRegister("artifact") {
             literal("tag")
             literal("list")
-
-            required("artifact", StringParser.stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
-                    controller.artifactService.artifacts.keys
-                }
-            }
+            required("artifact", artifactParser())
 
             handler { context ->
-                val artifactId: String = context["artifact"]
-                val artifact = controller.artifactService.artifacts[artifactId] ?: run {
-                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
-                    return@handler
-                }
+                val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]
 
                 val tags = artifact.tags
                 context.sender().sendMessage("Artifact $artifact has ${tags.size} tags: \n${tags.entries.joinToString("\n") { "  - ${it.key} @ ${it.value.version}" }}")

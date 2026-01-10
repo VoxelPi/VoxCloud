@@ -2,7 +2,7 @@ package net.voxelpi.voxcloud.proxy.command.command
 
 import net.kyori.adventure.text.Component
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
-import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayer
+import net.voxelpi.voxcloud.proxy.api.player.ProxyPlayer
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommand
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommandSource
 import net.voxelpi.voxcloud.proxy.command.parser.proxyCloudPlayerParser
@@ -38,7 +38,7 @@ class WhereAmICommand(
 
             handler { context ->
                 val sender = context.sender()
-                val player: ProxyCloudPlayer = context["player"]
+                val player: ProxyPlayer = context["player"]
 
                 val proxyId = tether.id
                 val serverId = player.server?.id

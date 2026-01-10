@@ -7,19 +7,19 @@ import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
-import net.voxelpi.voxcloud.cloud.instance.server.AsyncCloudServerImpl
-import net.voxelpi.voxcloud.server.TetherServerImpl
+import net.voxelpi.voxcloud.cloud.instance.server.AbstractAsyncCloudServerImpl
+import net.voxelpi.voxcloud.server.AbstractServerContextImpl
 import net.voxelpi.voxcloud.server.api.instance.server.ServerServer
 import net.voxelpi.voxcloud.server.instance.ServerInstanceImpl
 
-sealed class ServerServerImpl : AsyncCloudServerImpl, ServerInstanceImpl, ServerServer {
+sealed class ServerServerImpl : AbstractAsyncCloudServerImpl, ServerInstanceImpl, ServerServer {
 
     /**
      * Represents the local server itself.
      * Wraps the local [TetherServerImpl].
      */
     class Tether(
-        val server: TetherServerImpl,
+        val server: AbstractServerContextImpl,
     ) : ServerServerImpl() {
 
         override val entity: AsyncCloudEntity

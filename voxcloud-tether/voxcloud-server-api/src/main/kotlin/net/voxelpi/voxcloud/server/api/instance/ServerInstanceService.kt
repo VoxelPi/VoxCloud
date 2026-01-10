@@ -1,6 +1,5 @@
 package net.voxelpi.voxcloud.server.api.instance
 
-import kotlinx.coroutines.flow.Flow
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.AsyncCloudInstanceService
@@ -17,27 +16,25 @@ public interface ServerInstanceService : AsyncCloudInstanceService {
 
     public val proxyId: CloudId?
 
-    override suspend fun instance(id: CloudId): ServerInstance?
+    override fun instance(id: CloudId): ServerInstance?
 
-    override suspend fun instance(uniqueId: UUID): ServerInstance?
+    override fun instance(uniqueId: UUID): ServerInstance?
 
-    override suspend fun instance(name: String): ServerInstance?
+    override fun instance(name: String): ServerInstance?
 
-    override suspend fun instance(base: String, index: Int): ServerInstance?
+    override fun instance(base: String, index: Int): ServerInstance?
 
-    override fun instances(): Flow<ServerInstance>
+    override fun proxy(): ServerProxy?
 
-    override suspend fun proxy(): ServerProxy?
+    override fun server(id: CloudId): ServerServer?
 
-    override suspend fun server(id: CloudId): ServerServer?
+    override fun server(uniqueId: UUID): ServerServer?
 
-    override suspend fun server(uniqueId: UUID): ServerServer?
+    override fun server(name: String): ServerServer?
 
-    override suspend fun server(name: String): ServerServer?
+    override fun server(base: String, index: Int): ServerServer?
 
-    override suspend fun server(base: String, index: Int): ServerServer?
-
-    override fun servers(): Flow<ServerServer>
+    override fun servers(): Map<CloudId, ServerServer>
 
     public suspend fun createServerMonitor(
         tagFilter: KeyFilter,

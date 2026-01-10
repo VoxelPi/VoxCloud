@@ -1,9 +1,9 @@
 package net.voxelpi.voxcloud.controller.command
 
-import net.voxelpi.voxcloud.controller.ControllerImpl
+import net.voxelpi.voxcloud.controller.ControllerApplication
 
 @JvmRecord
 data class CommandsRegistrationEvent(
-    val controller: ControllerImpl,
+    val application: ControllerApplication,
     val commandManager: CloudCommandManager,
 )

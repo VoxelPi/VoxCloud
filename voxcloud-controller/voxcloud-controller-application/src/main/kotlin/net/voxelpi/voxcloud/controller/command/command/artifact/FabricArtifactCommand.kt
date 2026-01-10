@@ -7,6 +7,7 @@ import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactFilter
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactVersion
+import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
 import org.incendo.cloud.kotlin.extension.buildAndRegister
 import org.incendo.cloud.kotlin.extension.suggestionProvider
@@ -21,7 +22,7 @@ class FabricArtifactCommand {
     @OptIn(DelicateCoroutinesApi::class)
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
-        val controller = event.controller
+        val application = event.application
         val commandManager = event.commandManager
 
         // Install command for fabric artifacts.
@@ -29,39 +30,44 @@ class FabricArtifactCommand {
             literal("install")
             literal("fabric")
             required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
-                    controller.artifactService.artifactsWithSource(FabricArtifactSource::class).keys
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    artifactService.artifactsWithSource(FabricArtifactSource::class).keys
                 }
             }
 
             required("game_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
                     artifact.data.data.gameVersions
                 }
             }
             optional("loader_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
                     artifact.data.data.loaderVersions
                 }
             }
             optional("installer_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
                     artifact.data.data.installerVersions
                 }
             }
 
             handler { context ->
+                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
+                val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
@@ -71,7 +77,7 @@ class FabricArtifactCommand {
                 val installerVersion: String = context.getOrDefault("installer_version", artifact.data.data.recommendedInstallerVersion)
                 val artifactVersion = FabricArtifactVersion(gameVersion, loaderVersion, installerVersion)
 
-                controller.coroutineScope.launch(Dispatchers.IO) {
+                application.coroutineScope.launch(Dispatchers.IO) {
                     val (value, duration) = measureTimedValue {
                         artifact.install(artifactVersion).getOrElse {
                             context.sender().sendMessage("Failed to install artifact: ${it.message}")
@@ -90,21 +96,24 @@ class FabricArtifactCommand {
             literal("fabric")
 
             required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
-                    controller.artifactService.artifactsWithSource(FabricArtifactSource::class).keys
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    artifactService.artifactsWithSource(FabricArtifactSource::class).keys
                 }
             }
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
+                    val artifact = artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
                     artifact.tags.keys
                 }
             }
             required("game_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     artifact.data.data.gameVersions
@@ -114,8 +123,9 @@ class FabricArtifactCommand {
             optional("use_stable_installer", booleanParser())
 
             handler { context ->
+                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = controller.artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
+                val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
@@ -128,7 +138,7 @@ class FabricArtifactCommand {
                 val gameVersion: String = context["game_version"]
                 val filter = FabricArtifactFilter(gameVersion, userStableLoader, userStableInstaller)
 
-                controller.coroutineScope.launch(Dispatchers.IO) {
+                application.coroutineScope.launch(Dispatchers.IO) {
                     commandCreateTag(context, artifact, tagId, filter)
                 }
             }

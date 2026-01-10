@@ -42,4 +42,9 @@ public object PlayerProperties {
      * The first time the player was on the network as epoch seconds timestamp.
      */
     public val FIRST_ONLINE: Property<Long> = Property.ephemeral("voxcloud", "player/first_online", LongPropertyDataType)
+
+    /**
+     * The Discord snowflake of the given player.
+     */
+    public val DISCORD_ID: Property<Long> = Property.ephemeral("voxcloud", "player/discord_snowflake", LongPropertyDataType)
 }

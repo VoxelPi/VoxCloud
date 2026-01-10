@@ -6,9 +6,9 @@ import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategory
 import net.voxelpi.voxcloud.cloud.api.entity.property.PropertyMap
 import net.voxelpi.voxcloud.cloud.api.entity.tag.TagSet
 
-public interface CloudEntityWrapper : CloudEntity {
+public interface CloudEntityWrapper : CloudEntity, CloudEntityViewWrapper {
 
-    public val entity: CloudEntity
+    override val entity: CloudEntity
 
     override val id: CloudId
         get() = entity.id

@@ -6,9 +6,9 @@ import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategory
 import net.voxelpi.voxcloud.cloud.api.entity.property.AsyncPropertyMap
 import net.voxelpi.voxcloud.cloud.api.entity.tag.AsyncTagSet
 
-public interface AsyncCloudEntityWrapper : AsyncCloudEntity {
+public interface AsyncCloudEntityWrapper : AsyncCloudEntity, AsyncCloudEntityViewWrapper {
 
-    public val entity: AsyncCloudEntity
+    override val entity: AsyncCloudEntity
 
     override val id: CloudId
         get() = entity.id

@@ -14,7 +14,6 @@ class EntityCommand {
 
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
-        val controller = event.controller
         val commandManager = event.commandManager
 
         commandManager.buildAndRegister("entity") {

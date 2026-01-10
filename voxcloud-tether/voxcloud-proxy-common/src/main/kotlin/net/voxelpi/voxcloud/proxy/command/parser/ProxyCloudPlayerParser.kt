@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.proxy.command.parser
 
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
-import net.voxelpi.voxcloud.proxy.api.player.ProxyCloudPlayer
+import net.voxelpi.voxcloud.proxy.api.player.ProxyPlayer
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommandService
 import org.incendo.cloud.caption.CaptionVariable
 import org.incendo.cloud.context.CommandContext
@@ -13,16 +13,16 @@ import org.incendo.cloud.parser.ParserDescriptor
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider
 import org.incendo.cloud.suggestion.Suggestion
 
-class ProxyCloudPlayerParser<C> : ArgumentParser<C, ProxyCloudPlayer>, BlockingSuggestionProvider<C> {
+class ProxyCloudPlayerParser<C> : ArgumentParser<C, ProxyPlayer>, BlockingSuggestionProvider<C> {
 
     override fun parse(
         commandContext: CommandContext<C & Any>,
         commandInput: CommandInput,
-    ): ArgumentParseResult<ProxyCloudPlayer> {
+    ): ArgumentParseResult<ProxyPlayer> {
         val tether = commandContext[ProxyCloudCommandService.PROXY_TETHER_KEY]
 
         val input = commandInput.readString()
-        val player = tether.cloudPlayerService.player(input)
+        val player = tether.proxy.playerService.player(input)
             ?: return ArgumentParseResult.failure(PlayerParseException(input, commandContext))
 
         return ArgumentParseResult.success(player)
@@ -30,7 +30,7 @@ class ProxyCloudPlayerParser<C> : ArgumentParser<C, ProxyCloudPlayer>, BlockingS
 
     override fun suggestions(context: CommandContext<C?>, input: CommandInput): Iterable<Suggestion> {
         val tether = context[ProxyCloudCommandService.PROXY_TETHER_KEY]
-        return tether.cloudPlayerService.playerIdentities().map(MinecraftIdentity::username).map(Suggestion::suggestion)
+        return tether.proxy.playerService.playerIdentities().map(MinecraftIdentity::username).map(Suggestion::suggestion)
     }
 
     class PlayerParseException(
@@ -44,6 +44,6 @@ class ProxyCloudPlayerParser<C> : ArgumentParser<C, ProxyCloudPlayer>, BlockingS
         )
 }
 
-fun <C> proxyCloudPlayerParser(): ParserDescriptor<C, ProxyCloudPlayer> {
-    return ParserDescriptor.of(ProxyCloudPlayerParser(), ProxyCloudPlayer::class.java)
+fun <C> proxyCloudPlayerParser(): ParserDescriptor<C, ProxyPlayer> {
+    return ParserDescriptor.of(ProxyCloudPlayerParser(), ProxyPlayer::class.java)
 }

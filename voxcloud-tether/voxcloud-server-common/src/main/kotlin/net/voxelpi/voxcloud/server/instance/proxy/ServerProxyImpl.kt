@@ -6,14 +6,14 @@ import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.ProxyProperties
-import net.voxelpi.voxcloud.cloud.instance.proxy.AsyncCloudProxyImpl
+import net.voxelpi.voxcloud.cloud.instance.proxy.AbstractAsyncCloudProxyImpl
 import net.voxelpi.voxcloud.server.api.instance.proxy.ServerProxy
 import net.voxelpi.voxcloud.server.instance.ServerInstanceImpl
 
 class ServerProxyImpl private constructor(
     override val id: CloudId,
     override val entity: AsyncCloudEntity,
-) : AsyncCloudProxyImpl, ServerInstanceImpl, ServerProxy {
+) : AbstractAsyncCloudProxyImpl, ServerInstanceImpl, ServerProxy {
 
     override suspend fun platform(): InstancePlatform.Proxy {
         return properties[ProxyProperties.PLATFORM]!!

@@ -7,6 +7,7 @@ import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.controller.artifact.source.modrinth.ModrinthArtifactFilter
 import net.voxelpi.voxcloud.controller.artifact.source.modrinth.ModrinthArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.modrinth.ModrinthArtifactVersion
+import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
 import net.voxelpi.voxcloud.controller.util.ModrinthAPI
 import org.incendo.cloud.kotlin.extension.buildAndRegister
@@ -22,7 +23,7 @@ class ModrinthArtifactCommand {
     @OptIn(DelicateCoroutinesApi::class)
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
-        val controller = event.controller
+        val application = event.application
         val commandManager = event.commandManager
 
         // Install command for modrinth artifacts.
@@ -30,8 +31,9 @@ class ModrinthArtifactCommand {
             literal("install")
             literal("modrinth")
             required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
-                    controller.artifactService.artifactsWithSource(ModrinthArtifactSource::class).keys
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    artifactService.artifactsWithSource(ModrinthArtifactSource::class).keys
                 }
             }
 
@@ -39,16 +41,18 @@ class ModrinthArtifactCommand {
 
             required("version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
                     artifact.data.data.versions.keys
                 }
             }
 
             handler { context ->
+                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = controller.artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
+                val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
@@ -61,7 +65,7 @@ class ModrinthArtifactCommand {
 
                 val artifactVersion = ModrinthArtifactVersion(version.versionNumber, version.id)
 
-                controller.coroutineScope.launch(Dispatchers.IO) {
+                application.coroutineScope.launch(Dispatchers.IO) {
                     val (value, duration) = measureTimedValue {
                         artifact.install(artifactVersion).getOrElse {
                             context.sender().sendMessage("Failed to install artifact: ${it.message}")
@@ -78,15 +82,17 @@ class ModrinthArtifactCommand {
             literal("install")
             literal("modrinth")
             required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
-                    controller.artifactService.artifactsWithSource(ModrinthArtifactSource::class).keys
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    artifactService.artifactsWithSource(ModrinthArtifactSource::class).keys
                 }
             }
 
             required("loader", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     artifact.data.data.versions.values.flatMap { it.loaders }.toSet()
@@ -94,8 +100,9 @@ class ModrinthArtifactCommand {
             }
             required("game_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val loader: String = context["loader"]
@@ -105,8 +112,9 @@ class ModrinthArtifactCommand {
             }
             optional("version_number", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val loader: String = context["loader"]
@@ -117,8 +125,9 @@ class ModrinthArtifactCommand {
             }
 
             handler { context ->
+                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = controller.artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
+                val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
@@ -145,7 +154,7 @@ class ModrinthArtifactCommand {
 
                 val artifactVersion = ModrinthArtifactVersion(version.versionNumber, version.id)
 
-                controller.coroutineScope.launch(Dispatchers.IO) {
+                application.coroutineScope.launch(Dispatchers.IO) {
                     val (value, duration) = measureTimedValue {
                         artifact.install(artifactVersion).getOrElse {
                             context.sender().sendMessage("Failed to install artifact: ${it.message}")
@@ -164,21 +173,24 @@ class ModrinthArtifactCommand {
             literal("modrinth")
 
             required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { _, _ ->
-                    controller.artifactService.artifactsWithSource(ModrinthArtifactSource::class).keys
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    artifactService.artifactsWithSource(ModrinthArtifactSource::class).keys
                 }
             }
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
+                    val artifact = artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
                     artifact.tags.keys
                 }
             }
             required("loader", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     artifact.data.data.versions.values.flatMap { it.loaders }.toSet()
@@ -186,8 +198,9 @@ class ModrinthArtifactCommand {
             }
             required("game_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = controller.artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
+                    val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val loader: String = context["loader"]
@@ -198,8 +211,9 @@ class ModrinthArtifactCommand {
             optional("channel", enumParser(ModrinthAPI.VersionType::class.java))
 
             handler { context ->
+                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = controller.artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
+                val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
@@ -212,7 +226,7 @@ class ModrinthArtifactCommand {
 
                 val filter = ModrinthArtifactFilter(loader, gameVersion, channel)
 
-                controller.coroutineScope.launch(Dispatchers.IO) {
+                application.coroutineScope.launch(Dispatchers.IO) {
                     commandCreateTag(context, artifact, tagId, filter)
                 }
             }
