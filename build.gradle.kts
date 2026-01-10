@@ -8,7 +8,7 @@ plugins {
 
 allprojects {
     group = "net.voxelpi.voxcloud"
-    version = "0.3.0-SNAPSHOT"
+    version = "0.3.0"
 
     repositories {
         mavenCentral()
