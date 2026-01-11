@@ -2,6 +2,8 @@ package net.voxelpi.voxcloud.controller.command.command.artifact
 
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.controller.api.artifact.Artifact
@@ -18,7 +20,9 @@ import org.incendo.cloud.suggestion.SuggestionProvider
 import java.time.Duration
 import java.time.Instant
 import java.time.temporal.ChronoUnit
+import kotlin.time.TimedValue
 import kotlin.time.measureTime
+import kotlin.time.measureTimedValue
 
 class ArtifactCommand {
 
@@ -35,17 +39,39 @@ class ArtifactCommand {
                 controller.coroutineScope.launch(Dispatchers.IO) {
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
 
-                    val fetchedArtifacts = mutableSetOf<String>()
-                    val duration = measureTime {
-                        for (artifact in artifactService.artifacts.values) {
-                            artifact.fetch().getOrElse {
-                                context.sender().sendMessage("Failed to fetch artifact ${artifact.id}: ${it::class.simpleName} ${it.message}")
-                                continue
+                    // Launch all requests in parallel.
+                    val (results, totalDuration) = measureTimedValue {
+                        artifactService.artifacts.values.map { artifact ->
+                            async {
+                                artifact.id to measureTimedValue {
+                                    artifact.fetch()
+                                }
                             }
-                            fetchedArtifacts.add(artifact.id)
+                        }.awaitAll().toMap()
+                    }
+
+                    // Check if all requests could be completed successfully.
+                    results.entries.find { it.value.value.isFailure }?.let { (artifactId, value) ->
+                        val (result, duration) = value
+                        result.onFailure {
+                            context.sender().sendMessage("Failed to fetch artifact ${artifactId}: ${it::class.simpleName} ${it.message}")
                         }
                     }
-                    context.sender().sendMessage("Fetched ${fetchedArtifacts.size} artifacts in $duration")
+                    val fetchedArtifacts = results.mapValues { (_, value) ->
+                        TimedValue(value.value.getOrThrow(), value.duration)
+                    }
+
+                    context.sender().sendMessage("Fetched ${fetchedArtifacts.size} artifacts in ${String.format("%.3f", totalDuration.inWholeMilliseconds / 1000.0)} seconds")
+                    val maxArtifactIdLength = fetchedArtifacts.keys.maxOf { it.length }
+                    for ((artifactId, value) in fetchedArtifacts) {
+                        context.sender().sendMessage(
+                            String.format(
+                                "  - %-${maxArtifactIdLength}s %8.3f seconds",
+                                artifactId,
+                                value.duration.inWholeMilliseconds / 1000.0
+                            )
+                        )
+                    }
                 }
             }
         }
