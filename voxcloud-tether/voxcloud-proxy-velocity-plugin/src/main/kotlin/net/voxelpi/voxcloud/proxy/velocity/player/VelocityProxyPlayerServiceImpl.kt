@@ -1,7 +1,6 @@
 package net.voxelpi.voxcloud.proxy.velocity.player
 
 import com.velocitypowered.api.event.Continuation
-import com.velocitypowered.api.event.PostOrder
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.DisconnectEvent
 import com.velocitypowered.api.event.connection.LoginEvent
@@ -103,7 +102,7 @@ class VelocityProxyPlayerServiceImpl(
         return players.values
     }
 
-    @Subscribe
+    @Subscribe(priority = Short.MAX_VALUE)
     fun handle(event: LoginEvent, continuation: Continuation) {
         proxy.scheduler.buildTask(plugin) { _ ->
             runBlocking {
@@ -164,7 +163,7 @@ class VelocityProxyPlayerServiceImpl(
         }.delay(Duration.ofMillis(50)).schedule()
     }
 
-    @Subscribe
+    @Subscribe(priority = Short.MIN_VALUE)
     fun handle(event: DisconnectEvent) {
         configuredPlayers.remove(event.player.uniqueId)
         val player = players.remove(event.player.uniqueId) ?: return
@@ -205,7 +204,7 @@ class VelocityProxyPlayerServiceImpl(
         refreshTabListHeaderAndFooter()
     }
 
-    @Subscribe(order = PostOrder.FIRST)
+    @Subscribe(priority = Short.MAX_VALUE)
     fun handle(event: ServerPostConnectEvent) {
         val player = tether.proxy.playerService.player(event.player)
         val server = tether.proxy.serverAdapterService.adapter(event.player.currentServer.get().server).server
@@ -224,7 +223,7 @@ class VelocityProxyPlayerServiceImpl(
         event.player.sendPlayerListHeaderAndFooter(generateTabListHeader(player, tabList.header), generateTabListFooter(player, tabList.footer))
     }
 
-    @Subscribe
+    @Subscribe(priority = Short.MAX_VALUE)
     fun handle(event: PlayerChooseInitialServerEvent) {
         val lobby = (tether.proxy.instanceService.findAnyServer(INITIAL_SERVER_TAGS)?.adapter as VelocityServerAdapterImpl?)?.platformServer
         event.setInitialServer(lobby)
@@ -283,7 +282,7 @@ class VelocityProxyPlayerServiceImpl(
         continuation.resume()
     }
 
-    @Subscribe
+    @Subscribe(priority = Short.MAX_VALUE)
     fun handle(event: KickedFromServerEvent) {
         val lobbyServer = tether.proxy.instanceService.findAllServers(INITIAL_SERVER_TAGS).filterNot { it.name == event.server.serverInfo.name }.randomOrNull()
         if (lobbyServer == null) {
