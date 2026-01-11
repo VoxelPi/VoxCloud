@@ -15,13 +15,13 @@ public fun Identified.luckPermsUser(): User? {
 }
 
 public fun Identified.rankId(): String {
-    val lpUser = luckPermsUser() ?: return "User"
-    return LuckPermsProvider.get().groupManager.getGroup(lpUser.primaryGroup)?.name ?: "default"
+    val lpUser = luckPermsUser() ?: return "default"
+    return lpUser.rankId()
 }
 
 public fun Identified.rankName(): String {
     val lpUser = luckPermsUser() ?: return "User"
-    return LuckPermsProvider.get().groupManager.getGroup(lpUser.primaryGroup)?.displayName ?: "User"
+    return lpUser.rankName()
 }
 
 public fun Identified.rankDisplayName(): Component {
@@ -42,6 +42,18 @@ public fun Identified.rankColor(): TextColor {
 
 public fun Identified.rankTabListOrder(): Int {
     return luckPermsUser()?.rankTabListOrder() ?: 1
+}
+
+public fun User.rankId(): String {
+    return LuckPermsProvider.get().groupManager.getGroup(primaryGroup)?.name ?: "default"
+}
+
+public fun User.rankName(): String {
+    return LuckPermsProvider.get().groupManager.getGroup(primaryGroup)?.displayName ?: "User"
+}
+
+public fun User.rankDisplayName(): Component {
+    return Component.text(rankName()).color(rankColor())
 }
 
 public fun User.rankPrefix(): Component {

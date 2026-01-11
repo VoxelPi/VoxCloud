@@ -1,7 +1,9 @@
 package net.voxelpi.voxcloud.proxy.command.command
 
 import kotlinx.coroutines.async
+import kotlinx.coroutines.future.await
 import kotlinx.coroutines.runBlocking
+import net.luckperms.api.LuckPermsProvider
 import net.voxelpi.mclib.api.extension.toComponent
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
@@ -83,12 +85,16 @@ class UserCommand(
             return@runBlocking Triple(playTime.await(), firstOnline.await(), lastOnline.await())
         }
 
+        val luckUser = runBlocking {
+            LuckPermsProvider.get().userManager.loadUser(user.uniqueId).await()
+        }
+
         tether.messageService.sendUserInfo(
             context.sender(),
             user.name,
             user.uniqueId.toString(),
             user.isOnline().toComponent(),
-            user.rankDisplayName(),
+            luckUser.rankDisplayName(),
             firstOnline,
             lastOnline,
             playTime
