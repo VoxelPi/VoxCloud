@@ -40,7 +40,7 @@ jobs:
         run: ./gradlew build
 
       - name: Publish to repositories
-        if: "github.event_name == 'push' && github.ref == 'refs/heads/main'"
+        if: "github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')"
         run: ./gradlew publish
         env:
           SIGNING_KEY: "${{ secrets.GPG_SIGNING_KEY }}"
