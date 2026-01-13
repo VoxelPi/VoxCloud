@@ -49,6 +49,7 @@ dependencies {
     }
     implementation(libs.apache.commons.io)
     implementation(libs.rabbitmq.amqp.client)
+    implementation(libs.semver)
     implementation(libs.mclib.api)
 
     // Terminal

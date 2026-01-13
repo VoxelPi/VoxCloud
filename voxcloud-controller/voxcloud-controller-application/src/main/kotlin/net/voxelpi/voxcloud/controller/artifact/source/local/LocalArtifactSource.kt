@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.controller.artifact.source.local
 
 import com.google.gson.reflect.TypeToken
+import io.github.z4kn4fein.semver.Version
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDefinition
@@ -103,13 +104,17 @@ object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactDa
     }
 
     override fun laterVersion(config: LocalArtifactConfig, data: LocalArtifactData, version1: LocalArtifactVersion, version2: LocalArtifactVersion): LocalArtifactVersion {
+        val semver1 = Version.parse(version1.version, strict = false)
+        val semver2 = Version.parse(version2.version, strict = false)
+
         return when {
             // Check that versions are comparable.
             version1.variant != version2.variant -> throw IllegalArgumentException("Versions are not comparable as they use different downloads")
 
             // Compare the version.
-            version1.version > version2.version -> version1
-            version1.version < version2.version -> version2
+
+            semver1 > semver2 -> version1
+            semver1 < semver2 -> version2
 
             // The versions match.
             else -> version1
@@ -126,7 +131,7 @@ object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactDa
     }
 
     override fun latestAvailableVersion(config: LocalArtifactConfig, data: LocalArtifactData, filter: LocalArtifactFilter): LocalArtifactVersion? {
-        val maxVersion = data.variants[filter.variant]?.versions?.keys?.maxOrNull() ?: return null
+        val maxVersion = data.variants[filter.variant]?.versions?.keys?.maxByOrNull { Version.parse(it, false) } ?: return null
         return LocalArtifactVersion(filter.variant, maxVersion)
     }
 }

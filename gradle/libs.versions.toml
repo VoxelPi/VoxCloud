@@ -24,6 +24,7 @@ mclib = "0.8.0"
 moonshine = "2.0.4"
 postgresql = "42.7.8"
 rabbitmq = "5.28.0"
+semver = "3.0.0"
 slf4j = "2.0.17"
 terminalconsoleappender = "1.3.0"
 voxlib = "0.3.0"
@@ -69,6 +70,7 @@ hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikaricp" }
 lettuce-core = { module = "io.lettuce:lettuce-core", version.ref = "lettuce" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 rabbitmq-amqp-client = { module = "com.rabbitmq:amqp-client", version.ref = "rabbitmq" }
+semver = { module = "io.github.z4kn4fein:semver", version.ref = "semver" }
 voxlib = { module = "net.voxelpi.voxlib:voxlib", version.ref = "voxlib" }
 
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
