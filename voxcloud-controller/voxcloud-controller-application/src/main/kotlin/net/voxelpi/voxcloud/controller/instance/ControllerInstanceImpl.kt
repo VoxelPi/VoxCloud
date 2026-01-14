@@ -46,6 +46,8 @@ abstract class ControllerInstanceImpl(
     override val installedAddons: List<ArtifactInstallation>
         get() = _installedAddons.toList()
 
+    private var installedTether: Path? = null
+
     fun applicationPath(): Path? {
         return installedApplication?.path
     }
@@ -54,39 +56,39 @@ abstract class ControllerInstanceImpl(
 
     var lastHeartbeatTime: Long = System.currentTimeMillis()
 
-    fun prepare(): Result<Unit> = runCatching {
-        directory.createDirectories()
-
-        // Remove existing artifacts
-        installedApplication?.path?.deleteIfExists()
-        installedApplication = null
-        for (addon in installedAddons) {
-            addon.path.deleteIfExists()
-        }
-        _installedAddons.clear()
-
-        // Copy application.
-        installedApplication = controller.artifactService.copyArtifactToInstance(config.application, directory).getOrElse {
-            throw IllegalStateException("Failed to install application ${config.application.artifact} @ ${config.application.tag}", it)
-        }
-
-        // Copy addons.
-        val addonsDirectoryName = when (platform) {
+    val addonsDirectory: Path
+        get() = directory / when (platform) {
             InstancePlatform.Proxy.Velocity -> "plugins"
             InstancePlatform.Server.Fabric -> "mods"
             InstancePlatform.Server.Paper -> "plugins"
         }
-        val addonsDirectory = directory / addonsDirectoryName
-        addonsDirectory.createDirectories()
-        for (addon in config.addons) {
-            controller.artifactService.copyArtifactToInstance(addon, addonsDirectory).getOrElse {
-                throw IllegalStateException("Failed to install addon ${addon.artifact} @ ${addon.tag}", it)
-            }
+
+    fun prepare(): Result<Unit> = runCatching {
+        check(!process.alive) { "Can't prepare running instance" }
+
+        directory.createDirectories()
+
+        // Remove existing artifacts
+        cleanupInstanceDir().getOrThrow()
+
+        // Install application.
+        installedApplication = controller.artifactService.copyArtifactToInstance(config.application, directory).getOrElse {
+            throw IllegalStateException("Failed to install application ${config.application.artifact} @ ${config.application.tag}", it)
         }
 
-        // Copy tether jar
+        // Install addons.
+        addonsDirectory.createDirectories()
+        for (addon in config.addons) {
+            val installation = controller.artifactService.copyArtifactToInstance(addon, addonsDirectory).getOrElse {
+                throw IllegalStateException("Failed to install addon ${addon.artifact} @ ${addon.tag}", it)
+            }
+            _installedAddons.add(installation)
+        }
+
+        // Install tether addon.
         val tetherJarPath = ControllerApplication.workspace.tetherJar(platform)
         tetherJarPath.copyTo(addonsDirectory / tetherJarPath.name, overwrite = true)
+        installedTether = addonsDirectory / tetherJarPath.name
 
         // Copy includes.
         for (include in config.includes) {
@@ -117,7 +119,29 @@ abstract class ControllerInstanceImpl(
         process.stop()
     }
 
-    suspend fun cleanup() {
+    fun cleanup(): Result<Unit> = runCatching {
+        check(!process.alive) { "Can't prepare running instance" }
+
+        cleanupInstanceDir().getOrThrow()
+    }
+
+    private fun cleanupInstanceDir(): Result<Unit> = runCatching {
+        // Remove installed application.
+        installedApplication?.path?.deleteIfExists()
+        installedApplication = null
+
+        // Remove installed tether addon.
+        installedTether?.deleteIfExists()
+        installedTether = null
+
+        // Remove installed addons.
+        for (addon in installedAddons) {
+            addon.path.deleteIfExists()
+        }
+        _installedAddons.clear()
+    }
+
+    suspend fun destroy() {
         entity.destroy()
     }
 

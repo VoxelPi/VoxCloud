@@ -28,7 +28,7 @@ class ControllerServerImpl private constructor(
     override suspend fun delete() {
         super.delete()
         controller.instanceService.handleServerDelete(id)
-        cleanup()
+        destroy()
     }
 
     companion object {

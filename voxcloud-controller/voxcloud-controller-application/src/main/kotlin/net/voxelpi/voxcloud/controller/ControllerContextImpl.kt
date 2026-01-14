@@ -13,7 +13,6 @@ import net.voxelpi.voxcloud.controller.api.link.ControllerCloudLink
 import net.voxelpi.voxcloud.controller.artifact.ArtifactServiceImpl
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceServiceImpl
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceTemplateService
-import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.player.ControllerPlayerServiceImpl
 import kotlin.system.exitProcess
 
@@ -69,7 +68,17 @@ class ControllerContextImpl(
 
     suspend fun cleanup() {
         instanceService.proxy()?.stop()
-        instanceService.servers().values.forEach(ControllerServerImpl::stop)
+        for (server in instanceService.servers().values) {
+            server.stop()
+            if (server.config.persistent) {
+                // Cleanup the server if it is persistent.
+                // Ephemeral servers are completely deleted, so they do not need to be cleaned up.
+                server.cleanup().getOrElse {
+                    application.logger.error(it) { "Failed to cleanup instance ${server.id.name}" }
+                    continue
+                }
+            }
+        }
 
         // Destroy the controller entity.
         entity.destroy()

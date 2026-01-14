@@ -31,7 +31,7 @@ class ControllerProxyImpl private constructor(
     override suspend fun delete() {
         super.delete()
         controller.instanceService.handleProxyDelete()
-        cleanup()
+        destroy()
     }
 
     companion object {
