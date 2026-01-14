@@ -8,8 +8,6 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstanceTags
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.instance.server.AbstractCloudServerImpl
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
-import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
 import net.voxelpi.voxcloud.server.api.ServerContext
 import net.voxelpi.voxcloud.server.instance.ServerInstanceServiceImpl
@@ -46,7 +44,6 @@ abstract class AbstractServerContextImpl(
         tags.add(InstanceTags.ONLINE)
         properties[InstanceProperties.LIFECYCLE_STATE] = InstanceLifecycleState.STARTED
         tether.link.sendPacketToController(ControllerBoundInstanceLifecycleUpdatePacket(id, InstanceLifecycleState.STARTED))
-        tether.link.sendPacketToProxy(ProxyBoundRegisterServerPacket(id, tether.port))
     }
 
     /**
@@ -56,6 +53,5 @@ abstract class AbstractServerContextImpl(
         tags.remove(InstanceTags.ONLINE)
         properties[InstanceProperties.LIFECYCLE_STATE] = InstanceLifecycleState.STOPPING
         tether.link.sendPacketToController(ControllerBoundInstanceLifecycleUpdatePacket(id, InstanceLifecycleState.STOPPING))
-        tether.link.sendPacketToProxy(ProxyBoundUnregisterServerPacket(id))
     }
 }

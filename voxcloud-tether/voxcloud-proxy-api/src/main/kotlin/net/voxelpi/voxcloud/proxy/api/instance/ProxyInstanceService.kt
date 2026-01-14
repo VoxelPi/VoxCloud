@@ -17,7 +17,7 @@ public interface ProxyInstanceService : CloudInstanceService {
 
     override fun instance(base: String, index: Int): ProxyInstance?
 
-    override fun proxy(): ProxyContext?
+    override fun proxy(): ProxyContext
 
     override fun server(id: CloudId): ProxyServer?
 

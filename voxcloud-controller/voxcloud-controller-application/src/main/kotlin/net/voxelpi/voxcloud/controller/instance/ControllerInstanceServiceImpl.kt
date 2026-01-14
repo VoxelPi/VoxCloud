@@ -16,7 +16,6 @@ import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
-import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterMultipleServersPacket
 import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
@@ -147,12 +146,6 @@ class ControllerInstanceServiceImpl(
             proxy.lifecycleState = lifecycleState
             proxy.lastHeartbeatTime = System.currentTimeMillis()
             logger.info { "Proxy is now ${lifecycleState.id}" }
-
-            // Register existing servers if proxy was just started.
-            if (lifecycleState == InstanceLifecycleState.STARTED) {
-                val onlineServers = servers.values.filter { it.lifecycleState == InstanceLifecycleState.STARTED }.map { it.id to it.port }
-                link.sendPacketToProxy(ProxyBoundRegisterMultipleServersPacket(onlineServers))
-            }
             return
         }
 

@@ -21,4 +21,6 @@ public object ServerProperties {
     public val PLAYER_COUNT: Property<Int> = Property.ephemeral("voxcloud", "server/player_count", IntPropertyDataType)
 
     public val MAX_PLAYER_COUNT: Property<Int> = Property.ephemeral("voxcloud", "server/max_player_count", IntPropertyDataType)
+
+    public val PORT: Property<Int> = Property.ephemeral("voxcloud", "server/port", IntPropertyDataType)
 }

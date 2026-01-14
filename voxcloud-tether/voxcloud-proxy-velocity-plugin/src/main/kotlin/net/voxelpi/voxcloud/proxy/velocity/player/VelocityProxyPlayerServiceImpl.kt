@@ -42,7 +42,6 @@ import net.voxelpi.voxcloud.proxy.player.AbstractProxyPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherPlugin
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityProxyPlayerService
-import net.voxelpi.voxcloud.proxy.velocity.server.VelocityServerAdapterImpl
 import java.net.URI
 import java.time.Duration
 import java.time.Instant
@@ -207,7 +206,7 @@ class VelocityProxyPlayerServiceImpl(
     @Subscribe(priority = Short.MAX_VALUE)
     fun handle(event: ServerPostConnectEvent) {
         val player = tether.proxy.playerService.player(event.player)
-        val server = tether.proxy.serverAdapterService.adapter(event.player.currentServer.get().server).server
+        val server = tether.proxy.instanceService.server(event.player.currentServer.get().server)
         runBlocking {
             player.properties[PlayerProperties.SERVER] = server.id
         }
@@ -225,7 +224,7 @@ class VelocityProxyPlayerServiceImpl(
 
     @Subscribe(priority = Short.MAX_VALUE)
     fun handle(event: PlayerChooseInitialServerEvent) {
-        val lobby = (tether.proxy.instanceService.findAnyServer(INITIAL_SERVER_TAGS)?.adapter as VelocityServerAdapterImpl?)?.platformServer
+        val lobby = tether.proxy.instanceService.findAnyServer(INITIAL_SERVER_TAGS)?.velocityServer
         event.setInitialServer(lobby)
     }
 
@@ -290,7 +289,7 @@ class VelocityProxyPlayerServiceImpl(
             return
         }
 
-        val lobby = (lobbyServer.adapter as VelocityServerAdapterImpl).platformServer
+        val lobby = lobbyServer.velocityServer
         event.result = KickedFromServerEvent.RedirectPlayer.create(lobby, tether.messageService.playerSendToServer(lobby.serverInfo.name))
     }
 

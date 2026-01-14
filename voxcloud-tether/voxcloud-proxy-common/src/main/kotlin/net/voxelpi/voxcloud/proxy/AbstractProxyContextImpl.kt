@@ -8,8 +8,8 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstanceTags
 import net.voxelpi.voxcloud.cloud.instance.proxy.AbstractCloudProxyImpl
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.proxy.api.ProxyContext
+import net.voxelpi.voxcloud.proxy.instance.AbstractProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceImpl
-import net.voxelpi.voxcloud.proxy.instance.ProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.player.AbstractProxyPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.player.ProxyPlayerQueueService
 
@@ -23,7 +23,7 @@ abstract class AbstractProxyContextImpl(
 
     abstract override val playerService: AbstractProxyPlayerServiceImpl
 
-    abstract override val instanceService: ProxyInstanceServiceImpl
+    abstract override val instanceService: AbstractProxyInstanceServiceImpl
 
     abstract val joinQueueService: ProxyPlayerQueueService
 
