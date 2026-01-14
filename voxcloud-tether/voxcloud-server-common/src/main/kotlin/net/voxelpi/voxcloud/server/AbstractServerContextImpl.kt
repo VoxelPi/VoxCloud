@@ -1,9 +1,15 @@
 package net.voxelpi.voxcloud.server
 
 import net.voxelpi.voxcloud.cloud.api.CloudId
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceTags
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.instance.server.AbstractCloudServerImpl
+import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
+import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
+import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.server.adventure.CloudPlayerAudienceHandler
 import net.voxelpi.voxcloud.server.api.ServerContext
 import net.voxelpi.voxcloud.server.instance.ServerInstanceServiceImpl
@@ -23,6 +29,8 @@ abstract class AbstractServerContextImpl(
 
     abstract val cloudPlayerAudienceHandler: CloudPlayerAudienceHandler
 
+    open fun cleanup() {}
+
     override suspend fun markAsOpen() {
         tags.add(ServerTags.OPEN)
     }
@@ -31,5 +39,23 @@ abstract class AbstractServerContextImpl(
         tags.remove(ServerTags.OPEN)
     }
 
-    open fun cleanup() {}
+    /**
+     * Marks this server as online.
+     */
+    suspend fun markAsOnline() {
+        tags.add(InstanceTags.ONLINE)
+        properties[InstanceProperties.LIFECYCLE_STATE] = InstanceLifecycleState.STARTED
+        tether.link.sendPacketToController(ControllerBoundInstanceLifecycleUpdatePacket(id, InstanceLifecycleState.STARTED))
+        tether.link.sendPacketToProxy(ProxyBoundRegisterServerPacket(id, tether.port))
+    }
+
+    /**
+     * Marks this server as offline.
+     */
+    suspend fun markAsOffline() {
+        tags.remove(InstanceTags.ONLINE)
+        properties[InstanceProperties.LIFECYCLE_STATE] = InstanceLifecycleState.STOPPING
+        tether.link.sendPacketToController(ControllerBoundInstanceLifecycleUpdatePacket(id, InstanceLifecycleState.STOPPING))
+        tether.link.sendPacketToProxy(ProxyBoundUnregisterServerPacket(id))
+    }
 }

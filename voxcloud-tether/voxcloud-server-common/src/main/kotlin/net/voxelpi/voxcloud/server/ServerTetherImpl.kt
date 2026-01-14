@@ -14,4 +14,6 @@ abstract class ServerTetherImpl : TetherImpl(), ServerTether {
     abstract override val config: ServerTetherConfig
 
     abstract override val messageService: ServerTetherMessageService
+
+    abstract val port: Int
 }

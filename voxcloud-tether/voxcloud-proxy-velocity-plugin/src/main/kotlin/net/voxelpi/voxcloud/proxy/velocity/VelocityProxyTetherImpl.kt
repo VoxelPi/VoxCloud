@@ -11,7 +11,6 @@ import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.proxy.velocity.api.dispatcher.VelocityCoroutineDispatcher
 import net.voxelpi.voxcloud.cloud.CloudContextImpl
-import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundReloadPacket
@@ -121,13 +120,13 @@ class VelocityProxyTetherImpl(
         }
 
         // Send lifecycle state update to cloud.
-        sendLifecycleUpdate(InstanceLifecycleState.STARTED)
+        runBlocking { proxy.markAsOnline() }
         logger.info("VoxCloud tether has been successfully started")
     }
 
     internal fun destroy() {
         // Send lifecycle state update to cloud.
-        sendLifecycleUpdate(InstanceLifecycleState.STOPPING)
+        runBlocking { proxy.markAsOffline() }
 
         // Stop services.
         proxy.cleanup()

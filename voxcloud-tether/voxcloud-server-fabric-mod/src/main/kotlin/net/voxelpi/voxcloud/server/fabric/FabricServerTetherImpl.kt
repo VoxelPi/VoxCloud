@@ -11,10 +11,8 @@ import net.voxelpi.mclib.api.serialization.configurate.MCLibConfigurateSerialize
 import net.voxelpi.mclib.api.storage.ConfigurateWrapper
 import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.CloudContextImpl
-import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
-import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.server.ServerTetherImpl
 import net.voxelpi.voxcloud.server.fabric.api.FabricCloudBridge
@@ -65,6 +63,9 @@ class FabricServerTetherImpl(
     val logger: ComponentLogger
         get() = mod.logger
 
+    override val port: Int
+        get() = minecraftServer.port
+
     init {
         // Register cloud provider.
         FabricCloudBridge.register(this)
@@ -111,23 +112,13 @@ class FabricServerTetherImpl(
         logger.info("Created the paper server context")
 
         // Send lifecycle state update to cloud.
-        link.sendPacketToController(
-            ControllerBoundInstanceLifecycleUpdatePacket(
-                instance.id,
-                InstanceLifecycleState.STARTED,
-            )
-        )
+        runBlocking { server.markAsOnline() }
         logger.info("VoxCloud tether has been successfully started")
     }
 
     internal fun destroy() {
         // Send lifecycle state update to cloud.
-        link.sendPacketToController(
-            ControllerBoundInstanceLifecycleUpdatePacket(
-                instance.id,
-                InstanceLifecycleState.STOPPING,
-            )
-        )
+        runBlocking { server.markAsOffline() }
 
         // Stop services.
         server.cleanup()
