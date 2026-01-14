@@ -108,21 +108,27 @@ abstract class ControllerInstanceImpl(
             }
         }
 
-        logger.info { "Prepared instance '${id.name}'" }
+        logger.debug { "Prepared instance '${id.name}'" }
     }
 
     fun start() {
         process.start()
+
+        logger.debug { "Started instance '${id.name}'" }
     }
 
     fun stop() {
         process.stop()
+
+        logger.debug { "Stopped instance '${id.name}'" }
     }
 
     fun cleanup(): Result<Unit> = runCatching {
         check(!process.alive) { "Can't prepare running instance" }
 
         cleanupInstanceDir().getOrThrow()
+
+        logger.debug { "Cleaned up instance '${id.name}'" }
     }
 
     private fun cleanupInstanceDir(): Result<Unit> = runCatching {
@@ -143,6 +149,8 @@ abstract class ControllerInstanceImpl(
 
     suspend fun destroy() {
         entity.destroy()
+
+        logger.debug { "Destroyed instance '${id.name}'" }
     }
 
     @OptIn(ExperimentalPathApi::class)

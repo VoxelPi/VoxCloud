@@ -74,7 +74,7 @@ class ControllerInstanceTemplateService(
                 logger.error(exception) { "Failed to load server template '${templateFile.name}'" }
             }
         }
-        logger.info { "Loaded ${serverTemplates.size} server templates: [${serverTemplates.keys.joinToString(", ")}]" }
+        logger.info { "Loaded server templates (${serverTemplates.size}): ${serverTemplates.keys.joinToString(", ")}" }
     }
 
     private fun parseProxyTemplate(gson: Gson, json: JsonElement): Result<ControllerProxyTemplate> = runCatching {

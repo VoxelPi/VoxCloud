@@ -76,17 +76,21 @@ class ControllerInstanceServiceImpl(
         // Skip proxy creation if controller is in safe mode.
         if (!safeMode) {
             runBlocking {
-                createProxy()
-                    .onSuccess { proxy ->
-                        proxy.prepare().getOrElse {
-                            logger.error(it) { "Failed to prepare proxy ${proxy.id}" }
-                            return@onSuccess
-                        }
-                        proxy.start()
-                    }
-                    .onFailure {
-                        logger.error(it) { "Failed to start proxy. ${it.localizedMessage}" }
-                    }
+                // Create a proxy.
+                val proxy = createProxy().getOrElse {
+                    logger.error(it) { "Failed to start proxy. ${it.localizedMessage}" }
+                    return@runBlocking
+                }
+                logger.info { "Created proxy '${proxy.id}' (${proxy.id.uniqueId})" }
+
+                // Prepare the proxy.
+                proxy.prepare().getOrElse {
+                    logger.error(it) { "Failed to prepare proxy ${proxy.id}" }
+                    return@runBlocking
+                }
+
+                // Start the proxy.
+                proxy.start()
             }
         }
 
@@ -118,7 +122,7 @@ class ControllerInstanceServiceImpl(
                 logger.error(exception) { "Failed to load server config '${serverFolder.name}'." }
             }
         }
-        logger.info { "Loaded ${loadedServers.size} servers: ${loadedServers.joinToString(", ", "[", "]") { it.id.name } }" }
+        logger.debug { "Loaded ${loadedServers.size} server configs: ${loadedServers.joinToString(", ", "[", "]") { it.id.name } }" }
 
         for (serverConfig in loadedServers) {
             try {
@@ -128,7 +132,7 @@ class ControllerInstanceServiceImpl(
                     continue
                 }
                 val server = serverResult.getOrThrow()
-                logger.info { "Created server '${server.id}' (${server.id.uniqueId})" }
+                logger.info { "Loaded server '${server.id}' (${server.id.uniqueId})" }
 
                 // Prepare the server
                 server.prepare().getOrElse {

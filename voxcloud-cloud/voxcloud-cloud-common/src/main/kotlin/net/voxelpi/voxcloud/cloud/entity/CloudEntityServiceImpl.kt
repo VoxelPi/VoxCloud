@@ -62,7 +62,7 @@ class CloudEntityServiceImpl(
         if (knownCategories.isNotEmpty()) {
             logger.info { "Loaded ${knownCategories.size} entity categories:\n${knownCategories.keys.joinToString("\n") { "  - ${it}: ${(existingEntities[it] ?: emptyList()).joinToString(", ")}" }}" }
         } else {
-            logger.info { "Loaded 0 entity categories" }
+            logger.debug { "Loaded 0 entity categories" }
         }
 
         link.registerCloudHandler { packet: CloudBoundEntityCreatePacket, _ ->

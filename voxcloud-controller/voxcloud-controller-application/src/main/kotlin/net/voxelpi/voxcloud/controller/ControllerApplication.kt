@@ -151,12 +151,12 @@ object ControllerApplication : NodeImpl(), Controller {
 
         // Initialize the cloud context.
         runBlocking { cloud.init() }.getOrThrow()
-        logger.info { "Created cloud context" }
+        logger.info { "Loaded ${cloud.userService.userIdentities().size} users" }
+        logger.debug { "Created cloud context" }
 
         // Initialize the controller context.
         runBlocking { controller.init(options.safeMode) }.getOrThrow()
-        logger.info { "Loaded ${cloud.userService.userIdentities().size} users" }
-        logger.info { "Created controller context" }
+        logger.debug { "Created controller context" }
 
         // Start heartbeat
         heartbeat.start()
