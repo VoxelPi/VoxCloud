@@ -93,6 +93,15 @@ fun DependencyHandlerScope.implementationAndShadow(dependency: Provider<*>, depe
     shadow(dependency, dependencyConfiguration)
 }
 
+loom {
+    runs {
+        named("server") {
+            setIdeConfigGenerated(true)
+            setRunDir("run")
+        }
+    }
+}
+
 tasks {
     remapJar {
         dependsOn(shadowJar)

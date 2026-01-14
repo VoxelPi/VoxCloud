@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.shadow)
     alias(libs.plugins.paperweight.userdev)
     alias(libs.plugins.blossom)
+    alias(libs.plugins.run.paper)
 }
 
 val tetherEmbed by configurations.creating {
@@ -69,6 +70,10 @@ tasks {
             exclude(dependency("org.reactivestreams:reactive-streams:.*"))
             exclude(dependency("org.checkerframework:checker-qual:.*"))
         }
+    }
+
+    runServer {
+        minecraftVersion("1.21.11")
     }
 }
 

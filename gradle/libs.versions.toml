@@ -50,6 +50,7 @@ dokka = "2.1.0"
 indra = "4.0.0"
 ktlint = "14.0.1"
 paperweight = "2.0.0-beta.19"
+run-task = "3.0.2"
 shadow = "9.3.0" # Version 9.3.0 doesn't seem to merge log4j configs.
 
 [libraries]
@@ -183,3 +184,5 @@ indra = { id = "net.kyori.indra", version.ref = "indra" }
 indra-git = { id = "net.kyori.indra.git", version.ref = "indra" }
 indra-publishing = { id = "net.kyori.indra.publishing", version.ref = "indra" }
 paperweight-userdev = { id = "io.papermc.paperweight.userdev", version.ref = "paperweight" }
+run-paper = { id = "xyz.jpenilla.run-paper", version.ref = "run-task" }
+run-velocity = { id = "xyz.jpenilla.run-velocity", version.ref = "run-task" }

@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kapt)
     alias(libs.plugins.shadow)
     alias(libs.plugins.blossom)
+    alias(libs.plugins.run.velocity)
 }
 
 val tetherEmbed by configurations.creating {
@@ -67,6 +68,10 @@ tasks {
 
     assemble {
         dependsOn("shadowJar")
+    }
+
+    runVelocity {
+        velocityVersion("3.4.0-SNAPSHOT")
     }
 }
 
