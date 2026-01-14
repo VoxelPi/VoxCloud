@@ -2,7 +2,6 @@ package net.voxelpi.voxcloud.server.fabric
 
 import net.minecraft.server.MinecraftServer
 import net.voxelpi.voxcloud.cloud.CloudContextImpl
-import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
@@ -12,6 +11,7 @@ import net.voxelpi.voxcloud.server.api.link.ServerCloudLink
 import net.voxelpi.voxcloud.server.fabric.api.FabricServerContext
 import net.voxelpi.voxcloud.server.fabric.player.FabricServerPlayerServiceImpl
 import net.voxelpi.voxcloud.server.instance.ServerInstanceServiceImpl
+import net.voxelpi.voxcloud.tether.TetherOperationMode
 
 class FabricServerContextImpl(
     tether: FabricServerTetherImpl,
@@ -37,15 +37,17 @@ class FabricServerContextImpl(
             cloud: CloudContextImpl,
             link: ServerCloudLink,
             minecraftServer: MinecraftServer,
+            mode: TetherOperationMode,
         ): Result<FabricServerContextImpl> = runCatching {
-            // Load the cloud entity of this proxy.
-            val entity = cloud.entityService.subscribeToEntity(CloudEntityCategories.SERVER, tether.id).getOrThrow()
-                ?: throw IllegalStateException("Unable to load tether server cloud data ${tether.id}")
-
-            // Update entity properties.
-            entity.properties.modify {
-                this[ServerProperties.MAX_PLAYER_COUNT] = minecraftServer.maxPlayers
-            }
+            // Acquire the server cloud entity.
+            val entity = acquireServerEntity(
+                tether.id,
+                cloud.entityService,
+                mode,
+                {
+                    this[ServerProperties.MAX_PLAYER_COUNT] = minecraftServer.maxPlayers
+                },
+            ).getOrThrow()
 
             // Create the context.
             FabricServerContextImpl(tether, cloud, link, minecraftServer, entity)

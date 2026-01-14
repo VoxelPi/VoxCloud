@@ -18,13 +18,15 @@ import net.voxelpi.voxcloud.server.message.ServerTetherMessageService
 import net.voxelpi.voxcloud.server.paper.api.PaperCloudBridge
 import net.voxelpi.voxcloud.server.paper.api.PaperServerTether
 import net.voxelpi.voxcloud.server.paper.link.PaperServerHeartbeat
+import net.voxelpi.voxcloud.tether.TetherOperationMode
 import org.bukkit.plugin.ServicePriority
 import org.slf4j.Logger
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 
 class PaperServerTetherImpl(
     val plugin: PaperServerTetherPlugin,
-) : ServerTetherImpl(), PaperServerTether {
+    mode: TetherOperationMode,
+) : ServerTetherImpl(mode), PaperServerTether {
 
     override val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + PaperAsyncCoroutineDispatcher(plugin))
 
@@ -108,7 +110,7 @@ class PaperServerTetherImpl(
         logger.info("Created the cloud context")
 
         // Create the server context.
-        server = runBlocking { PaperServerContextImpl.create(this@PaperServerTetherImpl, cloud, link, plugin.server) }.getOrThrow()
+        server = runBlocking { PaperServerContextImpl.create(this@PaperServerTetherImpl, cloud, link, plugin.server, mode) }.getOrThrow()
         logger.info("Created the paper server context")
 
         // Send lifecycle state update to cloud.

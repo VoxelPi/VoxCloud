@@ -4,7 +4,6 @@ import com.velocitypowered.api.proxy.ProxyServer
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.voxelpi.voxcloud.cloud.CloudContextImpl
-import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.ProxyProperties
@@ -16,6 +15,7 @@ import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyContext
 import net.voxelpi.voxcloud.proxy.velocity.instance.VelocityProxyInstanceImpl
 import net.voxelpi.voxcloud.proxy.velocity.instance.VelocityProxyInstanceServiceImpl
 import net.voxelpi.voxcloud.proxy.velocity.player.VelocityProxyPlayerServiceImpl
+import net.voxelpi.voxcloud.tether.TetherOperationMode
 
 class VelocityProxyContextImpl private constructor(
     override val tether: VelocityProxyTetherImpl,
@@ -71,15 +71,17 @@ class VelocityProxyContextImpl private constructor(
             cloud: CloudContextImpl,
             link: RabbitMQProxyCloudLink,
             minecraftProxy: ProxyServer,
+            mode: TetherOperationMode,
         ): Result<VelocityProxyContextImpl> = runCatching {
-            // Load the cloud entity of this proxy.
-            val entity = cloud.entityService.subscribeToEntity(CloudEntityCategories.PROXY).getOrThrow()
-                ?: throw IllegalStateException("Unable to load tether proxy cloud data of proxy '${tether.id}'")
-
-            // Update entity properties.
-            entity.properties.modify {
-                this[ProxyProperties.MAX_PLAYER_COUNT] = this[InternalProxyProperties.PING_RESPONSE]!!.maxPlayers
-            }
+            // Acquire the proxy cloud entity.
+            val entity = acquireProxyEntity(
+                tether.id,
+                cloud.entityService,
+                mode,
+                {
+                    this[ProxyProperties.MAX_PLAYER_COUNT] = this[InternalProxyProperties.PING_RESPONSE]?.maxPlayers ?: 0
+                },
+            ).getOrThrow()
 
             // Create the context.
             VelocityProxyContextImpl(tether, plugin, cloud, link, minecraftProxy, entity)
