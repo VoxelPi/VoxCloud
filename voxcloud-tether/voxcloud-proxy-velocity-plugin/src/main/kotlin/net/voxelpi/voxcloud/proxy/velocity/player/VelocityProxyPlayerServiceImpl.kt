@@ -38,7 +38,6 @@ import net.voxelpi.voxcloud.cloud.api.util.containsAll
 import net.voxelpi.voxcloud.cloud.config.ProxyConfig
 import net.voxelpi.voxcloud.cloud.user.storage.CloudUserDataStorage
 import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
-import net.voxelpi.voxcloud.proxy.player.AbstractProxyPlayerImpl
 import net.voxelpi.voxcloud.proxy.player.AbstractProxyPlayerServiceImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherPlugin
@@ -56,7 +55,7 @@ class VelocityProxyPlayerServiceImpl(
     private val plugin: VelocityProxyTetherPlugin,
     cloudLink: ProxyCloudLink,
     private val userDataStorage: CloudUserDataStorage,
-) : AbstractProxyPlayerServiceImpl(cloudLink), VelocityProxyPlayerService {
+) : AbstractProxyPlayerServiceImpl<VelocityProxyPlayerImpl>(cloudLink), VelocityProxyPlayerService<VelocityProxyPlayerImpl> {
 
     private val players: MutableMap<UUID, VelocityProxyPlayerImpl> = mutableMapOf()
 
@@ -94,7 +93,7 @@ class VelocityProxyPlayerServiceImpl(
         return players[velocityPlayer.uniqueId]!!
     }
 
-    override fun player(identity: Identified): AbstractProxyPlayerImpl? {
+    override fun player(identity: Identified): VelocityProxyPlayerImpl? {
         return players[identity.identity().uuid()]
     }
 

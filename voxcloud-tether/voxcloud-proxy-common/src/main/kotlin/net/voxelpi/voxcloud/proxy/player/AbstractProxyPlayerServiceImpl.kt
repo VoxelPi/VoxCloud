@@ -1,6 +1,5 @@
 package net.voxelpi.voxcloud.proxy.player
 
-import net.kyori.adventure.identity.Identified
 import net.voxelpi.voxcloud.cloud.api.util.containsAll
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToLobbyPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerPacket
@@ -10,11 +9,10 @@ import net.voxelpi.voxcloud.proxy.api.ProxyCloudBridge
 import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
 import net.voxelpi.voxcloud.proxy.api.link.registerHandler
 import net.voxelpi.voxcloud.proxy.api.player.ProxyPlayerService
-import java.util.UUID
 
-abstract class AbstractProxyPlayerServiceImpl(
+abstract class AbstractProxyPlayerServiceImpl<out P : AbstractProxyPlayerImpl>(
     protected val cloudLink: ProxyCloudLink,
-) : ProxyPlayerService, AbstractCloudPlayerServiceImpl {
+) : ProxyPlayerService<P>, AbstractCloudPlayerServiceImpl {
 
     init {
         cloudLink.registerHandler { packet: ProxyBoundSendPlayersToServerPacket, _ ->
@@ -41,12 +39,4 @@ abstract class AbstractProxyPlayerServiceImpl(
             }
         }
     }
-
-    abstract override fun player(uniqueId: UUID): AbstractProxyPlayerImpl?
-
-    abstract override fun player(username: String): AbstractProxyPlayerImpl?
-
-    abstract override fun player(identity: Identified): AbstractProxyPlayerImpl?
-
-    abstract override fun players(): Collection<AbstractProxyPlayerImpl>
 }

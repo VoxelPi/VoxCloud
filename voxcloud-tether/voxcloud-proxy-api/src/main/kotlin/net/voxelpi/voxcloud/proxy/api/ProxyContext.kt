@@ -7,7 +7,7 @@ import net.voxelpi.voxcloud.tether.api.InstanceContext
 
 public interface ProxyContext : InstanceContext, CloudProxy {
 
-    public val playerService: ProxyPlayerService
+    public val playerService: ProxyPlayerService<*>
 
     public val instanceService: ProxyInstanceService<*, *>
 }

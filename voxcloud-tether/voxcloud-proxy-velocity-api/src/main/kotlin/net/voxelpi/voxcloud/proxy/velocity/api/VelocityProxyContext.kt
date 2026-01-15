@@ -7,7 +7,7 @@ import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityProxyPlayerService
 
 public interface VelocityProxyContext : ProxyContext, VelocityProxyInstance {
 
-    override val playerService: VelocityProxyPlayerService
+    override val playerService: VelocityProxyPlayerService<*>
 
     override val instanceService: VelocityProxyInstanceService<*, *>
 }

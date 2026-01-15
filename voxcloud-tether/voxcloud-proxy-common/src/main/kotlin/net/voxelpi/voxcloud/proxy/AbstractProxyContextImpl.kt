@@ -30,7 +30,7 @@ abstract class AbstractProxyContextImpl(
     override val id: CloudId
         get() = tether.id
 
-    abstract override val playerService: AbstractProxyPlayerServiceImpl
+    abstract override val playerService: AbstractProxyPlayerServiceImpl<*>
 
     abstract override val instanceService: AbstractProxyInstanceServiceImpl<*, *>
 

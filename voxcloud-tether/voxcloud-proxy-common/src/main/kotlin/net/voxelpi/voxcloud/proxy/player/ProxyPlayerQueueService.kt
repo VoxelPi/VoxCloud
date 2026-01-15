@@ -17,7 +17,7 @@ import java.util.UUID
 
 class ProxyPlayerQueueService private constructor(
     val entityService: CloudEntityService,
-    val playerService: ProxyPlayerService,
+    val playerService: ProxyPlayerService<*>,
     config: ProxyConfig.JoinQueues,
     monitors: Map<String, CloudEntityMonitor>,
 ) {
@@ -126,7 +126,7 @@ class ProxyPlayerQueueService private constructor(
 
         suspend fun create(
             entityService: CloudEntityService,
-            playerService: ProxyPlayerService,
+            playerService: ProxyPlayerService<*>,
             config: ProxyConfig.JoinQueues,
         ): Result<ProxyPlayerQueueService> = runCatching {
             val monitors = createMonitors(entityService, config).getOrThrow()
