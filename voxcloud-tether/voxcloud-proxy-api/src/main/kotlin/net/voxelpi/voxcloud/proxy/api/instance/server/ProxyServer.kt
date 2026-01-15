@@ -6,7 +6,5 @@ import net.voxelpi.voxcloud.proxy.api.player.ProxyPlayer
 
 public interface ProxyServer : ProxyInstance, CloudServer {
 
-    public val adapter: ProxyServerAdapter?
-
     public fun players(): Collection<ProxyPlayer>
 }

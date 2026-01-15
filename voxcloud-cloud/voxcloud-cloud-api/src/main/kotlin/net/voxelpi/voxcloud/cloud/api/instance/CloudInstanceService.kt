@@ -4,32 +4,13 @@ import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
 import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
+import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
 import java.util.UUID
 
 /**
  * Manages all instances of the cloud.
  */
 public interface CloudInstanceService {
-
-    /**
-     * Returns the instance with the given [id], or null if no such instance exists.
-     */
-    public fun instance(id: CloudId): CloudInstance?
-
-    /**
-     * Returns the instance with the given [uniqueId], or null if no such instance exists.
-     */
-    public fun instance(uniqueId: UUID): CloudInstance?
-
-    /**
-     * Returns the instance with the given [name], or null if no such instance exists.
-     */
-    public fun instance(name: String): CloudInstance?
-
-    /**
-     * Returns the instance with the given [base] and [index], or null if no such instance exists.
-     */
-    public fun instance(base: String, index: Int): CloudInstance?
 
     /**
      * Returns the proxy instance.
@@ -57,16 +38,6 @@ public interface CloudInstanceService {
     public fun server(base: String, index: Int): CloudServer?
 
     /**
-     * Returns all servers that are tagged with the given [tags]
-     */
-    public fun findAllServers(tags: Set<Key>): Collection<CloudServer>
-
-    /**
-     * Returns a servers that is tagged with the given [tags]
-     */
-    public fun findAnyServer(tags: Set<Key>): CloudServer?
-
-    /**
      * Returns all currently registered servers.
      */
     public fun servers(): Map<CloudId, CloudServer>
@@ -80,4 +51,27 @@ public interface CloudInstanceService {
      * Returns the number of currently registered servers.
      */
     public fun serverCount(): Int
+
+    /**
+     * Returns all servers whose tags match the given [tagFilter].
+     */
+    public fun filterServers(tagFilter: KeyFilter): Collection<CloudServer>
+
+    /**
+     * Selects a random server whose tags match the given [tagFilter].
+     * If no such server exists, null is returned.
+     */
+    public fun selectServer(tagFilter: KeyFilter): CloudServer?
+
+    /**
+     * Returns all servers that are tagged with the given [tags]
+     */
+    @Deprecated("Use filterServers() instead for complex filters", ReplaceWith("filterServers()"), level = DeprecationLevel.ERROR)
+    public fun findAllServers(tags: Set<Key>): Collection<CloudServer>
+
+    /**
+     * Returns a servers that is tagged with the given [tags]
+     */
+    @Deprecated("Use selectServer() instead for complex filters", ReplaceWith("selectServer()"), level = DeprecationLevel.ERROR)
+    public fun findAnyServer(tags: Set<Key>): CloudServer?
 }

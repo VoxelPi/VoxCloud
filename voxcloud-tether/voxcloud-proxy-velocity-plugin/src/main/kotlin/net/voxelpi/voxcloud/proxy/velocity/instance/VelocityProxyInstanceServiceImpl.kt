@@ -1,0 +1,84 @@
+package net.voxelpi.voxcloud.proxy.velocity.instance
+
+import com.velocitypowered.api.proxy.server.RegisteredServer
+import com.velocitypowered.api.proxy.server.ServerInfo
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTracker
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceTags
+import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
+import net.voxelpi.voxcloud.cloud.api.util.containsAll
+import net.voxelpi.voxcloud.proxy.instance.AbstractProxyInstanceServiceImpl
+import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyContextImpl
+import net.voxelpi.voxcloud.proxy.velocity.api.instance.VelocityProxyInstanceService
+import net.voxelpi.voxcloud.proxy.velocity.instance.server.VelocityProxyServerImpl
+import org.slf4j.Logger
+import java.net.InetSocketAddress
+import kotlin.jvm.optionals.getOrElse
+
+class VelocityProxyInstanceServiceImpl(
+    tacker: CloudEntityTracker,
+    proxy: VelocityProxyContextImpl,
+    private val logger: Logger,
+) : AbstractProxyInstanceServiceImpl<VelocityProxyServerImpl, VelocityProxyContextImpl>(tacker, proxy), VelocityProxyInstanceService<VelocityProxyServerImpl, VelocityProxyContextImpl> {
+
+    override fun registerServer(entity: CloudEntitySubscription) {
+        if (proxy.minecraftProxy.getServer(entity.id.name).isPresent) {
+            logger.error("Trying to register an already existing server '${entity.id}' (${entity.uniqueId})")
+            throw IllegalStateException("Trying to register an already existing server '${entity.id}' (${entity.uniqueId})")
+        }
+
+        // Get the port of the server.
+        val port: Int = entity.properties[ServerProperties.PORT] ?: run {
+            logger.info("Cannot register server '${entity.id}' (${entity.uniqueId}) because it is missing the ${ServerProperties.PORT.key} property")
+            return
+        }
+
+        // Register the server in the velocity server registry.
+        val velocityServerInfo = ServerInfo(entity.name, InetSocketAddress("localhost", port))
+        val velocityServer = proxy.minecraftProxy.registerServer(velocityServerInfo)
+
+        val server = VelocityProxyServerImpl(proxy, entity, velocityServer)
+        logger.info("Registered server '${server.name}' (${server.uniqueId}): $velocityServerInfo")
+    }
+
+    override fun unregisterServer(entity: CloudEntitySubscription) {
+        val server = server(entity)
+
+        // Unregister the server from the velocity server registry.
+        proxy.minecraftProxy.unregisterServer(server.velocityServer.serverInfo)
+        logger.info("Unregistered server '${server.id.name}' (${server.id.uniqueId})")
+    }
+
+    override fun server(entity: CloudEntitySubscription): VelocityProxyServerImpl {
+        val velocityServer = proxy.minecraftProxy.getServer(entity.id.name).getOrElse {
+            throw IllegalStateException("Server ${entity.id.name} not found")
+        }
+        return VelocityProxyServerImpl(proxy, entity, velocityServer)
+    }
+
+    override fun server(registeredServer: RegisteredServer): VelocityProxyServerImpl {
+        return server(registeredServer.serverInfo.name)
+            ?: throw IllegalStateException()
+    }
+
+    companion object {
+
+        suspend fun create(
+            entityService: CloudEntityService,
+            proxy: VelocityProxyContextImpl,
+            logger: Logger,
+        ): Result<VelocityProxyInstanceServiceImpl> = runCatching {
+            val tracker = entityService.createEntityTracker(
+                CloudEntityCategories.SERVER,
+                containsAll(InstanceTags.ONLINE),
+                descriptor = "proxy-server-tracker"
+            ).getOrElse {
+                throw IllegalStateException("Failed to create server tracker", it)
+            }
+
+            VelocityProxyInstanceServiceImpl(tracker, proxy, logger)
+        }
+    }
+}

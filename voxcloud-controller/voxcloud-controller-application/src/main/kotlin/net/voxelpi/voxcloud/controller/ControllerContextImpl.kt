@@ -36,7 +36,6 @@ class ControllerContextImpl(
 
     override val instanceService: ControllerInstanceServiceImpl = ControllerInstanceServiceImpl(
         application,
-        coroutineScope,
         link,
         instanceTemplateService,
         workspace.persistentInstancesDirectory,

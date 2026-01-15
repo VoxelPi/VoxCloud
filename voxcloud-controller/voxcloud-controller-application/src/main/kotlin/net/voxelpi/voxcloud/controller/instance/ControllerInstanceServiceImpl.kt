@@ -7,9 +7,6 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.key.Key
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
@@ -18,12 +15,8 @@ import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapSt
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
-import net.voxelpi.voxcloud.cloud.api.instance.InstanceTags
+import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
-import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterMultipleServersPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundRegisterServerPacket
-import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundUnregisterServerPacket
 import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
@@ -39,8 +32,6 @@ import net.voxelpi.voxcloud.controller.instance.server.ServerPortAllocator
 import org.jetbrains.annotations.ApiStatus
 import java.nio.file.Path
 import java.util.UUID
-import kotlin.collections.component1
-import kotlin.collections.component2
 import kotlin.io.path.bufferedReader
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
@@ -50,7 +41,6 @@ import kotlin.io.path.name
 
 class ControllerInstanceServiceImpl(
     private val application: ControllerApplication,
-    private val coroutineScope: CoroutineScope,
     private val link: ControllerCloudLink,
     private val templateService: ControllerInstanceTemplateService,
     private val persistentInstancesDirectory: Path,
@@ -156,21 +146,6 @@ class ControllerInstanceServiceImpl(
         if (proxy != null && instanceId.qualifier == proxy.id.qualifier) {
             proxy.lifecycleState = lifecycleState
             proxy.lastHeartbeatTime = System.currentTimeMillis()
-            coroutineScope.launch(Dispatchers.IO) {
-                proxy.properties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
-                if (lifecycleState == InstanceLifecycleState.STARTED) {
-                    proxy.tags.add(InstanceTags.ONLINE)
-                } else {
-                    proxy.tags.remove(InstanceTags.ONLINE)
-                }
-            }
-
-            // Register existing servers if proxy was just started.
-            if (lifecycleState == InstanceLifecycleState.STARTED) {
-                val onlineServers = servers.values.filter { it.lifecycleState == InstanceLifecycleState.STARTED }.map { it.id to it.port }
-                link.sendPacketToProxy(ProxyBoundRegisterMultipleServersPacket(onlineServers))
-            }
-
             logger.info { "Proxy is now ${lifecycleState.id}" }
             return
         }
@@ -179,25 +154,7 @@ class ControllerInstanceServiceImpl(
         if (server != null) {
             server.lifecycleState = lifecycleState
             server.lastHeartbeatTime = System.currentTimeMillis()
-            coroutineScope.launch(Dispatchers.IO) {
-                server.properties[InstanceProperties.LIFECYCLE_STATE] = lifecycleState
-                if (lifecycleState == InstanceLifecycleState.STARTED) {
-                    server.tags.add(InstanceTags.ONLINE)
-                } else {
-                    server.tags.remove(InstanceTags.ONLINE)
-                }
-            }
             logger.info { "Server '${instanceId.name}' is now ${lifecycleState.id}" }
-
-            // Register server on proxy.
-            if (proxy?.process?.alive == true) {
-                when (lifecycleState) {
-                    InstanceLifecycleState.STARTING -> {}
-                    InstanceLifecycleState.STARTED -> ControllerApplication.link.sendPacketToProxy(ProxyBoundRegisterServerPacket(server.id, server.port))
-                    InstanceLifecycleState.STOPPING -> ControllerApplication.link.sendPacketToProxy(ProxyBoundUnregisterServerPacket(server.id))
-                    InstanceLifecycleState.STOPPED -> {}
-                }
-            }
             return
         }
 
@@ -280,22 +237,30 @@ class ControllerInstanceServiceImpl(
         return servers.values.associateBy { it.id }
     }
 
-    override fun findAllServers(tags: Set<Key>): Collection<ControllerServer> {
-        return servers.values.filter {
-            it.tags.containsAll(tags)
-        }
-    }
-
-    override fun findAnyServer(tags: Set<Key>): ControllerServer? {
-        return findAllServers(tags).randomOrNull()
-    }
-
     override fun serverIds(): Set<CloudId> {
         return servers.values.map(ControllerServerImpl::id).toSet()
     }
 
     override fun serverCount(): Int {
         return servers.size
+    }
+
+    override fun filterServers(tagFilter: KeyFilter): Collection<ControllerServer> {
+        return servers.values.filter { it.tags.state().data in tagFilter }
+    }
+
+    override fun selectServer(tagFilter: KeyFilter): ControllerServer? {
+        return servers.values.filter { it.tags.state().data in tagFilter }.randomOrNull()
+    }
+
+    @Deprecated("Use filterServers() instead for complex filters", replaceWith = ReplaceWith("filterServers()"), level = DeprecationLevel.ERROR)
+    override fun findAllServers(tags: Set<Key>): Collection<ControllerServer> {
+        return servers.values.filter { it.tags.containsAll(tags) }
+    }
+
+    @Deprecated("Use selectServer() instead for complex filters", replaceWith = ReplaceWith("selectServer()"), level = DeprecationLevel.ERROR)
+    override fun findAnyServer(tags: Set<Key>): ControllerServer? {
+        return servers.values.filter { it.tags.containsAll(tags) }.randomOrNull()
     }
 
     suspend fun createProxy(): Result<ControllerProxyImpl> = runCatching {

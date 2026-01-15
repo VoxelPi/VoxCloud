@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.proxy.player
 
 import net.kyori.adventure.identity.Identified
+import net.voxelpi.voxcloud.cloud.api.util.containsAll
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToLobbyPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundSendPlayersToServerTagPacket
@@ -25,7 +26,7 @@ abstract class AbstractProxyPlayerServiceImpl(
             }
         }
         cloudLink.registerHandler { packet: ProxyBoundSendPlayersToServerTagPacket, _ ->
-            val server = ProxyCloudBridge.proxy.instanceService.findAnyServer(packet.serverTags) ?: return@registerHandler
+            val server = ProxyCloudBridge.proxy.instanceService.selectServer(containsAll(packet.serverTags)) ?: return@registerHandler
             val players = packet.players.mapNotNull(::player)
 
             for (player in players) {

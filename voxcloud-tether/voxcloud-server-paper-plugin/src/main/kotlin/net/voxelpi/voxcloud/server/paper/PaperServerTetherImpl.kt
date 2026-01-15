@@ -9,7 +9,6 @@ import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.mclib.server.paper.api.dispatcher.PaperAsyncCoroutineDispatcher
 import net.voxelpi.mclib.server.paper.api.serialization.configurate.PaperMCLibConfigurateSerializers
 import net.voxelpi.voxcloud.cloud.CloudContextImpl
-import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
@@ -63,6 +62,9 @@ class PaperServerTetherImpl(
     val logger: Logger
         get() = plugin.slF4JLogger
 
+    override val port: Int
+        get() = plugin.server.port
+
     init {
         // Register cloud provider.
         PaperCloudBridge.register(this)
@@ -110,13 +112,13 @@ class PaperServerTetherImpl(
         logger.info("Created the paper server context")
 
         // Send lifecycle state update to cloud.
-        sendLifecycleUpdate(InstanceLifecycleState.STARTED)
+        runBlocking { server.markAsOnline() }
         logger.info("VoxCloud tether has been successfully started")
     }
 
     internal fun destroy() {
         // Send lifecycle state update to cloud.
-        sendLifecycleUpdate(InstanceLifecycleState.STOPPING)
+        runBlocking { server.markAsOffline() }
 
         // Stop services.
         server.cleanup()

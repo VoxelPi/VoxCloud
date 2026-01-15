@@ -46,6 +46,7 @@ class ControllerServerImpl private constructor(
             initialProperties[ServerProperties.PLAYERS] = emptyList()
             initialProperties[ServerProperties.PLAYER_COUNT] = 0
             initialProperties[ServerProperties.MAX_PLAYER_COUNT] = 0
+            initialProperties[ServerProperties.PORT] = port
 
             // Create the initial tag set state of the server.
             val initialTags = config.tags.mutableCopy()

@@ -27,40 +27,6 @@ class ServerInstanceServiceImpl(
     override val proxyId: CloudId?
         get() = entityService.entityId(CloudEntityCategories.PROXY)
 
-    override fun instance(id: CloudId): ServerInstanceImpl? {
-        // Check if the id is of the proxy.
-        if (id == proxyId) {
-            return ServerProxyImpl.load(id, entityService)
-        }
-
-        // Check if a server exists with that cloud id.
-        return server(id)
-    }
-
-    override fun instance(uniqueId: UUID): ServerInstanceImpl? {
-        // Check if the unique id is of the proxy.
-        if (uniqueId == proxyId?.uniqueId && proxyId != null) {
-            return ServerProxyImpl.load(proxyId!!, entityService)
-        }
-
-        // Check if a server exists with that unique id.
-        return server(uniqueId)
-    }
-
-    override fun instance(name: String): ServerInstanceImpl? {
-        // Check if the name is of the proxy.
-        if (name == proxyId?.name && proxyId != null) {
-            return ServerProxyImpl.load(proxyId!!, entityService)
-        }
-
-        // Check if a server exists with that name.
-        return server(name)
-    }
-
-    override fun instance(base: String, index: Int): ServerInstanceImpl? {
-        return instance(CloudId.create(base, index).name)
-    }
-
     override fun proxy(): ServerProxyImpl? {
         return proxyId?.let { ServerProxyImpl.load(proxyId!!, entityService) }
     }

@@ -19,13 +19,13 @@ import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
+import net.voxelpi.voxcloud.cloud.api.util.containsAll
 import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServer
-import net.voxelpi.voxcloud.proxy.instance.server.ProxyServerImpl
 import net.voxelpi.voxcloud.proxy.player.AbstractProxyPlayerImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyContext
 import net.voxelpi.voxcloud.proxy.velocity.api.player.VelocityProxyPlayer
-import net.voxelpi.voxcloud.proxy.velocity.server.VelocityServerAdapterImpl
+import net.voxelpi.voxcloud.proxy.velocity.instance.server.VelocityProxyServerImpl
 import java.util.UUID
 import kotlin.jvm.optionals.getOrNull
 
@@ -43,8 +43,8 @@ class VelocityProxyPlayerImpl(
     override val name: String
         get() = platformPlayer.username
 
-    override val server: ProxyServerImpl?
-        get() = platformPlayer.currentServer.getOrNull()?.let { tether.proxy.serverAdapterService.adapter(it.server).server }
+    override val server: VelocityProxyServerImpl?
+        get() = platformPlayer.currentServer.getOrNull()?.let { tether.proxy.instanceService.server(it.server.serverInfo.name) }
 
     override val ping: Long
         get() = platformPlayer.ping
@@ -61,9 +61,8 @@ class VelocityProxyPlayerImpl(
     }
 
     override fun sendToServer(server: ProxyServer, silent: Boolean) {
-        require(server is ProxyServerImpl)
-        val adapter = (server.adapter ?: return) as VelocityServerAdapterImpl
-        platformPlayer.createConnectionRequest(adapter.platformServer).fireAndForget()
+        require(server is VelocityProxyServerImpl)
+        platformPlayer.createConnectionRequest(server.velocityServer).fireAndForget()
         if (!silent) {
             tether.messageService.sendPlayerSendToServer(platformPlayer, server.id.name)
         }
@@ -75,7 +74,7 @@ class VelocityProxyPlayerImpl(
     }
 
     override fun sendToAnyServer(tags: Set<Key>, silent: Boolean) {
-        val server = tether.proxy.instanceService.findAnyServer(tags) ?: return
+        val server = tether.proxy.instanceService.selectServer(containsAll(tags)) ?: return
         sendToServer(server, silent)
     }
 
@@ -86,7 +85,7 @@ class VelocityProxyPlayerImpl(
         }
 
         // Check if there is any open lobby server currently online.
-        val server = tether.proxy.instanceService.findAnyServer(setOf(ServerTags.LOBBY, ServerTags.OPEN))
+        val server = tether.proxy.instanceService.selectServer(containsAll(ServerTags.LOBBY, ServerTags.OPEN))
         if (server == null) {
             if (!silent) {
                 tether.messageService.sendErrorNoLobbyFound(this)

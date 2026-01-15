@@ -9,7 +9,6 @@ import net.voxelpi.voxcloud.proxy.velocity.command.VelocityProxyCloudCommand
 import net.voxelpi.voxcloud.proxy.velocity.command.VelocityProxyCloudCommandSource
 import org.incendo.cloud.CommandManager
 import org.incendo.cloud.kotlin.extension.buildAndRegister
-import kotlin.jvm.optionals.getOrNull
 
 class WhereAmI2Command(
     private val tether: VelocityProxyTetherImpl,
@@ -27,7 +26,7 @@ class WhereAmI2Command(
                 val fullInfo = context.flags().isPresent("full")
 
                 val proxyId = tether.id
-                val serverId = player.player.platformPlayer.currentServer.getOrNull()?.let { tether.proxy.serverAdapterService.adapter(it.server).server.id }
+                val serverId = player.player.server?.id
 
                 if (fullInfo) {
                     player.player.platformPlayer.sendRichMessage("You are on server: ${serverId?.qualifier} proxy: ${proxyId.qualifier}")
