@@ -12,26 +12,6 @@ import java.util.UUID
 public interface CloudInstanceService {
 
     /**
-     * Returns the instance with the given [id], or null if no such instance exists.
-     */
-    public fun instance(id: CloudId): CloudInstance?
-
-    /**
-     * Returns the instance with the given [uniqueId], or null if no such instance exists.
-     */
-    public fun instance(uniqueId: UUID): CloudInstance?
-
-    /**
-     * Returns the instance with the given [name], or null if no such instance exists.
-     */
-    public fun instance(name: String): CloudInstance?
-
-    /**
-     * Returns the instance with the given [base] and [index], or null if no such instance exists.
-     */
-    public fun instance(base: String, index: Int): CloudInstance?
-
-    /**
      * Returns the proxy instance.
      */
     public fun proxy(): CloudProxy?

@@ -8,14 +8,6 @@ import java.util.UUID
 
 interface AbstractCloudInstanceServiceImpl : CloudInstanceService {
 
-    override fun instance(id: CloudId): AbstractCloudInstanceImpl?
-
-    override fun instance(uniqueId: UUID): AbstractCloudInstanceImpl?
-
-    override fun instance(name: String): AbstractCloudInstanceImpl?
-
-    override fun instance(base: String, index: Int): AbstractCloudInstanceImpl?
-
     override fun proxy(): AbstractCloudProxyImpl?
 
     override fun server(id: CloudId): AbstractCloudServerImpl?

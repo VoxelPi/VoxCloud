@@ -9,5 +9,5 @@ public interface ProxyContext : InstanceContext, CloudProxy {
 
     public val playerService: ProxyPlayerService
 
-    public val instanceService: ProxyInstanceService<*, *, *>
+    public val instanceService: ProxyInstanceService<*, *>
 }

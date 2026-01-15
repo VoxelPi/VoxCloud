@@ -23,7 +23,7 @@ abstract class AbstractProxyContextImpl(
 
     abstract override val playerService: AbstractProxyPlayerServiceImpl
 
-    abstract override val instanceService: AbstractProxyInstanceServiceImpl<*, *, *>
+    abstract override val instanceService: AbstractProxyInstanceServiceImpl<*, *>
 
     abstract val joinQueueService: ProxyPlayerQueueService
 

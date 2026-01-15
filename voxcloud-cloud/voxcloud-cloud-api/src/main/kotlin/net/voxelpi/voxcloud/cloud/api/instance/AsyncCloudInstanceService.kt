@@ -8,26 +8,6 @@ import java.util.UUID
 public interface AsyncCloudInstanceService {
 
     /**
-     * Returns the instance with the given [id], or null if no such instance exists.
-     */
-    public fun instance(id: CloudId): AsyncCloudInstance?
-
-    /**
-     * Returns the instance with the given [uniqueId], or null if no such instance exists.
-     */
-    public fun instance(uniqueId: UUID): AsyncCloudInstance?
-
-    /**
-     * Returns the instance with the given [name], or null if no such instance exists.
-     */
-    public fun instance(name: String): AsyncCloudInstance?
-
-    /**
-     * Returns the instance with the given [base] and [index], or null if no such instance exists.
-     */
-    public fun instance(base: String, index: Int): AsyncCloudInstance?
-
-    /**
      * Returns the proxy instance.
      */
     public fun proxy(): AsyncCloudProxy?

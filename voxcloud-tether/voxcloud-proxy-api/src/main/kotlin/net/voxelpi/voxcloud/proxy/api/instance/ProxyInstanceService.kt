@@ -7,15 +7,7 @@ import net.voxelpi.voxcloud.proxy.api.ProxyContext
 import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServer
 import java.util.UUID
 
-public interface ProxyInstanceService<out I : ProxyInstance, out S : ProxyServer, out P : ProxyContext> : CloudInstanceService {
-
-    override fun instance(id: CloudId): I?
-
-    override fun instance(uniqueId: UUID): I?
-
-    override fun instance(name: String): I?
-
-    override fun instance(base: String, index: Int): I?
+public interface ProxyInstanceService<out S : ProxyServer, out P : ProxyContext> : CloudInstanceService {
 
     override fun proxy(): P
 

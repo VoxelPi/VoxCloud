@@ -11,10 +11,10 @@ import net.voxelpi.voxcloud.proxy.api.instance.ProxyInstanceService
 import net.voxelpi.voxcloud.proxy.instance.server.AbstractProxyServerImpl
 import java.util.UUID
 
-abstract class AbstractProxyInstanceServiceImpl<out I : ProxyInstanceImpl, out S : AbstractProxyServerImpl, out P : AbstractProxyContextImpl> protected constructor(
+abstract class AbstractProxyInstanceServiceImpl<out S : AbstractProxyServerImpl, out P : AbstractProxyContextImpl> protected constructor(
     protected val tracker: CloudEntityTracker,
     protected val proxy: P,
-) : ProxyInstanceService<I, S, P> {
+) : ProxyInstanceService<S, P> {
 
     init {
         // Configure server tracker.
@@ -30,17 +30,6 @@ abstract class AbstractProxyInstanceServiceImpl<out I : ProxyInstanceImpl, out S
     protected abstract fun registerServer(entity: CloudEntitySubscription)
 
     protected abstract fun unregisterServer(entity: CloudEntitySubscription)
-
-    abstract override fun instance(id: CloudId): I?
-
-    abstract override fun instance(uniqueId: UUID): I?
-
-    abstract override fun instance(name: String): I?
-
-    override fun instance(base: String, index: Int): I? {
-        val name = CloudId.create(base, index).name
-        return instance(name)
-    }
 
     override fun proxy(): P {
         return proxy

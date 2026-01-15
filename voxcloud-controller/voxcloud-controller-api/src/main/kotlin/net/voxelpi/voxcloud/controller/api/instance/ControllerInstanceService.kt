@@ -10,13 +10,25 @@ import java.util.UUID
 
 public interface ControllerInstanceService : CloudInstanceService {
 
-    override fun instance(id: CloudId): ControllerInstance?
+    /**
+     * Returns the instance with the given [id], or null if no such instance exists.
+     */
+    public fun instance(id: CloudId): ControllerInstance?
 
-    override fun instance(uniqueId: UUID): ControllerInstance?
+    /**
+     * Returns the instance with the given [uniqueId], or null if no such instance exists.
+     */
+    public fun instance(uniqueId: UUID): ControllerInstance?
 
-    override fun instance(name: String): ControllerInstance?
+    /**
+     * Returns the instance with the given [name], or null if no such instance exists.
+     */
+    public fun instance(name: String): ControllerInstance?
 
-    override fun instance(base: String, index: Int): ControllerInstance?
+    /**
+     * Returns the instance with the given [base] and [index], or null if no such instance exists.
+     */
+    public fun instance(base: String, index: Int): ControllerInstance?
 
     public fun instances(): Map<CloudId, ControllerInstance>
 

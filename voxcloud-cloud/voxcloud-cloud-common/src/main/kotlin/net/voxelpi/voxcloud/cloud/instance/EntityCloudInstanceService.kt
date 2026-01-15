@@ -13,38 +13,6 @@ class EntityCloudInstanceService(
     private val entityService: CloudEntityService,
 ) : AbstractAsyncCloudInstanceServiceImpl {
 
-    override fun instance(id: CloudId): AbstractAsyncCloudInstanceImpl? {
-        proxy()?.let { proxy ->
-            if (proxy.id == id) {
-                return proxy
-            }
-        }
-        return server(id)
-    }
-
-    override fun instance(uniqueId: UUID): AbstractAsyncCloudInstanceImpl? {
-        proxy()?.let { proxy ->
-            if (proxy.uniqueId == uniqueId) {
-                return proxy
-            }
-        }
-        return server(uniqueId)
-    }
-
-    override fun instance(name: String): AbstractAsyncCloudInstanceImpl? {
-        proxy()?.let { proxy ->
-            if (proxy.name == name) {
-                return proxy
-            }
-        }
-        return server(name)
-    }
-
-    override fun instance(base: String, index: Int): AbstractAsyncCloudInstanceImpl? {
-        val name = CloudId.create(base, index).name
-        return instance(name)
-    }
-
     override fun proxy(): AbstractAsyncCloudProxyImpl? {
         return entityService.entity(CloudEntityCategories.PROXY)?.let(::EntityCloudProxy)
     }

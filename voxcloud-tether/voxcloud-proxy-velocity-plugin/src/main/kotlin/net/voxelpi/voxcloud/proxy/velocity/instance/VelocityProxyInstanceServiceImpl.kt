@@ -2,7 +2,6 @@ package net.voxelpi.voxcloud.proxy.velocity.instance
 
 import com.velocitypowered.api.proxy.server.RegisteredServer
 import com.velocitypowered.api.proxy.server.ServerInfo
-import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
@@ -16,14 +15,13 @@ import net.voxelpi.voxcloud.proxy.velocity.api.instance.VelocityProxyInstanceSer
 import net.voxelpi.voxcloud.proxy.velocity.instance.server.VelocityProxyServerImpl
 import org.slf4j.Logger
 import java.net.InetSocketAddress
-import java.util.UUID
 import kotlin.jvm.optionals.getOrElse
 
 class VelocityProxyInstanceServiceImpl(
     tacker: CloudEntityTracker,
     proxy: VelocityProxyContextImpl,
     private val logger: Logger,
-) : AbstractProxyInstanceServiceImpl<VelocityProxyInstanceImpl, VelocityProxyServerImpl, VelocityProxyContextImpl>(tacker, proxy), VelocityProxyInstanceService<VelocityProxyInstanceImpl, VelocityProxyServerImpl, VelocityProxyContextImpl> {
+) : AbstractProxyInstanceServiceImpl<VelocityProxyServerImpl, VelocityProxyContextImpl>(tacker, proxy), VelocityProxyInstanceService<VelocityProxyServerImpl, VelocityProxyContextImpl> {
 
     override fun registerServer(entity: CloudEntitySubscription) {
         if (proxy.minecraftProxy.getServer(entity.id.name).isPresent) {
@@ -51,27 +49,6 @@ class VelocityProxyInstanceServiceImpl(
         // Unregister the server from the velocity server registry.
         proxy.minecraftProxy.unregisterServer(server.velocityServer.serverInfo)
         logger.info("Unregistered server '${server.id.name}' (${server.id.uniqueId})")
-    }
-
-    override fun instance(id: CloudId): VelocityProxyInstanceImpl? {
-        if (id == proxy.id) {
-            return proxy
-        }
-        return server(id)
-    }
-
-    override fun instance(uniqueId: UUID): VelocityProxyInstanceImpl? {
-        if (uniqueId == proxy.uniqueId) {
-            return proxy
-        }
-        return server(uniqueId)
-    }
-
-    override fun instance(name: String): VelocityProxyInstanceImpl? {
-        if (name == proxy.name) {
-            return proxy
-        }
-        return server(name)
     }
 
     override fun server(entity: CloudEntitySubscription): VelocityProxyServerImpl {

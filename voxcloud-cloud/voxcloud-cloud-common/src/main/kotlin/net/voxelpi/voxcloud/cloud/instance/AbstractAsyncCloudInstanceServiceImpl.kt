@@ -8,14 +8,6 @@ import java.util.UUID
 
 interface AbstractAsyncCloudInstanceServiceImpl : AsyncCloudInstanceService {
 
-    override fun instance(id: CloudId): AbstractAsyncCloudInstanceImpl?
-
-    override fun instance(uniqueId: UUID): AbstractAsyncCloudInstanceImpl?
-
-    override fun instance(name: String): AbstractAsyncCloudInstanceImpl?
-
-    override fun instance(base: String, index: Int): AbstractAsyncCloudInstanceImpl?
-
     override fun proxy(): AbstractAsyncCloudProxyImpl?
 
     override fun server(id: CloudId): AbstractAsyncCloudServerImpl?

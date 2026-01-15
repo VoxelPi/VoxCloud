@@ -9,5 +9,5 @@ public interface VelocityProxyContext : ProxyContext, VelocityProxyInstance {
 
     override val playerService: VelocityProxyPlayerService
 
-    override val instanceService: VelocityProxyInstanceService<*, *, *>
+    override val instanceService: VelocityProxyInstanceService<*, *>
 }

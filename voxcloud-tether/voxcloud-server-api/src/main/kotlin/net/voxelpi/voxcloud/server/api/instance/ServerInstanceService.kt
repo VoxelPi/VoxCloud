@@ -16,14 +16,6 @@ public interface ServerInstanceService : AsyncCloudInstanceService {
 
     public val proxyId: CloudId?
 
-    override fun instance(id: CloudId): ServerInstance?
-
-    override fun instance(uniqueId: UUID): ServerInstance?
-
-    override fun instance(name: String): ServerInstance?
-
-    override fun instance(base: String, index: Int): ServerInstance?
-
     override fun proxy(): ServerProxy?
 
     override fun server(id: CloudId): ServerServer?
