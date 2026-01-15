@@ -24,6 +24,7 @@ import net.voxelpi.voxcloud.tether.TetherOperationMode
 abstract class AbstractProxyContextImpl(
     open val tether: ProxyTetherImpl,
     override val platform: InstancePlatform.Proxy,
+    override val entity: CloudEntitySubscription,
 ) : ProxyContext, AbstractCloudProxyImpl, ProxyInstanceImpl {
 
     override val id: CloudId
@@ -35,10 +36,17 @@ abstract class AbstractProxyContextImpl(
 
     abstract val joinQueueService: ProxyPlayerQueueService
 
-    open fun cleanup() {}
+    open suspend fun cleanup() {
+        // If the proxy is external, it must destroy its own entity.
+        if (tether.mode is TetherOperationMode.External) {
+            entity.destroy()
+        } else {
+            entity.close()
+        }
+    }
 
     /**
-     * Marks this server as online.
+     * Marks this proxy as online.
      */
     suspend fun markAsOnline() {
         tags.add(InstanceTags.ONLINE)
@@ -47,7 +55,7 @@ abstract class AbstractProxyContextImpl(
     }
 
     /**
-     * Marks this server as offline.
+     * Marks this proxy as offline.
      */
     suspend fun markAsOffline() {
         tags.remove(InstanceTags.ONLINE)

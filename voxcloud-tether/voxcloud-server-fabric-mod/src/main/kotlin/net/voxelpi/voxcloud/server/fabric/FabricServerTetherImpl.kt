@@ -118,9 +118,9 @@ class FabricServerTetherImpl(
         logger.info("VoxCloud tether has been successfully started")
     }
 
-    internal fun destroy() {
+    internal suspend fun destroy() {
         // Send lifecycle state update to cloud.
-        runBlocking { server.markAsOffline() }
+        server.markAsOffline()
 
         // Stop services.
         server.cleanup()

@@ -11,6 +11,7 @@ import com.velocitypowered.api.plugin.Plugin
 import com.velocitypowered.api.plugin.PluginContainer
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
+import kotlinx.coroutines.runBlocking
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.registerVoxCloudTypeAdapters
 import net.voxelpi.voxcloud.tether.TetherOperationMode
@@ -71,7 +72,7 @@ class VelocityProxyTetherPlugin @Inject constructor(
     fun handle(event: ProxyShutdownEvent) {
         // Destroy the tether
         if (this::tether.isInitialized) {
-            tether.destroy()
+            runBlocking { tether.destroy() }
         }
     }
 }

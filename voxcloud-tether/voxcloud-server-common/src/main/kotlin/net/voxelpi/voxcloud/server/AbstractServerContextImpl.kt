@@ -24,6 +24,7 @@ import net.voxelpi.voxcloud.tether.TetherOperationMode
 abstract class AbstractServerContextImpl(
     open val tether: ServerTetherImpl,
     override val platform: InstancePlatform.Server,
+    override val entity: CloudEntitySubscription,
 ) : ServerContext, AbstractCloudServerImpl {
 
     override val id: CloudId
@@ -35,7 +36,14 @@ abstract class AbstractServerContextImpl(
 
     abstract val cloudPlayerAudienceHandler: CloudPlayerAudienceHandler
 
-    open fun cleanup() {}
+    open suspend fun cleanup() {
+        // If the server is external, it must destroy its own entity.
+        if (tether.mode is TetherOperationMode.External) {
+            entity.destroy()
+        } else {
+            entity.close()
+        }
+    }
 
     override suspend fun markAsOpen() {
         tags.add(ServerTags.OPEN)

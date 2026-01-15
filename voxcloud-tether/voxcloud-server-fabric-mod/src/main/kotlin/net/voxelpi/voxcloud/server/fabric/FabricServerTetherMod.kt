@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.server.fabric
 
 import com.google.gson.GsonBuilder
+import kotlinx.coroutines.runBlocking
 import net.fabricmc.api.DedicatedServerModInitializer
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
 import net.fabricmc.loader.api.FabricLoader
@@ -62,7 +63,7 @@ object FabricServerTetherMod : DedicatedServerModInitializer {
         ServerLifecycleEvents.SERVER_STOPPING.register { server ->
             // Destroy the tether.
             if (this::tether.isInitialized) {
-                tether.destroy()
+                runBlocking { tether.destroy() }
             }
         }
     }

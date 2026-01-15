@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.server.paper
 
 import com.google.gson.GsonBuilder
+import kotlinx.coroutines.runBlocking
 import net.voxelpi.mclib.server.paper.api.extension.dataDirectory
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.registerVoxCloudTypeAdapters
 import net.voxelpi.voxcloud.tether.TetherOperationMode
@@ -41,7 +42,7 @@ object PaperServerTetherPlugin : JavaPlugin() {
     override fun onDisable() {
         // Destroy the tether.
         if (this::tether.isInitialized) {
-            tether.destroy()
+            runBlocking { tether.destroy() }
         }
     }
 }

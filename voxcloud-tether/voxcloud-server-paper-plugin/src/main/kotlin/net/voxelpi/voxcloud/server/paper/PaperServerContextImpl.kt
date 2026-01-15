@@ -18,8 +18,8 @@ class PaperServerContextImpl(
     cloud: CloudContextImpl,
     link: ServerCloudLink,
     override val minecraftServer: Server,
-    override val entity: CloudEntitySubscription,
-) : AbstractServerContextImpl(tether, InstancePlatform.Server.Paper), PaperServerContext {
+    entity: CloudEntitySubscription,
+) : AbstractServerContextImpl(tether, InstancePlatform.Server.Paper, entity), PaperServerContext {
 
     override val playerService: PaperServerPlayerServiceImpl = PaperServerPlayerServiceImpl(tether, tether.plugin, cloud.entityService)
 
@@ -46,6 +46,9 @@ class PaperServerContextImpl(
                 mode,
                 {
                     this[ServerProperties.MAX_PLAYER_COUNT] = minecraftServer.maxPlayers
+                    if (mode is TetherOperationMode.External) {
+                        this[ServerProperties.PORT] = minecraftServer.port
+                    }
                 },
             ).getOrThrow()
 

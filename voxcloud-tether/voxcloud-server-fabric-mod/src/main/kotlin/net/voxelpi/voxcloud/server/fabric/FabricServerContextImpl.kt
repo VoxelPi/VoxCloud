@@ -18,8 +18,8 @@ class FabricServerContextImpl(
     cloud: CloudContextImpl,
     link: ServerCloudLink,
     val minecraftServer: MinecraftServer,
-    override val entity: CloudEntitySubscription,
-) : AbstractServerContextImpl(tether, InstancePlatform.Server.Fabric), FabricServerContext {
+    entity: CloudEntitySubscription,
+) : AbstractServerContextImpl(tether, InstancePlatform.Server.Fabric, entity), FabricServerContext {
 
     override val playerService: FabricServerPlayerServiceImpl = FabricServerPlayerServiceImpl(tether, minecraftServer, cloud.entityService)
 
@@ -46,6 +46,9 @@ class FabricServerContextImpl(
                 mode,
                 {
                     this[ServerProperties.MAX_PLAYER_COUNT] = minecraftServer.maxPlayers
+                    if (mode is TetherOperationMode.External) {
+                        this[ServerProperties.PORT] = minecraftServer.port
+                    }
                 },
             ).getOrThrow()
 

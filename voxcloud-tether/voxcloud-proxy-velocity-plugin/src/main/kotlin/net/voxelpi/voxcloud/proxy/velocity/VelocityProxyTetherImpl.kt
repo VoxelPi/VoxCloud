@@ -110,7 +110,7 @@ class VelocityProxyTetherImpl(
         logger.info("Created the cloud context")
 
         // Create the server context.
-        proxy = runBlocking { VelocityProxyContextImpl.create(this@VelocityProxyTetherImpl, plugin, cloud, link, minecraftProxy, mode) }.getOrThrow()
+        proxy = runBlocking { VelocityProxyContextImpl.create(this@VelocityProxyTetherImpl, plugin, cloud, link, minecraftProxy, mode, logger) }.getOrThrow()
         logger.info("Created the paper server context")
 
         commandService = VelocityProxyCloudCommandService(this, plugin.pluginContainer, minecraftProxy)
@@ -126,9 +126,9 @@ class VelocityProxyTetherImpl(
         logger.info("VoxCloud tether has been successfully started")
     }
 
-    internal fun destroy() {
+    internal suspend fun destroy() {
         // Send lifecycle state update to cloud.
-        runBlocking { proxy.markAsOffline() }
+        proxy.markAsOffline()
 
         // Stop services.
         proxy.cleanup()
