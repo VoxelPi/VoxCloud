@@ -9,13 +9,19 @@ import com.google.gson.JsonParser
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.key.Key
+import net.voxelpi.event.on
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.cloud.api.CloudId
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
+import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityMonitor
+import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityMonitorEvents
 import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapState
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceTags
 import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
+import net.voxelpi.voxcloud.cloud.api.util.containsAll
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
@@ -52,6 +58,8 @@ class ControllerInstanceServiceImpl(
     private val servers: MutableMap<UUID, ControllerServerImpl> = mutableMapOf()
 
     private val serverPortAllocator = ServerPortAllocator(application.config.serverPorts)
+
+    private lateinit var externalServerMonitor: CloudEntityMonitor
 
     fun init(safeMode: Boolean) {
         val gson = GsonBuilder().apply {
@@ -139,6 +147,22 @@ class ControllerInstanceServiceImpl(
                 logger.error(exception) { "Failed to create server '${serverConfig.id}'" }
             }
         }
+
+        runBlocking {
+            externalServerMonitor = application.cloud.entityService.createEntityMonitor(
+                CloudEntityCategories.SERVER,
+                containsAll(InstanceTags.EXTERNAL),
+                descriptor = "External Server Monitor"
+            ).getOrThrow()
+
+            externalServerMonitor.on { event: CloudEntityMonitorEvents.SelectEntity ->
+                logger.info { "Registered external server \"${event.entityId.name}\"" }
+            }
+
+            externalServerMonitor.on { event: CloudEntityMonitorEvents.UnselectEntity ->
+                logger.info { "Unregistered external server \"${event.entityId.name}\"" }
+            }
+        }
     }
 
     internal fun updateInstanceLifecycle(instanceId: CloudId, lifecycleState: InstanceLifecycleState) {
@@ -155,6 +179,11 @@ class ControllerInstanceServiceImpl(
             server.lifecycleState = lifecycleState
             server.lastHeartbeatTime = System.currentTimeMillis()
             logger.info { "Server '${instanceId.name}' is now ${lifecycleState.id}" }
+            return
+        }
+
+        if (instanceId in externalServerMonitor.entityIds) {
+            logger.info { "External server '${instanceId.name}' is now ${lifecycleState.id}" }
             return
         }
 

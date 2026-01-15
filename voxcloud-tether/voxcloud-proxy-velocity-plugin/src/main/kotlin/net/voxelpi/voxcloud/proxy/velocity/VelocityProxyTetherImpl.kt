@@ -22,6 +22,7 @@ import net.voxelpi.voxcloud.proxy.velocity.api.VelocityCloudBridge
 import net.voxelpi.voxcloud.proxy.velocity.api.VelocityProxyTether
 import net.voxelpi.voxcloud.proxy.velocity.command.VelocityProxyCloudCommandService
 import net.voxelpi.voxcloud.proxy.velocity.link.VelocityProxyHeartbeat
+import net.voxelpi.voxcloud.tether.TetherOperationMode
 import org.slf4j.Logger
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 
@@ -29,7 +30,8 @@ class VelocityProxyTetherImpl(
     val plugin: VelocityProxyTetherPlugin,
     val minecraftProxy: ProxyServer,
     override val logger: Logger,
-) : ProxyTetherImpl(), VelocityProxyTether {
+    mode: TetherOperationMode,
+) : ProxyTetherImpl(mode), VelocityProxyTether {
 
     override val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + VelocityCoroutineDispatcher(minecraftProxy, plugin))
 
@@ -108,7 +110,7 @@ class VelocityProxyTetherImpl(
         logger.info("Created the cloud context")
 
         // Create the server context.
-        proxy = runBlocking { VelocityProxyContextImpl.create(this@VelocityProxyTetherImpl, plugin, cloud, link, minecraftProxy) }.getOrThrow()
+        proxy = runBlocking { VelocityProxyContextImpl.create(this@VelocityProxyTetherImpl, plugin, cloud, link, minecraftProxy, mode, logger) }.getOrThrow()
         logger.info("Created the paper server context")
 
         commandService = VelocityProxyCloudCommandService(this, plugin.pluginContainer, minecraftProxy)
@@ -124,9 +126,9 @@ class VelocityProxyTetherImpl(
         logger.info("VoxCloud tether has been successfully started")
     }
 
-    internal fun destroy() {
+    internal suspend fun destroy() {
         // Send lifecycle state update to cloud.
-        runBlocking { proxy.markAsOffline() }
+        proxy.markAsOffline()
 
         // Stop services.
         proxy.cleanup()

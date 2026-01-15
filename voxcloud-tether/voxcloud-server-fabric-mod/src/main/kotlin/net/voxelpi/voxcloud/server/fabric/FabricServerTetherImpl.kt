@@ -20,12 +20,14 @@ import net.voxelpi.voxcloud.server.fabric.api.FabricServerTether
 import net.voxelpi.voxcloud.server.fabric.link.FabricServerHeartbeat
 import net.voxelpi.voxcloud.server.link.RabbitMQServerCloudLink
 import net.voxelpi.voxcloud.server.message.ServerTetherMessageService
+import net.voxelpi.voxcloud.tether.TetherOperationMode
 import org.spongepowered.configurate.gson.GsonConfigurationLoader
 
 class FabricServerTetherImpl(
     private val minecraftServer: MinecraftServer,
     private val mod: FabricServerTetherMod,
-) : ServerTetherImpl(), FabricServerTether {
+    mode: TetherOperationMode,
+) : ServerTetherImpl(mode), FabricServerTether {
 
     override val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -108,7 +110,7 @@ class FabricServerTetherImpl(
         logger.info("Created the cloud context")
 
         // Create the server context.
-        server = runBlocking { FabricServerContextImpl.create(this@FabricServerTetherImpl, cloud, link, minecraftServer) }.getOrThrow()
+        server = runBlocking { FabricServerContextImpl.create(this@FabricServerTetherImpl, cloud, link, minecraftServer, mode) }.getOrThrow()
         logger.info("Created the paper server context")
 
         // Send lifecycle state update to cloud.
@@ -116,9 +118,9 @@ class FabricServerTetherImpl(
         logger.info("VoxCloud tether has been successfully started")
     }
 
-    internal fun destroy() {
+    internal suspend fun destroy() {
         // Send lifecycle state update to cloud.
-        runBlocking { server.markAsOffline() }
+        server.markAsOffline()
 
         // Stop services.
         server.cleanup()

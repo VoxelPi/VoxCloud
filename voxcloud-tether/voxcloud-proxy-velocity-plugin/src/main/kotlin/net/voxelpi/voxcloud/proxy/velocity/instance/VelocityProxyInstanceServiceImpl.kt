@@ -20,8 +20,8 @@ import kotlin.jvm.optionals.getOrElse
 class VelocityProxyInstanceServiceImpl(
     tacker: CloudEntityTracker,
     proxy: VelocityProxyContextImpl,
-    private val logger: Logger,
-) : AbstractProxyInstanceServiceImpl<VelocityProxyServerImpl, VelocityProxyContextImpl>(tacker, proxy), VelocityProxyInstanceService<VelocityProxyServerImpl, VelocityProxyContextImpl> {
+    logger: Logger,
+) : AbstractProxyInstanceServiceImpl<VelocityProxyServerImpl, VelocityProxyContextImpl>(tacker, proxy, logger), VelocityProxyInstanceService<VelocityProxyServerImpl, VelocityProxyContextImpl> {
 
     override fun registerServer(entity: CloudEntitySubscription) {
         if (proxy.minecraftProxy.getServer(entity.id.name).isPresent) {
