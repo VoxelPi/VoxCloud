@@ -36,12 +36,13 @@ jobs:
         with:
             cache-encryption-key: ${{ secrets.GRADLE_CACHE_ENCRYPTION_KEY }}
 
-      - name: Execute Gradle build
+      - name: Build (non main branch)
+        if: "!(github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'))"
         run: ./gradlew build
 
-      - name: Publish to repositories
+      - name: Build and Publish (main branch)
         if: "github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')"
-        run: ./gradlew publish
+        run: ./gradlew build publish
         env:
           SIGNING_KEY: "${{ secrets.GPG_SIGNING_KEY }}"
           SIGNING_PASSWORD: "${{ secrets.GPG_SIGNING_PASSWORD }}"
