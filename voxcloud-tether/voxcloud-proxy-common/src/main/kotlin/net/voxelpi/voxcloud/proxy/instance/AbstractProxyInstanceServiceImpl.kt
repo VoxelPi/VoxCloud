@@ -10,11 +10,13 @@ import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
 import net.voxelpi.voxcloud.proxy.AbstractProxyContextImpl
 import net.voxelpi.voxcloud.proxy.api.instance.ProxyInstanceService
 import net.voxelpi.voxcloud.proxy.instance.server.AbstractProxyServerImpl
+import org.slf4j.Logger
 import java.util.UUID
 
 abstract class AbstractProxyInstanceServiceImpl<out S : AbstractProxyServerImpl, out P : AbstractProxyContextImpl> protected constructor(
     protected val tracker: CloudEntityTracker,
     protected val proxy: P,
+    protected val logger: Logger,
 ) : ProxyInstanceService<S, P> {
 
     init {
