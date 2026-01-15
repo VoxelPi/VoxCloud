@@ -60,7 +60,7 @@ class CloudEntityServiceImpl(
             existingEntities[category.id] = existingCategoryEntities.toMutableSet()
         }
         if (knownCategories.isNotEmpty()) {
-            logger.info { "Loaded ${knownCategories.size} entity categories:\n${knownCategories.keys.joinToString("\n") { "  - ${it}: ${(existingEntities[it] ?: emptyList()).joinToString(", ")}" }}" }
+            logger.debug { "Loaded ${knownCategories.size} entity categories:\n${knownCategories.keys.joinToString("\n") { "  - ${it}: ${(existingEntities[it] ?: emptyList()).joinToString(", ")}" }}" }
         } else {
             logger.debug { "Loaded 0 entity categories" }
         }
