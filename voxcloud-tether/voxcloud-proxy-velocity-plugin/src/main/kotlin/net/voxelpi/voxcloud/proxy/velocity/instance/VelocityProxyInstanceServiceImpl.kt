@@ -2,7 +2,6 @@ package net.voxelpi.voxcloud.proxy.velocity.instance
 
 import com.velocitypowered.api.proxy.server.RegisteredServer
 import com.velocitypowered.api.proxy.server.ServerInfo
-import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
@@ -22,9 +21,9 @@ import kotlin.jvm.optionals.getOrElse
 
 class VelocityProxyInstanceServiceImpl(
     tacker: CloudEntityTracker,
-    private val proxy: VelocityProxyContextImpl,
+    proxy: VelocityProxyContextImpl,
     private val logger: Logger,
-) : AbstractProxyInstanceServiceImpl(tacker), VelocityProxyInstanceService {
+) : AbstractProxyInstanceServiceImpl<VelocityProxyInstanceImpl, VelocityProxyServerImpl, VelocityProxyContextImpl>(tacker, proxy), VelocityProxyInstanceService<VelocityProxyInstanceImpl, VelocityProxyServerImpl, VelocityProxyContextImpl> {
 
     override fun registerServer(entity: CloudEntitySubscription) {
         if (proxy.minecraftProxy.getServer(entity.id.name).isPresent) {
@@ -75,15 +74,6 @@ class VelocityProxyInstanceServiceImpl(
         return server(name)
     }
 
-    override fun instance(base: String, index: Int): VelocityProxyInstanceImpl? {
-        val name = CloudId.create(base, index).name
-        return instance(name)
-    }
-
-    override fun proxy(): VelocityProxyContextImpl {
-        return proxy
-    }
-
     override fun server(entity: CloudEntitySubscription): VelocityProxyServerImpl {
         val velocityServer = proxy.minecraftProxy.getServer(entity.id.name).getOrElse {
             throw IllegalStateException("Server ${entity.id.name} not found")
@@ -91,37 +81,9 @@ class VelocityProxyInstanceServiceImpl(
         return VelocityProxyServerImpl(proxy, entity, velocityServer)
     }
 
-    override fun server(id: CloudId): VelocityProxyServerImpl? {
-        return tracker.entities[id]?.let(::server)
-    }
-
-    override fun server(uniqueId: UUID): VelocityProxyServerImpl? {
-        return tracker.entityId(uniqueId)?.let(::server)
-    }
-
-    override fun server(name: String): VelocityProxyServerImpl? {
-        return tracker.entityId(name)?.let(::server)
-    }
-
-    override fun server(base: String, index: Int): VelocityProxyServerImpl? {
-        return tracker.entityId(CloudId.create(base, index).name)?.let(::server)
-    }
-
     override fun server(registeredServer: RegisteredServer): VelocityProxyServerImpl {
         return server(registeredServer.serverInfo.name)
             ?: throw IllegalStateException()
-    }
-
-    override fun servers(): Map<CloudId, VelocityProxyServerImpl> {
-        return tracker.entities.mapValues { (id, entity) -> server(entity) }
-    }
-
-    override fun findAllServers(tags: Set<Key>): Collection<VelocityProxyServerImpl> {
-        return tracker.entities.values.filter { it.tags.containsAll(tags) }.map { server(it) }
-    }
-
-    override fun findAnyServer(tags: Set<Key>): VelocityProxyServerImpl? {
-        return findAllServers(tags).randomOrNull()
     }
 
     companion object {

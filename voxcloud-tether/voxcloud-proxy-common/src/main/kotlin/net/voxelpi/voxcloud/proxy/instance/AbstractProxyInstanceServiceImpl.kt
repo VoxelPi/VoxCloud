@@ -11,9 +11,10 @@ import net.voxelpi.voxcloud.proxy.api.instance.ProxyInstanceService
 import net.voxelpi.voxcloud.proxy.instance.server.AbstractProxyServerImpl
 import java.util.UUID
 
-abstract class AbstractProxyInstanceServiceImpl protected constructor(
+abstract class AbstractProxyInstanceServiceImpl<out I : ProxyInstanceImpl, out S : AbstractProxyServerImpl, out P : AbstractProxyContextImpl> protected constructor(
     protected val tracker: CloudEntityTracker,
-) : ProxyInstanceService {
+    protected val proxy: P,
+) : ProxyInstanceService<I, S, P> {
 
     init {
         // Configure server tracker.
@@ -30,31 +31,50 @@ abstract class AbstractProxyInstanceServiceImpl protected constructor(
 
     protected abstract fun unregisterServer(entity: CloudEntitySubscription)
 
-    abstract override fun instance(id: CloudId): ProxyInstanceImpl?
+    abstract override fun instance(id: CloudId): I?
 
-    abstract override fun instance(uniqueId: UUID): ProxyInstanceImpl?
+    abstract override fun instance(uniqueId: UUID): I?
 
-    abstract override fun instance(name: String): ProxyInstanceImpl?
+    abstract override fun instance(name: String): I?
 
-    abstract override fun instance(base: String, index: Int): ProxyInstanceImpl?
+    override fun instance(base: String, index: Int): I? {
+        val name = CloudId.create(base, index).name
+        return instance(name)
+    }
 
-    abstract override fun proxy(): AbstractProxyContextImpl
+    override fun proxy(): P {
+        return proxy
+    }
 
-    protected abstract fun server(entity: CloudEntitySubscription): AbstractProxyServerImpl
+    protected abstract fun server(entity: CloudEntitySubscription): S
 
-    abstract override fun server(id: CloudId): AbstractProxyServerImpl?
+    override fun server(id: CloudId): S? {
+        return tracker.entities[id]?.let(::server)
+    }
 
-    abstract override fun server(uniqueId: UUID): AbstractProxyServerImpl?
+    override fun server(uniqueId: UUID): S? {
+        return tracker.entityId(uniqueId)?.let(::server)
+    }
 
-    abstract override fun server(name: String): AbstractProxyServerImpl?
+    override fun server(name: String): S? {
+        return tracker.entityId(name)?.let(::server)
+    }
 
-    abstract override fun server(base: String, index: Int): AbstractProxyServerImpl?
+    override fun server(base: String, index: Int): S? {
+        return tracker.entityId(CloudId.create(base, index).name)?.let(::server)
+    }
 
-    abstract override fun servers(): Map<CloudId, AbstractProxyServerImpl>
+    override fun servers(): Map<CloudId, S> {
+        return tracker.entities.mapValues { (id, entity) -> server(entity) }
+    }
 
-    abstract override fun findAllServers(tags: Set<Key>): Collection<AbstractProxyServerImpl>
+    override fun findAllServers(tags: Set<Key>): Collection<S> {
+        return tracker.entities.values.filter { it.tags.containsAll(tags) }.map { server(it) }
+    }
 
-    abstract override fun findAnyServer(tags: Set<Key>): AbstractProxyServerImpl?
+    override fun findAnyServer(tags: Set<Key>): S? {
+        return findAllServers(tags).randomOrNull()
+    }
 
     override fun serverIds(): Set<CloudId> {
         return tracker.entityIds
