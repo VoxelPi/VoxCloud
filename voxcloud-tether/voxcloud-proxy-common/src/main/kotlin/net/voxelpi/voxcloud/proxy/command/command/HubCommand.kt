@@ -1,6 +1,7 @@
 package net.voxelpi.voxcloud.proxy.command.command
 
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
+import net.voxelpi.voxcloud.cloud.api.util.containsAll
 import net.voxelpi.voxcloud.proxy.ProxyTetherImpl
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommand
 import net.voxelpi.voxcloud.proxy.command.ProxyCloudCommandSource
@@ -28,7 +29,7 @@ class HubCommand(
                 }
 
                 // Check if there is any open lobby server currently online.
-                val server = tether.proxy.instanceService.findAnyServer(setOf(ServerTags.LOBBY, ServerTags.OPEN))
+                val server = tether.proxy.instanceService.selectServer(containsAll(ServerTags.LOBBY, ServerTags.OPEN))
                 if (server == null) {
                     tether.messageService.sendErrorNoLobbyFound(player)
                     return@handler

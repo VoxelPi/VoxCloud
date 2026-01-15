@@ -3,6 +3,7 @@ package net.voxelpi.voxcloud.controller.api.instance
 import net.kyori.adventure.key.Key
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstanceService
+import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxy
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerTemplate
@@ -48,11 +49,17 @@ public interface ControllerInstanceService : CloudInstanceService {
 
     override fun servers(): Map<CloudId, ControllerServer>
 
+    override fun serverCount(): Int
+
+    override fun filterServers(tagFilter: KeyFilter): Collection<ControllerServer>
+
+    override fun selectServer(tagFilter: KeyFilter): ControllerServer?
+
+    @Deprecated("Use filterServers() instead for complex filters", replaceWith = ReplaceWith("filterServers()"), level = DeprecationLevel.ERROR)
     override fun findAllServers(tags: Set<Key>): Collection<ControllerServer>
 
+    @Deprecated("Use selectServer() instead for complex filters", replaceWith = ReplaceWith("selectServer()"), level = DeprecationLevel.ERROR)
     override fun findAnyServer(tags: Set<Key>): ControllerServer?
-
-    override fun serverCount(): Int
 
     /**
      * Creates and registers a new server instance using the given [template].

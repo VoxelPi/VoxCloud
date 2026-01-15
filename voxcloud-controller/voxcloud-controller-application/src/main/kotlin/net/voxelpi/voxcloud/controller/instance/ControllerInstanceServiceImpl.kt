@@ -15,6 +15,7 @@ import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapSt
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
@@ -236,22 +237,30 @@ class ControllerInstanceServiceImpl(
         return servers.values.associateBy { it.id }
     }
 
-    override fun findAllServers(tags: Set<Key>): Collection<ControllerServer> {
-        return servers.values.filter {
-            it.tags.containsAll(tags)
-        }
-    }
-
-    override fun findAnyServer(tags: Set<Key>): ControllerServer? {
-        return findAllServers(tags).randomOrNull()
-    }
-
     override fun serverIds(): Set<CloudId> {
         return servers.values.map(ControllerServerImpl::id).toSet()
     }
 
     override fun serverCount(): Int {
         return servers.size
+    }
+
+    override fun filterServers(tagFilter: KeyFilter): Collection<ControllerServer> {
+        return servers.values.filter { it.tags.state().data in tagFilter }
+    }
+
+    override fun selectServer(tagFilter: KeyFilter): ControllerServer? {
+        return servers.values.filter { it.tags.state().data in tagFilter }.randomOrNull()
+    }
+
+    @Deprecated("Use filterServers() instead for complex filters", replaceWith = ReplaceWith("filterServers()"), level = DeprecationLevel.ERROR)
+    override fun findAllServers(tags: Set<Key>): Collection<ControllerServer> {
+        return servers.values.filter { it.tags.containsAll(tags) }
+    }
+
+    @Deprecated("Use selectServer() instead for complex filters", replaceWith = ReplaceWith("selectServer()"), level = DeprecationLevel.ERROR)
+    override fun findAnyServer(tags: Set<Key>): ControllerServer? {
+        return servers.values.filter { it.tags.containsAll(tags) }.randomOrNull()
     }
 
     suspend fun createProxy(): Result<ControllerProxyImpl> = runCatching {

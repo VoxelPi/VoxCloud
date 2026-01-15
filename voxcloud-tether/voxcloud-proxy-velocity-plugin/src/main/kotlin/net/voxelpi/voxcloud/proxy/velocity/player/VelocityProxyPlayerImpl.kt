@@ -19,6 +19,7 @@ import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.api.link.CloudLink
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
+import net.voxelpi.voxcloud.cloud.api.util.containsAll
 import net.voxelpi.voxcloud.proxy.api.instance.server.ProxyServer
 import net.voxelpi.voxcloud.proxy.player.AbstractProxyPlayerImpl
 import net.voxelpi.voxcloud.proxy.velocity.VelocityProxyTetherImpl
@@ -73,7 +74,7 @@ class VelocityProxyPlayerImpl(
     }
 
     override fun sendToAnyServer(tags: Set<Key>, silent: Boolean) {
-        val server = tether.proxy.instanceService.findAnyServer(tags) ?: return
+        val server = tether.proxy.instanceService.selectServer(containsAll(tags)) ?: return
         sendToServer(server, silent)
     }
 
@@ -84,7 +85,7 @@ class VelocityProxyPlayerImpl(
         }
 
         // Check if there is any open lobby server currently online.
-        val server = tether.proxy.instanceService.findAnyServer(setOf(ServerTags.LOBBY, ServerTags.OPEN))
+        val server = tether.proxy.instanceService.selectServer(containsAll(ServerTags.LOBBY, ServerTags.OPEN))
         if (server == null) {
             if (!silent) {
                 tether.messageService.sendErrorNoLobbyFound(this)

@@ -6,6 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTracker
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityMonitorEvents
+import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
 import net.voxelpi.voxcloud.proxy.AbstractProxyContextImpl
 import net.voxelpi.voxcloud.proxy.api.instance.ProxyInstanceService
 import net.voxelpi.voxcloud.proxy.instance.server.AbstractProxyServerImpl
@@ -57,20 +58,30 @@ abstract class AbstractProxyInstanceServiceImpl<out S : AbstractProxyServerImpl,
         return tracker.entities.mapValues { (id, entity) -> server(entity) }
     }
 
-    override fun findAllServers(tags: Set<Key>): Collection<S> {
-        return tracker.entities.values.filter { it.tags.containsAll(tags) }.map { server(it) }
-    }
-
-    override fun findAnyServer(tags: Set<Key>): S? {
-        return findAllServers(tags).randomOrNull()
-    }
-
     override fun serverIds(): Set<CloudId> {
         return tracker.entityIds
     }
 
     override fun serverCount(): Int {
         return tracker.entities.size
+    }
+
+    override fun filterServers(tagFilter: KeyFilter): Collection<S> {
+        return tracker.entities.values.filter { it.tags.state().data in tagFilter }.map(::server)
+    }
+
+    override fun selectServer(tagFilter: KeyFilter): S? {
+        return tracker.entities.values.filter { it.tags.state().data in tagFilter }.randomOrNull()?.let(::server)
+    }
+
+    @Deprecated("Use filterServers() instead for complex filters", replaceWith = ReplaceWith("filterServers()"), level = DeprecationLevel.ERROR)
+    override fun findAllServers(tags: Set<Key>): Collection<S> {
+        return tracker.entities.values.filter { it.tags.containsAll(tags) }.map(::server)
+    }
+
+    @Deprecated("Use selectServer() instead for complex filters", replaceWith = ReplaceWith("selectServer()"), level = DeprecationLevel.ERROR)
+    override fun findAnyServer(tags: Set<Key>): S? {
+        return tracker.entities.values.filter { it.tags.containsAll(tags) }.randomOrNull()?.let(::server)
     }
 
     open fun cleanup() {

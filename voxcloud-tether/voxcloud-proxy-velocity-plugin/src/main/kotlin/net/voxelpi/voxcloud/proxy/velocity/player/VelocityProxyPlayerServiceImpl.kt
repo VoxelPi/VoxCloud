@@ -34,6 +34,7 @@ import net.voxelpi.voxcloud.cloud.api.player.PlayerTags
 import net.voxelpi.voxcloud.cloud.api.user.session.CloudUserSession
 import net.voxelpi.voxcloud.cloud.api.user.state.CloudUserState
 import net.voxelpi.voxcloud.cloud.api.util.ResourcePackService
+import net.voxelpi.voxcloud.cloud.api.util.containsAll
 import net.voxelpi.voxcloud.cloud.config.ProxyConfig
 import net.voxelpi.voxcloud.cloud.user.storage.CloudUserDataStorage
 import net.voxelpi.voxcloud.proxy.api.link.ProxyCloudLink
@@ -224,7 +225,7 @@ class VelocityProxyPlayerServiceImpl(
 
     @Subscribe(priority = Short.MAX_VALUE)
     fun handle(event: PlayerChooseInitialServerEvent) {
-        val lobby = tether.proxy.instanceService.findAnyServer(INITIAL_SERVER_TAGS)?.velocityServer
+        val lobby = tether.proxy.instanceService.selectServer(containsAll(INITIAL_SERVER_TAGS))?.velocityServer
         event.setInitialServer(lobby)
     }
 
@@ -283,7 +284,9 @@ class VelocityProxyPlayerServiceImpl(
 
     @Subscribe(priority = Short.MAX_VALUE)
     fun handle(event: KickedFromServerEvent) {
-        val lobbyServer = tether.proxy.instanceService.findAllServers(INITIAL_SERVER_TAGS).filterNot { it.name == event.server.serverInfo.name }.randomOrNull()
+        val lobbyServer = tether.proxy.instanceService.filterServers(containsAll(INITIAL_SERVER_TAGS))
+            .filterNot { it.name == event.server.serverInfo.name }
+            .randomOrNull()
         if (lobbyServer == null) {
             event.result = KickedFromServerEvent.DisconnectPlayer.create(event.serverKickReason.getOrDefault(Component.empty()))
             return
