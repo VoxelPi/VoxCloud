@@ -1,6 +1,5 @@
 package net.voxelpi.voxcloud.controller
 
-import kotlinx.coroutines.CoroutineScope
 import net.voxelpi.voxcloud.cloud.CloudContextImpl
 import net.voxelpi.voxcloud.cloud.api.controller.ControllerTags
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
@@ -20,7 +19,6 @@ class ControllerContextImpl(
     private val application: ControllerApplication,
     cloud: CloudContextImpl,
     val config: ControllerConfig,
-    coroutineScope: CoroutineScope,
     link: ControllerCloudLink,
     workspace: ControllerWorkspace,
 ) : ControllerContext {
@@ -66,18 +64,8 @@ class ControllerContextImpl(
     }
 
     suspend fun cleanup() {
-        instanceService.proxy()?.stop()
-        for (server in instanceService.servers().values) {
-            server.stop()
-            if (server.config.persistent) {
-                // Cleanup the server if it is persistent.
-                // Ephemeral servers are completely deleted, so they do not need to be cleaned up.
-                server.cleanup().getOrElse {
-                    application.logger.error(it) { "Failed to cleanup instance ${server.id.name}" }
-                    continue
-                }
-            }
-        }
+        // Cleanup instances.
+        instanceService.cleanup()
 
         // Destroy the controller entity.
         entity.destroy()

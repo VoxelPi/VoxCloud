@@ -73,7 +73,7 @@ object ControllerApplication : NodeImpl(), Controller {
 
     override val cloud: CloudContextImpl = CloudContextImpl(cache, link, vault, coroutineScope)
 
-    override val controller: ControllerContextImpl = ControllerContextImpl(this, cloud, config, coroutineScope, link, workspace)
+    override val controller: ControllerContextImpl = ControllerContextImpl(this, cloud, config, link, workspace)
 
     val heartbeat: ControllerHeartbeat = ControllerHeartbeat(rabbitMQClient, config.heartbeat, controller.instanceService)
 

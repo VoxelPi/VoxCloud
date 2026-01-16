@@ -182,7 +182,10 @@ class LiveCloudEntity(
 
             // Check if the entity with the given id already exists.
             if ((commands.exists("$entityKey:id") ?: 0L) != 0L) {
-                throw IllegalStateException("The cloud ${category.id} entity $id already exists")
+                when (category) {
+                    is CloudEntityCategory.Identified -> throw IllegalStateException("The ${category.id} cloud entity $id already exists")
+                    is CloudEntityCategory.Singleton -> throw IllegalStateException("A ${category.id} singleton cloud entity already exists")
+                }
             }
             commands.set("$entityKey:id", id.qualifier)
 

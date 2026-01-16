@@ -7,14 +7,15 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.key.Key
 import net.voxelpi.event.on
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityMonitor
+import net.voxelpi.voxcloud.cloud.api.entity.SingletonCloudEntityTracker
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityMonitorEvents
+import net.voxelpi.voxcloud.cloud.api.entity.event.SingletonCloudEntityTrackerEvents
 import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapState
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
@@ -60,8 +61,9 @@ class ControllerInstanceServiceImpl(
     private val serverPortAllocator = ServerPortAllocator(application.config.serverPorts)
 
     private lateinit var externalServerMonitor: CloudEntityMonitor
+    private lateinit var externalProxyMonitor: SingletonCloudEntityTracker
 
-    fun init(safeMode: Boolean) {
+    suspend fun init(safeMode: Boolean) {
         val gson = GsonBuilder().apply {
             setPrettyPrinting()
             setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
@@ -73,18 +75,18 @@ class ControllerInstanceServiceImpl(
 
         // Skip proxy creation if controller is in safe mode.
         if (!safeMode) {
-            runBlocking {
+            run {
                 // Create a proxy.
                 val proxy = createProxy().getOrElse {
                     logger.error(it) { "Failed to start proxy. ${it.localizedMessage}" }
-                    return@runBlocking
+                    return@run
                 }
                 logger.info { "Created proxy '${proxy.id}' (${proxy.id.uniqueId})" }
 
                 // Prepare the proxy.
                 proxy.prepare().getOrElse {
                     logger.error(it) { "Failed to prepare proxy ${proxy.id}" }
-                    return@runBlocking
+                    return@run
                 }
 
                 // Start the proxy.
@@ -124,7 +126,7 @@ class ControllerInstanceServiceImpl(
 
         for (serverConfig in loadedServers) {
             try {
-                val serverResult = runBlocking { createServer(serverConfig) }
+                val serverResult = createServer(serverConfig)
                 if (serverResult.isFailure) {
                     logger.error(serverResult.exceptionOrNull()) { "Failed to create server '${serverConfig.id}'" }
                     continue
@@ -148,24 +150,51 @@ class ControllerInstanceServiceImpl(
             }
         }
 
-        runBlocking {
-            externalServerMonitor = application.cloud.entityService.createEntityMonitor(
-                CloudEntityCategories.SERVER,
-                containsAll(InstanceTags.EXTERNAL),
-                descriptor = "External Server Monitor"
-            ).getOrThrow()
+        externalServerMonitor = application.cloud.entityService.createEntityMonitor(
+            CloudEntityCategories.SERVER,
+            containsAll(InstanceTags.EXTERNAL),
+            descriptor = "External Server Monitor"
+        ).getOrThrow()
+        externalServerMonitor.on { event: CloudEntityMonitorEvents.SelectEntity ->
+            logger.info { "Registered external server \"${event.entityId.name}\"" }
+        }
+        externalServerMonitor.on { event: CloudEntityMonitorEvents.UnselectEntity ->
+            logger.info { "Unregistered external server \"${event.entityId.name}\"" }
+        }
 
-            externalServerMonitor.on { event: CloudEntityMonitorEvents.SelectEntity ->
-                logger.info { "Registered external server \"${event.entityId.name}\"" }
-            }
-
-            externalServerMonitor.on { event: CloudEntityMonitorEvents.UnselectEntity ->
-                logger.info { "Unregistered external server \"${event.entityId.name}\"" }
-            }
+        externalProxyMonitor = application.cloud.entityService.createEntityTracker(
+            CloudEntityCategories.PROXY,
+            containsAll(InstanceTags.EXTERNAL),
+            descriptor = "External Proxy Monitor"
+        ).getOrThrow()
+        externalServerMonitor.on { event: SingletonCloudEntityTrackerEvents.StartTrackingEntity ->
+            logger.info { "Registered external proxy \"${event.entity.name}\"" }
+        }
+        externalServerMonitor.on { event: SingletonCloudEntityTrackerEvents.StopTrackingEntity ->
+            logger.info { "Unregistered external proxy \"${event.entity.name}\"" }
         }
     }
 
+    fun cleanup() {
+        proxy()?.stop()
+        for (server in servers().values) {
+            server.stop()
+            if (server.config.persistent) {
+                // Cleanup the server if it is persistent.
+                // Ephemeral servers are completely deleted, so they do not need to be cleaned up.
+                server.cleanup().getOrElse {
+                    logger.error(it) { "Failed to cleanup instance ${server.id.name}" }
+                    continue
+                }
+            }
+        }
+
+        externalServerMonitor.close()
+        externalProxyMonitor.close()
+    }
+
     internal fun updateInstanceLifecycle(instanceId: CloudId, lifecycleState: InstanceLifecycleState) {
+        // Check if the update comes from a controller proxy.
         val proxy = this.proxy
         if (proxy != null && instanceId.qualifier == proxy.id.qualifier) {
             proxy.lifecycleState = lifecycleState
@@ -174,6 +203,7 @@ class ControllerInstanceServiceImpl(
             return
         }
 
+        // Check if the update comes from a controller server.
         val server = server(instanceId)
         if (server != null) {
             server.lifecycleState = lifecycleState
@@ -182,6 +212,13 @@ class ControllerInstanceServiceImpl(
             return
         }
 
+        // Check if the update comes from an external proxy.
+        if (instanceId == externalProxyMonitor.entityId) {
+            logger.info { "External proxy '${instanceId.name}' is now ${lifecycleState.id}" }
+            return
+        }
+
+        // Check if the update comes from an external server.
         if (instanceId in externalServerMonitor.entityIds) {
             logger.info { "External server '${instanceId.name}' is now ${lifecycleState.id}" }
             return
@@ -293,6 +330,11 @@ class ControllerInstanceServiceImpl(
     }
 
     suspend fun createProxy(): Result<ControllerProxyImpl> = runCatching {
+        // Check that no other proxy exists.
+        application.cloud.entityService.entity(CloudEntityCategories.PROXY)?.let { entity ->
+            throw IllegalStateException("Another proxy is already registered on this cloud: '${entity.name}' (${entity.uniqueId})")
+        }
+
         // Create configuration.
         val id = CloudId.createProxy()
         val template = templateService.proxyTemplate() ?: throw Exception("Proxy template is not configured")
@@ -322,8 +364,9 @@ class ControllerInstanceServiceImpl(
     }
 
     suspend fun createServer(config: ControllerServerConfig): Result<ControllerServerImpl> = runCatching {
-        if (server(config.id.name) != null) {
-            throw IllegalArgumentException("A server with the id '${config.id}' is already registered.'")
+        // Check that no other server exists.
+        application.cloud.entityService.entity(CloudEntityCategories.SERVER, config.id.name)?.let { entity ->
+            throw IllegalArgumentException("Another server with the id '${config.id}' is already registered on this cloud: '${entity.name}' (${entity.uniqueId})")
         }
 
         // Create instance directory.
