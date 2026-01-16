@@ -153,7 +153,7 @@ public interface CloudEntityService : EventScopeProvider {
     public suspend fun createEntityMonitor(
         category: CloudEntityCategory.Identified,
         tagFilter: KeyFilter,
-        descriptor: String = "generic ${category.id} filter",
+        descriptor: String = "identified ${category.id} filter",
     ): Result<CloudEntityMonitor>
 
     /**
@@ -162,6 +162,15 @@ public interface CloudEntityService : EventScopeProvider {
     public suspend fun createEntityTracker(
         category: CloudEntityCategory.Identified,
         tagFilter: KeyFilter,
-        descriptor: String = "generic ${category.id} monitor",
+        descriptor: String = "identified ${category.id} monitor",
     ): Result<CloudEntityTracker>
+
+    /**
+     * Creates a new [SingletonCloudEntityTracker] for the given [category].
+     */
+    public suspend fun createEntityTracker(
+        category: CloudEntityCategory.Singleton,
+        tagFilter: KeyFilter,
+        descriptor: String = "singleton ${category.id} monitor",
+    ): Result<SingletonCloudEntityTracker>
 }

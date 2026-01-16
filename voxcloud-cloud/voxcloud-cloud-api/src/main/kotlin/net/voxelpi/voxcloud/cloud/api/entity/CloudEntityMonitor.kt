@@ -19,7 +19,7 @@ public interface CloudEntityMonitor : EventScopeProvider, AutoCloseable {
     /**
      * The category of entities that is monitor.
      */
-    public val category: CloudEntityCategory
+    public val category: CloudEntityCategory.Identified
 
     /**
      * The filter that selects the entities based on their tags.

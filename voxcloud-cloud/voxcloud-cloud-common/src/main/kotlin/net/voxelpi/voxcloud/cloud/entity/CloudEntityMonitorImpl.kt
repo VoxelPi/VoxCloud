@@ -26,7 +26,7 @@ import java.util.UUID
 open class CloudEntityMonitorImpl protected constructor(
     protected val entityService: CloudEntityService,
     protected val coroutineScope: CoroutineScope,
-    override val category: CloudEntityCategory,
+    override val category: CloudEntityCategory.Identified,
     override val tagFilter: KeyFilter,
     override val descriptor: String,
     private val tagIndices: Map<Key, CloudEntityTagIndexSubscription>,
@@ -221,9 +221,9 @@ open class CloudEntityMonitorImpl protected constructor(
                 }
             }
 
-            val filter = CloudEntityMonitorImpl(entityService, coroutineScope, category, tagFilter, descriptor, tagIndices)
-            filter.initialize()
-            filter
+            val monitor = CloudEntityMonitorImpl(entityService, coroutineScope, category, tagFilter, descriptor, tagIndices)
+            monitor.initialize()
+            monitor
         }
 
         private val logger = KotlinLogging.logger {}

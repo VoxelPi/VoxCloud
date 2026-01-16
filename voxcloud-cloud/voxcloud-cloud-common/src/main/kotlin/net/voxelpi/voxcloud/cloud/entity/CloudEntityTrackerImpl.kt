@@ -21,7 +21,7 @@ import java.util.UUID
 class CloudEntityTrackerImpl private constructor(
     entityService: CloudEntityService,
     coroutineScope: CoroutineScope,
-    category: CloudEntityCategory,
+    category: CloudEntityCategory.Identified,
     tagFilter: KeyFilter,
     descriptor: String,
     tagIndices: Map<Key, CloudEntityTagIndexSubscription>,

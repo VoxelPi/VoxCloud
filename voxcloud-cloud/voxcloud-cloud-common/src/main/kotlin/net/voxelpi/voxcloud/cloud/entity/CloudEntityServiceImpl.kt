@@ -388,6 +388,15 @@ class CloudEntityServiceImpl(
         CloudEntityTrackerImpl.create(this, coroutineScope, category, tagFilter, descriptor).getOrThrow()
     }
 
+    override suspend fun createEntityTracker(category: CloudEntityCategory.Singleton, tagFilter: KeyFilter, descriptor: String): Result<SingletonCloudEntityTrackerImpl> = runCatching {
+        if (category.id !in knownCategories) {
+            registerCategory(category)
+            logger.trace { "Created new entity category ${category.id} for tracker $descriptor" }
+        }
+
+        SingletonCloudEntityTrackerImpl.create(this, coroutineScope, category, tagFilter, descriptor).getOrThrow()
+    }
+
     /**
      * Fired whenever a cloud entity is created (both locally & on another node).
      */
