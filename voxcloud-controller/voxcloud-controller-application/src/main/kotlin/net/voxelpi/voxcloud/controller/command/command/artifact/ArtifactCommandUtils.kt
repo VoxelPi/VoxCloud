@@ -19,6 +19,16 @@ internal suspend fun <F : ArtifactFilter, V : ArtifactVersion> commandCreateTag(
         return
     }
 
+    commandCreateTagWithVersion(context, artifact, tagId, filter, version)
+}
+
+internal suspend fun <F : ArtifactFilter, V : ArtifactVersion> commandCreateTagWithVersion(
+    context: CommandContext<CloudCommandSender>,
+    artifact: Artifact<*, *, F, *, *, V>,
+    tagId: String,
+    filter: F,
+    version: V,
+) {
     // Install artifact if necessary.
     if (!artifact.isVersionInstalled(version)) {
         val (value, duration) = measureTimedValue {

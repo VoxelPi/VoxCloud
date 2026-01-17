@@ -231,5 +231,70 @@ class ModrinthArtifactCommand {
                 }
             }
         }
+
+        // Create tag.
+        commandManager.buildAndRegister("artifact") {
+            literal("tag")
+            literal("install")
+            literal("modrinth")
+
+            required("artifact", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    artifactService.artifactsWithSource(ModrinthArtifactSource::class).keys
+                }
+            }
+            required("tag", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    val artifactId: String = context["artifact"]
+                    val artifact = artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
+                    artifact.tags.keys
+                }
+            }
+            required("version_number", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    val artifactId: String = context["artifact"]
+                    val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
+                        ?: return@blockingStrings emptyList()
+
+                    val tagId: String = context["tag"]
+                    val tag = artifact.tags[tagId]
+                        ?: return@blockingStrings emptyList()
+
+                    artifact.data.data.versions.values
+                        .filter { tag.filter.gameVersion in it.gameVersions && tag.filter.loader in it.loaders && it.versionType.isAtLeast(tag.filter.versionType) }
+                        .map { it.versionNumber }
+                }
+            }
+
+            handler { context ->
+                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                val artifactId: String = context["artifact"]
+                val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
+                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
+                    return@handler
+                }
+
+                val tagId: String = context["tag"]
+                val tag = artifact.tags[tagId] ?: run {
+                    context.sender().sendMessage("Unknown tag '$tagId' for artifact $artifactId")
+                    return@handler
+                }
+
+                val versionNumber: String = context.get("version_number")
+                val version = artifact.data.data.versions.values.firstOrNull { it.versionNumber == versionNumber && tag.filter.gameVersion in it.gameVersions && tag.filter.loader in it.loaders && it.versionType.isAtLeast(tag.filter.versionType) } ?: run {
+                    context.sender().sendMessage("No version $versionNumber exist for ${tag.filter.loader} ${tag.filter.gameVersion} for artifact $artifactId that meets the requirements of tag $tagId")
+                    return@handler
+                }
+
+                // Create the new version
+                val newVersion = ModrinthArtifactVersion(version.versionNumber, version.id)
+                application.coroutineScope.launch(Dispatchers.IO) {
+                    commandCreateTagWithVersion(context, artifact, tagId, tag.filter, newVersion)
+                }
+            }
+        }
     }
 }

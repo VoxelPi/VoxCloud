@@ -220,5 +220,76 @@ class LocalArtifactCommand {
                 }
             }
         }
+
+        // Create tag.
+        commandManager.buildAndRegister("artifact") {
+            literal("tag")
+            literal("install")
+            literal("local")
+
+            required("artifact", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    artifactService.artifactsWithSource(LocalArtifactSource::class).keys
+                }
+            }
+            required("tag", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    val artifactId: String = context["artifact"]
+                    val artifact = artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
+                    artifact.tags.keys
+                }
+            }
+            required("version", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    val artifactId: String = context["artifact"]
+                    val artifact = artifactService.artifactsWithSource(LocalArtifactSource::class)[artifactId]
+                        ?: return@blockingStrings emptyList()
+
+                    val tagId: String = context["tag"]
+                    val tag = artifact.tags[tagId]
+                        ?: return@blockingStrings emptyList()
+
+                    val variant = artifact.data.data.variants[tag.filter.variant]
+                        ?: return@blockingStrings emptyList()
+
+                    variant.versions.keys
+                }
+            }
+
+            handler { context ->
+                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                val artifactId: String = context["artifact"]
+                val artifact = artifactService.artifactsWithSource(LocalArtifactSource::class)[artifactId] ?: run {
+                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
+                    return@handler
+                }
+
+                val tagId: String = context["tag"]
+                val tag = artifact.tags[tagId] ?: run {
+                    context.sender().sendMessage("Unknown tag '$tagId' for artifact $artifactId")
+                    return@handler
+                }
+
+                val variant = artifact.data.data.variants[tag.filter.variant] ?: run {
+                    context.sender().sendMessage("Unknown variant '${tag.filter.variant}' for artifact $artifactId")
+                    return@handler
+                }
+
+                val versionId: String = context["version"]
+                if (versionId !in variant.versions) {
+                    context.sender().sendMessage("Unknown version '$versionId' for variant '$tag.filter.variant' of artifact $artifactId")
+                    return@handler
+                }
+
+                // Create the new version
+                val newVersion = LocalArtifactVersion(tag.filter.variant, versionId)
+                application.coroutineScope.launch(Dispatchers.IO) {
+                    commandCreateTagWithVersion(context, artifact, tagId, tag.filter, newVersion)
+                }
+            }
+        }
     }
 }

@@ -143,5 +143,87 @@ class FabricArtifactCommand {
                 }
             }
         }
+
+        // Create tag.
+        commandManager.buildAndRegister("artifact") {
+            literal("tag")
+            literal("install")
+            literal("fabric")
+
+            required("artifact", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    artifactService.artifactsWithSource(FabricArtifactSource::class).keys
+                }
+            }
+            required("tag", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    val artifactId: String = context["artifact"]
+                    val artifact = artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
+                    artifact.tags.keys
+                }
+            }
+            required("loader_version", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    val artifactId: String = context["artifact"]
+                    val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                        ?: return@blockingStrings emptyList()
+
+                    val tagId: String = context["tag"]
+                    val tag = artifact.tags[tagId]
+                        ?: return@blockingStrings emptyList()
+
+                    if (tag.filter.useRecommendedLoader) {
+                        listOf(artifact.data.data.recommendedLoaderVersion)
+                    } else {
+                        artifact.data.data.loaderVersions
+                    }
+                }
+            }
+            optional("installer_version", stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    val artifactId: String = context["artifact"]
+                    val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                        ?: return@blockingStrings emptyList()
+
+                    val tagId: String = context["tag"]
+                    val tag = artifact.tags[tagId]
+                        ?: return@blockingStrings emptyList()
+
+                    if (tag.filter.useRecommendedInstaller) {
+                        listOf(artifact.data.data.recommendedInstallerVersion)
+                    } else {
+                        artifact.data.data.installerVersions
+                    }
+                }
+            }
+
+            handler { context ->
+                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                val artifactId: String = context["artifact"]
+                val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
+                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
+                    return@handler
+                }
+
+                val tagId: String = context["tag"]
+                val tag = artifact.tags[tagId] ?: run {
+                    context.sender().sendMessage("Unknown tag '$tagId' for artifact $artifactId")
+                    return@handler
+                }
+
+                val loaderVersion: String = context.get("loader_version")
+                val installerVersion: String = context.getOrDefault("installer_version", tag.version.installerVersion)
+
+                // Create the new version
+                val newVersion = FabricArtifactVersion(tag.filter.gameVersion, loaderVersion, installerVersion)
+                application.coroutineScope.launch(Dispatchers.IO) {
+                    commandCreateTagWithVersion(context, artifact, tagId, tag.filter, newVersion)
+                }
+            }
+        }
     }
 }
