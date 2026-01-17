@@ -133,7 +133,6 @@ class ArtifactCommand {
                     if (tags.isEmpty()) {
                         tags += artifact.tags.keys
                     }
-                    context.sender().sendMessage(tags.joinToString(", "))
 
                     // Update requested tags.
                     val updatedTags = mutableSetOf<String>()
