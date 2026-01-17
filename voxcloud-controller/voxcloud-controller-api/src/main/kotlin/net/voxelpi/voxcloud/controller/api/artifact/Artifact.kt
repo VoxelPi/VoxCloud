@@ -34,6 +34,11 @@ public interface Artifact<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilt
 
     public suspend fun updateTag(tagId: String): Result<Change<V>>
 
+    /**
+     * Deletes the tag with the given [tagId]. If the tag exists the installed version is returned, otherwise is null returned.
+     */
+    public fun deleteTag(tagId: String): ArtifactTag<F, V>?
+
     public fun latestVersion(filter: F): V?
 
     /**

@@ -191,6 +191,31 @@ class ArtifactCommand {
 
         commandManager.buildAndRegister("artifact") {
             literal("tag")
+            literal("delete")
+            required("artifact", artifactParser())
+            required("tag", StringParser.stringParser()) {
+                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
+                    val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]
+                    artifact.tags.keys
+                }
+            }
+
+            handler { context ->
+                val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]
+                val tagId: String = context["tag"]
+
+                val tag = artifact.deleteTag(tagId)
+                if (tag == null) {
+                    context.sender().sendMessage("No tag with the id '$tagId' exists for the artifact ${artifact.id}")
+                    return@handler
+                }
+
+                context.sender().sendMessage("Deleted tag '$tagId' of the artifact ${artifact.id} (${tag.version})")
+            }
+        }
+
+        commandManager.buildAndRegister("artifact") {
+            literal("tag")
             literal("list")
             required("artifact", artifactParser())
 
