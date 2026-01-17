@@ -188,15 +188,17 @@ class ArtifactCommand {
         }
 
         commandManager.buildAndRegister("artifact") {
-            literal("tag")
-            literal("list")
+            literal("info")
             required("artifact", artifactParser())
 
             handler { context ->
                 val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]
 
                 val tags = artifact.tags
-                context.sender().sendMessage("Artifact $artifact has ${tags.size} tags: \n${tags.entries.joinToString("\n") { "  - ${it.key} @ ${it.value.version}" }}")
+                context.sender().sendMessage("Artifact ${artifact.id} has ${tags.size} tags:")
+                for ((tagId, tag) in tags) {
+                    context.sender().sendMessage("  - $tagId @ ${tag.version}")
+                }
             }
         }
     }
