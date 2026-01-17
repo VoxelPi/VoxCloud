@@ -8,11 +8,12 @@ import net.voxelpi.voxcloud.controller.api.artifact.ArtifactTag
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifact
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactData
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactFilter
-import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactTag
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactVersion
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
+import net.voxelpi.voxcloud.controller.command.CloudCommandSender
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
+import net.voxelpi.voxcloud.controller.command.parser.typedArtifactParser
 import net.voxelpi.voxcloud.controller.util.FIllDownloadsAPI
 import org.incendo.cloud.kotlin.extension.buildAndRegister
 import org.incendo.cloud.kotlin.extension.suggestionProvider
@@ -20,7 +21,6 @@ import org.incendo.cloud.parser.standard.EnumParser.enumParser
 import org.incendo.cloud.parser.standard.IntegerParser.integerParser
 import org.incendo.cloud.parser.standard.StringParser.stringParser
 import org.incendo.cloud.suggestion.SuggestionProvider
-import kotlin.collections.contains
 import kotlin.io.path.name
 import kotlin.time.measureTimedValue
 
@@ -36,28 +36,17 @@ class FillArtifactCommand {
         commandManager.buildAndRegister("artifact") {
             literal("install")
             literal("fill")
-            required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    artifactService.artifactsWithSource(FillArtifactSource::class).keys
-                }
-            }
+            required("artifact", typedArtifactParser<CloudCommandSender, FillArtifact>())
 
             required("version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: FillArtifact = context["artifact"]
                     artifact.data.data.versions.keys
                 }
             }
             optional("build", integerParser(0)) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: FillArtifact = context["artifact"]
 
                     val versionId: String = context["version"]
                     val version = artifact.data.data.versions[versionId]
@@ -68,10 +57,7 @@ class FillArtifactCommand {
             }
             optional("download", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: FillArtifact = context["artifact"]
 
                     val versionId: String = context["version"]
                     val version = artifact.data.data.versions[versionId]
@@ -86,28 +72,23 @@ class FillArtifactCommand {
             }
 
             handler { context ->
-                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                val artifactId: String = context["artifact"]
-                val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId] ?: run {
-                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
-                    return@handler
-                }
+                val artifact: FillArtifact = context["artifact"]
 
                 val versionId: String = context["version"]
                 val version = artifact.data.data.versions[versionId] ?: run {
-                    context.sender().sendMessage("Unknown version '$versionId' for artifact $artifactId")
+                    context.sender().sendMessage("Unknown version '$versionId' for artifact ${artifact.id}")
                     return@handler
                 }
 
                 val buildId: Int = context.getOrDefault("build", version.builds.max())
                 val build = artifact.data.data.builds[versionId]!![buildId] ?: run {
-                    context.sender().sendMessage("Unknown build $buildId for version '$versionId' of artifact $artifactId")
+                    context.sender().sendMessage("Unknown build $buildId for version '$versionId' of artifact ${artifact.id}")
                     return@handler
                 }
 
                 val download = context.getOrDefault("download", artifact.config.defaultDownload)
                 if (download !in build.downloads) {
-                    context.sender().sendMessage("Unknown download '$download' for build $buildId for version '$versionId' of artifact $artifactId")
+                    context.sender().sendMessage("Unknown download '$download' for build $buildId for version '$versionId' of artifact ${artifact.id}")
                     return@handler
                 }
 
@@ -131,35 +112,22 @@ class FillArtifactCommand {
             literal("create")
             literal("fill")
 
-            required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    artifactService.artifactsWithSource(FillArtifactSource::class).keys
-                }
-            }
+            required("artifact", typedArtifactParser<CloudCommandSender, FillArtifact>())
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
+                    val artifact: FillArtifact = context["artifact"]
                     artifact.tags.keys
                 }
             }
             required("version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: FillArtifact = context["artifact"]
                     artifact.data.data.versions.keys
                 }
             }
             optional("download", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: FillArtifact = context["artifact"]
 
                     val versionId: String = context["version"]
                     artifact.data.data.builds[versionId]?.values?.flatMap { it.downloads.keys }?.toSet() ?: emptySet()
@@ -168,18 +136,13 @@ class FillArtifactCommand {
             optional("channel", enumParser(FIllDownloadsAPI.Channel::class.java))
 
             handler { context ->
-                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                val artifactId: String = context["artifact"]
-                val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId] ?: run {
-                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
-                    return@handler
-                }
+                val artifact: FillArtifact = context["artifact"]
 
                 val tagId: String = context["tag"]
 
                 val versionId: String = context["version"]
                 if (versionId !in artifact.data.data.versions) {
-                    context.sender().sendMessage("Unknown version '$versionId' for artifact $artifactId")
+                    context.sender().sendMessage("Unknown version '$versionId' for artifact ${artifact.id}")
                     return@handler
                 }
 
@@ -200,12 +163,7 @@ class FillArtifactCommand {
             literal("install")
             literal("fill")
 
-            required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    artifactService.artifactsWithSource(FillArtifactSource::class).keys
-                }
-            }
+            required("artifact", typedArtifactParser<CloudCommandSender, FillArtifact>())
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
@@ -216,10 +174,7 @@ class FillArtifactCommand {
             }
             required("build", integerParser(0)) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: FillArtifact = context["artifact"]
 
                     val tagId: String = context["tag"]
                     val tag: FillArtifactTag = artifact.tags[tagId]
@@ -235,22 +190,17 @@ class FillArtifactCommand {
             }
 
             handler { context ->
-                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                val artifactId: String = context["artifact"]
-                val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId] ?: run {
-                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
-                    return@handler
-                }
+                val artifact: FillArtifact = context["artifact"]
 
                 val tagId: String = context["tag"]
                 val tag: FillArtifactTag = artifact.tags[tagId] ?: run {
-                    context.sender().sendMessage("Unknown tag '$tagId' for artifact $artifactId")
+                    context.sender().sendMessage("Unknown tag '$tagId' for artifact ${artifact.id}")
                     return@handler
                 }
 
                 val build: Int = context["build"]
                 if (!isBuildValidForTag(build, tag, artifact.data.data)) {
-                    context.sender().sendMessage("Build $build of version ${tag.version} of artifact $artifactId does not meet the requirements of the tag $tagId")
+                    context.sender().sendMessage("Build $build of version ${tag.version} of artifact ${artifact.id} does not meet the requirements of the tag $tagId")
                     return@handler
                 }
 

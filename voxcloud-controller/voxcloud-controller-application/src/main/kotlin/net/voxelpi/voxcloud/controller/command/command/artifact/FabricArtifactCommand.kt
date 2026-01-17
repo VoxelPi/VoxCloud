@@ -6,11 +6,12 @@ import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifact
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactFilter
-import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactTag
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactVersion
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
+import net.voxelpi.voxcloud.controller.command.CloudCommandSender
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
+import net.voxelpi.voxcloud.controller.command.parser.typedArtifactParser
 import org.incendo.cloud.kotlin.extension.buildAndRegister
 import org.incendo.cloud.kotlin.extension.suggestionProvider
 import org.incendo.cloud.parser.standard.BooleanParser.booleanParser
@@ -31,48 +32,29 @@ class FabricArtifactCommand {
         commandManager.buildAndRegister("artifact") {
             literal("install")
             literal("fabric")
-            required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    artifactService.artifactsWithSource(FabricArtifactSource::class).keys
-                }
-            }
+            required("artifact", typedArtifactParser<CloudCommandSender, FabricArtifact>())
 
             required("game_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: FabricArtifact = context["artifact"]
                     artifact.data.data.gameVersions
                 }
             }
             optional("loader_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: FabricArtifact = context["artifact"]
                     artifact.data.data.loaderVersions
                 }
             }
             optional("installer_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: FabricArtifact = context["artifact"]
                     artifact.data.data.installerVersions
                 }
             }
 
             handler { context ->
-                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                val artifactId: String = context["artifact"]
-                val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
-                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
-                    return@handler
-                }
+                val artifact: FabricArtifact = context["artifact"]
 
                 val gameVersion: String = context["game_version"]
                 val loaderVersion: String = context.getOrDefault("loader_version", artifact.data.data.recommendedLoaderVersion)
@@ -97,27 +79,16 @@ class FabricArtifactCommand {
             literal("create")
             literal("fabric")
 
-            required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    artifactService.artifactsWithSource(FabricArtifactSource::class).keys
-                }
-            }
+            required("artifact", typedArtifactParser<CloudCommandSender, FabricArtifact>())
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
+                    val artifact: FabricArtifact = context["artifact"]
                     artifact.tags.keys
                 }
             }
             required("game_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
-
+                    val artifact: FabricArtifact = context["artifact"]
                     artifact.data.data.gameVersions
                 }
             }
@@ -125,13 +96,7 @@ class FabricArtifactCommand {
             optional("use_stable_installer", booleanParser())
 
             handler { context ->
-                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                val artifactId: String = context["artifact"]
-                val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
-                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
-                    return@handler
-                }
-
+                val artifact: FabricArtifact = context["artifact"]
                 val tagId: String = context["tag"]
 
                 val userStableLoader: Boolean = context.getOrDefault("use_stable_loader", true)
@@ -152,12 +117,7 @@ class FabricArtifactCommand {
             literal("install")
             literal("fabric")
 
-            required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    artifactService.artifactsWithSource(FabricArtifactSource::class).keys
-                }
-            }
+            required("artifact", typedArtifactParser<CloudCommandSender, FabricArtifact>())
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
@@ -168,10 +128,7 @@ class FabricArtifactCommand {
             }
             required("loader_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: FabricArtifact = context["artifact"]
 
                     val tagId: String = context["tag"]
                     val tag: FabricArtifactTag = artifact.tags[tagId]
@@ -186,10 +143,7 @@ class FabricArtifactCommand {
             }
             optional("installer_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: FabricArtifact = context["artifact"]
 
                     val tagId: String = context["tag"]
                     val tag: FabricArtifactTag = artifact.tags[tagId]
@@ -204,16 +158,11 @@ class FabricArtifactCommand {
             }
 
             handler { context ->
-                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                val artifactId: String = context["artifact"]
-                val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
-                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
-                    return@handler
-                }
+                val artifact: FabricArtifact = context["artifact"]
 
                 val tagId: String = context["tag"]
                 val tag: FabricArtifactTag = artifact.tags[tagId] ?: run {
-                    context.sender().sendMessage("Unknown tag '$tagId' for artifact $artifactId")
+                    context.sender().sendMessage("Unknown tag '$tagId' for artifact ${artifact.id}")
                     return@handler
                 }
 

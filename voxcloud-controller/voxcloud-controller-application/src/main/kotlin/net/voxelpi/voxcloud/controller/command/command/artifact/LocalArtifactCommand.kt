@@ -12,7 +12,9 @@ import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactTag
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactVersion
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
+import net.voxelpi.voxcloud.controller.command.CloudCommandSender
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
+import net.voxelpi.voxcloud.controller.command.parser.typedArtifactParser
 import org.incendo.cloud.kotlin.extension.buildAndRegister
 import org.incendo.cloud.kotlin.extension.getOrNull
 import org.incendo.cloud.kotlin.extension.suggestionProvider
@@ -34,29 +36,18 @@ class LocalArtifactCommand {
         commandManager.buildAndRegister("artifact") {
             literal("install")
             literal("local")
-            required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    artifactService.artifactsWithSource(LocalArtifactSource::class).keys
-                }
-            }
+            required("artifact", typedArtifactParser<CloudCommandSender, LocalArtifact>())
 
             required("variant", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: LocalArtifact = artifactService.artifactsWithSource(LocalArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: LocalArtifact = context["artifact"]
 
                     artifact.data.data.variants.keys
                 }
             }
             required("version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: LocalArtifact = artifactService.artifactsWithSource(LocalArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: LocalArtifact = context["artifact"]
 
                     val variantId: String = context["variant"]
                     val variant = artifact.data.data.variants[variantId]
@@ -67,22 +58,17 @@ class LocalArtifactCommand {
             }
 
             handler { context ->
-                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                val artifactId: String = context["artifact"]
-                val artifact: LocalArtifact = artifactService.artifactsWithSource(LocalArtifactSource::class)[artifactId] ?: run {
-                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
-                    return@handler
-                }
+                val artifact: LocalArtifact = context["artifact"]
 
                 val variantId: String = context["variant"]
                 val variant = artifact.data.data.variants[variantId] ?: run {
-                    context.sender().sendMessage("Unknown variant '$variantId' for artifact $artifactId")
+                    context.sender().sendMessage("Unknown variant '$variantId' for artifact ${artifact.id}")
                     return@handler
                 }
 
                 val versionId: String = context["version"]
                 if (versionId !in variant.versions) {
-                    context.sender().sendMessage("Unknown version '$versionId' for variant '$variantId' of artifact $artifactId")
+                    context.sender().sendMessage("Unknown version '$versionId' for variant '$variantId' of artifact ${artifact.id}")
                     return@handler
                 }
 
@@ -105,39 +91,25 @@ class LocalArtifactCommand {
             literal("installall")
             literal("local")
 
-            optional("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    artifactService.artifactsWithSource(LocalArtifactSource::class).keys
-                }
-            }
+            optional("artifact", typedArtifactParser<CloudCommandSender, LocalArtifact>())
             optional("variant", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"] // Only parsed if an artifact is specified.
-                    val artifact: LocalArtifact = artifactService.artifactsWithSource(LocalArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
-
+                    val artifact: LocalArtifact = context["artifact"]
                     artifact.data.data.variants.keys
                 }
             }
 
             handler { context ->
-                val filterArtifactId: String? = context.getOrNull("artifact")
+                val filterArtifact: LocalArtifact? = context.getOrNull("artifact")
                 val filterVariantId: String? = context.getOrNull("variant")
 
                 application.coroutineScope.launch(Dispatchers.IO) {
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val installedArtifactIds = mutableSetOf<String>()
+
+                    val artifacts: Collection<LocalArtifact> = if (filterArtifact != null) listOf(filterArtifact) else artifactService.artifactsWithSource(LocalArtifactSource::class).values
                     val installedArtifactFiles = mutableListOf<ArtifactFileData<LocalArtifactFileMeta>>()
                     val duration = measureTime {
-                        for ((artifactId, artifact: LocalArtifact) in artifactService.artifactsWithSource(LocalArtifactSource::class)) {
-                            // Only update specific artifact if specified.
-                            if (filterArtifactId != null && filterArtifactId != artifactId) {
-                                continue
-                            }
-                            installedArtifactIds.add(artifactId)
-
+                        for (artifact: LocalArtifact in artifacts) {
                             for ((variantId, variant) in artifact.data.data.variants) {
                                 // Only update specific variant if specified.
                                 if (filterVariantId != null && filterVariantId != variantId) {
@@ -163,7 +135,7 @@ class LocalArtifactCommand {
                             }
                         }
                     }
-                    context.sender().sendMessage("Installed a total of ${installedArtifactFiles.size} files for ${installedArtifactIds.size} artifacts in $duration")
+                    context.sender().sendMessage("Installed a total of ${installedArtifactFiles.size} files for ${artifacts.size} artifacts in $duration")
                 }
             }
         }
@@ -174,44 +146,29 @@ class LocalArtifactCommand {
             literal("create")
             literal("local")
 
-            required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    artifactService.artifactsWithSource(LocalArtifactSource::class).keys
-                }
-            }
+            required("artifact", typedArtifactParser<CloudCommandSender, LocalArtifact>())
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
+                    val artifact: LocalArtifact = context["artifact"]
                     artifact.tags.keys
                 }
             }
             required("variant", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: LocalArtifact = artifactService.artifactsWithSource(LocalArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: LocalArtifact = context["artifact"]
 
                     artifact.data.data.variants.keys
                 }
             }
 
             handler { context ->
-                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                val artifactId: String = context["artifact"]
-                val artifact: LocalArtifact = artifactService.artifactsWithSource(LocalArtifactSource::class)[artifactId] ?: run {
-                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
-                    return@handler
-                }
+                val artifact: LocalArtifact = context["artifact"]
 
                 val tagId: String = context["tag"]
 
                 val variantId: String = context["variant"]
                 if (variantId !in artifact.data.data.variants) {
-                    context.sender().sendMessage("Unknown variant '$variantId' for artifact $artifactId")
+                    context.sender().sendMessage("Unknown variant '$variantId' for artifact ${artifact.id}")
                     return@handler
                 }
 
@@ -229,26 +186,16 @@ class LocalArtifactCommand {
             literal("install")
             literal("local")
 
-            required("artifact", stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    artifactService.artifactsWithSource(LocalArtifactSource::class).keys
-                }
-            }
+            required("artifact", typedArtifactParser<CloudCommandSender, LocalArtifact>())
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
+                    val artifact: LocalArtifact = context["artifact"]
                     artifact.tags.keys
                 }
             }
             required("version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact: LocalArtifact = artifactService.artifactsWithSource(LocalArtifactSource::class)[artifactId]
-                        ?: return@blockingStrings emptyList()
+                    val artifact: LocalArtifact = context["artifact"]
 
                     val tagId: String = context["tag"]
                     val tag: LocalArtifactTag = artifact.tags[tagId]
@@ -262,27 +209,22 @@ class LocalArtifactCommand {
             }
 
             handler { context ->
-                val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                val artifactId: String = context["artifact"]
-                val artifact: LocalArtifact = artifactService.artifactsWithSource(LocalArtifactSource::class)[artifactId] ?: run {
-                    context.sender().sendMessage("No artifact with the id '$artifactId' exists")
-                    return@handler
-                }
+                val artifact: LocalArtifact = context["artifact"]
 
                 val tagId: String = context["tag"]
                 val tag: LocalArtifactTag = artifact.tags[tagId] ?: run {
-                    context.sender().sendMessage("Unknown tag '$tagId' for artifact $artifactId")
+                    context.sender().sendMessage("Unknown tag '$tagId' for artifact ${artifact.id}")
                     return@handler
                 }
 
                 val variant = artifact.data.data.variants[tag.filter.variant] ?: run {
-                    context.sender().sendMessage("Unknown variant '${tag.filter.variant}' for artifact $artifactId")
+                    context.sender().sendMessage("Unknown variant '${tag.filter.variant}' for artifact ${artifact.id}")
                     return@handler
                 }
 
                 val versionId: String = context["version"]
                 if (versionId !in variant.versions) {
-                    context.sender().sendMessage("Unknown version '$versionId' for variant '$tag.filter.variant' of artifact $artifactId")
+                    context.sender().sendMessage("Unknown version '$versionId' for variant '$tag.filter.variant' of artifact ${artifact.id}")
                     return@handler
                 }
 
