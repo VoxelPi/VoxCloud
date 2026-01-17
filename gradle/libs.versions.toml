@@ -51,7 +51,7 @@ indra = "4.0.0"
 ktlint = "14.0.1"
 paperweight = "2.0.0-beta.19"
 run-task = "3.0.2"
-shadow = "9.3.0" # Version 9.3.0 doesn't seem to merge log4j configs.
+shadow = "9.3.0"
 
 [libraries]
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
