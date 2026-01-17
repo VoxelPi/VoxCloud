@@ -29,7 +29,7 @@ class FabricServerPlayerServiceImpl(
     private val tether: FabricServerTetherImpl,
     private val server: MinecraftServer,
     entityService: CloudEntityService,
-) : AbstractServerPlayerServiceImpl(entityService), FabricServerPlayerService {
+) : AbstractServerPlayerServiceImpl<FabricServerPlayerImpl>(entityService), FabricServerPlayerService<FabricServerPlayerImpl> {
 
     override val maxServerPlayerCount: Int
         get() = server.maxPlayers

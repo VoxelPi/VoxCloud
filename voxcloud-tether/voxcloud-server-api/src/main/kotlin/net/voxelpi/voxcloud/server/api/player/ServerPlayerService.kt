@@ -4,7 +4,7 @@ import net.kyori.adventure.identity.Identified
 import net.voxelpi.voxcloud.cloud.api.player.CloudPlayerService
 import java.util.UUID
 
-public interface ServerPlayerService : CloudPlayerService {
+public interface ServerPlayerService<out P : ServerPlayer> : CloudPlayerService {
 
     /**
      * Checks if a player with the given [uniqueId] is on this server.
@@ -22,26 +22,26 @@ public interface ServerPlayerService : CloudPlayerService {
      * Returns the [ServerPlayer] with the given [uniqueId].
      * Note that the player is online on the cloud, but on another server, null is returned.
      */
-    override fun player(uniqueId: UUID): ServerPlayer?
+    override fun player(uniqueId: UUID): P?
 
     /**
      * Returns the [ServerPlayer] with the given [username].
      * Note that the player is online on the cloud, but on another server, null is returned.
      */
-    override fun player(username: String): ServerPlayer?
+    override fun player(username: String): P?
 
     /**
      * Returns the [ServerPlayer] with the given [identity].
      * Note that the player is online on the cloud, but on another server, null is returned.
      */
-    override fun player(identity: Identified): ServerPlayer?
+    override fun player(identity: Identified): P?
 
     /**
      * Returns all [ServerPlayer] that are on this server.
      * Note that only players that are currently on this server are returned,
      * all other players on the cloud are ignored.
      */
-    override fun players(): Collection<ServerPlayer>
+    override fun players(): Collection<P>
 
     /**
      * The maximum number of players that can be on this server.

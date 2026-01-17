@@ -26,7 +26,7 @@ import net.voxelpi.voxcloud.server.player.AbstractServerPlayerServiceImpl
  */
 class CloudPlayerAudienceHandler(
     cloudLink: ServerCloudLink,
-    private val playerService: AbstractServerPlayerServiceImpl,
+    private val playerService: AbstractServerPlayerServiceImpl<*>,
 ) {
 
     init {

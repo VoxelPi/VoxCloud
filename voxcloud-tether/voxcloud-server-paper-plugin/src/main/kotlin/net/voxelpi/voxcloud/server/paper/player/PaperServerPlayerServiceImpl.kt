@@ -35,7 +35,7 @@ class PaperServerPlayerServiceImpl(
     private val tether: PaperServerTetherImpl,
     private val plugin: Plugin,
     entityService: CloudEntityService,
-) : AbstractServerPlayerServiceImpl(entityService), PaperServerPlayerService, Listener {
+) : AbstractServerPlayerServiceImpl<PaperServerPlayerImpl>(entityService), PaperServerPlayerService<PaperServerPlayerImpl>, Listener {
 
     /**
      * A map that stores data for server players that are currently in the login-process.

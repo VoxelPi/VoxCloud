@@ -7,7 +7,7 @@ import net.voxelpi.voxcloud.tether.api.InstanceContext
 
 public interface ServerContext : InstanceContext, CloudServer {
 
-    public val playerService: ServerPlayerService
+    public val playerService: ServerPlayerService<*>
 
     public val instanceService: ServerInstanceService
 

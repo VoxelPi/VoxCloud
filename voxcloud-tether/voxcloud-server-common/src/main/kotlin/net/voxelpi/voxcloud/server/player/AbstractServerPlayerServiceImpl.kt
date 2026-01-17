@@ -6,15 +6,15 @@ import net.voxelpi.voxcloud.cloud.player.AbstractCloudPlayerServiceImpl
 import net.voxelpi.voxcloud.server.api.player.ServerPlayerService
 import java.util.UUID
 
-abstract class AbstractServerPlayerServiceImpl(
+abstract class AbstractServerPlayerServiceImpl<out P : AbstractServerPlayerImpl>(
     protected val entityService: CloudEntityService,
-) : AbstractCloudPlayerServiceImpl, ServerPlayerService {
+) : AbstractCloudPlayerServiceImpl, ServerPlayerService<P> {
 
-    abstract override fun player(uniqueId: UUID): AbstractServerPlayerImpl?
+    abstract override fun player(uniqueId: UUID): P?
 
-    abstract override fun player(username: String): AbstractServerPlayerImpl?
+    abstract override fun player(username: String): P?
 
-    abstract override fun player(identity: Identified): AbstractServerPlayerImpl?
+    abstract override fun player(identity: Identified): P?
 
-    abstract override fun players(): Collection<AbstractServerPlayerImpl>
+    abstract override fun players(): Collection<P>
 }

@@ -6,7 +6,7 @@ import org.bukkit.Server
 
 public interface PaperServerContext : ServerContext {
 
-    override val playerService: PaperServerPlayerService
+    override val playerService: PaperServerPlayerService<*>
 
     public val minecraftServer: Server
 }

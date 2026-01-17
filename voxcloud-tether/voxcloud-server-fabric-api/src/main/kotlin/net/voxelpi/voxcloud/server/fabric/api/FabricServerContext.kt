@@ -5,5 +5,5 @@ import net.voxelpi.voxcloud.server.fabric.api.player.FabricServerPlayerService
 
 public interface FabricServerContext : ServerContext {
 
-    override val playerService: FabricServerPlayerService
+    override val playerService: FabricServerPlayerService<*>
 }

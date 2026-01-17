@@ -30,7 +30,7 @@ abstract class AbstractServerContextImpl(
     override val id: CloudId
         get() = tether.id
 
-    abstract override val playerService: AbstractServerPlayerServiceImpl
+    abstract override val playerService: AbstractServerPlayerServiceImpl<*>
 
     abstract override val instanceService: ServerInstanceServiceImpl
 
