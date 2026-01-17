@@ -13,10 +13,8 @@ import net.voxelpi.voxcloud.controller.artifact.ArtifactImpl
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
 import net.voxelpi.voxcloud.controller.command.parser.artifactParser
+import net.voxelpi.voxcloud.controller.command.parser.artifactTagParser
 import org.incendo.cloud.kotlin.extension.buildAndRegister
-import org.incendo.cloud.kotlin.extension.suggestionProvider
-import org.incendo.cloud.parser.standard.StringParser
-import org.incendo.cloud.suggestion.SuggestionProvider
 import java.time.Duration
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -144,12 +142,7 @@ class ArtifactCommand {
             literal("tag")
             literal("update")
             required("artifact", artifactParser())
-            required("tag", StringParser.stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]
-                    artifact.tags.keys
-                }
-            }
+            required("tag", artifactTagParser())
 
             handler { context ->
                 val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]
@@ -193,12 +186,7 @@ class ArtifactCommand {
             literal("tag")
             literal("delete")
             required("artifact", artifactParser())
-            required("tag", StringParser.stringParser()) {
-                suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]
-                    artifact.tags.keys
-                }
-            }
+            required("tag", artifactTagParser())
 
             handler { context ->
                 val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]

@@ -49,6 +49,7 @@ class CloudCommandManager(
         captionRegistry().registerProvider(
             CaptionProvider.constantProvider<CloudCommandSender>()
                 .putCaption(ARGUMENT_PARES_FAILURE_ARTIFACT, "Unknown artifact '<input>'")
+                .putCaption(ARGUMENT_PARES_FAILURE_ARTIFACT_TAG, "Unknown tag '<input>' for artifact '<artifact>'")
                 .putCaption(ARGUMENT_PARES_FAILURE_CLOUD_ENTITY_CATEGORY, "Unknown cloud entity category '<input>'")
                 .putCaption(ARGUMENT_PARES_FAILURE_CLOUD_ENTITY, "Unknown <category> '<input>'")
                 .putCaption(ARGUMENT_PARES_FAILURE_CLOUD_ID, "Invalid cloud id '<input>'")
@@ -140,5 +141,6 @@ class CloudCommandManager(
         val ARGUMENT_PARES_FAILURE_CONTROLLER_SERVER_TEMPLATE = Caption.of("argument.parse.failure.controller_server_template")
         val ARGUMENT_PARES_FAILURE_CONTROLLER_PLAYER = Caption.of("argument.parse.failure.controller_proxy")
         val ARGUMENT_PARES_FAILURE_ARTIFACT = Caption.of("argument.parse.failure.artifact")
+        val ARGUMENT_PARES_FAILURE_ARTIFACT_TAG = Caption.of("argument.parse.failure.artifact_tag")
     }
 }
