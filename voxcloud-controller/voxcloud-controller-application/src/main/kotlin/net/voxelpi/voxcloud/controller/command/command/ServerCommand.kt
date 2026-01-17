@@ -28,7 +28,15 @@ class ServerCommand {
         commandManager.buildAndRegister("servers") {
             handler { context ->
                 val instanceService = context[CloudCommandManager.INSTANCE_SERVICE_KEY]
-                context.sender().sendMessage("There are currently ${instanceService.serverCount()} servers online: [${instanceService.serverIds().joinToString(", ", transform = CloudId::name)}]")
+
+                // List all controller servers.
+                context.sender().sendMessage("There are currently ${instanceService.serverCount()} servers: ${instanceService.serverIds().joinToString(", ", transform = CloudId::name)}")
+
+                // List all externals servers if any exist.
+                val externalServers = instanceService.externalServerIds()
+                if (externalServers.isNotEmpty()) {
+                    context.sender().sendMessage("There are currently ${externalServers.size} external servers: ${externalServers.joinToString(", ", transform = CloudId::name)}")
+                }
             }
 
             registerCopy("list") {}
@@ -66,6 +74,12 @@ class ServerCommand {
                 for (serverId in serverIds) {
                     if (instanceService.server(serverId.name) != null) {
                         context.sender().sendMessage("There is already a registered server with the name '${serverId.name}'")
+                        return@handler
+                    }
+
+                    // Check for any external server with the same name.
+                    if (instanceService.externalServerIds().any { it.name == serverId.name }) {
+                        context.sender().sendMessage("There is already an external server with the name '${serverId.name}'")
                         return@handler
                     }
 

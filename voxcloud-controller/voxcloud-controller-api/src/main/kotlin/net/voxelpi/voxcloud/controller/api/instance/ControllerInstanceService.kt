@@ -66,4 +66,14 @@ public interface ControllerInstanceService : CloudInstanceService {
      * If [name] is non-null, that name is used for the cloud id of the server, otherwise the name is based on the template id.
      */
     public suspend fun createServer(template: ControllerServerTemplate, name: String? = null): Result<ControllerServer>
+
+    /**
+     * Gets the ids of all external servers.
+     */
+    public fun externalServerIds(): Set<CloudId>
+
+    /**
+     * Gets the ids of all external servers.
+     */
+    public fun externalProxyId(): CloudId?
 }

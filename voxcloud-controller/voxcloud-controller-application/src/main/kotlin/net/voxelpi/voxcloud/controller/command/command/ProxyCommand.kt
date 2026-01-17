@@ -19,12 +19,20 @@ class ProxyCommand {
         commandManager.buildAndRegister("proxy") {
             handler { context ->
                 val instanceService = context[CloudCommandManager.INSTANCE_SERVICE_KEY]
-                val proxy = instanceService.proxy()
-                if (proxy == null) {
-                    context.sender().sendMessage("There is currently no registered proxy")
+
+                // Check for a controller proxy.
+                instanceService.proxy()?.let { proxy ->
+                    context.sender().sendMessage("Proxy '${proxy.name}' (${proxy.id.uniqueId}) is registered")
                     return@handler
                 }
-                context.sender().sendMessage("Proxy '${proxy.name}' (${proxy.id.uniqueId}) is registered")
+
+                // Check for an external proxy.
+                instanceService.externalProxyId()?.let { proxy ->
+                    context.sender().sendMessage("An external proxy '${proxy.name}' (${proxy.uniqueId}) is registered")
+                    return@handler
+                }
+
+                context.sender().sendMessage("There is currently no registered proxy")
             }
         }
 
@@ -40,6 +48,11 @@ class ProxyCommand {
 
                 if (instanceService.proxy() != null) {
                     context.sender().sendMessage("There is already a registered proxy.")
+                    return@handler
+                }
+
+                if (instanceService.externalProxyId() != null) {
+                    context.sender().sendMessage("There is already an external proxy.")
                     return@handler
                 }
 

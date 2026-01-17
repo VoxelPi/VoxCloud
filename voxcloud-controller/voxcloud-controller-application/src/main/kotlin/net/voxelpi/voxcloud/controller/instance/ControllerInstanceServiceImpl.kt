@@ -329,6 +329,14 @@ class ControllerInstanceServiceImpl(
         return servers.values.filter { it.tags.containsAll(tags) }.randomOrNull()
     }
 
+    override fun externalServerIds(): Set<CloudId> {
+        return externalServerMonitor.entityIds
+    }
+
+    override fun externalProxyId(): CloudId? {
+        return externalProxyMonitor.entityId
+    }
+
     suspend fun createProxy(): Result<ControllerProxyImpl> = runCatching {
         // Check that no other proxy exists.
         application.cloud.entityService.entity(CloudEntityCategories.PROXY)?.let { entity ->
