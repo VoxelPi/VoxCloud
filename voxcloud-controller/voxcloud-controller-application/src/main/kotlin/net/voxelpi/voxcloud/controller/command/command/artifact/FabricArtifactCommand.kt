@@ -4,8 +4,10 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
+import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifact
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactFilter
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactSource
+import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactTag
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactVersion
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
@@ -40,7 +42,7 @@ class FabricArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                    val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
                     artifact.data.data.gameVersions
                 }
@@ -49,7 +51,7 @@ class FabricArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                    val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
                     artifact.data.data.loaderVersions
                 }
@@ -58,7 +60,7 @@ class FabricArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                    val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
                     artifact.data.data.installerVersions
                 }
@@ -67,7 +69,7 @@ class FabricArtifactCommand {
             handler { context ->
                 val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
+                val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
@@ -125,7 +127,7 @@ class FabricArtifactCommand {
             handler { context ->
                 val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
+                val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
@@ -168,11 +170,11 @@ class FabricArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                    val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val tagId: String = context["tag"]
-                    val tag = artifact.tags[tagId]
+                    val tag: FabricArtifactTag = artifact.tags[tagId]
                         ?: return@blockingStrings emptyList()
 
                     if (tag.filter.useRecommendedLoader) {
@@ -186,11 +188,11 @@ class FabricArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
+                    val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val tagId: String = context["tag"]
-                    val tag = artifact.tags[tagId]
+                    val tag: FabricArtifactTag = artifact.tags[tagId]
                         ?: return@blockingStrings emptyList()
 
                     if (tag.filter.useRecommendedInstaller) {
@@ -204,13 +206,13 @@ class FabricArtifactCommand {
             handler { context ->
                 val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
+                val artifact: FabricArtifact = artifactService.artifactsWithSource(FabricArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
 
                 val tagId: String = context["tag"]
-                val tag = artifact.tags[tagId] ?: run {
+                val tag: FabricArtifactTag = artifact.tags[tagId] ?: run {
                     context.sender().sendMessage("Unknown tag '$tagId' for artifact $artifactId")
                     return@handler
                 }

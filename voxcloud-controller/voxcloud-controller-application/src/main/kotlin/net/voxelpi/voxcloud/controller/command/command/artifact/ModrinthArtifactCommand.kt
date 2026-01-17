@@ -4,8 +4,10 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
+import net.voxelpi.voxcloud.controller.artifact.source.modrinth.ModrinthArtifact
 import net.voxelpi.voxcloud.controller.artifact.source.modrinth.ModrinthArtifactFilter
 import net.voxelpi.voxcloud.controller.artifact.source.modrinth.ModrinthArtifactSource
+import net.voxelpi.voxcloud.controller.artifact.source.modrinth.ModrinthArtifactTag
 import net.voxelpi.voxcloud.controller.artifact.source.modrinth.ModrinthArtifactVersion
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
@@ -43,7 +45,7 @@ class ModrinthArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
+                    val artifact: ModrinthArtifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
                     artifact.data.data.versions.keys
                 }
@@ -52,7 +54,7 @@ class ModrinthArtifactCommand {
             handler { context ->
                 val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
+                val artifact: ModrinthArtifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
@@ -92,7 +94,7 @@ class ModrinthArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
+                    val artifact: ModrinthArtifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     artifact.data.data.versions.values.flatMap { it.loaders }.toSet()
@@ -102,7 +104,7 @@ class ModrinthArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
+                    val artifact: ModrinthArtifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val loader: String = context["loader"]
@@ -114,7 +116,7 @@ class ModrinthArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
+                    val artifact: ModrinthArtifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val loader: String = context["loader"]
@@ -127,7 +129,7 @@ class ModrinthArtifactCommand {
             handler { context ->
                 val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
+                val artifact: ModrinthArtifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
@@ -190,7 +192,7 @@ class ModrinthArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
+                    val artifact: ModrinthArtifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     artifact.data.data.versions.values.flatMap { it.loaders }.toSet()
@@ -200,7 +202,7 @@ class ModrinthArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
+                    val artifact: ModrinthArtifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val loader: String = context["loader"]
@@ -213,7 +215,7 @@ class ModrinthArtifactCommand {
             handler { context ->
                 val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
+                val artifact: ModrinthArtifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
@@ -256,11 +258,11 @@ class ModrinthArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
+                    val artifact: ModrinthArtifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val tagId: String = context["tag"]
-                    val tag = artifact.tags[tagId]
+                    val tag: ModrinthArtifactTag = artifact.tags[tagId]
                         ?: return@blockingStrings emptyList()
 
                     artifact.data.data.versions.values
@@ -272,13 +274,13 @@ class ModrinthArtifactCommand {
             handler { context ->
                 val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
+                val artifact: ModrinthArtifact = artifactService.artifactsWithSource(ModrinthArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
 
                 val tagId: String = context["tag"]
-                val tag = artifact.tags[tagId] ?: run {
+                val tag: ModrinthArtifactTag = artifact.tags[tagId] ?: run {
                     context.sender().sendMessage("Unknown tag '$tagId' for artifact $artifactId")
                     return@handler
                 }

@@ -5,9 +5,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactTag
+import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifact
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactData
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactFilter
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactSource
+import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactTag
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactVersion
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
@@ -45,7 +47,7 @@ class FillArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
+                    val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
                     artifact.data.data.versions.keys
                 }
@@ -54,7 +56,7 @@ class FillArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
+                    val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val versionId: String = context["version"]
@@ -68,7 +70,7 @@ class FillArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
+                    val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val versionId: String = context["version"]
@@ -86,7 +88,7 @@ class FillArtifactCommand {
             handler { context ->
                 val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId] ?: run {
+                val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
@@ -147,7 +149,7 @@ class FillArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
+                    val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
                     artifact.data.data.versions.keys
                 }
@@ -156,7 +158,7 @@ class FillArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
+                    val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val versionId: String = context["version"]
@@ -168,7 +170,7 @@ class FillArtifactCommand {
             handler { context ->
                 val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId] ?: run {
+                val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
@@ -216,11 +218,11 @@ class FillArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                     val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
+                    val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId]
                         ?: return@blockingStrings emptyList()
 
                     val tagId: String = context["tag"]
-                    val tag = artifact.tags[tagId]
+                    val tag: FillArtifactTag = artifact.tags[tagId]
                         ?: return@blockingStrings emptyList()
 
                     val version = artifact.data.data.versions[tag.filter.version]
@@ -235,13 +237,13 @@ class FillArtifactCommand {
             handler { context ->
                 val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
                 val artifactId: String = context["artifact"]
-                val artifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId] ?: run {
+                val artifact: FillArtifact = artifactService.artifactsWithSource(FillArtifactSource::class)[artifactId] ?: run {
                     context.sender().sendMessage("No artifact with the id '$artifactId' exists")
                     return@handler
                 }
 
                 val tagId: String = context["tag"]
-                val tag = artifact.tags[tagId] ?: run {
+                val tag: FillArtifactTag = artifact.tags[tagId] ?: run {
                     context.sender().sendMessage("Unknown tag '$tagId' for artifact $artifactId")
                     return@handler
                 }
