@@ -99,29 +99,50 @@ class ArtifactCommand {
         }
 
         commandManager.buildAndRegister("artifact") {
-            literal("tag")
             literal("update")
             required("artifact", artifactParser())
 
+            flag("tag", arrayOf("t"), argumentDescription("The tag that should be fetched")) {
+                withComponent(artifactTagParser()).asRepeatable()
+            }
+            flag("force", arrayOf("f"), argumentDescription("Force a fetch, even if the artifact was recently fetched"))
+
             handler { context ->
                 val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]
+                val tags = context.flags().getAll<String>("tag").toMutableSet()
+                val force = context.flags().isPresent("force")
 
                 controller.coroutineScope.launch(Dispatchers.IO) {
                     @Suppress("UNCHECKED_CAST")
                     artifact as Artifact<*, *, ArtifactFilter, *, *, ArtifactVersion>
 
-                    val lastFetched = artifact.data.fetched
-                    if (Duration.between(lastFetched, Instant.now()) > Duration.of(1, ChronoUnit.HOURS)) {
-                        val duration = measureTime {
-                            artifact.fetch().getOrElse {
-                                context.sender().sendMessage("Failed to fetch artifact ${artifact.id}: ${it::class.simpleName} ${it.message ?: ""}")
+                    // Fetch artifact if necessary or requested.
+                    if (force || Duration.between(artifact.data.fetched, Instant.now()) > Duration.of(1, ChronoUnit.HOURS)) {
+                        run {
+                            val duration = measureTime {
+                                artifact.fetch().getOrElse {
+                                    context.sender().sendMessage("Failed to fetch artifact ${artifact.id}: ${it::class.simpleName} ${it.message ?: ""}")
+                                    return@run
+                                }
                             }
+                            context.sender().sendMessage("Fetched artifact ${artifact.id} in $duration")
                         }
-                        context.sender().sendMessage("Fetched artifact ${artifact.id} in $duration")
                     }
 
+                    // Get which tags should be updated.
+                    if (tags.isEmpty()) {
+                        tags += artifact.tags.keys
+                    }
+                    context.sender().sendMessage(tags.joinToString(", "))
+
+                    // Update requested tags.
                     val updatedTags = mutableSetOf<String>()
-                    for ((tagId, tag) in artifact.tags) {
+                    for ((tagId, tag) in artifact.tags.filter { it.key in tags }) {
+                        if (tagId !in artifact.tags) {
+                            context.sender().sendMessage("Unknown tag '$tag' of artifact ${artifact.id}")
+                            continue
+                        }
+
                         val latestVersion = artifact.latestVersion(tag.filter)
                         if (latestVersion != null && tag.version == latestVersion) {
                             continue
@@ -137,52 +158,8 @@ class ArtifactCommand {
                     if (updatedTags.isNotEmpty()) {
                         context.sender().sendMessage("Updated ${updatedTags.size} tags of artifact ${artifact.id}")
                     } else {
-                        context.sender().sendMessage("All tags of artifact ${artifact.id} are up to date")
+                        context.sender().sendMessage("All selected tags of artifact ${artifact.id} are up to date")
                     }
-                }
-            }
-        }
-
-        commandManager.buildAndRegister("artifact") {
-            literal("tag")
-            literal("update")
-            required("artifact", artifactParser())
-            required("tag", artifactTagParser())
-
-            handler { context ->
-                val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]
-
-                val tagId: String = context["tag"]
-                val tag = artifact.tags[tagId] ?: run {
-                    context.sender().sendMessage("No tag with the id '$tagId' exists for the artifact ${artifact.id}")
-                    return@handler
-                }
-
-                controller.coroutineScope.launch(Dispatchers.IO) {
-                    @Suppress("UNCHECKED_CAST")
-                    artifact as Artifact<*, *, ArtifactFilter, *, *, ArtifactVersion>
-
-                    val lastFetched = artifact.data.fetched
-                    if (Duration.between(lastFetched, Instant.now()) > Duration.of(1, ChronoUnit.HOURS)) {
-                        val duration = measureTime {
-                            artifact.fetch().getOrElse {
-                                context.sender().sendMessage("Failed to fetch artifact ${artifact.id}: ${it::class.simpleName} ${it.message ?: ""}")
-                            }
-                        }
-                        context.sender().sendMessage("Fetched artifact ${artifact.id} in $duration")
-                    }
-
-                    val latestVersion = artifact.latestVersion(tag.filter)
-                    if (latestVersion != null && tag.version == latestVersion) {
-                        context.sender().sendMessage("The tag $tagId of the artifact ${artifact.id} is already up to date.")
-                        return@launch
-                    }
-
-                    val change = artifact.updateTag(tagId).getOrElse {
-                        context.sender().sendMessage("Failed to update tag '$tagId' of the artifact ${artifact.id}")
-                        return@launch
-                    }
-                    context.sender().sendMessage("Updated tag '$tagId' of the artifact ${artifact.id}: ${change.from} -> ${change.to}")
                 }
             }
         }
