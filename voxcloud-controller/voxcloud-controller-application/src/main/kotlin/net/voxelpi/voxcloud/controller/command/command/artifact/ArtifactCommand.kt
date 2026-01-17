@@ -14,6 +14,7 @@ import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
 import net.voxelpi.voxcloud.controller.command.parser.artifactParser
 import net.voxelpi.voxcloud.controller.command.parser.artifactTagParser
+import org.incendo.cloud.kotlin.extension.argumentDescription
 import org.incendo.cloud.kotlin.extension.buildAndRegister
 import java.time.Duration
 import java.time.Instant
@@ -33,62 +34,66 @@ class ArtifactCommand {
         commandManager.buildAndRegister("artifact") {
             literal("fetch")
 
+            flag("artifact", arrayOf("a"), argumentDescription("The artifact that should be fetched")) {
+                withComponent(artifactParser()).asRepeatable()
+            }
+            flag("trace", arrayOf("t"), argumentDescription("Track individual artifact fetch durations"))
+            flag("force", arrayOf("f"), argumentDescription("Ignore results from recent fetches"))
+
             handler { context ->
                 controller.coroutineScope.launch(Dispatchers.IO) {
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
+                    val artifacts = context.flags().getAll<ArtifactImpl<*, *, *, *, *, *>>("artifact").associateBy { it.id }.toMutableMap()
+                    val trace = context.flags().isPresent("trace")
+                    val force = context.flags().isPresent("force")
+
+                    // Get which artifacts should be fetched.
+                    if (artifacts.isEmpty()) {
+                        artifacts += artifactService.artifacts
+                    }
 
                     // Launch all requests in parallel.
                     val (results, totalDuration) = measureTimedValue {
-                        artifactService.artifacts.values.map { artifact ->
+                        artifacts.values.map { artifact ->
                             async {
                                 artifact.id to measureTimedValue {
-                                    artifact.fetch()
+                                    if (force || Duration.between(artifact.data.fetched, Instant.now()) > Duration.of(1, ChronoUnit.HOURS)) {
+                                        artifact.fetch()
+                                    } else {
+                                        null
+                                    }
                                 }
                             }
                         }.awaitAll().toMap()
                     }
 
                     // Check if all requests could be completed successfully.
-                    results.entries.find { it.value.value.isFailure }?.let { (artifactId, value) ->
-                        val (result, duration) = value
-                        result.onFailure {
+                    results.entries.find { it.value.value?.isFailure == true }?.let { (artifactId, value) ->
+                        val (result, _) = value
+                        result!!.onFailure {
                             context.sender().sendMessage("Failed to fetch artifact ${artifactId}: ${it::class.simpleName} ${it.message}")
                         }
                     }
-                    val fetchedArtifacts = results.mapValues { (_, value) ->
-                        TimedValue(value.value.getOrThrow(), value.duration)
-                    }
+                    val fetchedArtifacts = results
+                        .mapValues { (_, value) ->
+                            TimedValue(value.value?.getOrThrow(), value.duration)
+                        }
+                        .filter { it.value.value != null }
 
                     context.sender().sendMessage("Fetched ${fetchedArtifacts.size} artifacts in ${String.format("%.3f", totalDuration.inWholeMilliseconds / 1000.0)} seconds")
-                    val maxArtifactIdLength = fetchedArtifacts.keys.maxOf { it.length }
-                    for ((artifactId, value) in fetchedArtifacts) {
-                        context.sender().sendMessage(
-                            String.format(
-                                "  - %-${maxArtifactIdLength}s %8.3f seconds",
-                                artifactId,
-                                value.duration.inWholeMilliseconds / 1000.0
+
+                    if (trace && fetchedArtifacts.isNotEmpty()) {
+                        val maxArtifactIdLength = fetchedArtifacts.keys.maxOf { it.length }
+                        for ((artifactId, value) in fetchedArtifacts) {
+                            context.sender().sendMessage(
+                                String.format(
+                                    "  - %-${maxArtifactIdLength}s %8.3f seconds",
+                                    artifactId,
+                                    value.duration.inWholeMilliseconds / 1000.0
+                                )
                             )
-                        )
-                    }
-                }
-            }
-        }
-
-        commandManager.buildAndRegister("artifact") {
-            literal("fetch")
-            required("artifact", artifactParser())
-
-            handler { context ->
-                val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]
-
-                controller.coroutineScope.launch(Dispatchers.IO) {
-                    val duration = measureTime {
-                        artifact.fetch().getOrElse {
-                            context.sender().sendMessage("Failed to fetch artifact ${artifact.id}: ${it::class.simpleName} ${it.message ?: ""}")
-                            return@launch
                         }
                     }
-                    context.sender().sendMessage("Fetched artifact ${artifact.id} in $duration")
                 }
             }
         }
