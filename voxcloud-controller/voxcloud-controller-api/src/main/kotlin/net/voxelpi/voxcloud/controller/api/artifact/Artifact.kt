@@ -37,7 +37,7 @@ public interface Artifact<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilt
     /**
      * Deletes the tag with the given [tagId]. If the tag exists the installed version is returned, otherwise is null returned.
      */
-    public fun deleteTag(tagId: String): ArtifactTag<F, V>?
+    public fun deleteTag(tagId: String): Result<ArtifactTag<F, V>?>
 
     public fun latestVersion(filter: F): V?
 

@@ -169,8 +169,10 @@ class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M :
         Change(from = previousVersion, to = version)
     }
 
-    override fun deleteTag(tagId: String): ArtifactTag<F, V>? {
-        return tags.remove(tagId)
+    override fun deleteTag(tagId: String): Result<ArtifactTag<F, V>?> = runCatching {
+        val state = tags.remove(tagId)
+        saveTags().getOrThrow()
+        state
     }
 
     override fun latestVersion(filter: F): V? {

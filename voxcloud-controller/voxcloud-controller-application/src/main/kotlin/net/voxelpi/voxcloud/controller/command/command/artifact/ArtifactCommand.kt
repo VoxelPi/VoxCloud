@@ -174,7 +174,10 @@ class ArtifactCommand {
                 val artifact: ArtifactImpl<*, *, *, *, *, *> = context["artifact"]
                 val tagId: String = context["tag"]
 
-                val tag = artifact.deleteTag(tagId)
+                val tag = artifact.deleteTag(tagId).getOrElse {
+                    context.sender().sendMessage("Failed to delete tag '$tagId' of the artifact ${artifact.id}: ${it::class.simpleName} ${it.message ?: ""}")
+                    return@handler
+                }
                 if (tag == null) {
                     context.sender().sendMessage("No tag with the id '$tagId' exists for the artifact ${artifact.id}")
                     return@handler
