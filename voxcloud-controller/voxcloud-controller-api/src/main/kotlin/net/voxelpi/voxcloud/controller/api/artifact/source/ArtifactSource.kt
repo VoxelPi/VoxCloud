@@ -5,9 +5,11 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDefinition
 import java.nio.file.Path
 import java.time.Instant
+import kotlin.reflect.KType
 
 public abstract class ArtifactSource<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, V : ArtifactVersion>(
     public val id: String,
+    public val artifactType: KType,
 ) {
 
     public abstract val definitionTypeToken: TypeToken<ArtifactDefinition<C>>

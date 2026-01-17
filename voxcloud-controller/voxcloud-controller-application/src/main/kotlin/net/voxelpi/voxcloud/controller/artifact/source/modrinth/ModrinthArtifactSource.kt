@@ -16,8 +16,9 @@ import java.time.Instant
 import kotlin.io.path.createDirectories
 import kotlin.io.path.div
 import kotlin.io.path.relativeTo
+import kotlin.reflect.typeOf
 
-object ModrinthArtifactSource : ArtifactSource<ModrinthArtifactConfig, ModrinthArtifactData, ModrinthArtifactFilter, ModrinthArtifactFileMeta, ModrinthArtifactVersion>(ModrinthArtifactSource.ID) {
+object ModrinthArtifactSource : ArtifactSource<ModrinthArtifactConfig, ModrinthArtifactData, ModrinthArtifactFilter, ModrinthArtifactFileMeta, ModrinthArtifactVersion>(ModrinthArtifactSource.ID, typeOf<ModrinthArtifact>()) {
 
     const val ID = "modrinth"
 

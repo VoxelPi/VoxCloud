@@ -7,6 +7,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.InstancePlatformSerializer
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.InstantSerializer
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.PathSerializer
+import net.voxelpi.voxcloud.controller.api.artifact.Artifact
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactInstallation
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactService
@@ -36,6 +37,7 @@ import kotlin.io.path.name
 import kotlin.io.path.notExists
 import kotlin.io.path.writeText
 import kotlin.reflect.KClass
+import kotlin.reflect.KType
 import kotlin.reflect.full.isSubclassOf
 
 class ArtifactServiceImpl(
@@ -153,6 +155,13 @@ class ArtifactServiceImpl(
         return artifacts
             .filter { it.value.source::class.isSubclassOf(sourceClass) }
             .mapValues { (_, value) -> value as ArtifactImpl<C, D, F, M, S, V> }
+    }
+
+    override fun <A : Artifact<*, *, *, *, *, *>> artifactsWithType(type: KType): Map<String, A> {
+        @Suppress("UNCHECKED_CAST")
+        return artifacts
+            .filter { it.value.source.artifactType == type }
+            .mapValues { (_, value) -> value as A }
     }
 
     override fun copyArtifactToInstance(descriptor: ArtifactDescriptor, destination: Path): Result<ArtifactInstallation> = runCatching {

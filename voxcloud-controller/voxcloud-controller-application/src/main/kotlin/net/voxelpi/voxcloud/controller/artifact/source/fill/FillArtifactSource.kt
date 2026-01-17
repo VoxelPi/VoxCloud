@@ -14,8 +14,9 @@ import java.time.Instant
 import kotlin.io.path.createDirectories
 import kotlin.io.path.div
 import kotlin.io.path.relativeTo
+import kotlin.reflect.typeOf
 
-object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactData, FillArtifactFilter, FillArtifactFileMeta, FillArtifactVersion>(FillArtifactSource.ID) {
+object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactData, FillArtifactFilter, FillArtifactFileMeta, FillArtifactVersion>(FillArtifactSource.ID, typeOf<FillArtifact>()) {
 
     const val ID = "fill"
 

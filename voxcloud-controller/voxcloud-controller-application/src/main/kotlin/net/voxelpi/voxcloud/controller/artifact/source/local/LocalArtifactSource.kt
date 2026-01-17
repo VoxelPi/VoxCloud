@@ -19,8 +19,9 @@ import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.io.path.relativeTo
+import kotlin.reflect.typeOf
 
-object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactData, LocalArtifactFilter, LocalArtifactFileMeta, LocalArtifactVersion>(LocalArtifactSource.ID) {
+object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactData, LocalArtifactFilter, LocalArtifactFileMeta, LocalArtifactVersion>(LocalArtifactSource.ID, typeOf<LocalArtifact>()) {
 
     const val ID = "local"
 
