@@ -15,6 +15,7 @@ import net.voxelpi.voxcloud.cloud.api.serialization.configurate.VoxCloudConfigur
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.instance.proxy.InternalProxyProperties
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
+import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundShutdownPacket
 import net.voxelpi.voxcloud.cloud.link.protocol.proxybound.ProxyBoundReloadPacket
 import net.voxelpi.voxcloud.cloud.message.CloudMessageService
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
@@ -168,6 +169,9 @@ object ControllerApplication : NodeImpl(), Controller {
     }
 
     fun stop() {
+        // Send shutdown packet to all cloud nodes.
+        link.sendPacketToCloud(CloudBoundShutdownPacket("shutdown"))
+
         // Stop services.
         runBlocking { controller.cleanup() }
         cloud.cleanup()

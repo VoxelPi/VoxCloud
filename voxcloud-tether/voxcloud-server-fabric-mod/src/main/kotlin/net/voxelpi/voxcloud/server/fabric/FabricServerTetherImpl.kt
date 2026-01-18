@@ -13,6 +13,7 @@ import net.voxelpi.mclib.api.storage.ConfigurationWrapper
 import net.voxelpi.voxcloud.cloud.CloudContextImpl
 import net.voxelpi.voxcloud.cloud.cache.RedisCloudCache
 import net.voxelpi.voxcloud.cloud.link.RabbitMQClient
+import net.voxelpi.voxcloud.cloud.link.protocol.cloudbound.CloudBoundShutdownPacket
 import net.voxelpi.voxcloud.cloud.vault.HikariCloudVault
 import net.voxelpi.voxcloud.server.ServerTetherImpl
 import net.voxelpi.voxcloud.server.fabric.api.FabricCloudBridge
@@ -103,6 +104,12 @@ class FabricServerTetherImpl(
         // Start heartbeat.
         heartbeat.start()
         logger.info("Started heartbeat")
+
+        // Register shutdown hook.
+        link.registerCloudHandler { packet: CloudBoundShutdownPacket, _ ->
+            logger.info("Received shutdown packet by cloud (${packet.reason}), stopping instance")
+            minecraftServer.stopServer()
+        }
 
         // Create the cloud context.
         cloud = CloudContextImpl(cache, link, vault, coroutineScope)
