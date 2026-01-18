@@ -6,9 +6,11 @@ import kotlinx.coroutines.runBlocking
 import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
+import net.voxelpi.voxcloud.cloud.api.instance.server.AsyncCloudServer
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerTemplate
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
+import net.voxelpi.voxcloud.controller.command.parser.cloudServerParser
 import net.voxelpi.voxcloud.controller.command.parser.serverParser
 import net.voxelpi.voxcloud.controller.command.parser.serverTemplateParser
 import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
@@ -25,7 +27,7 @@ class ServerCommand {
         val controller = event.application
         val commandManager = event.commandManager
 
-        commandManager.buildAndRegister("servers") {
+        commandManager.buildAndRegister("server") {
             handler { context ->
                 val instanceService = context[CloudCommandManager.INSTANCE_SERVICE_KEY]
 
@@ -42,7 +44,7 @@ class ServerCommand {
             registerCopy("list") {}
         }
 
-        commandManager.buildAndRegister("servers") {
+        commandManager.buildAndRegister("server") {
             literal("create")
             required("template", serverTemplateParser())
 
@@ -100,8 +102,8 @@ class ServerCommand {
         }
 
         commandManager.buildAndRegister("server") {
-            required("server", serverParser())
             literal("start")
+            required("server", serverParser())
 
             handler { context ->
                 val server: ControllerServerImpl = context["server"]
@@ -116,8 +118,8 @@ class ServerCommand {
         }
 
         commandManager.buildAndRegister("server") {
-            required("server", serverParser())
             literal("stop")
+            required("server", serverParser())
 
             handler { context ->
                 val server: ControllerServerImpl = context["server"]
@@ -132,8 +134,8 @@ class ServerCommand {
         }
 
         commandManager.buildAndRegister("server") {
-            required("server", serverParser())
             literal("delete")
+            required("server", serverParser())
 
             handler { context ->
                 val server: ControllerServerImpl = context["server"]
@@ -148,19 +150,17 @@ class ServerCommand {
         }
 
         commandManager.buildAndRegister("server") {
-            required("server", serverParser())
             literal("info")
+            required("server", cloudServerParser())
 
             handler { context ->
-                val server: ControllerServerImpl = context["server"]
+                val serverEntity: AsyncCloudServer = context["server"]
+                val server = runBlocking { serverEntity.serverState() }
 
-                val propertiesState = server.properties.state()
-                val propertiesMessage = propertiesState.data.toList().joinToString("\n") { "  - ${it.first}: ${it.second}" }
+                val propertiesMessage = server.properties.data.toList().joinToString("\n") { "  - ${it.first}: ${it.second}" }
+                val tagsMessage = server.tags.data.sortedBy { it.asString() }.joinToString("\n") { "  - $it" }
 
-                val tagsState = server.tags.state()
-                val tagsMessage = tagsState.data.sortedBy { it.asString() }.joinToString("\n") { "  - $it" }
-
-                val message = "Info about server ${server.id}\nId: ${server.id.qualifier}\nProperties: [${propertiesState.data.size}]\n$propertiesMessage\nTags: [${tagsState.data.size}]\n$tagsMessage"
+                val message = "Info about server ${server.id}\nId: ${server.id.qualifier}\nProperties: [${server.properties.size}]\n$propertiesMessage\nTags: [${server.tags.size}]\n$tagsMessage"
 
                 context.sender().sendMessage(message)
             }

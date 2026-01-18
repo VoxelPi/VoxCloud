@@ -138,21 +138,20 @@ class ProxyCommand {
             literal("info")
 
             handler { context ->
-                val instanceService = context[CloudCommandManager.INSTANCE_SERVICE_KEY]
+                val cloud = context[CloudCommandManager.CLOUD_KEY]
 
-                val proxy = instanceService.proxy()
-                if (proxy == null) {
+                val proxyEntity = cloud.instanceService.proxy()
+                if (proxyEntity == null) {
                     context.sender().sendMessage("There is currently no registered proxy")
                     return@handler
                 }
 
-                val propertiesState = proxy.properties.state()
-                val propertiesMessage = propertiesState.data.toList().joinToString("\n") { "  - ${it.first}: ${it.second}" }
+                val proxy = runBlocking { proxyEntity.proxyState() }
 
-                val tagsState = proxy.tags.state()
-                val tagsMessage = tagsState.data.sortedBy { it.asString() }.joinToString("\n") { "  - $it" }
+                val propertiesMessage = proxy.properties.data.toList().joinToString("\n") { "  - ${it.first}: ${it.second}" }
+                val tagsMessage = proxy.tags.data.sortedBy { it.asString() }.joinToString("\n") { "  - $it" }
 
-                val message = "Info about proxy ${proxy.id}\nId: ${proxy.id.qualifier}\nProperties: [${propertiesState.data.size}]\n$propertiesMessage\nTags: [${tagsState.data.size}]\n$tagsMessage"
+                val message = "Info about proxy ${proxyEntity.id}\nId: ${proxyEntity.id.qualifier}\nProperties: [${proxy.properties.size}]\n$propertiesMessage\nTags: [${proxy.tags.size}]\n$tagsMessage"
 
                 context.sender().sendMessage(message)
             }

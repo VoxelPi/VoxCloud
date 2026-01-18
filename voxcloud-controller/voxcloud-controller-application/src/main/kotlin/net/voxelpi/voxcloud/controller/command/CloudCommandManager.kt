@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.controller.command
 
 import net.kyori.adventure.text.Component
 import net.voxelpi.event.post
+import net.voxelpi.voxcloud.cloud.CloudContextImpl
 import net.voxelpi.voxcloud.cloud.entity.CloudEntityServiceImpl
 import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.api.Controller
@@ -54,6 +55,7 @@ class CloudCommandManager(
                 .putCaption(ARGUMENT_PARES_FAILURE_CLOUD_ENTITY_CATEGORY, "Unknown cloud entity category '<input>'")
                 .putCaption(ARGUMENT_PARES_FAILURE_CLOUD_ENTITY, "Unknown <category> '<input>'")
                 .putCaption(ARGUMENT_PARES_FAILURE_CLOUD_ID, "Invalid cloud id '<input>'")
+                .putCaption(ARGUMENT_PARES_FAILURE_CLOUD_SERVER, "Unknown server '<input>'")
                 .putCaption(ARGUMENT_PARES_FAILURE_CONTROLLER_INSTANCE, "Unknown instance '<input>'")
                 .putCaption(ARGUMENT_PARES_FAILURE_CONTROLLER_SERVER, "Unknown server '<input>'")
                 .putCaption(ARGUMENT_PARES_FAILURE_CONTROLLER_SERVER_TEMPLATE, "Unknown server template '<input>'")
@@ -84,6 +86,7 @@ class CloudCommandManager(
         registerCommandPreProcessor { context ->
             context.commandContext().apply {
                 store(ARTIFACT_SERVICE_KEY, ControllerApplication.controller.artifactService)
+                store(CLOUD_KEY, ControllerApplication.cloud)
                 store(CONTROLLER_KEY, ControllerApplication)
                 store(ENTITY_SERVICE_KEY, ControllerApplication.cloud.entityService)
                 store(INSTANCE_SERVICE_KEY, application.controller.instanceService)
@@ -128,6 +131,7 @@ class CloudCommandManager(
 
     companion object {
         val ARTIFACT_SERVICE_KEY: CloudKey<ArtifactServiceImpl> = cloudKey("artifact_service")
+        val CLOUD_KEY: CloudKey<CloudContextImpl> = cloudKey("cloud_context")
         val CONTROLLER_KEY: CloudKey<Controller> = cloudKey("controller")
         val ENTITY_SERVICE_KEY: CloudKey<CloudEntityServiceImpl> = cloudKey("entity_service")
         val INSTANCE_SERVICE_KEY: CloudKey<ControllerInstanceServiceImpl> = cloudKey("instance_service")
@@ -137,6 +141,7 @@ class CloudCommandManager(
         val ARGUMENT_PARES_FAILURE_CLOUD_ID = Caption.of("argument.parse.failure.cloud_id")
         val ARGUMENT_PARES_FAILURE_CLOUD_ENTITY = Caption.of("argument.parse.failure.cloud_entity")
         val ARGUMENT_PARES_FAILURE_CLOUD_ENTITY_CATEGORY = Caption.of("argument.parse.failure.cloud_entity_category")
+        val ARGUMENT_PARES_FAILURE_CLOUD_SERVER = Caption.of("argument.parse.failure.cloud_server")
         val ARGUMENT_PARES_FAILURE_CONTROLLER_INSTANCE = Caption.of("argument.parse.failure.controller_instance")
         val ARGUMENT_PARES_FAILURE_CONTROLLER_SERVER = Caption.of("argument.parse.failure.controller_server")
         val ARGUMENT_PARES_FAILURE_CONTROLLER_SERVER_TEMPLATE = Caption.of("argument.parse.failure.controller_server_template")
