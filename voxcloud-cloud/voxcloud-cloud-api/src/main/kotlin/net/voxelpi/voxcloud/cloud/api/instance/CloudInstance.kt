@@ -6,12 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.entity.wrapper.CloudEntityWrapper
 /**
  * An instance of the cloud.
  */
-public interface CloudInstance : CloudEntityWrapper {
-
-    /**
-     * The platform of the instance.
-     */
-    public val platform: InstancePlatform
+public interface CloudInstance : CloudInstanceView, CloudEntityWrapper {
 
     /**
      * Returns an async api instance of this cloud instance.
