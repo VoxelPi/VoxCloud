@@ -18,6 +18,9 @@ public data class MutablePropertyMapState(
         registerVoxCloudTypeAdapters()
     }.create()
 
+    override val size: Int
+        get() = data.size
+
     override fun contains(key: Key): Boolean {
         return key in data
     }

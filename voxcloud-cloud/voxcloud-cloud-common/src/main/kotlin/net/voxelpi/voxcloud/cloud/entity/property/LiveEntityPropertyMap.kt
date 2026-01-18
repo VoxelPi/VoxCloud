@@ -35,6 +35,9 @@ class LiveEntityPropertyMap private constructor(
     private val liveState: MutablePropertyMapState = initial.state.mutableCopy()
     private var liveVersion: Long = initial.version
 
+    override val size: Int
+        get() = liveState.size
+
     override fun contains(key: Key): Boolean {
         return key in liveState
     }

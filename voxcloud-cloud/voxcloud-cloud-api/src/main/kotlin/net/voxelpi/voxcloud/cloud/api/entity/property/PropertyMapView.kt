@@ -11,6 +11,11 @@ import net.voxelpi.voxcloud.cloud.api.entity.property.state.PropertyMapState
 public interface PropertyMapView {
 
     /**
+     * The number of properties in this property map.
+     */
+    public val size: Int
+
+    /**
      * Checks if the storages set data for the given [property].
      */
     public operator fun contains(property: Property<*>): Boolean {

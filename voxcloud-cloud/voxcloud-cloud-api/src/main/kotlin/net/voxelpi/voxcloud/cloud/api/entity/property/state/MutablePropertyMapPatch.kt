@@ -18,6 +18,9 @@ public data class MutablePropertyMapPatch(
         registerVoxCloudTypeAdapters()
     }.create()
 
+    override val size: Int
+        get() = (base.data.keys + data.keys - removedKeys).size
+
     override fun contains(key: Key): Boolean {
         if (key in removedKeys) {
             return false
