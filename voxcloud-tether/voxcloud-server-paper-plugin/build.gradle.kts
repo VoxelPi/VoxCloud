@@ -30,7 +30,7 @@ dependencies {
     implementation(projects.voxcloudTether.voxcloudServerCommon)
 
     // Paper
-    paperweight.paperDevBundle("1.21.11-R0.1-SNAPSHOT")
+    paperweight.paperDevBundle("26.1.1.build.+")
 
     // Libraries
     implementation(libs.kotlin.logging.jvm) {
@@ -73,7 +73,7 @@ tasks {
     }
 
     runServer {
-        minecraftVersion("1.21.11")
+        minecraftVersion("26.1.1")
     }
 }
 

@@ -21,25 +21,24 @@ val tetherEmbed by configurations.creating {
     }
 
     // Publish shadowJar as the outgoing artifact for this configuration
-    outgoing.artifact(tasks.named("remapJar"))
+    outgoing.artifact(tasks.named("shadowJar"))
 }
 
 dependencies {
     // Project
-    apiAndShadow(project(path = ":voxcloud-tether:voxcloud-server-fabric-api", configuration = "namedElements"))
+    apiAndShadow(projects.voxcloudTether.voxcloudServerFabricApi)
     implementationAndShadow(projects.voxcloudTether.voxcloudServerCommon)
 
     // Fabric
     minecraft(libs.minecraft)
-    mappings(loom.officialMojangMappings())
-    modImplementation(libs.fabric.loader)
-    modImplementation(libs.fabric.api)
-    modImplementation(libs.fabric.language.kotlin)
-    modImplementation(libs.fabric.permission.api)
+    implementation(libs.fabric.loader)
+    implementation(libs.fabric.api)
+    implementation(libs.fabric.language.kotlin)
+    implementation(libs.fabric.permission.api)
 
     // Libraries
     compileOnly(libs.kotlin.stdlib)
-    modImplementation(libs.adventure.platform.fabric)
+    implementation(libs.adventure.platform.fabric)
     implementationAndShadow(libs.kotlin.logging.jvm) {
         exclude(group = "org.jetbrains.kotlin")
         exclude(group = "org.jetbrains.kotlinx")
@@ -62,11 +61,6 @@ dependencies {
         exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-core")
         exclude(group = "org.slf4j")
     }
-}
-
-fun DependencyHandlerScope.modImplementationAndInclude(dep: Any) {
-    modImplementation(dep)
-    include(dep)
 }
 
 fun DependencyHandlerScope.implementationAndInclude(dep: Any) {
@@ -103,12 +97,6 @@ loom {
 }
 
 tasks {
-    remapJar {
-        dependsOn(shadowJar)
-        mustRunAfter(shadowJar)
-        inputFile = file(shadowJar.get().archiveFile)
-    }
-
     shadowJar {
         configurations = listOf(project.configurations.shadow.get())
         exclude("META-INF")

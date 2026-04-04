@@ -108,7 +108,7 @@ class FabricServerTetherImpl(
         // Register shutdown hook.
         link.registerCloudHandler { packet: CloudBoundShutdownPacket, _ ->
             logger.info("Received shutdown packet by cloud (${packet.reason}), stopping instance")
-            minecraftServer.stopServer()
+            minecraftServer.close()
         }
 
         // Create the cloud context.

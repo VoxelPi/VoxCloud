@@ -32,7 +32,7 @@ class FabricServerHeartbeat(
             // Stop the server if the controller heartbeat is dead.
             if (isDead()) {
                 logger.error("Controller heartbeat time out")
-                server.stopServer()
+                server.close()
             }
         }
     }
