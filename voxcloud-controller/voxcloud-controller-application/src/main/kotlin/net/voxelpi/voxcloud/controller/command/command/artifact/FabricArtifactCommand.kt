@@ -8,7 +8,6 @@ import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifact
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactFilter
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactTag
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactVersion
-import net.voxelpi.voxcloud.controller.command.CloudCommandManager
 import net.voxelpi.voxcloud.controller.command.CloudCommandSender
 import net.voxelpi.voxcloud.controller.command.CommandsRegistrationEvent
 import net.voxelpi.voxcloud.controller.command.parser.typedArtifactParser
@@ -120,9 +119,7 @@ class FabricArtifactCommand {
             required("artifact", typedArtifactParser<CloudCommandSender, FabricArtifact>())
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
-                    val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
-                    val artifactId: String = context["artifact"]
-                    val artifact = artifactService.artifacts[artifactId] ?: return@blockingStrings emptyList()
+                    val artifact: FabricArtifact = context["artifact"]
                     artifact.tags.keys
                 }
             }
