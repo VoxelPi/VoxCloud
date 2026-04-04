@@ -35,7 +35,7 @@ dependencies {
 
 plugins.withId("org.jetbrains.kotlin.jvm") {
     extensions.configure<KotlinJvmProjectExtension>("kotlin") {
-        jvmToolchain(21)
+        jvmToolchain(25)
         compilerOptions {
             optIn.add("io.lettuce.core.ExperimentalLettuceCoroutinesApi")
         }
