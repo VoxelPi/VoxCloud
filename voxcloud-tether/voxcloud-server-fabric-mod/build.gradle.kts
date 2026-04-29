@@ -97,6 +97,18 @@ loom {
 }
 
 tasks {
+    jar {
+        dependsOn(shadowJar)
+        mustRunAfter(shadowJar)
+
+        // Set the input jar for the task. Here use the shadow Jar that include the .class of the transitive dependency
+        from({
+            zipTree(shadowJar.get().archiveFile.get().asFile)
+        })
+
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
+
     shadowJar {
         configurations = listOf(project.configurations.shadow.get())
         exclude("META-INF")

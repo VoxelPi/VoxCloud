@@ -1,52 +1,52 @@
 [versions]
 adventure = "4.26.1"
-adventure-mod = "6.9.0-SNAPSHOT"
+adventure-mod = "6.9.0"
 apache-commons-io = "2.21.0"
 clikt = "5.1.0"
 cloud-command = "2.0.0"
-cloud-command-minecraft = "2.0.0-SNAPSHOT"
+cloud-command-minecraft = "2.0.0-beta.15"
 configurate = "4.2.0"
 coroutine = "1.10.2"
 event = "0.7.0"
 gson = "2.11.0"
 guava = "33.5.0-jre"
 hikaricp = "7.0.2"
-jline = "3.30.7"
+jline = "3.30.12"
 junit = "6.0.3"
 lettuce = "7.4.0.RELEASE"
 log4j = "2.25.3"
 luckperms = "5.5"
-kotlin = "2.3.20"
+kotlin = "2.3.21"
 kotlin-logging = "7.0.14"
 kotlinx-io = "0.9.0"
-ktor = "3.4.1"
-mclib = "0.8.2-SNAPSHOT"
+ktor = "3.4.3"
+mclib = "0.9.0+mc.26.1.2"
 moonshine = "2.0.4"
 postgresql = "42.7.10"
-rabbitmq = "5.29.0"
+rabbitmq = "5.30.0"
 semver = "3.0.0"
 slf4j = "2.0.17"
 terminalconsoleappender = "1.3.0"
 voxlib = "0.3.0"
 
 # Paper platform
-paper = "26.1.1.build.+"
+paper = "26.1.2.build.+"
 protocollib = "5.4.0"
 
 # Fabric platform
-minecraft = "26.1.1"
-loom = "1.15-SNAPSHOT"
-fabric-api = "0.145.3+26.1.1"
-fabric-kotlin = "1.13.10+kotlin.2.3.20"
-fabric-loader = "0.18.6"
-fabric-permissions-api = "0.6.1"
+minecraft = "26.1.2"
+fabric-api = "0.147.0+26.1.2"
+fabric-kotlin = "1.13.11+kotlin.2.3.21"
+fabric-loader = "0.19.2"
+fabric-loom = "1.16-SNAPSHOT"
+fabric-permissions-api = "0.7.0"
 
 # Velocity platform
 velocity="3.5.0-SNAPSHOT"
 
 # Plugins
 blossom = "2.2.0"
-dokka = "2.1.0"
+dokka = "2.2.0"
 indra = "4.0.0"
 ktlint = "14.2.0"
 paperweight = "2.0.0-beta.21"
@@ -176,7 +176,7 @@ kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 dooka-javadoc = { id = "org.jetbrains.dokka-javadoc", version.ref = "dokka" }
-fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "loom" }
+fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "fabric-loom" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
 blossom = { id = "net.kyori.blossom", version.ref = "blossom" }
