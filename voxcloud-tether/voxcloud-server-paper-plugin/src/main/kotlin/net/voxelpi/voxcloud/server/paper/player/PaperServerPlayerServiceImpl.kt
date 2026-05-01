@@ -4,11 +4,13 @@ import com.comphenix.protocol.PacketType
 import com.comphenix.protocol.ProtocolLibrary
 import com.comphenix.protocol.events.PacketAdapter
 import com.comphenix.protocol.events.PacketEvent
+import com.destroystokyo.paper.event.player.PlayerConnectionCloseEvent
 import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.identity.Identified
 import net.kyori.adventure.text.Component
 import net.voxelpi.mclib.api.profile.MinecraftProfileSnapshot
 import net.voxelpi.mclib.server.paper.api.extension.minecraftProfile
+import net.voxelpi.mclib.server.paper.api.extension.runAsync
 import net.voxelpi.mclib.server.paper.api.util.bukkitRunnable
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
@@ -22,18 +24,19 @@ import net.voxelpi.voxcloud.server.paper.api.player.PaperServerPlayerService
 import net.voxelpi.voxcloud.server.paper.util.entityEventFromPermissionLevel
 import net.voxelpi.voxcloud.server.player.AbstractServerPlayerServiceImpl
 import org.bukkit.entity.Player
+import org.bukkit.event.Event
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
-import org.bukkit.plugin.Plugin
+import org.bukkit.plugin.java.JavaPlugin
 import java.time.Instant
 import java.util.UUID
 
 class PaperServerPlayerServiceImpl(
     private val tether: PaperServerTetherImpl,
-    private val plugin: Plugin,
+    private val plugin: JavaPlugin,
     entityService: CloudEntityService,
 ) : AbstractServerPlayerServiceImpl<PaperServerPlayerImpl>(entityService), PaperServerPlayerService<PaperServerPlayerImpl>, Listener {
 
@@ -143,7 +146,6 @@ class PaperServerPlayerServiceImpl(
     @EventHandler
     fun handle(event: PlayerQuitEvent) {
         // Unregister the player.
-        inLoginServerPlayers.remove(event.player.uniqueId)?.cleanup()
         players.remove(event.player.uniqueId)?.cleanup()
 
         // Update instance data.
@@ -155,6 +157,12 @@ class PaperServerPlayerServiceImpl(
                 }
             }
         }.runTaskAsynchronously(plugin)
+    }
+
+    @EventHandler
+    fun handle(event: PlayerConnectionCloseEvent) {
+        // Unregister the player.
+        inLoginServerPlayers.remove(event.playerUniqueId)?.cleanup()
     }
 
     private fun registerClientOPPermissionLevelListener() {
@@ -202,6 +210,16 @@ class PaperServerPlayerServiceImpl(
 
         fun cleanup() {
             entity.close()
+        }
+    }
+
+    private fun <T : Event> T.runAsynchronously(plugin: JavaPlugin, action: suspend () -> Unit) {
+        if (isAsynchronous) {
+            runBlocking { action() }
+        } else {
+            plugin.runAsync {
+                action()
+            }
         }
     }
 }
