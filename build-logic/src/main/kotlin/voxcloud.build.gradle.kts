@@ -12,7 +12,12 @@ plugins {
 
 repositories {
     mavenCentral()
-    maven { url = uri("https://s01.oss.sonatype.org/content/repositories/snapshots/") }
+    maven("https://central.sonatype.com/repository/maven-snapshots/") {
+        name = "sonatype-snapshots"
+        mavenContent {
+            snapshotsOnly()
+        }
+    }
     maven { url = uri("https://repo.spongepowered.org/maven/") }
     maven { url = uri("https://repo.voxelpi.net/repository/maven-public/") }
     mavenLocal()
@@ -35,7 +40,7 @@ dependencies {
 
 plugins.withId("org.jetbrains.kotlin.jvm") {
     extensions.configure<KotlinJvmProjectExtension>("kotlin") {
-        jvmToolchain(21)
+        jvmToolchain(25)
         compilerOptions {
             optIn.add("io.lettuce.core.ExperimentalLettuceCoroutinesApi")
         }

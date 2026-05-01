@@ -8,11 +8,16 @@ plugins {
 
 allprojects {
     group = "net.voxelpi.voxcloud"
-    version = "0.4.0"
+    version = "0.4.1-SNAPSHOT"
 
     repositories {
         mavenCentral()
-        maven { url = uri("https://s01.oss.sonatype.org/content/repositories/snapshots/") }
+        maven("https://central.sonatype.com/repository/maven-snapshots/") {
+            name = "sonatype-snapshots"
+            mavenContent {
+                snapshotsOnly()
+            }
+        }
         maven { url = uri("https://repo.spongepowered.org/maven/") }
         maven { url = uri("https://repo.voxelpi.net/repository/maven-public/") }
         mavenLocal()

@@ -14,14 +14,13 @@ dependencies {
 
     // Fabric
     minecraft(libs.minecraft)
-    mappings(loom.officialMojangMappings())
-    modCompileOnly(libs.fabric.loader)
-    modCompileOnly(libs.fabric.api)
-    modCompileOnly(libs.fabric.language.kotlin)
-    modCompileOnly(libs.fabric.permission.api)
+    compileOnly(libs.fabric.loader)
+    compileOnly(libs.fabric.api)
+    compileOnly(libs.fabric.language.kotlin)
+    compileOnly(libs.fabric.permission.api)
 
     // Libraries
     compileOnly(libs.kotlin.stdlib)
-    modCompileOnlyApi(libs.mclib.server.fabric.api)
-    modCompileOnlyApi(libs.adventure.platform.fabric)
+    compileOnlyApi(libs.mclib.server.fabric.api)
+    compileOnlyApi(libs.adventure.platform.fabric)
 }
