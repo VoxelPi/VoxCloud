@@ -78,7 +78,11 @@ object ControllerApplication : NodeImpl(), Controller {
 
     val heartbeat: ControllerHeartbeat = ControllerHeartbeat(rabbitMQClient, config.heartbeat, controller.instanceService)
 
+    var running: Boolean = false
+        private set
+
     fun start(options: ControllerOptions) {
+        running = true
         console.start()
         console.printHeader()
         if (options.safeMode) {
@@ -162,13 +166,19 @@ object ControllerApplication : NodeImpl(), Controller {
         // Start heartbeat
         heartbeat.start()
 
-        while (true) {
+        while (running) {
             coroutineDispatcher.executor.runTasks()
             Thread.sleep(10)
         }
+
+        shutdown()
     }
 
     fun stop() {
+        running = false
+    }
+
+    private fun shutdown() {
         // Send shutdown packet to all cloud nodes.
         link.sendPacketToCloud(CloudBoundShutdownPacket("shutdown"))
 
@@ -184,13 +194,14 @@ object ControllerApplication : NodeImpl(), Controller {
         cache.connection.sync().flushdb()
         cache.shutdown()
         vault.disconnect()
-        console.cleanup()
         workspace.cleanup()
 
         // Unregister cloud provider.
         ControllerCloudBridge.unregister()
 
         logger.info { "Finished shutdown" }
+
+        console.cleanup()
         exitProcess(0)
     }
 

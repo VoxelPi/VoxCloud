@@ -27,9 +27,12 @@ class CloudConsole(
     private val logger = KotlinLogging.logger {}
     private val componentLogger = ComponentLogger.logger()
     private lateinit var reader: LineReader
+    private var thread: Thread? = null
+    private var running = false
 
     override fun start() {
-        thread(true, isDaemon = true, name = "console") {
+        running = true
+        this.thread = thread(true, isDaemon = true, name = "console") {
             super.start()
         }
     }
@@ -50,10 +53,13 @@ class CloudConsole(
         if (this::reader.isInitialized) {
             reader.history.save()
         }
+        running = false
+        thread?.interrupt()
+        thread?.join(1000)
     }
 
     override fun isRunning(): Boolean {
-        return true
+        return running
     }
 
     override fun sendMessage(message: Component) {
@@ -86,6 +92,7 @@ class CloudConsole(
         builder.appName("VoxCloud")
         builder.completer(CloudConsoleCompleter(this, commandManager))
         builder.variable(LineReader.HISTORY_FILE, controller.workspace.dataDirectory.resolve("command_history.txt"))
+        builder.option(LineReader.Option.ERASE_LINE_ON_FINISH, true)
         this.reader = super.buildReader(builder)
         return reader
     }
