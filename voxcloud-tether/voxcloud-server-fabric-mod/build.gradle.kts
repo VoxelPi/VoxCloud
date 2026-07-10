@@ -90,8 +90,8 @@ fun DependencyHandlerScope.implementationAndShadow(dependency: Provider<*>, depe
 loom {
     runs {
         named("server") {
-            setIdeConfigGenerated(true)
-            setRunDir("run")
+            generateRunConfig = true
+            runDirectory = file("run")
         }
     }
 }

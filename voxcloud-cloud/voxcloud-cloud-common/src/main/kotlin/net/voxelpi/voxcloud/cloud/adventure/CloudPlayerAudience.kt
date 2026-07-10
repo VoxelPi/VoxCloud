@@ -70,7 +70,7 @@ interface CloudPlayerAudience : Audience, Identified {
         cloudLink.sendPacketToServers(ServerBoundAdventureSendPlayerListHeaderAndFooterPacket(identity().uuid(), header, footer))
     }
 
-    override fun <T> sendTitlePart(part: TitlePart<T?>, value: T) {
+    override fun <T : Any> sendTitlePart(part: TitlePart<T>, value: T) {
         when (part) {
             TitlePart.TITLE -> cloudLink.sendPacketToServers(ServerBoundAdventureSendTitleTitlePacket(identity().uuid(), value as Component))
             TitlePart.SUBTITLE -> cloudLink.sendPacketToServers(ServerBoundAdventureSendTitleSubtitlePacket(identity().uuid(), value as Component))

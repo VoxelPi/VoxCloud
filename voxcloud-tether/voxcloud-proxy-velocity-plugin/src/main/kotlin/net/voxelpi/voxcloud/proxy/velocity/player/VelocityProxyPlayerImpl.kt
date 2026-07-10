@@ -134,7 +134,7 @@ class VelocityProxyPlayerImpl(
         super<ForwardingAudience.Single>.sendPlayerListHeaderAndFooter(header, footer)
     }
 
-    override fun <T : Any?> sendTitlePart(part: TitlePart<T?>, value: T & Any) {
+    override fun <T : Any> sendTitlePart(part: TitlePart<T>, value: T) {
         super<ForwardingAudience.Single>.sendTitlePart(part, value)
     }
 
