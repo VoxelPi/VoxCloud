@@ -40,6 +40,8 @@ ktlint_standard_annotation = disabled
 ktlint_standard_function-expression-body = disabled
 ktlint_standard_class-signature = disabled
 ktlint_standard_chain-method-continuation = disabled
+ktlint_standard_blank-line-between-when-conditions = disabled
+ktlint_standard_when-entry-bracing = disabled
 # ktlint_standard_argument-list-wrapping = disabled
 # ktlint_standard_parameter-list-wrapping = disabled
 

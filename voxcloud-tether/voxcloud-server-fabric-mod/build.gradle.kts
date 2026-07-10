@@ -9,7 +9,7 @@ plugins {
 //     archivesName.set("voxcloud-server-fabric-plugin")
 // }
 
-val tetherEmbed by configurations.creating {
+val tetherEmbed = configurations.create("tetherEmbed") {
     isCanBeConsumed = true
     isCanBeResolved = false
 
@@ -112,6 +112,11 @@ tasks {
     shadowJar {
         configurations = listOf(project.configurations.shadow.get())
         exclude("META-INF")
+
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        filesMatching("META-INF/*.kotlin_module") {
+            duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        }
 
         dependencies {
             exclude(dependency("org.slf4j:slf4j-api:.*"))

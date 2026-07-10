@@ -2,7 +2,7 @@ import org.gradle.accessors.dm.LibrariesForLibs
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
 val libs = the<LibrariesForLibs>()
-val javaVersion = JavaVersion.VERSION_21
+val javaVersion = JavaVersion.VERSION_25
 
 plugins {
     id("org.jetbrains.kotlin.jvm")
@@ -57,6 +57,7 @@ tasks {
     }
 
     ktlint {
+        version = "1.8.0"
         verbose.set(true)
         outputToConsole.set(true)
         coloredOutput.set(true)

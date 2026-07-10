@@ -6,13 +6,13 @@ plugins {
     `maven-publish`
 }
 
-val javadocJar by tasks.register<Jar>("dokkaJavadocJar") {
+val javadocJar = tasks.register<Jar>("dokkaJavadocJar") {
     dependsOn(tasks.dokkaGeneratePublicationJavadoc)
     from(tasks.dokkaGeneratePublicationJavadoc.flatMap { it.outputDirectory })
     archiveClassifier.set("javadoc")
 }
 
-val sourcesJar by tasks.registering(Jar::class) {
+val sourcesJar = tasks.register<Jar>("sourcesJar") {
     archiveClassifier.set("sources")
     from(sourceSets.getByName("main").allSource)
 }

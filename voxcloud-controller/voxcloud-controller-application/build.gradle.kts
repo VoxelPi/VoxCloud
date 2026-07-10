@@ -7,7 +7,7 @@ plugins {
     application
 }
 
-val embeddedTethers by configurations.creating {
+val embeddedTethers = configurations.create("embeddedTethers") {
     isCanBeResolved = false
     isCanBeResolved = true
 }

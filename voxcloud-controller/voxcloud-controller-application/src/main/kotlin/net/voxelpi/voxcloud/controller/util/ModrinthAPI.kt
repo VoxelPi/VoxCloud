@@ -157,7 +157,6 @@ object ModrinthAPI {
         filePath
     }
 
-    @JvmRecord
     /**
      * Information about a Modrinth project.
      *
@@ -196,6 +195,7 @@ object ModrinthAPI {
      * @property loaders A list of all the loaders supported by the project.
      * @property gallery A list of images that have been uploaded to the projects gallery.
      */
+    @JvmRecord
     data class ProjectInfo(
         val id: String,
         val slug: String,

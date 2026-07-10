@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.run.velocity)
 }
 
-val tetherEmbed by configurations.creating {
+val tetherEmbed = configurations.create("tetherEmbed") {
     isCanBeConsumed = true
     isCanBeResolved = false
 
@@ -52,6 +52,11 @@ dependencies {
 
 tasks {
     shadowJar {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        filesMatching("META-INF/*.kotlin_module") {
+            duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        }
+
         dependencies {
             exclude(dependency("org.slf4j:slf4j-api:.*"))
             exclude(dependency("net.kyori:adventure-api:.*"))
