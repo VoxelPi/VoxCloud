@@ -12,11 +12,10 @@ import io.ktor.client.request.prepareGet
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.gson.gson
 import io.ktor.utils.io.ByteReadChannel
-import io.ktor.utils.io.readRemaining
+import io.ktor.utils.io.readBuffer
 import kotlinx.io.readByteArray
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.InstantSerializer
-import net.voxelpi.voxcloud.controller.util.FIllDownloadsAPI.project
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.time.Instant
@@ -166,7 +165,7 @@ object FIllDownloadsAPI {
 
             val channel: ByteReadChannel = response.body()
             while (!channel.isClosedForRead) {
-                val chunk = channel.readRemaining(DEFAULT_BUFFER_SIZE.toLong())
+                val chunk = channel.readBuffer(DEFAULT_BUFFER_SIZE.toLong())
                 while (!chunk.exhausted()) {
                     val bytes = chunk.readByteArray()
                     file.appendBytes(bytes)

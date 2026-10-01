@@ -13,7 +13,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.gson.gson
 import io.ktor.utils.io.ByteReadChannel
-import io.ktor.utils.io.readRemaining
+import io.ktor.utils.io.readBuffer
 import kotlinx.io.readByteArray
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.InstantSerializer
@@ -99,7 +99,7 @@ object FabricMetaDownloadsAPI {
 
             val channel: ByteReadChannel = response.body()
             while (!channel.isClosedForRead) {
-                val packet = channel.readRemaining(DEFAULT_BUFFER_SIZE.toLong())
+                val packet = channel.readBuffer(DEFAULT_BUFFER_SIZE.toLong())
                 while (!packet.exhausted()) {
                     val bytes = packet.readByteArray()
                     file.appendBytes(bytes)
