@@ -26,9 +26,10 @@ import java.nio.file.Path
 import java.time.Instant
 import kotlin.io.path.absolute
 import kotlin.io.path.bufferedReader
-import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
+import kotlin.io.path.createLinkPointingTo
 import kotlin.io.path.createParentDirectories
+import kotlin.io.path.deleteIfExists
 import kotlin.io.path.div
 import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
@@ -164,7 +165,7 @@ class ArtifactServiceImpl(
             .mapValues { (_, value) -> value as A }
     }
 
-    override fun copyArtifactToInstance(descriptor: ArtifactDescriptor, destination: Path): Result<ArtifactInstallation> = runCatching {
+    override fun createArtifactLinkAt(descriptor: ArtifactDescriptor, destination: Path): Result<ArtifactInstallation> = runCatching {
         val artifact = artifacts[descriptor.artifact]
             ?: throw IllegalArgumentException("Unknown artifact '${descriptor.artifact}'")
 
@@ -184,7 +185,9 @@ class ArtifactServiceImpl(
 
         // Copy the file.
         destinationFile.createParentDirectories()
-        sourceFile.copyTo(destinationFile, overwrite = true)
+        destinationFile.deleteIfExists()
+        destinationFile.createLinkPointingTo(sourceFile)
+        // sourceFile.copyTo(destinationFile, overwrite = true) // If a real copy should be created.
 
         ArtifactInstallation(
             artifact.id,

@@ -72,14 +72,14 @@ abstract class ControllerInstanceImpl(
         cleanupInstanceDir().getOrThrow()
 
         // Install application.
-        installedApplication = controller.artifactService.copyArtifactToInstance(config.application, directory).getOrElse {
+        installedApplication = controller.artifactService.createArtifactLinkAt(config.application, directory).getOrElse {
             throw IllegalStateException("Failed to install application ${config.application.artifact} @ ${config.application.tag}", it)
         }
 
         // Install addons.
         addonsDirectory.createDirectories()
         for (addon in config.addons) {
-            val installation = controller.artifactService.copyArtifactToInstance(addon, addonsDirectory).getOrElse {
+            val installation = controller.artifactService.createArtifactLinkAt(addon, addonsDirectory).getOrElse {
                 throw IllegalStateException("Failed to install addon ${addon.artifact} @ ${addon.tag}", it)
             }
             _installedAddons.add(installation)
