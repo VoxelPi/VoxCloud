@@ -15,8 +15,8 @@ import org.apache.commons.io.file.PathUtils
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import kotlin.io.path.ExperimentalPathApi
-import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
+import kotlin.io.path.createLinkPointingTo
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.div
@@ -87,8 +87,10 @@ abstract class ControllerInstanceImpl(
 
         // Install tether addon.
         val tetherJarPath = ControllerApplication.workspace.tetherJar(platform)
-        tetherJarPath.copyTo(addonsDirectory / tetherJarPath.name, overwrite = true)
-        installedTether = addonsDirectory / tetherJarPath.name
+        val tetherJarPathDestination = addonsDirectory / tetherJarPath.name
+        tetherJarPathDestination.deleteIfExists()
+        tetherJarPathDestination.createLinkPointingTo(tetherJarPath)
+        installedTether = tetherJarPathDestination
 
         // Copy includes.
         for (include in config.includes) {
