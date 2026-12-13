@@ -11,7 +11,7 @@ event = "0.7.0"
 gson = "2.14.0"
 guava = "33.7.2-jre"
 hikaricp = "7.1.0"
-jline = "3.30.17"
+jline = "4.7.1"
 junit = "6.1.3"
 lettuce = "7.9.0.RELEASE"
 log4j = "2.26.1"
@@ -22,11 +22,11 @@ kotlinx-io = "0.9.3"
 ktor = "3.6.1"
 mclib = "0.13.2+mc.26.3"
 moonshine = "2.0.4"
+pearl = "0.0.2"
 postgresql = "42.7.14"
 rabbitmq = "5.38.0"
 semver = "3.1.0"
 slf4j = "2.0.20"
-terminalconsoleappender = "1.3.0"
 voxlib = "0.3.0"
 
 # Paper platform
@@ -79,10 +79,10 @@ log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "lo
 log4j-slf4j2-impl = { module = "org.apache.logging.log4j:log4j-slf4j2-impl", version.ref = "log4j" }
 kotlin-logging-jvm = { module = "io.github.oshai:kotlin-logging-jvm", version.ref = "kotlin-logging" }
 
-terminalconsoleappender = { module = "net.minecrell:terminalconsoleappender", version.ref = "terminalconsoleappender" }
-jline-terminal-core = { module = "org.jline:jline-terminal", version.ref = "jline" }
-jline-terminal-jni = { module = "org.jline:jline-terminal-jni", version.ref = "jline" }
+jline-terminal-ffm = { module = "org.jline:jline-terminal-ffm", version.ref = "jline" }
 jline-terminal-reader = { module = "org.jline:jline-reader", version.ref = "jline" }
+pearl-bom = { module = "io.papermc.pearl:pearl-bom", version.ref = "pearl" }
+pearl-console-log4j = { module = "io.papermc.pearl:pearl-console-log4j" }
 
 cloud-core = { module = "org.incendo:cloud-core", version.ref = "cloud-command" }
 cloud-kotlin = { module = "org.incendo:cloud-kotlin-extensions", version.ref = "cloud-command" }
@@ -158,7 +158,6 @@ adventure = [
 ]
 cloud = [ "cloud-core", "cloud-kotlin" ]
 configurate = ["configurate-core", "configurate-extra-kotlin", "configurate-gson"]
-jline = ["jline-terminal-core", "jline-terminal-jni", "jline-terminal-reader"]
 kotlinx-coroutines = ["kotlinx-coroutines-core", "kotlinx-coroutines-jdk8", "kotlinx-coroutines-reactive"]
 ktor-client = ["ktor-client-core", "ktor-client-cio", "ktor-client-content-negotiation"]
 moonshine = ["moonshine-standard", "moonshine-core"]

@@ -12,6 +12,11 @@ val embeddedTethers = configurations.create("embeddedTethers") {
     isCanBeResolved = true
 }
 
+repositories {
+    mavenCentral()
+    maven("https://repo.papermc.io/repository/maven-public/")
+}
+
 dependencies {
     // Project
     api(projects.voxcloudController.voxcloudControllerApi)
@@ -53,10 +58,9 @@ dependencies {
     implementation(libs.mclib.api)
 
     // Terminal
-    implementation(libs.bundles.jline)
-    implementation(libs.terminalconsoleappender) {
-        exclude("org.apache.logging.log4j", module = "log4j-core")
-    }
+    implementation(platform(libs.pearl.bom))
+    implementation(libs.pearl.console.log4j)
+    runtimeOnly(libs.jline.terminal.ffm)
 
     // Commands
     implementation(libs.bundles.cloud)
