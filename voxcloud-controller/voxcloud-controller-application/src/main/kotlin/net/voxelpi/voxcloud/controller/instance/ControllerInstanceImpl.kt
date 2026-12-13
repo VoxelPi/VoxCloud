@@ -15,8 +15,8 @@ import org.apache.commons.io.file.PathUtils
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import kotlin.io.path.ExperimentalPathApi
-import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
+import kotlin.io.path.createLinkPointingTo
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.div
@@ -72,14 +72,14 @@ abstract class ControllerInstanceImpl(
         cleanupInstanceDir().getOrThrow()
 
         // Install application.
-        installedApplication = controller.artifactService.copyArtifactToInstance(config.application, directory).getOrElse {
+        installedApplication = controller.artifactService.createArtifactLinkAt(config.application, directory).getOrElse {
             throw IllegalStateException("Failed to install application ${config.application.artifact} @ ${config.application.tag}", it)
         }
 
         // Install addons.
         addonsDirectory.createDirectories()
         for (addon in config.addons) {
-            val installation = controller.artifactService.copyArtifactToInstance(addon, addonsDirectory).getOrElse {
+            val installation = controller.artifactService.createArtifactLinkAt(addon, addonsDirectory).getOrElse {
                 throw IllegalStateException("Failed to install addon ${addon.artifact} @ ${addon.tag}", it)
             }
             _installedAddons.add(installation)
@@ -87,8 +87,10 @@ abstract class ControllerInstanceImpl(
 
         // Install tether addon.
         val tetherJarPath = ControllerApplication.workspace.tetherJar(platform)
-        tetherJarPath.copyTo(addonsDirectory / tetherJarPath.name, overwrite = true)
-        installedTether = addonsDirectory / tetherJarPath.name
+        val tetherJarPathDestination = addonsDirectory / tetherJarPath.name
+        tetherJarPathDestination.deleteIfExists()
+        tetherJarPathDestination.createLinkPointingTo(tetherJarPath)
+        installedTether = tetherJarPathDestination
 
         // Copy includes.
         for (include in config.includes) {

@@ -36,9 +36,9 @@ public interface ArtifactService {
     public fun <A : Artifact<*, *, *, *, *, *>> artifactsWithType(type: KType): Map<String, A>
 
     /**
-     * Copies an artifact to an instance.
+     * Creates a hard link to an artifact at the given [destination].
      */
-    public fun copyArtifactToInstance(descriptor: ArtifactDescriptor, destination: Path): Result<ArtifactInstallation>
+    public fun createArtifactLinkAt(descriptor: ArtifactDescriptor, destination: Path): Result<ArtifactInstallation>
 }
 
 /**
