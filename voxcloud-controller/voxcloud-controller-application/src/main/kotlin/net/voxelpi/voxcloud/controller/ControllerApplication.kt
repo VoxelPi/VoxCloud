@@ -78,6 +78,7 @@ object ControllerApplication : NodeImpl(), Controller {
 
     val heartbeat: ControllerHeartbeat = ControllerHeartbeat(rabbitMQClient, config.heartbeat, controller.instanceService)
 
+    @Volatile
     var running: Boolean = false
         private set
 
@@ -92,6 +93,7 @@ object ControllerApplication : NodeImpl(), Controller {
         // Lock the directory, so that no other controller instance can accidentally be started.
         lock().onFailure {
             logger.error { "Another instance of the cloud controller is already running is this directory" }
+            console.cleanup()
             exitProcess(1)
         }
 
@@ -104,6 +106,7 @@ object ControllerApplication : NodeImpl(), Controller {
             logger.error(it) { "Unable to load tether jars" }
 
             workspace.cleanup()
+            console.cleanup()
             exitProcess(1)
         }
 
@@ -112,6 +115,7 @@ object ControllerApplication : NodeImpl(), Controller {
             logger.error { "Failed to connect to cloud messaging broker" }
 
             workspace.cleanup()
+            console.cleanup()
             exitProcess(1)
         }
         logger.info { "Connected to cloud messaging broker" }
@@ -122,7 +126,7 @@ object ControllerApplication : NodeImpl(), Controller {
 
             rabbitMQClient.disconnect()
             workspace.cleanup()
-            logger.info { "Finished shutdown" }
+            console.cleanup()
             exitProcess(1)
         }
         cache.connection.sync().configSet("notify-keyspace-events", "AK")
@@ -136,7 +140,7 @@ object ControllerApplication : NodeImpl(), Controller {
             cache.shutdown()
             rabbitMQClient.disconnect()
             workspace.cleanup()
-            logger.info { "Finished shutdown" }
+            console.cleanup()
             exitProcess(1)
         }
         logger.info { "Connected to cloud vault database" }
@@ -149,7 +153,7 @@ object ControllerApplication : NodeImpl(), Controller {
             cache.shutdown()
             rabbitMQClient.disconnect()
             workspace.cleanup()
-            logger.info { "Finished shutdown" }
+            console.cleanup()
             exitProcess(1)
         }
         logger.info { "Started cloud link" }
@@ -179,6 +183,8 @@ object ControllerApplication : NodeImpl(), Controller {
     }
 
     private fun shutdown() {
+        console.stopping()
+
         // Send shutdown packet to all cloud nodes.
         link.sendPacketToCloud(CloudBoundShutdownPacket("shutdown"))
 

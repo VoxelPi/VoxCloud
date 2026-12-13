@@ -1,12 +1,14 @@
 package net.voxelpi.voxcloud.controller.console
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.papermc.pearl.console.ConsoleKeys
+import io.papermc.pearl.console.PearlConsole
+import io.papermc.pearl.console.log4j.ConsoleShutdown
+import io.papermc.pearl.console.log4j.PearlConsoleAppender
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.launch
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger
-import net.minecrell.terminalconsole.SimpleTerminalConsole
-import net.minecrell.terminalconsole.TerminalConsoleAppender
 import net.voxelpi.voxcloud.VoxCloudBuildParameters
 import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.command.CloudCommandManager
@@ -15,26 +17,62 @@ import org.incendo.cloud.exception.ArgumentParseException
 import org.incendo.cloud.exception.InvalidSyntaxException
 import org.incendo.cloud.exception.NoSuchCommandException
 import org.jline.reader.LineReader
-import org.jline.reader.LineReaderBuilder
+import org.jline.terminal.Terminal
 import org.jline.utils.InfoCmp
 import kotlin.concurrent.thread
 
 class CloudConsole(
     private val controller: ControllerApplication,
     private val commandManager: CloudCommandManager,
-) : SimpleTerminalConsole(), CloudCommandSender {
+) : CloudCommandSender {
 
     private val logger = KotlinLogging.logger {}
     private val componentLogger = ComponentLogger.logger()
-    private lateinit var reader: LineReader
-    private var thread: Thread? = null
-    private var running = false
 
-    override fun start() {
-        running = true
-        this.thread = thread(true, isDaemon = true, name = "console") {
-            super.start()
+    @Volatile
+    private var console: PearlConsole? = null
+
+    @Volatile
+    private var terminal: Terminal? = null
+
+    fun start() {
+        if (console != null) {
+            return
         }
+
+        val console = createConsole()
+        PearlConsoleAppender.attach(console)
+        this.console = console
+
+        // Start the console (blocking) on its own thread.
+        thread(name = "console", isDaemon = true, block = console::run)
+    }
+
+    private fun createConsole(): PearlConsole {
+        return PearlConsole.builder()
+            .logger(componentLogger)
+            .commands(this::processInput)
+            .terminal { terminal ->
+                terminal
+                    .reader { builder ->
+                        val reader = builder.apply {
+                            appName("VoxCloud")
+                            completer(CloudConsoleCompleter(this@CloudConsole, commandManager))
+                            variable(LineReader.HISTORY_FILE, controller.workspace.dataDirectory.resolve("command_history.txt"))
+                        }.build()
+
+                        ConsoleKeys.bindKeypad(reader)
+                        this@CloudConsole.terminal = reader.terminal
+                        reader
+                    }
+                    .onInterrupt { line ->
+                        if (line.isEmpty()) {
+                            controller.stop()
+                        }
+                    }
+                    .onEndOfFile(controller::stop)
+            }
+            .build()
     }
 
     fun printHeader() {
@@ -45,21 +83,18 @@ class CloudConsole(
         sendMessage("")
     }
 
-    override fun shutdown() {
-        controller.stop()
+    /**
+     * Erases the prompt before the controller logs shutdown messages.
+     */
+    fun stopping() {
+        terminal = null
+        console?.stopping()
+        console = null
     }
 
     fun cleanup() {
-        if (this::reader.isInitialized) {
-            reader.history.save()
-        }
-        running = false
-        thread?.interrupt()
-        thread?.join(1000)
-    }
-
-    override fun isRunning(): Boolean {
-        return running
+        stopping()
+        ConsoleShutdown.shutdown()
     }
 
     override fun sendMessage(message: Component) {
@@ -67,12 +102,19 @@ class CloudConsole(
     }
 
     fun clear() {
-        val terminal = TerminalConsoleAppender.getTerminal()!!
+        val terminal = terminal ?: return
         terminal.puts(InfoCmp.Capability.clear_screen)
         terminal.flush()
     }
 
-    override fun runCommand(command: String) {
+    private fun processInput(input: String) {
+        val command = input.trim()
+        if (command.isNotEmpty()) {
+            runCommand(command)
+        }
+    }
+
+    private fun runCommand(command: String) {
         controller.coroutineScope.launch {
             try {
                 commandManager.commandExecutor().executeCommand(this@CloudConsole, command).await()
@@ -86,14 +128,5 @@ class CloudConsole(
                 logger.error(exception) { "An error occurred while running the last command." }
             }
         }
-    }
-
-    override fun buildReader(builder: LineReaderBuilder): LineReader {
-        builder.appName("VoxCloud")
-        builder.completer(CloudConsoleCompleter(this, commandManager))
-        builder.variable(LineReader.HISTORY_FILE, controller.workspace.dataDirectory.resolve("command_history.txt"))
-        builder.option(LineReader.Option.ERASE_LINE_ON_FINISH, true)
-        this.reader = super.buildReader(builder)
-        return reader
     }
 }
