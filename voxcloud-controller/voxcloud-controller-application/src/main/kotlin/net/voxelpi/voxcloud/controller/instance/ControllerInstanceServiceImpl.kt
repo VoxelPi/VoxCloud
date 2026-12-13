@@ -7,6 +7,8 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import net.kyori.adventure.key.Key
 import net.voxelpi.event.on
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
@@ -39,6 +41,7 @@ import net.voxelpi.voxcloud.controller.instance.server.ServerPortAllocator
 import org.jetbrains.annotations.ApiStatus
 import java.nio.file.Path
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.bufferedReader
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
@@ -54,9 +57,12 @@ class ControllerInstanceServiceImpl(
     private val tempInstancesDirectory: Path,
 ) : ControllerInstanceService {
 
-    private var proxy: ControllerProxyImpl? = null
+    private val creation = Mutex()
+    private var closing = false
 
-    private val servers: MutableMap<UUID, ControllerServerImpl> = mutableMapOf()
+    @Volatile
+    private var proxy: ControllerProxyImpl? = null
+    private val servers: ConcurrentHashMap<UUID, ControllerServerImpl> = ConcurrentHashMap()
 
     private val serverPortAllocator = ServerPortAllocator(application.config.serverPorts)
 
@@ -90,7 +96,9 @@ class ControllerInstanceServiceImpl(
                 }
 
                 // Start the proxy.
-                proxy.start()
+                proxy.start().onFailure {
+                    logger.error(it) { "Failed to start proxy" }
+                }
             }
         }
 
@@ -143,7 +151,9 @@ class ControllerInstanceServiceImpl(
                 // Start the server if "start on load" is enabled.
                 if (serverConfig.startOnLoad && !safeMode) {
                     logger.info { "Starting server '${server.id}'" }
-                    server.start()
+                    server.start().onFailure {
+                        logger.error(it) { "Failed to start server '${server.id}'" }
+                    }
                 }
             } catch (exception: Exception) {
                 logger.error(exception) { "Failed to create server '${serverConfig.id}'" }
@@ -175,40 +185,38 @@ class ControllerInstanceServiceImpl(
         }
     }
 
-    fun cleanup() {
-        proxy()?.stop()
-        for (server in servers().values) {
-            server.stop()
-            if (server.config.persistent) {
-                // Cleanup the server if it is persistent.
-                // Ephemeral servers are completely deleted, so they do not need to be cleaned up.
-                server.cleanup().getOrElse {
-                    logger.error(it) { "Failed to cleanup instance ${server.id.name}" }
-                    continue
-                }
+    suspend fun cleanup(): Boolean {
+        creation.withLock {
+            closing = true
+        }
+
+        // Stop all instances.
+        var stopped = true
+        for (instance in instances().values) {
+            val persistent = instance is ControllerServerImpl && instance.config.persistent
+            instance.cleanup(persistent).onFailure {
+                logger.error(it) { "Failed to shut down ${instance.id.name}" }
+                stopped = false
             }
         }
 
         externalServerMonitor.close()
         externalProxyMonitor.close()
+        return stopped
     }
 
     internal fun updateInstanceLifecycle(instanceId: CloudId, lifecycleState: InstanceLifecycleState) {
         // Check if the update comes from a controller proxy.
         val proxy = this.proxy
         if (proxy != null && instanceId.qualifier == proxy.id.qualifier) {
-            proxy.lifecycleState = lifecycleState
-            proxy.lastHeartbeatTime = System.currentTimeMillis()
-            logger.info { "Proxy is now ${lifecycleState.id}" }
+            proxy.acceptLifecycleUpdate(lifecycleState)
             return
         }
 
         // Check if the update comes from a controller server.
         val server = server(instanceId)
         if (server != null) {
-            server.lifecycleState = lifecycleState
-            server.lastHeartbeatTime = System.currentTimeMillis()
-            logger.info { "Server '${instanceId.name}' is now ${lifecycleState.id}" }
+            server.acceptLifecycleUpdate(lifecycleState)
             return
         }
 
@@ -276,7 +284,7 @@ class ControllerInstanceServiceImpl(
     }
 
     override fun instanceCount(): Int {
-        return servers.size + 1
+        return servers.size + if (proxy == null) 0 else 1
     }
 
     override fun proxy(): ControllerProxyImpl? {
@@ -337,7 +345,9 @@ class ControllerInstanceServiceImpl(
         return externalProxyMonitor.entityId
     }
 
-    suspend fun createProxy(): Result<ControllerProxyImpl> = runCatching {
+    suspend fun createProxy(): Result<ControllerProxyImpl> = create {
+        check(proxy == null) { "Proxy already registered" }
+
         // Check that no other proxy exists.
         application.cloud.entityService.entity(CloudEntityCategories.PROXY)?.let { entity ->
             throw IllegalStateException("Another proxy is already registered on this cloud: '${entity.name}' (${entity.uniqueId})")
@@ -371,7 +381,9 @@ class ControllerInstanceServiceImpl(
         return createServer(template.createConfig(id))
     }
 
-    suspend fun createServer(config: ControllerServerConfig): Result<ControllerServerImpl> = runCatching {
+    suspend fun createServer(config: ControllerServerConfig): Result<ControllerServerImpl> = create {
+        check(server(config.id) == null && server(config.id.name) == null) { "Server already registered" }
+
         // Check that no other server exists.
         application.cloud.entityService.entity(CloudEntityCategories.SERVER, config.id.name)?.let { entity ->
             throw IllegalArgumentException("Another server with the id '${config.id}' is already registered on this cloud: '${entity.name}' (${entity.uniqueId})")
@@ -387,19 +399,41 @@ class ControllerInstanceServiceImpl(
         }
 
         // Create server instance.
-        val server = ControllerServerImpl.create(application.controller, application.cloud.entityService, config, directory, port)
-        this.servers[server.id.uniqueId] = server
-        server
+        try {
+            val server = ControllerServerImpl.create(
+                application.controller,
+                application.cloud.entityService,
+                config,
+                directory,
+                port,
+            )
+            servers[server.id.uniqueId] = server
+            server
+        } catch (failure: Throwable) {
+            serverPortAllocator.freePort(port)
+            throw failure
+        }
+    }
+
+    private suspend fun <T> create(block: suspend () -> T): Result<T> = creation.withLock {
+        runCatching {
+            check(!closing) { "Instance service is shutting down" }
+            block()
+        }
     }
 
     @ApiStatus.Internal
-    fun handleProxyDelete() {
-        this.proxy = null
+    fun handleProxyDelete(instance: ControllerProxyImpl) {
+        if (proxy === instance) {
+            proxy = null
+        }
     }
 
     @ApiStatus.Internal
-    fun handleServerDelete(id: CloudId) {
-        this.servers.remove(id.uniqueId)
+    fun handleServerDelete(server: ControllerServerImpl) {
+        if (servers.remove(server.id.uniqueId, server)) {
+            serverPortAllocator.freePort(server.port)
+        }
     }
 
     fun nextServerTemplateIndex(templateId: String): Int {

@@ -34,7 +34,10 @@ class InstanceCommand {
                 val instance: ControllerInstanceImpl = context["instance"]
                 val command: String = context["command"]
 
-                instance.process.executeCommand(command)
+                runCatching { instance.process.executeCommand(command) }.getOrElse {
+                    context.sender().sendMessage("Command failed. ${it.message}")
+                    return@handler
+                }
                 context.sender().sendMessage("Command executed")
             }
         }
@@ -64,7 +67,10 @@ class InstanceCommand {
                     return@handler
                 }
 
-                instance.process.start()
+                instance.start().getOrElse {
+                    context.sender().sendMessage("Failed to start instance: ${it.message}")
+                    return@handler
+                }
             }
         }
 
@@ -80,7 +86,10 @@ class InstanceCommand {
                     return@handler
                 }
 
-                instance.process.stop()
+                instance.stop().getOrElse {
+                    context.sender().sendMessage("Failed to stop instance: ${it.message}")
+                    return@handler
+                }
             }
         }
 
@@ -96,7 +105,10 @@ class InstanceCommand {
                     return@handler
                 }
 
-                instance.process.forceStop()
+                instance.stop(force = true).getOrElse {
+                    context.sender().sendMessage("Failed to kill instance: ${it.message}")
+                    return@handler
+                }
                 context.sender().sendMessage("Instance killed")
             }
         }

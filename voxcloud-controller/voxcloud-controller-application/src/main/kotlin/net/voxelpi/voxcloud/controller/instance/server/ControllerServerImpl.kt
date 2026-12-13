@@ -25,10 +25,8 @@ class ControllerServerImpl private constructor(
 
     override val platform: InstancePlatform.Server = config.platform
 
-    override suspend fun delete() {
-        super.delete()
-        controller.instanceService.handleServerDelete(id)
-        destroy()
+    override fun unregister() {
+        controller.instanceService.handleServerDelete(this)
     }
 
     companion object {

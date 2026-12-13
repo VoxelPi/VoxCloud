@@ -28,10 +28,8 @@ class ControllerProxyImpl private constructor(
     override val platform: InstancePlatform.Proxy
         get() = config.platform
 
-    override suspend fun delete() {
-        super.delete()
-        controller.instanceService.handleProxyDelete()
-        destroy()
+    override fun unregister() {
+        controller.instanceService.handleProxyDelete(this)
     }
 
     companion object {

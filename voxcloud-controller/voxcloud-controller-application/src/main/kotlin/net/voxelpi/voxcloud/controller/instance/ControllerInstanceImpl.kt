@@ -1,6 +1,8 @@
 package net.voxelpi.voxcloud.controller.instance
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
@@ -37,7 +39,14 @@ abstract class ControllerInstanceImpl(
 
     override val id: CloudId = config.id
 
-    val process: ControllerInstanceProcess = ControllerInstanceProcess(controller, controller.instanceService, this)
+    internal val process = ControllerInstanceProcess(this, controller.id.qualifier) { state ->
+        lifecycleState = state
+    }
+
+    private val deletion = Mutex()
+    private var deleted = false
+    private var closing = false
+    private var installationComplete = false
 
     override var installedApplication: ArtifactInstallation? = null
         protected set
@@ -52,9 +61,44 @@ abstract class ControllerInstanceImpl(
         return installedApplication?.path
     }
 
+    @Volatile
     var lifecycleState: InstanceLifecycleState = InstanceLifecycleState.STOPPED
+        private set(value) {
+            if (field == value) {
+                return
+            }
+            field = value
 
+            logger.info {
+                val label = if (platform is InstancePlatform.Proxy) "Proxy" else "Server '${id.name}'"
+                "$label is now ${value.id}"
+            }
+        }
+
+    @Volatile
     var lastHeartbeatTime: Long = System.currentTimeMillis()
+
+    fun acceptLifecycleUpdate(state: InstanceLifecycleState): Boolean = synchronized(process) {
+        if (closing || !process.alive) {
+            return false
+        }
+        when (state) {
+            InstanceLifecycleState.STARTED -> {
+                if (lifecycleState != InstanceLifecycleState.STARTING) {
+                    return false
+                }
+            }
+            InstanceLifecycleState.STOPPING -> {
+                if (lifecycleState == InstanceLifecycleState.STOPPED) {
+                    return false
+                }
+            }
+            else -> return false // Only the process owner can report launch and exit.
+        }
+        lastHeartbeatTime = System.currentTimeMillis()
+        lifecycleState = state
+        true
+    }
 
     val addonsDirectory: Path
         get() = directory / when (platform) {
@@ -63,74 +107,83 @@ abstract class ControllerInstanceImpl(
             InstancePlatform.Server.Paper -> "plugins"
         }
 
-    fun prepare(): Result<Unit> = runCatching {
-        check(!process.alive) { "Can't prepare running instance" }
+    /** Install or refresh the instance files. Restarts reuse the current installation. */
+    fun prepare(): Result<Unit> = synchronized(process) {
+        runCatching {
+            check(!closing) { "Instance is being deleted or the controller is shutting down" }
+            check(!process.alive) { "Can't prepare running instance" }
 
-        directory.createDirectories()
+            installationComplete = false
+            directory.createDirectories()
 
-        // Remove existing artifacts
-        cleanupInstanceDir().getOrThrow()
+            // Remove existing artifacts
+            cleanupInstanceDir().getOrThrow()
 
-        // Install application.
-        installedApplication = controller.artifactService.createArtifactLinkAt(config.application, directory).getOrElse {
-            throw IllegalStateException("Failed to install application ${config.application.artifact} @ ${config.application.tag}", it)
-        }
-
-        // Install addons.
-        addonsDirectory.createDirectories()
-        for (addon in config.addons) {
-            val installation = controller.artifactService.createArtifactLinkAt(addon, addonsDirectory).getOrElse {
-                throw IllegalStateException("Failed to install addon ${addon.artifact} @ ${addon.tag}", it)
-            }
-            _installedAddons.add(installation)
-        }
-
-        // Install tether addon.
-        val tetherJarPath = ControllerApplication.workspace.tetherJar(platform)
-        val tetherJarPathDestination = addonsDirectory / tetherJarPath.name
-        tetherJarPathDestination.deleteIfExists()
-        tetherJarPathDestination.createLinkPointingTo(tetherJarPath)
-        installedTether = tetherJarPathDestination
-
-        // Copy includes.
-        for (include in config.includes) {
-            val sourcePath = ControllerApplication.workspace.includesDirectory.resolve(include)
-            if (sourcePath.notExists()) {
-                logger.warn { "Could not include '$include', because it doesn't exist" }
-                continue
+            // Install application.
+            installedApplication = controller.artifactService.createArtifactLinkAt(config.application, directory).getOrElse {
+                throw IllegalStateException("Failed to install application ${config.application.artifact} @ ${config.application.tag}", it)
             }
 
-            if (sourcePath.isDirectory()) {
-                PathUtils.copyDirectory(sourcePath, directory, StandardCopyOption.REPLACE_EXISTING)
-            } else if (sourcePath.isRegularFile()) {
-                PathUtils.copyFileToDirectory(sourcePath, directory, StandardCopyOption.REPLACE_EXISTING)
-            } else {
-                logger.warn { "Could not include '$include', invalid file type." }
-                continue
+            // Install addons.
+            addonsDirectory.createDirectories()
+            for (addon in config.addons) {
+                val installation = controller.artifactService.createArtifactLinkAt(addon, addonsDirectory).getOrElse {
+                    throw IllegalStateException("Failed to install addon ${addon.artifact} @ ${addon.tag}", it)
+                }
+                _installedAddons.add(installation)
+            }
+
+            // Install tether addon.
+            val tetherJarPath = ControllerApplication.workspace.tetherJar(platform)
+            val tetherJarPathDestination = addonsDirectory / tetherJarPath.name
+            tetherJarPathDestination.deleteIfExists()
+            tetherJarPathDestination.createLinkPointingTo(tetherJarPath)
+            installedTether = tetherJarPathDestination
+
+            // Copy includes.
+            for (include in config.includes) {
+                val sourcePath = ControllerApplication.workspace.includesDirectory.resolve(include)
+                if (sourcePath.notExists()) {
+                    logger.warn { "Could not include '$include', because it doesn't exist" }
+                    continue
+                }
+
+                if (sourcePath.isDirectory()) {
+                    PathUtils.copyDirectory(sourcePath, directory, StandardCopyOption.REPLACE_EXISTING)
+                } else if (sourcePath.isRegularFile()) {
+                    PathUtils.copyFileToDirectory(sourcePath, directory, StandardCopyOption.REPLACE_EXISTING)
+                } else {
+                    logger.warn { "Could not include '$include', invalid file type." }
+                    continue
+                }
+            }
+
+            installationComplete = true
+            logger.debug { "Prepared instance '${id.name}'" }
+        }
+    }
+
+    fun start(): Result<Unit> = synchronized(process) {
+        runCatching {
+            check(!closing) { "Instance is being deleted or the controller is shutting down" }
+            check(installationComplete) { "Instance installation is incomplete" }
+            process.start()
+        }
+    }
+
+    fun stop(force: Boolean = false): Result<Unit> = runCatching {
+        process.stop(force)
+    }
+
+    internal fun cleanup(persistent: Boolean): Result<Unit> = synchronized(process) {
+        runCatching {
+            closing = true
+            process.stop()
+            if (persistent) {
+                installationComplete = false
+                cleanupInstanceDir().getOrThrow()
             }
         }
-
-        logger.debug { "Prepared instance '${id.name}'" }
-    }
-
-    fun start() {
-        process.start()
-
-        logger.debug { "Started instance '${id.name}'" }
-    }
-
-    fun stop() {
-        process.stop()
-
-        logger.debug { "Stopped instance '${id.name}'" }
-    }
-
-    fun cleanup(): Result<Unit> = runCatching {
-        check(!process.alive) { "Can't prepare running instance" }
-
-        cleanupInstanceDir().getOrThrow()
-
-        logger.debug { "Cleaned up instance '${id.name}'" }
     }
 
     private fun cleanupInstanceDir(): Result<Unit> = runCatching {
@@ -149,14 +202,26 @@ abstract class ControllerInstanceImpl(
         _installedAddons.clear()
     }
 
-    suspend fun destroy() {
-        entity.destroy()
+    protected abstract fun unregister()
 
-        logger.debug { "Destroyed instance '${id.name}'" }
-    }
-
+    /**
+     * Deletes the instance.
+     * If the instance is currently running, it will be stopped.
+     */
     @OptIn(ExperimentalPathApi::class)
-    open suspend fun delete() {
-        runCatching { directory.deleteRecursively() }
+    suspend fun delete(): Result<Unit> = deletion.withLock {
+        if (deleted) {
+            return@withLock Result.success(Unit)
+        }
+        runCatching {
+            synchronized(process) {
+                process.stop()
+                closing = true
+                directory.deleteRecursively()
+            }
+            entity.destroy()
+            unregister()
+            deleted = true
+        }
     }
 }

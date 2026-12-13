@@ -3,41 +3,135 @@ package net.voxelpi.voxcloud.controller.instance
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
-import net.voxelpi.voxcloud.cloud.api.instance.proxy.CloudProxy
-import net.voxelpi.voxcloud.cloud.api.instance.server.CloudServer
-import net.voxelpi.voxcloud.controller.ControllerContextImpl
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxy
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
-class ControllerInstanceProcess(
-    val controller: ControllerContextImpl,
-    val instanceService: ControllerInstanceServiceImpl,
-    val instance: ControllerInstanceImpl,
+// The instance also uses this monitor for preparation, cleanup and deletion.
+internal class ControllerInstanceProcess(
+    private val instance: ControllerInstanceImpl,
+    private val controllerId: String,
+    private val transition: (InstanceLifecycleState) -> Unit,
 ) {
-
-    /**
-     * The process handle.
-     */
-    private var process: Process? = null
-
-    /**
-     * The logger.
-     */
     private val logger = KotlinLogging.logger(instance.id.name)
+    private var currentProcess: Process? = null
+    private var outputReader: Thread? = null
 
-    private val outputLines: MutableList<String> = mutableListOf()
+    @Volatile
+    private var outputLines = mutableListOf<String>()
 
-    private var thread: Thread? = null
+    @Volatile
+    var logOutput = false
 
-    public val alive: Boolean
-        get() = process?.isAlive == true
+    val alive: Boolean
+        @Synchronized get() = currentProcess?.isAlive == true
 
-    var logOutput: Boolean = false
+    @Synchronized
+    fun start() {
+        // Make sure the process is not already running.
+        currentProcess?.let {
+            check(!it.isAlive) { "Instance is already running" }
+            handleExit(it)
+        }
 
-    private fun generateCommand(): List<String> {
+        // Build the process.
+        transition(InstanceLifecycleState.STARTING)
+        val childProcess = try {
+            buildProcess(instance, controllerId)
+        } catch (failure: Exception) {
+            transition(InstanceLifecycleState.STOPPED)
+            throw failure
+        }
+        currentProcess = childProcess
+
+        // Keep track of the process's output.
+        val history = mutableListOf<String>()
+        outputLines = history
+        outputReader = thread(isDaemon = true, name = "instance-output-${instance.id.name}") {
+            try {
+                childProcess.inputStream.bufferedReader().useLines { lines ->
+                    lines.forEach { line ->
+                        synchronized(history) { history.add(line) }
+                        if (logOutput) {
+                            logger.info { line }
+                        }
+                    }
+                }
+            } catch (exception: IOException) {
+                logger.warn(exception) { "Failed to read output of instance \"${instance.id.name}\"" }
+            }
+        }
+
+        // Call callback when the process exits.
+        childProcess.onExit().whenComplete { _, _ -> handleExit(childProcess) }
+    }
+
+    @Synchronized
+    fun stop(force: Boolean = false) {
+        val process = currentProcess ?: return
+        if (process.isAlive) {
+            transition(InstanceLifecycleState.STOPPING)
+            if (!force) {
+                try {
+                    executeCommand(if (instance is ControllerProxy) "end" else "stop")
+                } catch (exception: IOException) {
+                    logger.warn(exception) { "Unable to send stop command" }
+                }
+            }
+            if (force || !process.waitFor(5, TimeUnit.SECONDS)) {
+                process.destroyForcibly()
+                check(process.waitFor(5, TimeUnit.SECONDS)) { "Instance did not terminate after forced shutdown" }
+            }
+        }
+        handleExit(process)
+    }
+
+    @Synchronized
+    fun executeCommand(command: String) {
+        val process = checkNotNull(currentProcess) { "Instance is stopped" }
+        process.outputStream.write("$command\n".toByteArray())
+        process.outputStream.flush()
+    }
+
+    /** Combined stdout and stderr of the most recently launched process, including after exit. */
+    fun outputHistory(): List<String> {
+        val lines = outputLines
+        return synchronized(lines) { lines.toList() }
+    }
+
+    @Synchronized
+    private fun handleExit(process: Process) {
+        if (currentProcess !== process || process.isAlive) {
+            return
+        }
+
+        // Drain trailing lines without blocking shutdown indefinitely if a descendant holds the pipe open.
+        try {
+            outputReader?.join(1000)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
+
+        // Stop the process.
+        outputReader = null
+        currentProcess = null
+        transition(InstanceLifecycleState.STOPPED)
+        if (process.exitValue() != 0) {
+            logger.warn { "Instance exited with value ${process.exitValue()}" }
+        }
+    }
+
+    private fun buildProcess(instance: ControllerInstanceImpl, controllerId: String): Process {
+        val processBuilder = ProcessBuilder(generateProcessCommand(instance))
+        processBuilder.directory(instance.directory.toFile())
+        processBuilder.environment()["VOXCLOUD_INSTANCE_ID"] = instance.id.qualifier
+        processBuilder.environment()["VOXCLOUD_CONTROLLER_ID"] = controllerId
+        return processBuilder.redirectErrorStream(true).start()
+    }
+
+    private fun generateProcessCommand(instance: ControllerInstanceImpl): List<String> {
         val applicationPath = instance.applicationPath()?.toAbsolutePath()?.normalize()
             ?: throw IllegalStateException("Instance has no installed application")
 
@@ -76,7 +170,7 @@ class ControllerInstanceProcess(
                         args.add("--nogui")
                     }
                     else -> {
-                        logger.warn { "Can't generate application arguments. Unsupported platform: $platform" }
+                        error("Can't generate application arguments. Unsupported platform: $platform")
                     }
                 }
             }
@@ -88,139 +182,12 @@ class ControllerInstanceProcess(
                         args.add("--ignore-config-servers")
                     }
                     else -> {
-                        logger.warn { "Can't generate application arguments. Unsupported platform: $platform" }
+                        error("Can't generate application arguments. Unsupported platform: $platform")
                     }
                 }
             }
         }
 
         return args
-    }
-
-    fun start() {
-        if (alive) {
-            return
-        }
-
-        outputLines.clear()
-
-        val environmentVariables: Map<String, String> = mapOf(
-            "VOXCLOUD_INSTANCE_ID" to instance.id.qualifier,
-            "VOXCLOUD_CONTROLLER_ID" to controller.id.qualifier,
-        )
-        val command = generateCommand()
-
-        val processBuilder = ProcessBuilder(command).apply {
-            directory(instance.directory.toFile())
-            environment().putAll(environmentVariables)
-            redirectErrorStream(true) // Errors should be redirected to process output.
-        }
-
-        // Start the process
-        try {
-            process = processBuilder.start().apply {
-                onExit().whenComplete { result, exception ->
-                    onExit(result, exception)
-                }
-            }
-            instanceService.updateInstanceLifecycle(instance.id, InstanceLifecycleState.STARTING)
-        } catch (exception: Exception) {
-            logger.error(exception) { "Unable to start the process of service ${instance.id}" }
-        }
-
-        // Read the thread log
-        thread = thread(start = true, isDaemon = true) {
-            val reader = process!!.inputStream.bufferedReader(Charsets.UTF_8)
-            reader.useLines { line ->
-                line.forEach { line ->
-                    outputLines.add(line)
-                    if (logOutput) {
-                        logger.info { line }
-                    }
-                }
-            }
-        }
-    }
-
-    fun stop() {
-        // Check that process is already created.
-        val process = process ?: return
-        if (!process.isAlive) {
-            return
-        }
-
-        // Run the stop command of the service.
-        when (instance) {
-            is CloudServer -> executeCommand("stop")
-            is CloudProxy -> executeCommand("end")
-        }
-
-        // Try stopping the service.
-        try {
-            // Wait for process to exit. Exit is handled by onExit handler.
-            if (process.waitFor(5, TimeUnit.SECONDS)) {
-                return
-            }
-        } catch (_: IllegalThreadStateException) {
-        } catch (_: InterruptedException) {
-        }
-
-        // Stop the service by force.
-        forceStop()
-    }
-
-    private fun onExit(process: Process, exception: Throwable?) {
-        instanceService.updateInstanceLifecycle(instance.id, InstanceLifecycleState.STOPPED)
-        if (exception != null) {
-            logger.warn(exception) { "Process of service ${instance.id} exited with exception $exception." }
-        }
-
-        // Check the return value of the service process.
-        val exitValue = process.exitValue()
-        if (exitValue != 0) {
-            logger.warn { "Process of service ${instance.id} exited with value $exitValue." }
-        }
-
-        // Wait for log thread to exit.
-        thread?.join(1000)
-        if (thread?.isAlive == true) {
-            thread?.interrupt()
-        }
-
-        // Reset the process
-        this.process = null
-        this.thread = null
-    }
-
-    fun sendCommand(command: String) {
-        process?.outputStream?.bufferedWriter(Charsets.UTF_8)?.use {
-            it.write(command)
-            it.flush()
-        }
-    }
-
-    fun forceStop() {
-        process?.destroyForcibly()
-        process = null
-    }
-
-    fun alive(): Boolean {
-        return process?.isAlive == true
-    }
-
-    fun output(): List<String> {
-        return outputLines
-    }
-
-    fun executeCommand(command: String) {
-        // Check that process is already created.
-        val process = process ?: return
-
-        try {
-            process.outputStream.write("$command\n".toByteArray())
-            process.outputStream.flush()
-        } catch (exception: IOException) {
-            logger.error(exception) { "Unable to execute command \"$command\" on service ${instance.id}" }
-        }
     }
 }

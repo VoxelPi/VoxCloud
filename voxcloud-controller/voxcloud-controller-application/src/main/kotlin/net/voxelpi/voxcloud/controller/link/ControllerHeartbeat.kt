@@ -61,7 +61,7 @@ class ControllerHeartbeat(
                 val timeout = (System.currentTimeMillis() - instance.lastHeartbeatTime) >= (config.timeout * 1000)
                 if (timeout) {
                     logger.error { "Heartbeat of instance ${instance.name} has a timeout" }
-                    instance.process.stop()
+                    instance.stop().onFailure { logger.error(it) { "Failed to stop dead instance ${instance.name}" } }
                 }
             }
         }

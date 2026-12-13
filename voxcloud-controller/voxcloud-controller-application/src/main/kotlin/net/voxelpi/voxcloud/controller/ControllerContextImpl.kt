@@ -63,11 +63,13 @@ class ControllerContextImpl(
         instanceService.init(safeMode)
     }
 
-    suspend fun cleanup() {
+    suspend fun cleanup(): Boolean {
         // Cleanup instances.
-        instanceService.cleanup()
+        val stopped = instanceService.cleanup()
 
         // Destroy the controller entity.
         entity.destroy()
+
+        return stopped
     }
 }

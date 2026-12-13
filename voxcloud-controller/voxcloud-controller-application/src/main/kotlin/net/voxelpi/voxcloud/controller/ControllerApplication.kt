@@ -189,18 +189,20 @@ object ControllerApplication : NodeImpl(), Controller {
         link.sendPacketToCloud(CloudBoundShutdownPacket("shutdown"))
 
         // Stop services.
-        runBlocking { controller.cleanup() }
+        heartbeat.stop()
+        val stopped = runBlocking { controller.cleanup() }
         cloud.cleanup()
 
         // Cleanup resources.
-        heartbeat.stop()
         coroutineScope.cancel("Controller Shutdown")
         link.stop()
         rabbitMQClient.disconnect()
         cache.connection.sync().flushdb()
         cache.shutdown()
         vault.disconnect()
-        workspace.cleanup()
+        if (stopped) {
+            workspace.cleanup()
+        }
 
         // Unregister cloud provider.
         ControllerCloudBridge.unregister()

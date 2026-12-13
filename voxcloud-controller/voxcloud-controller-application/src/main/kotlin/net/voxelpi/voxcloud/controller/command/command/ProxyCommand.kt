@@ -64,9 +64,12 @@ class ProxyCommand {
                 context.sender().sendMessage("Created proxy '${proxy.id}' (${proxy.id.uniqueId})")
                 proxy.prepare().getOrElse {
                     context.sender().sendMessage("Failed to prepare proxy ${proxy.id}: ${it::class.simpleName} ${it.message ?: ""}")
+                    return@handler
                 }
                 if (!offline) {
-                    proxy.start()
+                    proxy.start().onFailure {
+                        context.sender().sendMessage("Failed to start proxy. ${it.message}")
+                    }
                 }
             }
         }
@@ -88,7 +91,9 @@ class ProxyCommand {
                     return@handler
                 }
 
-                proxy.start()
+                proxy.start().onFailure {
+                    context.sender().sendMessage("Failed to start proxy. ${it.message}")
+                }
             }
         }
 
@@ -109,7 +114,9 @@ class ProxyCommand {
                     return@handler
                 }
 
-                proxy.stop()
+                proxy.stop().onFailure {
+                    context.sender().sendMessage("Failed to stop proxy. ${it.message}")
+                }
             }
         }
 
@@ -126,10 +133,9 @@ class ProxyCommand {
                 }
 
                 application.coroutineScope.launch(Dispatchers.IO) {
-                    if (proxy.lifecycleState == InstanceLifecycleState.STARTED || proxy.lifecycleState == InstanceLifecycleState.STARTING) {
-                        proxy.stop()
+                    proxy.delete().onFailure {
+                        context.sender().sendMessage("Failed to delete proxy. ${it.message}")
                     }
-                    proxy.delete()
                 }
             }
         }

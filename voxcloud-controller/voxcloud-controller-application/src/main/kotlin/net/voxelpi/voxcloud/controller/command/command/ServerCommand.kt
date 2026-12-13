@@ -93,9 +93,12 @@ class ServerCommand {
                     context.sender().sendMessage("Created server '${server.id}' (${server.id.uniqueId})")
                     server.prepare().getOrElse {
                         context.sender().sendMessage("Failed to prepare server ${server.id}: ${it::class.simpleName} ${it.message ?: ""}")
+                        continue
                     }
                     if (!offline) {
-                        server.start()
+                        server.start().onFailure {
+                            context.sender().sendMessage("Failed to start server. ${it.message}")
+                        }
                     }
                 }
             }
@@ -113,7 +116,9 @@ class ServerCommand {
                     return@handler
                 }
 
-                server.start()
+                server.start().onFailure {
+                    context.sender().sendMessage("Failed to start server. ${it.message}")
+                }
             }
         }
 
@@ -129,7 +134,9 @@ class ServerCommand {
                     return@handler
                 }
 
-                server.stop()
+                server.stop().onFailure {
+                    context.sender().sendMessage("Failed to stop server. ${it.message}")
+                }
             }
         }
 
@@ -141,10 +148,9 @@ class ServerCommand {
                 val server: ControllerServerImpl = context["server"]
 
                 controller.coroutineScope.launch(Dispatchers.IO) {
-                    if (server.lifecycleState == InstanceLifecycleState.STARTED || server.lifecycleState == InstanceLifecycleState.STARTING) {
-                        server.stop()
+                    server.delete().onFailure {
+                        context.sender().sendMessage("Failed to delete server. ${it.message}")
                     }
-                    server.delete()
                 }
             }
         }

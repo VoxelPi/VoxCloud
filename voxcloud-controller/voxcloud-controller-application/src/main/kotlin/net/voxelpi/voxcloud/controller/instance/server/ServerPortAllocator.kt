@@ -15,6 +15,7 @@ class ServerPortAllocator(
      * Returns an unused port that can be used for a server.
      * If no ports are available, null is returned.
      */
+    @Synchronized
     fun allocatePort(): Int? {
         // Check that there are available ports.
         if (freePorts.isEmpty()) {
@@ -31,6 +32,7 @@ class ServerPortAllocator(
      * Marks a previously allocated port to be available again.
      * @param port The port that should be made available again.
      */
+    @Synchronized
     fun freePort(port: Int) {
         // Check that the port is truly allocated.
         if (port !in allocatedPorts) {
