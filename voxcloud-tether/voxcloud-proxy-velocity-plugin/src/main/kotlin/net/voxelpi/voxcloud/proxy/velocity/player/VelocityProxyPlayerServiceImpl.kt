@@ -13,7 +13,6 @@ import com.velocitypowered.api.event.player.configuration.PlayerConfigurationEve
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.ProxyServer
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.identity.Identified
 import net.kyori.adventure.resource.ResourcePackInfo
@@ -170,9 +169,10 @@ class VelocityProxyPlayerServiceImpl(
         // Save user data.
         val userState = player.userState()
         try {
-            runBlocking {
-                launch(Dispatchers.IO) { tether.cloud.userSessionService.storeActiveSession(player.uniqueId, player.session) }
-                launch(Dispatchers.IO) { userDataStorage.save(userState.entityState()) }
+            runBlocking(Dispatchers.IO) {
+                // The session foreign key requires the first user save to complete before insertion.
+                userDataStorage.save(userState.entityState())
+                tether.cloud.userSessionService.storeActiveSession(player.uniqueId, player.session)
             }
         } catch (exception: Exception) {
             plugin.logger.error("Failed to save player data of player ${event.player}", exception)
