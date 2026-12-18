@@ -58,6 +58,6 @@ tasks {
 }
 
 kotlinter {
-    ktlintVersion = "1.8.0"
+    ktlintVersion = "2.0.0"
     reporters = arrayOf("checkstyle", "plain")
 }
