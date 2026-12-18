@@ -5,7 +5,7 @@ import io.github.z4kn4fein.semver.Version
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDefinition
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactDataSnapshot
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactCatalogSnapshot
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileData
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactSource
 import net.voxelpi.voxcloud.controller.util.sha256
@@ -21,23 +21,23 @@ import kotlin.io.path.name
 import kotlin.io.path.relativeTo
 import kotlin.reflect.typeOf
 
-object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactData, LocalArtifactFilter, LocalArtifactFileMeta, LocalArtifactVersion>(LocalArtifactSource.ID, typeOf<LocalArtifact>()) {
+object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactCatalog, LocalArtifactFilter, LocalArtifactFileMeta, LocalArtifactVersion>(LocalArtifactSource.ID, typeOf<LocalArtifact>()) {
 
     const val ID = "local"
 
     override val definitionTypeToken: TypeToken<ArtifactDefinition<LocalArtifactConfig>> = gsonTypeTokenOf()
-    override val dataSnapshotTypeToken: TypeToken<ArtifactDataSnapshot<LocalArtifactData>> = gsonTypeTokenOf()
+    override val catalogSnapshotTypeToken: TypeToken<ArtifactCatalogSnapshot<LocalArtifactCatalog>> = gsonTypeTokenOf()
     override val filterTypeToken: TypeToken<LocalArtifactFilter> = gsonTypeTokenOf()
     override val fileMetaTypeToken: TypeToken<LocalArtifactFileMeta> = gsonTypeTokenOf()
     override val versionTypeToken: TypeToken<LocalArtifactVersion> = gsonTypeTokenOf()
 
-    override suspend fun fetchArtifactData(config: LocalArtifactConfig, previousData: ArtifactDataSnapshot<LocalArtifactData>?, artifactDirectory: Path): Result<LocalArtifactData> = runCatching {
-        val variantData = mutableMapOf<String, LocalArtifactData.Variant>()
+    override suspend fun fetchArtifactCatalog(config: LocalArtifactConfig, previousCatalog: ArtifactCatalogSnapshot<LocalArtifactCatalog>?, artifactDirectory: Path): Result<LocalArtifactCatalog> = runCatching {
+        val variantData = mutableMapOf<String, LocalArtifactCatalog.Variant>()
         for ((variantId, variant) in config.variants) {
             val variantDictionary = variant.path
             val variantPattern = variant.namePattern.toRegex()
 
-            val variantVersions = mutableMapOf<String, LocalArtifactData.Version>()
+            val variantVersions = mutableMapOf<String, LocalArtifactCatalog.Version>()
             for (file in variantDictionary.listDirectoryEntries()) {
                 if (!file.isRegularFile()) {
                     continue
@@ -47,7 +47,7 @@ object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactDa
                 val version = match.groups["version"]?.value ?: run {
                     throw IllegalStateException("Artifact name pattern is missing version group.")
                 }
-                val versionData = LocalArtifactData.Version(
+                val versionData = LocalArtifactCatalog.Version(
                     version,
                     file,
                     file.sha256(),
@@ -55,31 +55,31 @@ object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactDa
                 variantVersions[versionData.version] = versionData
             }
 
-            variantData[variantId] = LocalArtifactData.Variant(variantId, variantVersions)
+            variantData[variantId] = LocalArtifactCatalog.Variant(variantId, variantVersions)
         }
 
-        LocalArtifactData(variantData)
+        LocalArtifactCatalog(variantData)
     }
 
     override suspend fun installVersion(
-        artifactConfig: LocalArtifactConfig,
-        artifactData: LocalArtifactData,
-        artifactVersion: LocalArtifactVersion,
+        config: LocalArtifactConfig,
+        catalog: LocalArtifactCatalog,
+        version: LocalArtifactVersion,
         repositoryDirectory: Path,
     ): Result<ArtifactFileData<LocalArtifactFileMeta>> = runCatching {
-        val variant = artifactData.variants[artifactVersion.variant]
-            ?: throw IllegalStateException("Variant ${artifactVersion.variant} doesn't exist in the database")
+        val variant = catalog.variants[version.variant]
+            ?: throw IllegalStateException("Variant ${version.variant} doesn't exist in the database")
 
-        val version = variant.versions[artifactVersion.version]
-            ?: throw IllegalStateException("Version ${artifactVersion.version} of variant ${artifactVersion.variant} doesn't exist in the database")
+        val variantVersion = variant.versions[version.version]
+            ?: throw IllegalStateException("Version ${version.version} of variant ${version.variant} doesn't exist in the database")
 
-        val sourcePath = version.path
+        val sourcePath = variantVersion.path
 
         val targetDirectory = repositoryDirectory / variant.id
         targetDirectory.createDirectories()
 
-        val nameTemplate = artifactConfig.variants[variant.id]?.nameTemplate
-        val filename = nameTemplate?.replace("{variant}", variant.id)?.replace("{version}", version.version) ?: version.path.name
+        val nameTemplate = config.variants[variant.id]?.nameTemplate
+        val filename = nameTemplate?.replace("{variant}", variant.id)?.replace("{version}", variantVersion.version) ?: variantVersion.path.name
         val targetPath = repositoryDirectory / variant.id / filename
         sourcePath.copyTo(targetPath, overwrite = true)
 
@@ -87,7 +87,7 @@ object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactDa
             targetPath.relativeTo(repositoryDirectory),
             Instant.now(),
             targetPath.sha256(),
-            LocalArtifactFileMeta(artifactVersion.variant, artifactVersion.version, sourcePath.absolute().normalize())
+            LocalArtifactFileMeta(version.variant, version.version, sourcePath.absolute().normalize())
         )
     }
 
@@ -96,15 +96,15 @@ object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactDa
         return setOf(variant.platform)
     }
 
-    override fun isVersionAvailable(config: LocalArtifactConfig, data: LocalArtifactData, version: LocalArtifactVersion): Boolean {
-        return version.version in (data.variants[version.variant]?.versions?.keys ?: emptySet())
+    override fun isVersionAvailable(config: LocalArtifactConfig, catalog: LocalArtifactCatalog, version: LocalArtifactVersion): Boolean {
+        return version.version in (catalog.variants[version.variant]?.versions?.keys ?: emptySet())
     }
 
-    override fun isVersionAccepted(config: LocalArtifactConfig, data: LocalArtifactData, filter: LocalArtifactFilter, version: LocalArtifactVersion): Boolean {
+    override fun isVersionAccepted(config: LocalArtifactConfig, catalog: LocalArtifactCatalog, filter: LocalArtifactFilter, version: LocalArtifactVersion): Boolean {
         return version.variant == filter.variant
     }
 
-    override fun laterVersion(config: LocalArtifactConfig, data: LocalArtifactData, version1: LocalArtifactVersion, version2: LocalArtifactVersion): LocalArtifactVersion {
+    override fun laterVersion(config: LocalArtifactConfig, catalog: LocalArtifactCatalog, version1: LocalArtifactVersion, version2: LocalArtifactVersion): LocalArtifactVersion {
         val semver1 = Version.parse(version1.version, strict = false)
         val semver2 = Version.parse(version2.version, strict = false)
 
@@ -124,15 +124,15 @@ object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactDa
 
     override fun latestInstalledVersion(
         config: LocalArtifactConfig,
-        data: LocalArtifactData,
+        catalog: LocalArtifactCatalog,
         versions: Map<LocalArtifactVersion, ArtifactFileData<LocalArtifactFileMeta>>,
         filter: LocalArtifactFilter,
     ): LocalArtifactVersion? {
-        return versions.keys.filter { isVersionAccepted(config, data, filter, it) }.maxByOrNull { it.version }
+        return versions.keys.filter { isVersionAccepted(config, catalog, filter, it) }.maxByOrNull { it.version }
     }
 
-    override fun latestAvailableVersion(config: LocalArtifactConfig, data: LocalArtifactData, filter: LocalArtifactFilter): LocalArtifactVersion? {
-        val maxVersion = data.variants[filter.variant]?.versions?.keys?.maxByOrNull { Version.parse(it, false) } ?: return null
+    override fun latestAvailableVersion(config: LocalArtifactConfig, catalog: LocalArtifactCatalog, filter: LocalArtifactFilter): LocalArtifactVersion? {
+        val maxVersion = catalog.variants[filter.variant]?.versions?.keys?.maxByOrNull { Version.parse(it, false) } ?: return null
         return LocalArtifactVersion(filter.variant, maxVersion)
     }
 }

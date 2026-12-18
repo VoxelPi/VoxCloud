@@ -40,7 +40,7 @@ internal suspend fun <F : ArtifactFilter, V : ArtifactVersion> commandCreateTagW
         context.sender().sendMessage("Installed artifact ${value.path.name} in $duration")
     }
 
-    artifact.createTag(tagId, filter, version).getOrElse {
+    val _ = artifact.createTag(tagId, filter, version).getOrElse {
         context.sender().sendMessage("Failed to create tag '$tagId' for artifact ${artifact.id}: ${it::class.simpleName} ${it.message ?: ""}")
         return
     }

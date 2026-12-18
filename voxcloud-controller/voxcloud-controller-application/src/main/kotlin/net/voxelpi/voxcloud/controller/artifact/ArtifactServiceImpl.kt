@@ -3,6 +3,9 @@ package net.voxelpi.voxcloud.controller.artifact
 import com.google.gson.FieldNamingPolicy
 import com.google.gson.GsonBuilder
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.InstancePlatformSerializer
 import net.voxelpi.voxcloud.cloud.api.serialization.gson.InstantSerializer
@@ -12,8 +15,8 @@ import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactInstallation
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactService
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfig
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactData
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactDataSnapshot
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactCatalog
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactCatalogSnapshot
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileMeta
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFilter
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactSource
@@ -54,13 +57,11 @@ class ArtifactServiceImpl(
         setPrettyPrinting()
     }.create()
 
-    private val _sources = mutableMapOf<String, ArtifactSource<*, *, *, *, *>>()
     override val sources: Map<String, ArtifactSource<*, *, *, *, *>>
-        get() = _sources
+        field = mutableMapOf<String, ArtifactSource<*, *, *, *, *>>()
 
-    private val _artifacts = mutableMapOf<String, ArtifactImpl<*, *, *, *, *, *>>()
     override val artifacts: Map<String, ArtifactImpl<*, *, *, *, *, *>>
-        get() = _artifacts
+        field = mutableMapOf<String, ArtifactImpl<*, *, *, *, *, *>>()
 
     init {
         // Register artifact sources.
@@ -103,21 +104,24 @@ class ArtifactServiceImpl(
             }
 
             // Load the artifact data snapshot.
-            val dataFile = artifactDataDirectory / "data.json"
-            val data = try {
-                if (dataFile.exists()) {
-                    gson.fromJson(dataFile.bufferedReader(), source.dataSnapshotTypeToken)
+            val catalogFile = artifactDataDirectory / "catalog.json"
+            val catalog = try {
+                if (catalogFile.exists()) {
+                    gson.fromJson(catalogFile.bufferedReader(), source.catalogSnapshotTypeToken)
                 } else {
                     @Suppress("UNCHECKED_CAST")
-                    val snapshot = (source as ArtifactSource<ArtifactConfig, ArtifactData, ArtifactFilter, ArtifactFileMeta<ArtifactVersion>, ArtifactVersion>).fetchArtifactDataSnapshot(definition.config, null, artifactDataDirectory).getOrElse { exception ->
-                        logger.error(exception) { "Unable to load artifact '${definition.id}'" }
+                    val snapshot = (source as ArtifactSource<ArtifactConfig, ArtifactCatalog, ArtifactFilter, ArtifactFileMeta<ArtifactVersion>, ArtifactVersion>).fetchArtifactCatalogSnapshot(definition.config, null, artifactDataDirectory).getOrElse { exception ->
+                        logger.error(exception) { "Unable to fetch the catalog of the artifact '${definition.id}'" }
                         continue
                     }
-                    dataFile.writeText(gson.toJson(snapshot))
+                    catalogFile.writeText(gson.toJson(snapshot))
                     snapshot
                 }
             } catch (exception: RuntimeException) {
-                logger.error(exception) { "Unable to parse artifact data '${info.id}'" }
+                if (exception is CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                }
+                logger.error(exception) { "Unable to parse the catalog of the artifact '${info.id}'" }
                 continue
             }
 
@@ -125,44 +129,44 @@ class ArtifactServiceImpl(
             @Suppress("UNCHECKED_CAST")
             val artifact = createArtifact(
                 definition.id,
-                source as ArtifactSource<ArtifactConfig, ArtifactData, ArtifactFilter, ArtifactFileMeta<ArtifactVersion>, ArtifactVersion>,
+                source as ArtifactSource<ArtifactConfig, ArtifactCatalog, ArtifactFilter, ArtifactFileMeta<ArtifactVersion>, ArtifactVersion>,
                 definition.config,
-                data as ArtifactDataSnapshot<ArtifactData>,
+                catalog as ArtifactCatalogSnapshot<ArtifactCatalog>,
                 artifactDataDirectory,
                 artifactRepositoryDirectory,
             )
 
             // Load artifact repository.
             artifact.loadRepository().getOrElse {
-                logger.error(it) { "Failed loading the repository of artifact '${info.id}'" }
+                logger.error(it) { "Failed loading the repository of the artifact '${info.id}'" }
                 continue
             }
 
             // Load artifact tags.
             artifact.loadTags().getOrElse {
-                logger.error(it) { "Failed loading the tags of artifact '${info.id}'" }
+                logger.error(it) { "Failed loading the tags of the artifact '${info.id}'" }
                 continue
             }
 
             // Register artifact.
-            _artifacts[info.id] = artifact
+            artifacts[info.id] = artifact
         }
     }
 
-    override fun <C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> artifactsWithSource(
+    override fun <C : ArtifactConfig, D : ArtifactCatalog, F : ArtifactFilter, M : ArtifactFileMeta<V>, S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> artifactsWithSource(
         sourceClass: KClass<S>,
     ): Map<String, ArtifactImpl<C, D, F, M, S, V>> {
         @Suppress("UNCHECKED_CAST")
         return artifacts
             .filter { it.value.source::class.isSubclassOf(sourceClass) }
-            .mapValues { (_, value) -> value as ArtifactImpl<C, D, F, M, S, V> }
+            .mapValues { [_, value] -> value as ArtifactImpl<C, D, F, M, S, V> }
     }
 
     override fun <A : Artifact<*, *, *, *, *, *>> artifactsWithType(type: KType): Map<String, A> {
         @Suppress("UNCHECKED_CAST")
         return artifacts
             .filter { it.value.source.artifactType == type }
-            .mapValues { (_, value) -> value as A }
+            .mapValues { [_, value] -> value as A }
     }
 
     override fun createArtifactLinkAt(descriptor: ArtifactDescriptor, destination: Path): Result<ArtifactInstallation> = runCatching {
@@ -198,8 +202,8 @@ class ArtifactServiceImpl(
     }
 
     private fun registerArtifactSource(source: ArtifactSource<*, *, *, *, *>) {
-        check(source.id !in this._sources) { "An artifact source with the id '${source.id}' is already registered'" }
-        this._sources[source.id] = source
+        check(source.id !in sources) { "An artifact source with the id '${source.id}' is already registered'" }
+        sources[source.id] = source
     }
 
     private fun artifactDataDirectory(artifactId: String): Path {
@@ -216,11 +220,11 @@ class ArtifactServiceImpl(
         val source: String,
     )
 
-    private fun <C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> createArtifact(
+    private fun <C : ArtifactConfig, D : ArtifactCatalog, F : ArtifactFilter, M : ArtifactFileMeta<V>, S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> createArtifact(
         id: String,
         source: S,
         config: C,
-        data: ArtifactDataSnapshot<D>,
+        data: ArtifactCatalogSnapshot<D>,
         dataDirectory: Path,
         repositoryDirectory: Path,
     ): ArtifactImpl<C, D, F, M, S, V> {

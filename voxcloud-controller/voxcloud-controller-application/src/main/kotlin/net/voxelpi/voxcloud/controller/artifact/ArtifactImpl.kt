@@ -12,8 +12,8 @@ import net.voxelpi.voxcloud.cloud.api.util.Change
 import net.voxelpi.voxcloud.controller.api.artifact.Artifact
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactTag
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfig
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactData
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactDataSnapshot
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactCatalog
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactCatalogSnapshot
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileData
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileMeta
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFilter
@@ -27,11 +27,11 @@ import kotlin.io.path.div
 import kotlin.io.path.notExists
 import kotlin.io.path.writeText
 
-class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, out S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion>(
+class ArtifactImpl<C : ArtifactConfig, D : ArtifactCatalog, F : ArtifactFilter, M : ArtifactFileMeta<V>, out S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion>(
     override val id: String,
     override val source: S,
     override val config: C,
-    override var data: ArtifactDataSnapshot<D>,
+    override var catalog: ArtifactCatalogSnapshot<D>,
     val dataDirectory: Path,
     val repositoryDirectory: Path,
 ) : Artifact<C, D, F, M, S, V> {
@@ -102,23 +102,23 @@ class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M :
         tagsFile.writeText(gson.toJson(tags))
     }
 
-    override suspend fun fetch(): Result<ArtifactDataSnapshot<D>> {
-        // Fetch data.
-        val snapshot = source.fetchArtifactDataSnapshot(config, data, dataDirectory).getOrElse {
+    override suspend fun fetch(): Result<ArtifactCatalogSnapshot<D>> {
+        // Fetch catalog.
+        val snapshot = source.fetchArtifactCatalogSnapshot(config, catalog, dataDirectory).getOrElse {
             return Result.failure(it)
         }
 
-        // Store fetched data.
-        val dataFile = dataDirectory / "data.json"
-        dataFile.writeText(gson.toJson(snapshot))
+        // Store fetched catalog.
+        val catalogFile = dataDirectory / "catalog.json"
+        catalogFile.writeText(gson.toJson(snapshot))
 
-        // Return fetched data.
-        this.data = snapshot
+        // Return fetched catalog.
+        this.catalog = snapshot
         return Result.success(snapshot)
     }
 
     override suspend fun install(version: V): Result<ArtifactFileData<M>> = runCatching {
-        val fileData = source.installVersion(config, data.data, version, repositoryDirectory).getOrThrow()
+        val fileData = source.installVersion(config, catalog.state, version, repositoryDirectory).getOrThrow()
 
         // Store file data in repository.
         versions[version] = fileData
@@ -128,7 +128,7 @@ class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M :
     }
 
     override suspend fun createTag(tagId: String, filter: F, version: V): Result<V> = runCatching {
-        require(source.isVersionAccepted(config, data.data, filter, version)) { "Version is not valid for the given filter" }
+        require(source.isVersionAccepted(config, catalog.state, filter, version)) { "Version is not valid for the given filter" }
 
         // Install artifact if necessary.
         if (!isVersionInstalled(version)) {
@@ -146,9 +146,9 @@ class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M :
     }
 
     override suspend fun createTag(tagId: String, filter: F): Result<V> = runCatching {
-        val latestInstalledVersion = source.latestInstalledVersion(config, data.data, versions, filter)
-        val latestAvailableVersion = source.latestAvailableVersion(config, data.data, filter)
-        val version = source.laterVersionOrNull(config, data.data, latestInstalledVersion, latestAvailableVersion)
+        val latestInstalledVersion = source.latestInstalledVersion(config, catalog.state, versions, filter)
+        val latestAvailableVersion = source.latestAvailableVersion(config, catalog.state, filter)
+        val version = source.laterVersionOrNull(config, catalog.state, latestInstalledVersion, latestAvailableVersion)
             ?: throw IllegalStateException("No version available for the given filter")
 
         createTag(tagId, filter, version).getOrThrow()
@@ -158,9 +158,9 @@ class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M :
         val tag = tags[tagId]
             ?: throw IllegalArgumentException("No tag with the id '$tagId' exists")
 
-        val latestInstalledVersion = source.latestInstalledVersion(config, data.data, versions, tag.filter)
-        val latestAvailableVersion = source.latestAvailableVersion(config, data.data, tag.filter)
-        val version = source.laterVersionOrNull(config, data.data, latestInstalledVersion, latestAvailableVersion)
+        val latestInstalledVersion = source.latestInstalledVersion(config, catalog.state, versions, tag.filter)
+        val latestAvailableVersion = source.latestAvailableVersion(config, catalog.state, tag.filter)
+        val version = source.laterVersionOrNull(config, catalog.state, latestInstalledVersion, latestAvailableVersion)
             ?: throw IllegalStateException("No version available for the given filter")
 
         val previousVersion = tag.version
@@ -176,9 +176,9 @@ class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M :
     }
 
     override fun latestVersion(filter: F): V? {
-        val latestInstalledVersion = source.latestInstalledVersion(config, data.data, versions, filter)
-        val latestAvailableVersion = source.latestAvailableVersion(config, data.data, filter)
-        return source.laterVersionOrNull(config, data.data, latestInstalledVersion, latestAvailableVersion)
+        val latestInstalledVersion = source.latestInstalledVersion(config, catalog.state, versions, filter)
+        val latestAvailableVersion = source.latestAvailableVersion(config, catalog.state, filter)
+        return source.laterVersionOrNull(config, catalog.state, latestInstalledVersion, latestAvailableVersion)
     }
 
     private val repositoryFile: Path

@@ -57,7 +57,7 @@ class ArtifactCommand {
                         artifacts.values.map { artifact ->
                             async {
                                 artifact.id to measureTimedValue {
-                                    if (force || Duration.between(artifact.data.fetched, Instant.now()) > Duration.of(1, ChronoUnit.HOURS)) {
+                                    if (force || Duration.between(artifact.catalog.fetched, Instant.now()) > Duration.of(1, ChronoUnit.HOURS)) {
                                         artifact.fetch()
                                     } else {
                                         null
@@ -117,10 +117,10 @@ class ArtifactCommand {
                     artifact as Artifact<*, *, ArtifactFilter, *, *, ArtifactVersion>
 
                     // Fetch artifact if necessary or requested.
-                    if (force || Duration.between(artifact.data.fetched, Instant.now()) > Duration.of(1, ChronoUnit.HOURS)) {
+                    if (force || Duration.between(artifact.catalog.fetched, Instant.now()) > Duration.of(1, ChronoUnit.HOURS)) {
                         run {
                             val duration = measureTime {
-                                artifact.fetch().getOrElse {
+                                val _ = artifact.fetch().getOrElse {
                                     context.sender().sendMessage("Failed to fetch artifact ${artifact.id}: ${it::class.simpleName} ${it.message ?: ""}")
                                     return@run
                                 }

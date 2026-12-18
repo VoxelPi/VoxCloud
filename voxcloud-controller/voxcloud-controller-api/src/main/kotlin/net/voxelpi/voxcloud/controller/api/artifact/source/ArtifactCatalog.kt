@@ -1,3 +1,3 @@
 package net.voxelpi.voxcloud.controller.api.artifact.source
 
-public interface ArtifactData
+public interface ArtifactCatalog

@@ -42,7 +42,7 @@ class LocalArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: LocalArtifact = context["artifact"]
 
-                    artifact.data.data.variants.keys
+                    artifact.catalog.state.variants.keys
                 }
             }
             required("version", stringParser()) {
@@ -50,7 +50,7 @@ class LocalArtifactCommand {
                     val artifact: LocalArtifact = context["artifact"]
 
                     val variantId: String = context["variant"]
-                    val variant = artifact.data.data.variants[variantId]
+                    val variant = artifact.catalog.state.variants[variantId]
                         ?: return@blockingStrings emptyList()
 
                     variant.versions.keys
@@ -61,7 +61,7 @@ class LocalArtifactCommand {
                 val artifact: LocalArtifact = context["artifact"]
 
                 val variantId: String = context["variant"]
-                val variant = artifact.data.data.variants[variantId] ?: run {
+                val variant = artifact.catalog.state.variants[variantId] ?: run {
                     context.sender().sendMessage("Unknown variant '$variantId' for artifact ${artifact.id}")
                     return@handler
                 }
@@ -95,7 +95,7 @@ class LocalArtifactCommand {
             optional("variant", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: LocalArtifact = context["artifact"]
-                    artifact.data.data.variants.keys
+                    artifact.catalog.state.variants.keys
                 }
             }
 
@@ -110,7 +110,7 @@ class LocalArtifactCommand {
                     val installedArtifactFiles = mutableListOf<ArtifactFileData<LocalArtifactFileMeta>>()
                     val duration = measureTime {
                         for (artifact: LocalArtifact in artifacts) {
-                            for ((variantId, variant) in artifact.data.data.variants) {
+                            for ((variantId, variant) in artifact.catalog.state.variants) {
                                 // Only update specific variant if specified.
                                 if (filterVariantId != null && filterVariantId != variantId) {
                                     continue
@@ -157,7 +157,7 @@ class LocalArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: LocalArtifact = context["artifact"]
 
-                    artifact.data.data.variants.keys
+                    artifact.catalog.state.variants.keys
                 }
             }
 
@@ -167,7 +167,7 @@ class LocalArtifactCommand {
                 val tagId: String = context["tag"]
 
                 val variantId: String = context["variant"]
-                if (variantId !in artifact.data.data.variants) {
+                if (variantId !in artifact.catalog.state.variants) {
                     context.sender().sendMessage("Unknown variant '$variantId' for artifact ${artifact.id}")
                     return@handler
                 }
@@ -201,7 +201,7 @@ class LocalArtifactCommand {
                     val tag: LocalArtifactTag = artifact.tags[tagId]
                         ?: return@blockingStrings emptyList()
 
-                    val variant = artifact.data.data.variants[tag.filter.variant]
+                    val variant = artifact.catalog.state.variants[tag.filter.variant]
                         ?: return@blockingStrings emptyList()
 
                     variant.versions.keys
@@ -217,7 +217,7 @@ class LocalArtifactCommand {
                     return@handler
                 }
 
-                val variant = artifact.data.data.variants[tag.filter.variant] ?: run {
+                val variant = artifact.catalog.state.variants[tag.filter.variant] ?: run {
                     context.sender().sendMessage("Unknown variant '${tag.filter.variant}' for artifact ${artifact.id}")
                     return@handler
                 }

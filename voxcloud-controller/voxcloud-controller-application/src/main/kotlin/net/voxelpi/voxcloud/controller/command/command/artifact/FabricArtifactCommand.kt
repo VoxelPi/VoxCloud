@@ -36,19 +36,19 @@ class FabricArtifactCommand {
             required("game_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FabricArtifact = context["artifact"]
-                    artifact.data.data.gameVersions
+                    artifact.catalog.state.gameVersions
                 }
             }
             optional("loader_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FabricArtifact = context["artifact"]
-                    artifact.data.data.loaderVersions
+                    artifact.catalog.state.loaderVersions
                 }
             }
             optional("installer_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FabricArtifact = context["artifact"]
-                    artifact.data.data.installerVersions
+                    artifact.catalog.state.installerVersions
                 }
             }
 
@@ -56,8 +56,8 @@ class FabricArtifactCommand {
                 val artifact: FabricArtifact = context["artifact"]
 
                 val gameVersion: String = context["game_version"]
-                val loaderVersion: String = context.getOrDefault("loader_version", artifact.data.data.recommendedLoaderVersion)
-                val installerVersion: String = context.getOrDefault("installer_version", artifact.data.data.recommendedInstallerVersion)
+                val loaderVersion: String = context.getOrDefault("loader_version", artifact.catalog.state.recommendedLoaderVersion)
+                val installerVersion: String = context.getOrDefault("installer_version", artifact.catalog.state.recommendedInstallerVersion)
                 val artifactVersion = FabricArtifactVersion(gameVersion, loaderVersion, installerVersion)
 
                 application.coroutineScope.launch(Dispatchers.IO) {
@@ -88,7 +88,7 @@ class FabricArtifactCommand {
             required("game_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FabricArtifact = context["artifact"]
-                    artifact.data.data.gameVersions
+                    artifact.catalog.state.gameVersions
                 }
             }
             optional("use_stable_loader", booleanParser())
@@ -132,9 +132,9 @@ class FabricArtifactCommand {
                         ?: return@blockingStrings emptyList()
 
                     if (tag.filter.useRecommendedLoader) {
-                        listOf(artifact.data.data.recommendedLoaderVersion)
+                        listOf(artifact.catalog.state.recommendedLoaderVersion)
                     } else {
-                        artifact.data.data.loaderVersions
+                        artifact.catalog.state.loaderVersions
                     }
                 }
             }
@@ -147,9 +147,9 @@ class FabricArtifactCommand {
                         ?: return@blockingStrings emptyList()
 
                     if (tag.filter.useRecommendedInstaller) {
-                        listOf(artifact.data.data.recommendedInstallerVersion)
+                        listOf(artifact.catalog.state.recommendedInstallerVersion)
                     } else {
-                        artifact.data.data.installerVersions
+                        artifact.catalog.state.installerVersions
                     }
                 }
             }

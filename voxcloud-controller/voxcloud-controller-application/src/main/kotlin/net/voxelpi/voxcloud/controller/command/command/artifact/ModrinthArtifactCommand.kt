@@ -39,7 +39,7 @@ class ModrinthArtifactCommand {
             required("version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: ModrinthArtifact = context["artifact"]
-                    artifact.data.data.versions.keys
+                    artifact.catalog.state.versions.keys
                 }
             }
 
@@ -47,7 +47,7 @@ class ModrinthArtifactCommand {
                 val artifact: ModrinthArtifact = context["artifact"]
 
                 val versionId: String = context["version"]
-                val version = artifact.data.data.versions[versionId] ?: run {
+                val version = artifact.catalog.state.versions[versionId] ?: run {
                     context.sender().sendMessage("Unknown version '$versionId' for artifact ${artifact.id}")
                     return@handler
                 }
@@ -75,14 +75,14 @@ class ModrinthArtifactCommand {
             required("loader", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: ModrinthArtifact = context["artifact"]
-                    artifact.data.data.versions.values.flatMap { it.loaders }.toSet()
+                    artifact.catalog.state.versions.values.flatMap { it.loaders }.toSet()
                 }
             }
             required("game_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: ModrinthArtifact = context["artifact"]
                     val loader: String = context["loader"]
-                    artifact.data.data.versions.values.filter { loader in it.loaders }.flatMap { it.gameVersions }
+                    artifact.catalog.state.versions.values.filter { loader in it.loaders }.flatMap { it.gameVersions }
                 }
             }
             optional("version_number", stringParser()) {
@@ -90,7 +90,7 @@ class ModrinthArtifactCommand {
                     val artifact: ModrinthArtifact = context["artifact"]
                     val loader: String = context["loader"]
                     val gameVersion: String = context["game_version"]
-                    artifact.data.data.versions.values.filter { gameVersion in it.gameVersions && loader in it.loaders }.map { it.versionNumber }
+                    artifact.catalog.state.versions.values.filter { gameVersion in it.gameVersions && loader in it.loaders }.map { it.versionNumber }
                 }
             }
 
@@ -99,19 +99,19 @@ class ModrinthArtifactCommand {
                 val loader: String = context["loader"]
                 val gameVersion: String = context["game_version"]
 
-                if (artifact.data.data.versions.values.none { gameVersion in it.gameVersions && loader in it.loaders }) {
+                if (artifact.catalog.state.versions.values.none { gameVersion in it.gameVersions && loader in it.loaders }) {
                     context.sender().sendMessage("No version exist of artifact ${artifact.id} for $loader $gameVersion")
                     return@handler
                 }
 
                 val versionNumber: String = context.getOrDefault(
                     "version_number",
-                    artifact.data.data.versions.values
+                    artifact.catalog.state.versions.values
                         .filter { gameVersion in it.gameVersions && loader in it.loaders }
                         .maxBy { it.datePublished }.versionNumber
                 )
 
-                val version = artifact.data.data.versions.values.firstOrNull { it.versionNumber == versionNumber && gameVersion in it.gameVersions && loader in it.loaders } ?: run {
+                val version = artifact.catalog.state.versions.values.firstOrNull { it.versionNumber == versionNumber && gameVersion in it.gameVersions && loader in it.loaders } ?: run {
                     context.sender().sendMessage("No version $versionNumber exist for $loader $gameVersion for artifact ${artifact.id}")
                     return@handler
                 }
@@ -146,14 +146,14 @@ class ModrinthArtifactCommand {
             required("loader", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: ModrinthArtifact = context["artifact"]
-                    artifact.data.data.versions.values.flatMap { it.loaders }.toSet()
+                    artifact.catalog.state.versions.values.flatMap { it.loaders }.toSet()
                 }
             }
             required("game_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: ModrinthArtifact = context["artifact"]
                     val loader: String = context["loader"]
-                    artifact.data.data.versions.values.filter { loader in it.loaders }.flatMap { it.gameVersions }
+                    artifact.catalog.state.versions.values.filter { loader in it.loaders }.flatMap { it.gameVersions }
                 }
             }
             optional("channel", enumParser(ModrinthAPI.VersionType::class.java))
@@ -194,7 +194,7 @@ class ModrinthArtifactCommand {
                     val tag: ModrinthArtifactTag = artifact.tags[tagId]
                         ?: return@blockingStrings emptyList()
 
-                    artifact.data.data.versions.values
+                    artifact.catalog.state.versions.values
                         .filter { tag.filter.gameVersion in it.gameVersions && tag.filter.loader in it.loaders && it.versionType.isAtLeast(tag.filter.versionType) }
                         .map { it.versionNumber }
                 }
@@ -210,7 +210,7 @@ class ModrinthArtifactCommand {
                 }
 
                 val versionNumber: String = context.get("version_number")
-                val version = artifact.data.data.versions.values.firstOrNull { it.versionNumber == versionNumber && tag.filter.gameVersion in it.gameVersions && tag.filter.loader in it.loaders && it.versionType.isAtLeast(tag.filter.versionType) } ?: run {
+                val version = artifact.catalog.state.versions.values.firstOrNull { it.versionNumber == versionNumber && tag.filter.gameVersion in it.gameVersions && tag.filter.loader in it.loaders && it.versionType.isAtLeast(tag.filter.versionType) } ?: run {
                     context.sender().sendMessage("No version $versionNumber exist for ${tag.filter.loader} ${tag.filter.gameVersion} for artifact ${artifact.id} that meets the requirements of tag $tagId")
                     return@handler
                 }

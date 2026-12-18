@@ -3,7 +3,7 @@ package net.voxelpi.voxcloud.controller.api.artifact.source
 import java.time.Instant
 
 @JvmRecord
-public data class ArtifactDataSnapshot<D : ArtifactData>(
+public data class ArtifactCatalogSnapshot<D : ArtifactCatalog>(
     val fetched: Instant,
-    val data: D,
+    val state: D,
 )

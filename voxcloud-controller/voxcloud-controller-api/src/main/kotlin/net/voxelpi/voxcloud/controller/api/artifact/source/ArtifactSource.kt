@@ -7,14 +7,14 @@ import java.nio.file.Path
 import java.time.Instant
 import kotlin.reflect.KType
 
-public abstract class ArtifactSource<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, V : ArtifactVersion>(
+public abstract class ArtifactSource<C : ArtifactConfig, D : ArtifactCatalog, F : ArtifactFilter, M : ArtifactFileMeta<V>, V : ArtifactVersion>(
     public val id: String,
     public val artifactType: KType,
 ) {
 
     public abstract val definitionTypeToken: TypeToken<ArtifactDefinition<C>>
 
-    public abstract val dataSnapshotTypeToken: TypeToken<ArtifactDataSnapshot<D>>
+    public abstract val catalogSnapshotTypeToken: TypeToken<ArtifactCatalogSnapshot<D>>
 
     public abstract val filterTypeToken: TypeToken<F>
 
@@ -22,38 +22,38 @@ public abstract class ArtifactSource<C : ArtifactConfig, D : ArtifactData, F : A
 
     public abstract val versionTypeToken: TypeToken<V>
 
-    protected abstract suspend fun fetchArtifactData(config: C, previousData: ArtifactDataSnapshot<D>?, artifactDirectory: Path): Result<D>
+    protected abstract suspend fun fetchArtifactCatalog(config: C, previousCatalog: ArtifactCatalogSnapshot<D>?, artifactDirectory: Path): Result<D>
 
-    public suspend fun fetchArtifactDataSnapshot(config: C, previousData: ArtifactDataSnapshot<D>?, artifactDirectory: Path): Result<ArtifactDataSnapshot<D>> {
-        val data = fetchArtifactData(config, previousData, artifactDirectory).getOrElse { return Result.failure(it) }
-        return Result.success(ArtifactDataSnapshot(Instant.now(), data))
+    public suspend fun fetchArtifactCatalogSnapshot(config: C, previousCatalog: ArtifactCatalogSnapshot<D>?, artifactDirectory: Path): Result<ArtifactCatalogSnapshot<D>> {
+        val data = fetchArtifactCatalog(config, previousCatalog, artifactDirectory).getOrElse { return Result.failure(it) }
+        return Result.success(ArtifactCatalogSnapshot(Instant.now(), data))
     }
 
     public abstract suspend fun installVersion(
-        artifactConfig: C,
-        artifactData: D,
-        artifactVersion: V,
+        config: C,
+        catalog: D,
+        version: V,
         repositoryDirectory: Path,
     ): Result<ArtifactFileData<M>>
 
     public abstract fun supportedPlatforms(config: C, fileMeta: M): Set<InstancePlatform>
 
-    public abstract fun isVersionAvailable(config: C, data: D, version: V): Boolean
+    public abstract fun isVersionAvailable(config: C, catalog: D, version: V): Boolean
 
-    public abstract fun isVersionAccepted(config: C, data: D, filter: F, version: V): Boolean
+    public abstract fun isVersionAccepted(config: C, catalog: D, filter: F, version: V): Boolean
 
-    public abstract fun laterVersion(config: C, data: D, version1: V, version2: V): V
+    public abstract fun laterVersion(config: C, catalog: D, version1: V, version2: V): V
 
-    public fun laterVersionOrNull(config: C, data: D, version1: V?, version2: V?): V? {
+    public fun laterVersionOrNull(config: C, catalog: D, version1: V?, version2: V?): V? {
         return when {
-            version1 != null && version2 != null -> laterVersion(config, data, version1, version2)
+            version1 != null && version2 != null -> laterVersion(config, catalog, version1, version2)
             version1 != null -> version1
             version2 != null -> version2
             else -> null
         }
     }
 
-    public abstract fun latestInstalledVersion(config: C, data: D, versions: Map<V, ArtifactFileData<M>>, filter: F): V?
+    public abstract fun latestInstalledVersion(config: C, catalog: D, versions: Map<V, ArtifactFileData<M>>, filter: F): V?
 
-    public abstract fun latestAvailableVersion(config: C, data: D, filter: F): V?
+    public abstract fun latestAvailableVersion(config: C, catalog: D, filter: F): V?
 }

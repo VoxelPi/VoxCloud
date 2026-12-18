@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.controller.api.artifact
 
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfig
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactData
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactCatalog
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileMeta
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFilter
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactSource
@@ -28,7 +28,7 @@ public interface ArtifactService {
     /**
      * Returns all artifacts that have a source of the given [sourceClass].
      */
-    public fun <C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> artifactsWithSource(sourceClass: KClass<S>): Map<String, Artifact<C, D, F, M, S, V>>
+    public fun <C : ArtifactConfig, D : ArtifactCatalog, F : ArtifactFilter, M : ArtifactFileMeta<V>, S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> artifactsWithSource(sourceClass: KClass<S>): Map<String, Artifact<C, D, F, M, S, V>>
 
     /**
      * Returns all artifacts that are of the given [type].
@@ -44,6 +44,6 @@ public interface ArtifactService {
 /**
  * Returns all artifacts that have a source of the given source [S].
  */
-public inline fun <C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, reified S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> ArtifactService.artifactsWithSource(): Map<String, Artifact<C, D, F, M, S, V>> {
+public inline fun <C : ArtifactConfig, D : ArtifactCatalog, F : ArtifactFilter, M : ArtifactFileMeta<V>, reified S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> ArtifactService.artifactsWithSource(): Map<String, Artifact<C, D, F, M, S, V>> {
     return artifactsWithSource(S::class)
 }

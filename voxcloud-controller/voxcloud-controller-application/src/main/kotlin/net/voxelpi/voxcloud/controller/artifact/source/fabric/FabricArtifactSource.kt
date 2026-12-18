@@ -4,7 +4,7 @@ import com.google.gson.reflect.TypeToken
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDefinition
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactDataSnapshot
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactCatalogSnapshot
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileData
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactSource
 import net.voxelpi.voxcloud.controller.util.FabricMetaDownloadsAPI
@@ -16,21 +16,21 @@ import kotlin.io.path.div
 import kotlin.io.path.relativeTo
 import kotlin.reflect.typeOf
 
-object FabricArtifactSource : ArtifactSource<FabricArtifactConfig, FabricArtifactData, FabricArtifactFilter, FabricArtifactFileMeta, FabricArtifactVersion>(FabricArtifactSource.ID, typeOf<FabricArtifact>()) {
+object FabricArtifactSource : ArtifactSource<FabricArtifactConfig, FabricArtifactCatalog, FabricArtifactFilter, FabricArtifactFileMeta, FabricArtifactVersion>(FabricArtifactSource.ID, typeOf<FabricArtifact>()) {
 
     const val ID = "fabric"
 
     override val definitionTypeToken: TypeToken<ArtifactDefinition<FabricArtifactConfig>> = gsonTypeTokenOf()
-    override val dataSnapshotTypeToken: TypeToken<ArtifactDataSnapshot<FabricArtifactData>> = gsonTypeTokenOf()
+    override val catalogSnapshotTypeToken: TypeToken<ArtifactCatalogSnapshot<FabricArtifactCatalog>> = gsonTypeTokenOf()
     override val filterTypeToken: TypeToken<FabricArtifactFilter> = gsonTypeTokenOf()
     override val fileMetaTypeToken: TypeToken<FabricArtifactFileMeta> = gsonTypeTokenOf()
     override val versionTypeToken: TypeToken<FabricArtifactVersion> = gsonTypeTokenOf()
 
-    override suspend fun fetchArtifactData(config: FabricArtifactConfig, previousData: ArtifactDataSnapshot<FabricArtifactData>?, artifactDirectory: Path): Result<FabricArtifactData> = runCatching {
+    override suspend fun fetchArtifactCatalog(config: FabricArtifactConfig, previousCatalog: ArtifactCatalogSnapshot<FabricArtifactCatalog>?, artifactDirectory: Path): Result<FabricArtifactCatalog> = runCatching {
         val gameVersions = FabricMetaDownloadsAPI.gameVersions()
         val loaderVersions = FabricMetaDownloadsAPI.loaderVersions()
         val installerVersions = FabricMetaDownloadsAPI.installerVersions()
-        return@runCatching FabricArtifactData(
+        return@runCatching FabricArtifactCatalog(
             gameVersions = gameVersions.map(FabricMetaDownloadsAPI.GameVersionInfo::version),
             loaderVersions = loaderVersions.map(FabricMetaDownloadsAPI.LoaderVersionInfo::version),
             installerVersions = installerVersions.map(FabricMetaDownloadsAPI.InstallerVersionInfo::version),
@@ -40,37 +40,37 @@ object FabricArtifactSource : ArtifactSource<FabricArtifactConfig, FabricArtifac
     }
 
     override suspend fun installVersion(
-        artifactConfig: FabricArtifactConfig,
-        artifactData: FabricArtifactData,
-        artifactVersion: FabricArtifactVersion,
+        config: FabricArtifactConfig,
+        catalog: FabricArtifactCatalog,
+        version: FabricArtifactVersion,
         repositoryDirectory: Path,
     ): Result<ArtifactFileData<FabricArtifactFileMeta>> = runCatching {
-        check(artifactVersion.gameVersion in artifactData.gameVersions) { "Game version ${artifactVersion.gameVersion} doesn't exist in the database" }
-        check(artifactVersion.loaderVersion in artifactData.loaderVersions) { "Loader version ${artifactVersion.loaderVersion} doesn't exist in the database" }
-        check(artifactVersion.installerVersion in artifactData.installerVersions) { "Installer version ${artifactVersion.installerVersion} doesn't exist in the database" }
+        check(version.gameVersion in catalog.gameVersions) { "Game version ${version.gameVersion} doesn't exist in the database" }
+        check(version.loaderVersion in catalog.loaderVersions) { "Loader version ${version.loaderVersion} doesn't exist in the database" }
+        check(version.installerVersion in catalog.installerVersions) { "Installer version ${version.installerVersion} doesn't exist in the database" }
 
-        val targetDirectory = repositoryDirectory / artifactVersion.gameVersion
+        val targetDirectory = repositoryDirectory / version.gameVersion
         targetDirectory.createDirectories()
 
-        val path = if (artifactConfig.nameTemplate != null) {
-            val filename = artifactConfig.nameTemplate
-                .replace("{game_version}", artifactVersion.gameVersion)
-                .replace("{loader_version}", artifactVersion.loaderVersion)
-                .replace("{installer_version}", artifactVersion.installerVersion)
+        val path = if (config.nameTemplate != null) {
+            val filename = config.nameTemplate
+                .replace("{game_version}", version.gameVersion)
+                .replace("{loader_version}", version.loaderVersion)
+                .replace("{installer_version}", version.installerVersion)
 
             FabricMetaDownloadsAPI.downloadServerLauncher(
-                gameVersion = artifactVersion.gameVersion,
-                loaderVersion = artifactVersion.loaderVersion,
-                installerVersion = artifactVersion.installerVersion,
+                gameVersion = version.gameVersion,
+                loaderVersion = version.loaderVersion,
+                installerVersion = version.installerVersion,
                 targetDirectory / filename,
             ).getOrElse {
                 throw IllegalStateException("Failed to download artifact file", it)
             }
         } else {
             FabricMetaDownloadsAPI.downloadServerLauncher(
-                gameVersion = artifactVersion.gameVersion,
-                loaderVersion = artifactVersion.loaderVersion,
-                installerVersion = artifactVersion.installerVersion,
+                gameVersion = version.gameVersion,
+                loaderVersion = version.loaderVersion,
+                installerVersion = version.installerVersion,
                 targetDirectory,
             ).getOrElse {
                 throw IllegalStateException("Failed to download artifact file", it)
@@ -81,7 +81,7 @@ object FabricArtifactSource : ArtifactSource<FabricArtifactConfig, FabricArtifac
             path.relativeTo(repositoryDirectory),
             Instant.now(),
             path.sha256(),
-            FabricArtifactFileMeta(artifactVersion.gameVersion, artifactVersion.loaderVersion, artifactVersion.installerVersion)
+            FabricArtifactFileMeta(version.gameVersion, version.loaderVersion, version.installerVersion)
         )
     }
 
@@ -89,21 +89,21 @@ object FabricArtifactSource : ArtifactSource<FabricArtifactConfig, FabricArtifac
         return setOf(InstancePlatform.Server.Fabric)
     }
 
-    override fun isVersionAvailable(config: FabricArtifactConfig, data: FabricArtifactData, version: FabricArtifactVersion): Boolean {
-        return version.gameVersion in data.gameVersions && version.loaderVersion in data.loaderVersions && version.installerVersion in data.installerVersions
+    override fun isVersionAvailable(config: FabricArtifactConfig, catalog: FabricArtifactCatalog, version: FabricArtifactVersion): Boolean {
+        return version.gameVersion in catalog.gameVersions && version.loaderVersion in catalog.loaderVersions && version.installerVersion in catalog.installerVersions
     }
 
-    override fun isVersionAccepted(config: FabricArtifactConfig, data: FabricArtifactData, filter: FabricArtifactFilter, version: FabricArtifactVersion): Boolean {
-        if (filter.useRecommendedLoader && version.loaderVersion != data.recommendedLoaderVersion) {
+    override fun isVersionAccepted(config: FabricArtifactConfig, catalog: FabricArtifactCatalog, filter: FabricArtifactFilter, version: FabricArtifactVersion): Boolean {
+        if (filter.useRecommendedLoader && version.loaderVersion != catalog.recommendedLoaderVersion) {
             return false
         }
-        if (filter.useRecommendedInstaller && version.installerVersion != data.recommendedInstallerVersion) {
+        if (filter.useRecommendedInstaller && version.installerVersion != catalog.recommendedInstallerVersion) {
             return false
         }
         return version.gameVersion == filter.gameVersion
     }
 
-    override fun laterVersion(config: FabricArtifactConfig, data: FabricArtifactData, version1: FabricArtifactVersion, version2: FabricArtifactVersion): FabricArtifactVersion {
+    override fun laterVersion(config: FabricArtifactConfig, catalog: FabricArtifactCatalog, version1: FabricArtifactVersion, version2: FabricArtifactVersion): FabricArtifactVersion {
         return when {
             // First check the game version.
             version1.gameVersion > version2.gameVersion -> version1
@@ -124,29 +124,29 @@ object FabricArtifactSource : ArtifactSource<FabricArtifactConfig, FabricArtifac
 
     override fun latestInstalledVersion(
         config: FabricArtifactConfig,
-        data: FabricArtifactData,
+        catalog: FabricArtifactCatalog,
         versions: Map<FabricArtifactVersion, ArtifactFileData<FabricArtifactFileMeta>>,
         filter: FabricArtifactFilter,
     ): FabricArtifactVersion? {
-        val installedVersions = versions.keys.filter { isVersionAccepted(config, data, filter, it) }
+        val installedVersions = versions.keys.filter { isVersionAccepted(config, catalog, filter, it) }
         val maxLoaderVersion = installedVersions.maxOfOrNull { it.loaderVersion } ?: return null
         return installedVersions.filter { it.loaderVersion == maxLoaderVersion }.maxByOrNull { it.installerVersion }
     }
 
-    override fun latestAvailableVersion(config: FabricArtifactConfig, data: FabricArtifactData, filter: FabricArtifactFilter): FabricArtifactVersion? {
-        if (filter.gameVersion !in data.gameVersions) {
+    override fun latestAvailableVersion(config: FabricArtifactConfig, catalog: FabricArtifactCatalog, filter: FabricArtifactFilter): FabricArtifactVersion? {
+        if (filter.gameVersion !in catalog.gameVersions) {
             return null
         }
 
         val loaderVersion = if (filter.useRecommendedLoader) {
-            data.recommendedLoaderVersion
+            catalog.recommendedLoaderVersion
         } else {
-            data.loaderVersions.first()
+            catalog.loaderVersions.first()
         }
         val installerVersion = if (filter.useRecommendedInstaller) {
-            data.recommendedInstallerVersion
+            catalog.recommendedInstallerVersion
         } else {
-            data.installerVersions.first()
+            catalog.installerVersions.first()
         }
 
         return FabricArtifactVersion(filter.gameVersion, loaderVersion, installerVersion)

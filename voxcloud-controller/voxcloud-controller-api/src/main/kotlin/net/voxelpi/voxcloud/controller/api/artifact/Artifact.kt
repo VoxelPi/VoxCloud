@@ -2,15 +2,15 @@ package net.voxelpi.voxcloud.controller.api.artifact
 
 import net.voxelpi.voxcloud.cloud.api.util.Change
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfig
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactData
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactDataSnapshot
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactCatalog
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactCatalogSnapshot
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileData
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileMeta
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFilter
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactSource
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactVersion
 
-public interface Artifact<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M : ArtifactFileMeta<V>, out S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> {
+public interface Artifact<C : ArtifactConfig, D : ArtifactCatalog, F : ArtifactFilter, M : ArtifactFileMeta<V>, out S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> {
 
     public val id: String
 
@@ -18,13 +18,13 @@ public interface Artifact<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilt
 
     public val config: C
 
-    public val data: ArtifactDataSnapshot<D>
+    public val catalog: ArtifactCatalogSnapshot<D>
 
     public val tags: Map<String, ArtifactTag<F, V>>
 
     public val versions: Map<V, ArtifactFileData<M>>
 
-    public suspend fun fetch(): Result<ArtifactDataSnapshot<D>>
+    public suspend fun fetch(): Result<ArtifactCatalogSnapshot<D>>
 
     public suspend fun install(version: V): Result<ArtifactFileData<M>>
 
@@ -52,6 +52,6 @@ public interface Artifact<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilt
      * Checks if the given version is available for installation.
      */
     public fun isVersionAvailable(version: V): Boolean {
-        return source.isVersionAvailable(config, data.data, version)
+        return source.isVersionAvailable(config, catalog.state, version)
     }
 }
