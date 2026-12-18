@@ -133,7 +133,7 @@ class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M :
         // Install artifact if necessary.
         if (!isVersionInstalled(version)) {
             require(isVersionAvailable(version)) { "Version $version doesn't exist for artifact $id" }
-            install(version).getOrElse {
+            val _ = install(version).getOrElse {
                 throw IllegalStateException("Failed to install artifact version $version", it)
             }
         }
@@ -164,7 +164,7 @@ class ArtifactImpl<C : ArtifactConfig, D : ArtifactData, F : ArtifactFilter, M :
             ?: throw IllegalStateException("No version available for the given filter")
 
         val previousVersion = tag.version
-        createTag(tagId, tag.filter, version).getOrThrow()
+        val _ = createTag(tagId, tag.filter, version).getOrThrow()
 
         Change(from = previousVersion, to = version)
     }
