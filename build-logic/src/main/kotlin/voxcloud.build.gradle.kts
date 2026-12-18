@@ -43,6 +43,7 @@ plugins.withId("org.jetbrains.kotlin.jvm") {
         jvmToolchain(25)
         compilerOptions {
             optIn.add("io.lettuce.core.ExperimentalLettuceCoroutinesApi")
+            freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")
         }
     }
 }
