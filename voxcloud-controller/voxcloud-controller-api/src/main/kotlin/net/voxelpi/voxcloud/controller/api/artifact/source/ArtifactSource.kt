@@ -22,13 +22,30 @@ public abstract class ArtifactSource<C : ArtifactConfig, D : ArtifactCatalog, F 
 
     public abstract val versionTypeToken: TypeToken<V>
 
-    protected abstract suspend fun fetchArtifactCatalog(config: C, previousCatalog: ArtifactCatalogSnapshot<D>?, artifactDirectory: Path): Result<D>
+    /**
+     * Fetches the latest state of the artifact catalog from the source.
+     */
+    protected abstract suspend fun fetchArtifactCatalog(
+        config: C,
+        previousCatalog: ArtifactCatalogSnapshot<D>?,
+        artifactDirectory: Path,
+    ): Result<D>
 
-    public suspend fun fetchArtifactCatalogSnapshot(config: C, previousCatalog: ArtifactCatalogSnapshot<D>?, artifactDirectory: Path): Result<ArtifactCatalogSnapshot<D>> {
+    /**
+     * Fetches the latest snapshot of the artifact catalog from the source.
+     */
+    public suspend fun fetchArtifactCatalogSnapshot(
+        config: C,
+        previousCatalog: ArtifactCatalogSnapshot<D>?,
+        artifactDirectory: Path,
+    ): Result<ArtifactCatalogSnapshot<D>> {
         val data = fetchArtifactCatalog(config, previousCatalog, artifactDirectory).getOrElse { return Result.failure(it) }
         return Result.success(ArtifactCatalogSnapshot(Instant.now(), data))
     }
 
+    /**
+     * Installs an artifact version to the local artifact repository.
+     */
     public abstract suspend fun installVersion(
         config: C,
         catalog: D,
