@@ -14,10 +14,9 @@ import net.voxelpi.voxcloud.controller.artifact.catalog.ArtifactCatalogImpl
 import net.voxelpi.voxcloud.controller.util.sha256
 import java.nio.file.Path
 import java.time.Instant
-import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.bufferedReader
 import kotlin.io.path.createParentDirectories
-import kotlin.io.path.deleteRecursively
+import kotlin.io.path.deleteIfExists
 import kotlin.io.path.div
 import kotlin.io.path.notExists
 import kotlin.io.path.relativeTo
@@ -32,7 +31,6 @@ class ArtifactRepositoryImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : A
 
     val repositoryDirectory = dataDirectory / "repository"
     val indexFile = dataDirectory / "repository.json"
-    val repositoryTagsFile = dataDirectory / "tags.json"
 
     override val versions: Map<V, ArtifactInstallation<M>>
         field = mutableMapOf<V, ArtifactInstallation<M>>()
@@ -110,15 +108,14 @@ class ArtifactRepositoryImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : A
         installation
     }
 
-    @OptIn(ExperimentalPathApi::class)
-    override suspend fun uninstall(version: V): Result<ArtifactInstallation<M>?> = runCatching {
+    override fun uninstall(version: V): Result<ArtifactInstallation<M>?> = runCatching {
         // Remove the version from the index.
         val installation = versions.remove(version)
             ?: return@runCatching null
         saveIndex()
 
         // Delete the file.
-        installation.path.deleteRecursively()
+        installationFile(version).deleteIfExists()
 
         return@runCatching installation
     }

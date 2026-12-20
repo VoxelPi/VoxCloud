@@ -245,5 +245,23 @@ class ArtifactCommand {
 
             registerCopy("info") {}
         }
+
+        commandManager.buildAndRegister("artifact") {
+            literal("repository")
+            required("artifact", artifactParser())
+            literal("purge")
+
+            handler { context ->
+                controller.coroutineScope.launch(Dispatchers.IO) {
+                    val artifact: ArtifactImpl<*, *, *, *, *> = context["artifact"]
+
+                    val removedVersions = artifact.purge().getOrElse {
+                        context.sender().sendMessage("Failed to purge artifact: $it")
+                        return@launch
+                    }
+                    context.sender().sendMessage("Removed ${removedVersions.size} version(s) of artifact ${artifact.id}")
+                }
+            }
+        }
     }
 }

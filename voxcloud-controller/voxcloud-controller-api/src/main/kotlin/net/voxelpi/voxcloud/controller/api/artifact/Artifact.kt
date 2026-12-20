@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.controller.api.artifact
 
 import net.voxelpi.voxcloud.controller.api.artifact.catalog.ArtifactCatalog
 import net.voxelpi.voxcloud.controller.api.artifact.catalog.ArtifactCatalogState
+import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactInstallation
 import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactInstallationMeta
 import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactRepository
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfiguredSource
@@ -49,4 +50,9 @@ public interface Artifact<D : ArtifactCatalogState, F : ArtifactFilter, M : Arti
      * Finds all usages of this artifact.
      */
     public fun collectUsage(): List<ArtifactUsage<V>>
+
+    /**
+     * Removes unused versions from this repository.
+     */
+    public fun purge(): Result<List<ArtifactInstallation<M>>>
 }

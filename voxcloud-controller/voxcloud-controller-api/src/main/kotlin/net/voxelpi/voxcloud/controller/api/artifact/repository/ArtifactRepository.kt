@@ -32,7 +32,7 @@ public interface ArtifactRepository<F : ArtifactFilter, M : ArtifactInstallation
     /**
      * Uninstalls a specific version of the artifact from the repository.
      */
-    public suspend fun uninstall(version: V): Result<ArtifactInstallation<M>?>
+    public fun uninstall(version: V): Result<ArtifactInstallation<M>?>
 
     /**
      * Returns the newest version available in this repository that passes the given [filter].

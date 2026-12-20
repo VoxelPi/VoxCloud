@@ -11,6 +11,7 @@ import net.voxelpi.voxcloud.controller.api.artifact.ArtifactFilter
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactUsage
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVersion
 import net.voxelpi.voxcloud.controller.api.artifact.catalog.ArtifactCatalogState
+import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactInstallation
 import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactInstallationMeta
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfiguredSource
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactSource
@@ -135,6 +136,15 @@ class ArtifactImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactIns
                         tags[tag]?.version?.let { add(ArtifactUsage(it, consumer)) }
                     }
                 }
+            }
+        }
+    }
+
+    override fun purge(): Result<List<ArtifactInstallation<M>>> = runCatching {
+        val unusedVersions = repository.versions.keys - collectUsage().map { it.version }.toSet()
+        return@runCatching buildList {
+            for (version in unusedVersions) {
+                repository.uninstall(version).getOrThrow()?.let { add(it) }
             }
         }
     }
