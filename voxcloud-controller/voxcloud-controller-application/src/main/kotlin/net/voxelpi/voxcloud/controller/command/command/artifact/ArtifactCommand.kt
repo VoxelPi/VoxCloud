@@ -197,5 +197,23 @@ class ArtifactCommand {
                 }
             }
         }
+
+        commandManager.buildAndRegister("artifact") {
+            literal("repository")
+            required("artifact", artifactParser())
+            literal("versions")
+
+            handler { context ->
+                val artifact: ArtifactImpl<*, *, *, *, *> = context["artifact"]
+
+                val installedVersions = artifact.repository.versions
+                context.sender().sendMessage("The repository of '${artifact.id}' contains ${installedVersions.size} versions:")
+                for ([version, installation] in installedVersions) {
+                    val tags = artifact.tags.tags.filterValues { it.version == version }.keys
+
+                    context.sender().sendMessage("  - $version [${tags.joinToString(", ") { "@$it" }}] (${installation.installedAt})")
+                }
+            }
+        }
     }
 }
