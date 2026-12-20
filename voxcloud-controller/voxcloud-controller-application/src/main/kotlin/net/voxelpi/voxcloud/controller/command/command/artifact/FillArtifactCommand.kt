@@ -1,12 +1,11 @@
 package net.voxelpi.voxcloud.controller.command.command.artifact
 
-import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactTag
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifact
-import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactCatalog
+import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactCatalogState
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactFilter
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactTag
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactVersion
@@ -25,7 +24,6 @@ import kotlin.time.measureTimedValue
 
 class FillArtifactCommand {
 
-    @OptIn(DelicateCoroutinesApi::class)
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
         val application = event.application
@@ -85,7 +83,7 @@ class FillArtifactCommand {
                     return@handler
                 }
 
-                val download = context.getOrDefault("download", artifact.config.defaultDownload)
+                val download = context.getOrDefault("download", artifact.source.config.defaultDownload)
                 if (download !in build.downloads) {
                     context.sender().sendMessage("Unknown download '$download' for build $buildId for version '$versionId' of artifact ${artifact.id}")
                     return@handler
@@ -95,7 +93,7 @@ class FillArtifactCommand {
 
                 application.coroutineScope.launch(Dispatchers.IO) {
                     val (value, duration) = measureTimedValue {
-                        artifact.install(artifactVersion).getOrElse {
+                        artifact.repository.install(artifactVersion).getOrElse {
                             context.sender().sendMessage("Failed to install artifact: ${it.message}")
                             return@launch
                         }
@@ -115,7 +113,7 @@ class FillArtifactCommand {
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FillArtifact = context["artifact"]
-                    artifact.tags.keys
+                    artifact.tags.tags.keys
                 }
             }
             required("version", stringParser()) {
@@ -145,7 +143,7 @@ class FillArtifactCommand {
                     return@handler
                 }
 
-                val download = context.getOrDefault("download", artifact.config.defaultDownload)
+                val download = context.getOrDefault("download", artifact.source.config.defaultDownload)
                 val channel = context.getOrDefault("channel", FIllDownloadsAPI.Channel.STABLE)
 
                 val filter = FillArtifactFilter(versionId, download, channel)
@@ -166,7 +164,7 @@ class FillArtifactCommand {
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FillArtifact = context["artifact"]
-                    artifact.tags.keys
+                    artifact.tags.tags.keys
                 }
             }
             required("build", integerParser(0)) {
@@ -210,7 +208,7 @@ class FillArtifactCommand {
         }
     }
 
-    private fun isBuildValidForTag(build: Int, tag: ArtifactTag<FillArtifactFilter, FillArtifactVersion>, data: FillArtifactCatalog): Boolean {
+    private fun isBuildValidForTag(build: Int, tag: ArtifactTag<FillArtifactFilter, FillArtifactVersion>, data: FillArtifactCatalogState): Boolean {
         val buildData = data.builds[tag.filter.version]?.get(build)
             ?: return false
         return buildData.channel.isAtLeast(tag.filter.channel) && tag.filter.download in buildData.downloads

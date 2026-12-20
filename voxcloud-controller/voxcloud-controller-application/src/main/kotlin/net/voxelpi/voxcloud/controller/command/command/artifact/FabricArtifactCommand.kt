@@ -1,6 +1,5 @@
 package net.voxelpi.voxcloud.controller.command.command.artifact
 
-import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
@@ -21,7 +20,6 @@ import kotlin.time.measureTimedValue
 
 class FabricArtifactCommand {
 
-    @OptIn(DelicateCoroutinesApi::class)
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
         val application = event.application
@@ -62,7 +60,7 @@ class FabricArtifactCommand {
 
                 application.coroutineScope.launch(Dispatchers.IO) {
                     val (value, duration) = measureTimedValue {
-                        artifact.install(artifactVersion).getOrElse {
+                        artifact.repository.install(artifactVersion).getOrElse {
                             context.sender().sendMessage("Failed to install artifact: ${it.message}")
                             return@launch
                         }
@@ -82,7 +80,7 @@ class FabricArtifactCommand {
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FabricArtifact = context["artifact"]
-                    artifact.tags.keys
+                    artifact.tags.tags.keys
                 }
             }
             required("game_version", stringParser()) {
@@ -120,7 +118,7 @@ class FabricArtifactCommand {
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FabricArtifact = context["artifact"]
-                    artifact.tags.keys
+                    artifact.tags.tags.keys
                 }
             }
             required("loader_version", stringParser()) {

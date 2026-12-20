@@ -5,32 +5,29 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDefinition
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactCatalogSnapshot
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileData
+import net.voxelpi.voxcloud.controller.api.artifact.catalog.ArtifactCatalogSnapshot
+import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactInstallation
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactSource
 import net.voxelpi.voxcloud.controller.util.FIllDownloadsAPI
 import java.nio.file.Path
-import java.time.Instant
-import kotlin.io.path.createDirectories
-import kotlin.io.path.div
-import kotlin.io.path.relativeTo
+import kotlin.io.path.createParentDirectories
 import kotlin.reflect.typeOf
 
-object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactCatalog, FillArtifactFilter, FillArtifactFileMeta, FillArtifactVersion>(FillArtifactSource.ID, typeOf<FillArtifact>()) {
+object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactCatalogState, FillArtifactFilter, FillArtifactInstallationMeta, FillArtifactVersion>(FillArtifactSource.ID, typeOf<FillArtifact>()) {
 
     const val ID = "fill"
 
     override val definitionTypeToken: TypeToken<ArtifactDefinition<FillArtifactConfig>> = gsonTypeTokenOf()
-    override val catalogSnapshotTypeToken: TypeToken<ArtifactCatalogSnapshot<FillArtifactCatalog>> = gsonTypeTokenOf()
+    override val catalogSnapshotTypeToken: TypeToken<ArtifactCatalogSnapshot<FillArtifactCatalogState>> = gsonTypeTokenOf()
     override val filterTypeToken: TypeToken<FillArtifactFilter> = gsonTypeTokenOf()
-    override val fileMetaTypeToken: TypeToken<FillArtifactFileMeta> = gsonTypeTokenOf()
+    override val fileMetaTypeToken: TypeToken<FillArtifactInstallationMeta> = gsonTypeTokenOf()
     override val versionTypeToken: TypeToken<FillArtifactVersion> = gsonTypeTokenOf()
 
     val logger = KotlinLogging.logger {}
 
-    override suspend fun fetchArtifactCatalog(config: FillArtifactConfig, previousCatalog: ArtifactCatalogSnapshot<FillArtifactCatalog>?, artifactDirectory: Path): Result<FillArtifactCatalog> = runCatching {
+    override suspend fun fetchCatalogState(config: FillArtifactConfig, previousState: FillArtifactCatalogState?): Result<FillArtifactCatalogState> = runCatching {
         val versions = FIllDownloadsAPI.projectVersions(config.project).associateBy { it.version.id }
-        val previousBuilds = previousCatalog?.state?.builds ?: emptyMap()
+        val previousBuilds = previousState?.builds ?: emptyMap()
 
         val builds = previousBuilds.toMutableMap()
 
@@ -56,18 +53,18 @@ object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactCatal
             builds[version] = versionBuilds
         }
 
-        return@runCatching FillArtifactCatalog(
+        return@runCatching FillArtifactCatalogState(
             versions = versions,
             builds = builds
         )
     }
 
-    override suspend fun installVersion(
+    override suspend fun downloadVersion(
         config: FillArtifactConfig,
-        catalog: FillArtifactCatalog,
+        catalog: FillArtifactCatalogState,
         version: FillArtifactVersion,
-        repositoryDirectory: Path,
-    ): Result<ArtifactFileData<FillArtifactFileMeta>> = runCatching {
+        destination: Path,
+    ): Result<FillArtifactInstallationMeta> = runCatching {
         val versionInfo = catalog.versions[version.version]
             ?: throw IllegalStateException("Version ${version.version} doesn't exist in the database")
 
@@ -77,32 +74,40 @@ object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactCatal
         val download = build.downloads[version.download]
             ?: throw IllegalStateException("Download '${version.download}' of build ${version.build} of version ${version.version} doesn't exist in the database")
 
-        val directory = repositoryDirectory / version.version
-        directory.createDirectories()
-
-        val [path, sha256] = if (config.nameTemplate != null) {
-            val filename = config.nameTemplate
-                .replace("{version}", version.version)
-                .replace("{build}", version.build.toString())
-
-            FIllDownloadsAPI.downloadProjectVersionBuild(download, directory / filename).getOrElse {
-                throw IllegalStateException("Failed to download artifact file", it)
-            }
-        } else {
-            FIllDownloadsAPI.downloadProjectVersionBuild(download, directory).getOrElse {
-                throw IllegalStateException("Failed to download artifact file", it)
-            }
+        destination.createParentDirectories()
+        val _ = FIllDownloadsAPI.downloadProjectVersionBuild(download, destination).getOrElse {
+            throw IllegalStateException("Failed to download artifact file", it)
         }
 
-        ArtifactFileData(
-            path.relativeTo(repositoryDirectory),
-            Instant.now(),
-            sha256,
-            FillArtifactFileMeta(versionInfo.version, build, version.download),
-        )
+        return@runCatching FillArtifactInstallationMeta(versionInfo.version, build, version.download)
     }
 
-    override fun supportedPlatforms(config: FillArtifactConfig, fileMeta: FillArtifactFileMeta): Set<InstancePlatform> {
+    override fun repositoryVersionDirectory(
+        id: String,
+        config: FillArtifactConfig,
+        catalog: FillArtifactCatalogState,
+        version: FillArtifactVersion,
+    ): Path {
+        return if (config.useBuildFolders) {
+            Path.of(version.version, version.build.toString())
+        } else {
+            Path.of(version.version)
+        }
+    }
+
+    override fun repositoryVersionInstallationFile(
+        id: String,
+        config: FillArtifactConfig,
+        catalog: FillArtifactCatalogState,
+        version: FillArtifactVersion,
+    ): String {
+        return (config.nameTemplate ?: "{id}-{version}+build.{build}.jar")
+            .replace("{id}", id)
+            .replace("{version}", version.version)
+            .replace("{build}", version.build.toString())
+    }
+
+    override fun supportedPlatforms(config: FillArtifactConfig, fileMeta: FillArtifactInstallationMeta): Set<InstancePlatform> {
         val platform = when (config.project) {
             "paper", "folia" -> InstancePlatform.Server.Paper
             "velocity" -> InstancePlatform.Proxy.Velocity
@@ -111,16 +116,16 @@ object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactCatal
         return setOf(platform)
     }
 
-    override fun isVersionAvailable(config: FillArtifactConfig, catalog: FillArtifactCatalog, version: FillArtifactVersion): Boolean {
+    override fun isVersionInCatalog(config: FillArtifactConfig, catalog: FillArtifactCatalogState, version: FillArtifactVersion): Boolean {
         return version.download in (catalog.builds[version.version]?.get(version.build)?.downloads?.keys ?: emptySet())
     }
 
-    override fun isVersionAccepted(config: FillArtifactConfig, catalog: FillArtifactCatalog, filter: FillArtifactFilter, version: FillArtifactVersion): Boolean {
+    override fun doesFilterAcceptVersion(config: FillArtifactConfig, catalog: FillArtifactCatalogState, filter: FillArtifactFilter, version: FillArtifactVersion): Boolean {
         val buildData = catalog.builds[version.version]?.get(version.build) ?: return false
         return version.version == filter.version && version.download == filter.download && buildData.channel.isAtLeast(filter.channel)
     }
 
-    override fun laterVersion(config: FillArtifactConfig, catalog: FillArtifactCatalog, version1: FillArtifactVersion, version2: FillArtifactVersion): FillArtifactVersion {
+    override fun selectNewerVersion(config: FillArtifactConfig, catalog: FillArtifactCatalogState, version1: FillArtifactVersion, version2: FillArtifactVersion): FillArtifactVersion {
         return when {
             // Check that versions are comparable.
             version1.download != version2.download -> throw IllegalArgumentException("Versions are not comparable as they use different downloads")
@@ -138,16 +143,16 @@ object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactCatal
         }
     }
 
-    override fun latestInstalledVersion(
+    override fun selectNewestInstalledVersion(
         config: FillArtifactConfig,
-        catalog: FillArtifactCatalog,
-        versions: Map<FillArtifactVersion, ArtifactFileData<FillArtifactFileMeta>>,
-        filter: FillArtifactFilter,
+        catalog: FillArtifactCatalogState,
+        installedVersions: Iterable<Pair<FillArtifactVersion, ArtifactInstallation<FillArtifactInstallationMeta>>>,
     ): FillArtifactVersion? {
-        return versions.keys.filter { isVersionAccepted(config, catalog, filter, it) }.maxByOrNull { it.build }
+        val versions = installedVersions.map { it.first }
+        return versions.maxByOrNull { it.build }
     }
 
-    override fun latestAvailableVersion(config: FillArtifactConfig, catalog: FillArtifactCatalog, filter: FillArtifactFilter): FillArtifactVersion? {
+    override fun newestCatalogVersion(config: FillArtifactConfig, catalog: FillArtifactCatalogState, filter: FillArtifactFilter): FillArtifactVersion? {
         val versionData = catalog.builds[filter.version] ?: return null
 
         val maxBuildWithDownload = versionData

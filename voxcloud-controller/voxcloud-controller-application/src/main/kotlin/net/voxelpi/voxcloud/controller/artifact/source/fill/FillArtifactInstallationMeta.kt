@@ -1,14 +1,14 @@
 package net.voxelpi.voxcloud.controller.artifact.source.fill
 
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileMeta
+import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactInstallationMeta
 import net.voxelpi.voxcloud.controller.util.FIllDownloadsAPI
 
 @JvmRecord
-data class FillArtifactFileMeta(
+data class FillArtifactInstallationMeta(
     val version: FIllDownloadsAPI.ProjectVersion,
     val build: FIllDownloadsAPI.ProjectVersionBuild,
     val download: String,
-) : ArtifactFileMeta<FillArtifactVersion> {
+) : ArtifactInstallationMeta<FillArtifactVersion> {
 
     override fun artifactFileVersion(): FillArtifactVersion {
         return FillArtifactVersion(version.id, build.id, download)

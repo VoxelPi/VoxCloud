@@ -1,6 +1,6 @@
 package net.voxelpi.voxcloud.controller.artifact.source.fabric
 
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactVersion
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVersion
 
 @JvmRecord
 data class FabricArtifactVersion(

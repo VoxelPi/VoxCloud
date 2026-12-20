@@ -1,13 +1,12 @@
 package net.voxelpi.voxcloud.controller.command.command.artifact
 
-import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileData
+import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactInstallation
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifact
-import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactFileMeta
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactFilter
+import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactInstallationMeta
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactTag
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactVersion
@@ -26,7 +25,6 @@ import kotlin.time.measureTimedValue
 
 class LocalArtifactCommand {
 
-    @OptIn(DelicateCoroutinesApi::class)
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
         val application = event.application
@@ -76,7 +74,7 @@ class LocalArtifactCommand {
 
                 application.coroutineScope.launch(Dispatchers.IO) {
                     val (value, duration) = measureTimedValue {
-                        artifact.install(artifactVersion).getOrElse {
+                        artifact.repository.install(artifactVersion).getOrElse {
                             context.sender().sendMessage("Failed to install artifact: ${it.message}")
                             return@launch
                         }
@@ -107,7 +105,7 @@ class LocalArtifactCommand {
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
 
                     val artifacts: Collection<LocalArtifact> = if (filterArtifact != null) listOf(filterArtifact) else artifactService.artifactsWithSource(LocalArtifactSource::class).values
-                    val installedArtifactFiles = mutableListOf<ArtifactFileData<LocalArtifactFileMeta>>()
+                    val installedArtifactFiles = mutableListOf<ArtifactInstallation<LocalArtifactInstallationMeta>>()
                     val duration = measureTime {
                         for (artifact: LocalArtifact in artifacts) {
                             for ((variantId, variant) in artifact.catalog.state.variants) {
@@ -121,12 +119,12 @@ class LocalArtifactCommand {
 
                                     // Skip if file is unchanged.
                                     val availableHash = version.sha256
-                                    val existingHash = artifact.versions[artifactVersion]?.sha256
+                                    val existingHash = artifact.repository[artifactVersion]?.sha256
                                     if (existingHash != null && availableHash == existingHash) {
                                         continue
                                     }
 
-                                    val value = artifact.install(artifactVersion).getOrElse {
+                                    val value = artifact.repository.install(artifactVersion).getOrElse {
                                         context.sender().sendMessage("Failed to install artifact: ${it.message}")
                                         continue
                                     }
@@ -150,7 +148,7 @@ class LocalArtifactCommand {
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: LocalArtifact = context["artifact"]
-                    artifact.tags.keys
+                    artifact.tags.tags.keys
                 }
             }
             required("variant", stringParser()) {
@@ -190,7 +188,7 @@ class LocalArtifactCommand {
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: LocalArtifact = context["artifact"]
-                    artifact.tags.keys
+                    artifact.tags.tags.keys
                 }
             }
             required("version", stringParser()) {

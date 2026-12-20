@@ -1,12 +1,12 @@
 package net.voxelpi.voxcloud.controller.artifact.source.local
 
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactCatalog
+import net.voxelpi.voxcloud.controller.api.artifact.catalog.ArtifactCatalogState
 import java.nio.file.Path
 
 @JvmRecord
-data class LocalArtifactCatalog(
+data class LocalArtifactCatalogState(
     val variants: Map<String, Variant>,
-) : ArtifactCatalog {
+) : ArtifactCatalogState {
 
     @JvmRecord
     data class Variant(

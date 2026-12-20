@@ -10,7 +10,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.instance.AbstractCloudInstanceImpl
 import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.ControllerContextImpl
-import net.voxelpi.voxcloud.controller.api.artifact.ArtifactInstallation
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDeployment
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceConfig
 import org.apache.commons.io.file.PathUtils
@@ -48,11 +48,11 @@ abstract class ControllerInstanceImpl(
     private var closing = false
     private var installationComplete = false
 
-    override var installedApplication: ArtifactInstallation? = null
+    override var installedApplication: ArtifactDeployment? = null
         protected set
 
-    private val _installedAddons: MutableList<ArtifactInstallation> = mutableListOf()
-    override val installedAddons: List<ArtifactInstallation>
+    private val _installedAddons: MutableList<ArtifactDeployment> = mutableListOf()
+    override val installedAddons: List<ArtifactDeployment>
         get() = _installedAddons.toList()
 
     private var installedTether: Path? = null

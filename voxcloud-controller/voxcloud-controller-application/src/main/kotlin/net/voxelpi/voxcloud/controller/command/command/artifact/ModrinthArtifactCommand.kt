@@ -1,6 +1,5 @@
 package net.voxelpi.voxcloud.controller.command.command.artifact
 
-import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
@@ -22,7 +21,6 @@ import kotlin.time.measureTimedValue
 
 class ModrinthArtifactCommand {
 
-    @OptIn(DelicateCoroutinesApi::class)
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
         val application = event.application
@@ -56,7 +54,7 @@ class ModrinthArtifactCommand {
 
                 application.coroutineScope.launch(Dispatchers.IO) {
                     val (value, duration) = measureTimedValue {
-                        artifact.install(artifactVersion).getOrElse {
+                        artifact.repository.install(artifactVersion).getOrElse {
                             context.sender().sendMessage("Failed to install artifact: ${it.message}")
                             return@launch
                         }
@@ -120,7 +118,7 @@ class ModrinthArtifactCommand {
 
                 application.coroutineScope.launch(Dispatchers.IO) {
                     val (value, duration) = measureTimedValue {
-                        artifact.install(artifactVersion).getOrElse {
+                        artifact.repository.install(artifactVersion).getOrElse {
                             context.sender().sendMessage("Failed to install artifact: ${it.message}")
                             return@launch
                         }
@@ -140,7 +138,7 @@ class ModrinthArtifactCommand {
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: ModrinthArtifact = context["artifact"]
-                    artifact.tags.keys
+                    artifact.tags.tags.keys
                 }
             }
             required("loader", stringParser()) {
@@ -183,7 +181,7 @@ class ModrinthArtifactCommand {
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: ModrinthArtifact = context["artifact"]
-                    artifact.tags.keys
+                    artifact.tags.tags.keys
                 }
             }
             required("version_number", stringParser()) {
@@ -210,13 +208,13 @@ class ModrinthArtifactCommand {
                 }
 
                 val versionNumber: String = context.get("version_number")
-                val version = artifact.catalog.state.versions.values.firstOrNull { it.versionNumber == versionNumber && tag.filter.gameVersion in it.gameVersions && tag.filter.loader in it.loaders && it.versionType.isAtLeast(tag.filter.versionType) } ?: run {
+                val versionInfo = artifact.catalog.state.versions.values.firstOrNull { it.versionNumber == versionNumber && tag.filter.gameVersion in it.gameVersions && tag.filter.loader in it.loaders && it.versionType.isAtLeast(tag.filter.versionType) } ?: run {
                     context.sender().sendMessage("No version $versionNumber exist for ${tag.filter.loader} ${tag.filter.gameVersion} for artifact ${artifact.id} that meets the requirements of tag $tagId")
                     return@handler
                 }
 
                 // Create the new version
-                val newVersion = ModrinthArtifactVersion(version.versionNumber, version.id)
+                val newVersion = ModrinthArtifactVersion(versionInfo.versionNumber, versionInfo.id)
                 application.coroutineScope.launch(Dispatchers.IO) {
                     commandCreateTagWithVersion(context, artifact, tagId, tag.filter, newVersion)
                 }

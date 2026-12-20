@@ -1,57 +1,47 @@
 package net.voxelpi.voxcloud.controller.api.artifact
 
-import net.voxelpi.voxcloud.cloud.api.util.Change
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfig
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactCatalog
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactCatalogSnapshot
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileData
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileMeta
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFilter
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactSource
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactVersion
+import net.voxelpi.voxcloud.controller.api.artifact.catalog.ArtifactCatalog
+import net.voxelpi.voxcloud.controller.api.artifact.catalog.ArtifactCatalogState
+import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactInstallationMeta
+import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactRepository
+import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfiguredSource
+import net.voxelpi.voxcloud.controller.api.artifact.tags.ArtifactTagList
+import java.nio.file.Path
 
-public interface Artifact<C : ArtifactConfig, D : ArtifactCatalog, F : ArtifactFilter, M : ArtifactFileMeta<V>, out S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> {
+public interface Artifact<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactInstallationMeta<V>, out S : ArtifactConfiguredSource<*, D, F, M, *, V>, V : ArtifactVersion> {
 
+    /**
+     * The id of this artifact.
+     */
     public val id: String
 
+    /**
+     * The source of this artifact.
+     */
     public val source: S
 
-    public val config: C
-
-    public val catalog: ArtifactCatalogSnapshot<D>
-
-    public val tags: Map<String, ArtifactTag<F, V>>
-
-    public val versions: Map<V, ArtifactFileData<M>>
-
-    public suspend fun fetch(): Result<ArtifactCatalogSnapshot<D>>
-
-    public suspend fun install(version: V): Result<ArtifactFileData<M>>
-
-    public suspend fun createTag(tagId: String, filter: F): Result<V>
-
-    public suspend fun createTag(tagId: String, filter: F, version: V): Result<V>
-
-    public suspend fun updateTag(tagId: String): Result<Change<V>>
+    /**
+     * The catalog of this artifact.
+     */
+    public val catalog: ArtifactCatalog<D, F, V>
 
     /**
-     * Deletes the tag with the given [tagId]. If the tag exists the installed version is returned, otherwise is null returned.
+     * The local repository of this artifact.
      */
-    public fun deleteTag(tagId: String): Result<ArtifactTag<F, V>?>
-
-    public fun latestVersion(filter: F): V?
+    public val repository: ArtifactRepository<F, M, V>
 
     /**
-     * Check if the given version is installed.
+     * The tag list of this artifact.
      */
-    public fun isVersionInstalled(version: V): Boolean {
-        return version in versions
-    }
+    public val tags: ArtifactTagList<F, V>
 
     /**
-     * Checks if the given version is available for installation.
+     * Returns the latest known version.
      */
-    public fun isVersionAvailable(version: V): Boolean {
-        return source.isVersionAvailable(config, catalog.state, version)
-    }
+    public fun newestKnownVersion(filter: F): V?
+
+    /**
+     * Creates a hard link to an artifact at the given [destination].
+     */
+    public fun deployArtifactAt(tagId: String, destination: Path): Result<ArtifactDeployment>
 }

@@ -15,7 +15,7 @@ import org.incendo.cloud.suggestion.Suggestion
 class ArtifactTagParser<C : Any> : ArgumentParser<C, String>, BlockingSuggestionProvider<C> {
 
     override fun parse(commandContext: CommandContext<C>, commandInput: CommandInput): ArgumentParseResult<String> {
-        val artifact = commandContext["artifact"] as ArtifactImpl<*, *, *, *, *, *>
+        val artifact = commandContext["artifact"] as ArtifactImpl<*, *, *, *, *>
 
         val input = commandInput.readString()
         if (input !in artifact.tags) {
@@ -26,8 +26,8 @@ class ArtifactTagParser<C : Any> : ArgumentParser<C, String>, BlockingSuggestion
     }
 
     override fun suggestions(context: CommandContext<C?>, input: CommandInput): Iterable<Suggestion> {
-        val artifact = context["artifact"] as ArtifactImpl<*, *, *, *, *, *>
-        return artifact.tags.keys.map(Suggestion::suggestion)
+        val artifact = context["artifact"] as ArtifactImpl<*, *, *, *, *>
+        return artifact.tags.tags.keys.map(Suggestion::suggestion)
     }
 
     class ControllerArtifactTagParseException(

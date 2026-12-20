@@ -1,7 +1,7 @@
 package net.voxelpi.voxcloud.controller.api.instance
 
 import net.voxelpi.voxcloud.cloud.api.instance.CloudInstance
-import net.voxelpi.voxcloud.controller.api.artifact.ArtifactInstallation
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDeployment
 import java.nio.file.Path
 
 public interface ControllerInstance : CloudInstance {
@@ -24,10 +24,10 @@ public interface ControllerInstance : CloudInstance {
     /**
      * The installed application artifact.
      */
-    public val installedApplication: ArtifactInstallation?
+    public val installedApplication: ArtifactDeployment?
 
     /**
      * The installed addon artifacts.
      */
-    public val installedAddons: List<ArtifactInstallation>
+    public val installedAddons: List<ArtifactDeployment>
 }

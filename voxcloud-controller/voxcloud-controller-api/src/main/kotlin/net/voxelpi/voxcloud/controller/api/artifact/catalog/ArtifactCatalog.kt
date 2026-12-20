@@ -1,0 +1,38 @@
+package net.voxelpi.voxcloud.controller.api.artifact.catalog
+
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactFilter
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVersion
+import java.time.Instant
+
+public interface ArtifactCatalog<D : ArtifactCatalogState, F : ArtifactFilter, V : ArtifactVersion> {
+
+    /**
+     * The current state of the catalog.
+     */
+    public val state: D
+
+    /**
+     * The last time the catalog was fetched from the source.
+     */
+    public val fetched: Instant
+
+    /**
+     * Whether a given version exists in the catalog.
+     */
+    public operator fun contains(version: V): Boolean
+
+    /**
+     * Fetches the latest state of the catalog from the source.
+     */
+    public suspend fun fetch(): Result<D>
+
+    /**
+     * Returns the newest version available in this catalog that passes the given [filter].
+     *
+     * @param filter The filter that the version has to pass.
+     * @return The newest version that passes the filter, of `null` if no such version exists.
+     */
+    public fun newestVersion(
+        filter: F,
+    ): V?
+}

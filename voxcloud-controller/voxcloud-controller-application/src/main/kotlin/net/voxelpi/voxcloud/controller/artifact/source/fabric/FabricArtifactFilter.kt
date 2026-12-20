@@ -1,6 +1,6 @@
 package net.voxelpi.voxcloud.controller.artifact.source.fabric
 
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFilter
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactFilter
 
 @JvmRecord
 data class FabricArtifactFilter(
