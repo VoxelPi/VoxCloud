@@ -44,4 +44,9 @@ public interface Artifact<D : ArtifactCatalogState, F : ArtifactFilter, M : Arti
      * Creates a hard link to an artifact at the given [destination].
      */
     public fun deployArtifactAt(tagId: String, destination: Path): Result<ArtifactDeployment>
+
+    /**
+     * Finds all usages of this artifact.
+     */
+    public fun collectUsage(): List<ArtifactUsage<V>>
 }

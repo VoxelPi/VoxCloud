@@ -1,11 +1,14 @@
 package net.voxelpi.voxcloud.controller.artifact
 
 import com.google.gson.Gson
+import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.api.artifact.Artifact
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactConfig
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactConsumer
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDefinition
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDeployment
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactFilter
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactUsage
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVersion
 import net.voxelpi.voxcloud.controller.api.artifact.catalog.ArtifactCatalogState
 import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactInstallationMeta
@@ -66,6 +69,74 @@ class ArtifactImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactIns
             tag.version,
             destinationFile,
         )
+    }
+
+    override fun collectUsage(): List<ArtifactUsage<V>> {
+        val instanceTemplateService = ControllerApplication.controller.instanceTemplateService
+        val instanceService = ControllerApplication.controller.instanceService
+
+        return buildList {
+            // Collect all versions that are used by a tag.
+            for ([tagId, tag] in tags.tags) {
+                add(ArtifactUsage(tag.version, ArtifactConsumer.Tag(tagId)))
+            }
+
+            // Collect all versions that are used by the proxy template.
+            instanceTemplateService.proxyTemplate()?.let { (val application, val addons) ->
+                val consumer = ArtifactConsumer.ProxyTemplate
+                if (application.artifact == id) {
+                    tags[application.tag]?.version?.let { add(ArtifactUsage(it, consumer)) }
+                }
+                for ((val artifact, val tag) in addons) {
+                    if (artifact == id) {
+                        tags[tag]?.version?.let { add(ArtifactUsage(it, consumer)) }
+                    }
+                }
+            }
+
+            // Collect all versions that are used by a server template.
+            for ((val id, val application, val addons) in instanceTemplateService.serverTemplates()) {
+                val consumer = ArtifactConsumer.ServerTemplate(id)
+                if (application.artifact == id) {
+                    tags[application.tag]?.version?.let { add(ArtifactUsage(it, consumer)) }
+                }
+                for ((val artifact, val tag) in addons) {
+                    if (artifact == id) {
+                        tags[tag]?.version?.let { add(ArtifactUsage(it, consumer)) }
+                    }
+                }
+            }
+
+            // Collect all versions that are used by a proxy instance.
+            instanceService.proxy()?.let { proxy ->
+                val consumer = ArtifactConsumer.ProxyInstance(proxy.id)
+                proxy.installedApplication?.let { (val artifact, val tag) ->
+                    if (artifact == id) {
+                        tags[tag]?.version?.let { add(ArtifactUsage(it, consumer)) }
+                    }
+                }
+                for ((val artifact, val tag) in proxy.installedAddons) {
+                    if (artifact == id) {
+                        tags[tag]?.version?.let { add(ArtifactUsage(it, consumer)) }
+                    }
+                }
+            }
+
+            // Collect all versions that are used by a server instance.
+            for (server in instanceService.servers().values) {
+                val consumer = ArtifactConsumer.ServerInstance(server.id)
+                server.installedApplication?.let { (val artifact, val tag) ->
+                    if (artifact == id) {
+                        tags[tag]?.version?.let { add(ArtifactUsage(it, consumer)) }
+                    }
+                }
+                for ((val artifact, val tag) in server.installedAddons) {
+                    if (artifact == id) {
+                        tags[tag]?.version?.let { add(ArtifactUsage(it, consumer)) }
+                    }
+                }
+            }
+        }
     }
 
     companion {
