@@ -6,6 +6,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.controller.api.artifact.Artifact
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactConsumer
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactFilter
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVersion
 import net.voxelpi.voxcloud.controller.artifact.ArtifactImpl
@@ -214,6 +215,35 @@ class ArtifactCommand {
                     context.sender().sendMessage("  - $version [${tags.joinToString(", ") { "@$it" }}] (${installation.installedAt})")
                 }
             }
+        }
+
+        commandManager.buildAndRegister("artifact") {
+            literal("repository")
+            required("artifact", artifactParser())
+
+            handler { context ->
+                val artifact: ArtifactImpl<*, *, *, *, *> = context["artifact"]
+
+                val installedVersions = artifact.repository.versions
+                context.sender().sendMessage("The repository of '${artifact.id}' contains ${installedVersions.size} versions:")
+                val usages = artifact.collectUsage()
+
+                for ([version, _] in installedVersions) {
+                    val usages = usages.filter { it.version == version }.joinToString(", ") { usage ->
+                        when (val consumer = usage.consumer) {
+                            is ArtifactConsumer.ProxyInstance -> "PROXY"
+                            ArtifactConsumer.ProxyTemplate -> "PROXY TEMPLATE"
+                            is ArtifactConsumer.ServerInstance -> "SERVER ${consumer.id}"
+                            is ArtifactConsumer.ServerTemplate -> "SERVER TEMPLATE ${consumer.id}"
+                            is ArtifactConsumer.Tag -> "TAG ${consumer.id}"
+                        }
+                    }
+
+                    context.sender().sendMessage("  - $version: $usages")
+                }
+            }
+
+            registerCopy("info") {}
         }
     }
 }
