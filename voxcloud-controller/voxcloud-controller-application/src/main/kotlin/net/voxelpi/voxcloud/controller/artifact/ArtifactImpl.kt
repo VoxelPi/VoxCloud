@@ -96,8 +96,8 @@ class ArtifactImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactIns
             }
 
             // Collect all versions that are used by a server template.
-            for ((val id, val application, val addons) in instanceTemplateService.serverTemplates()) {
-                val consumer = ArtifactConsumer.ServerTemplate(id)
+            for ((val templateId = id, val application, val addons) in instanceTemplateService.serverTemplates()) {
+                val consumer = ArtifactConsumer.ServerTemplate(templateId)
                 if (application.artifact == id) {
                     tags[application.tag]?.version?.let { add(ArtifactUsage(it, consumer)) }
                 }
