@@ -111,14 +111,16 @@ class ArtifactImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactIns
             // Collect all versions that are used by a proxy instance.
             instanceService.proxy()?.let { proxy ->
                 val consumer = ArtifactConsumer.ProxyInstance(proxy.id)
-                proxy.installedApplication?.let { (val artifact, val tag) ->
+                proxy.installedApplication?.let { (val artifact, val version) ->
                     if (artifact == id) {
-                        tags[tag]?.version?.let { add(ArtifactUsage(it, consumer)) }
+                        @Suppress("UNCHECKED_CAST")
+                        add(ArtifactUsage(version as V, consumer))
                     }
                 }
-                for ((val artifact, val tag) in proxy.installedAddons) {
+                for ((val artifact, val version) in proxy.installedAddons) {
                     if (artifact == id) {
-                        tags[tag]?.version?.let { add(ArtifactUsage(it, consumer)) }
+                        @Suppress("UNCHECKED_CAST")
+                        add(ArtifactUsage(version as V, consumer))
                     }
                 }
             }
@@ -126,14 +128,16 @@ class ArtifactImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactIns
             // Collect all versions that are used by a server instance.
             for (server in instanceService.servers().values) {
                 val consumer = ArtifactConsumer.ServerInstance(server.id)
-                server.installedApplication?.let { (val artifact, val tag) ->
+                server.installedApplication?.let { (val artifact, val version) ->
                     if (artifact == id) {
-                        tags[tag]?.version?.let { add(ArtifactUsage(it, consumer)) }
+                        @Suppress("UNCHECKED_CAST")
+                        add(ArtifactUsage(version as V, consumer))
                     }
                 }
-                for ((val artifact, val tag) in server.installedAddons) {
+                for ((val artifact, val version) in server.installedAddons) {
                     if (artifact == id) {
-                        tags[tag]?.version?.let { add(ArtifactUsage(it, consumer)) }
+                        @Suppress("UNCHECKED_CAST")
+                        add(ArtifactUsage(version as V, consumer))
                     }
                 }
             }
