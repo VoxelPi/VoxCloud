@@ -101,25 +101,25 @@ class ArtifactRepositoryImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : A
         indexFile.writeText(gson.toJson(data))
     }
 
-    override suspend fun install(version: V): Result<ArtifactInstallation<M>> = mutationMutex.withLock {
-        runCatching {
-            // Get the installation directory for the given artifact.
-            val installationFile = installationFile(version)
-            installationFile.createParentDirectories()
+    override suspend fun install(version: V): Result<ArtifactInstallation<M>> = runCatching {
+        // Get the installation directory for the given artifact.
+        val installationFile = installationFile(version)
+        installationFile.createParentDirectories()
 
-            // Download the artifact version.
-            val installationMeta = source.downloadVersion(catalog.state, version, installationFile).getOrElse {
-                throw IllegalStateException("Failed to install version $version", it)
-            }
-            val installation = ArtifactInstallation(
-                installationFile.relativeTo(repositoryDirectory),
-                Instant.now(),
-                installationFile.sha256(),
-                installationMeta,
-            )
+        // Download the artifact version.
+        val installationMeta = source.downloadVersion(catalog.state, version, installationFile).getOrElse {
+            throw IllegalStateException("Failed to install version $version", it)
+        }
+        val installation = ArtifactInstallation(
+            installationFile.relativeTo(repositoryDirectory),
+            Instant.now(),
+            installationFile.sha256(),
+            installationMeta,
+        )
 
-            // TODO: Run post hooks.
+        // TODO: Run post hooks.
 
+        mutationMutex.withLock {
             // Update the repository index.
             val updatedIndex = content + (version to installation)
             save(updatedIndex).onFailure {
