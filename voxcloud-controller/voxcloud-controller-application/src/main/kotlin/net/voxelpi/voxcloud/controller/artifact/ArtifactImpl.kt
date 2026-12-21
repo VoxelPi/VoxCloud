@@ -178,6 +178,7 @@ class ArtifactImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactIns
                 configuredSource,
                 catalog,
                 dataDirectory,
+                definition.installationSteps,
                 gson,
             ).getOrElse {
                 throw IllegalStateException("Failed to load the artifacts repository", it)

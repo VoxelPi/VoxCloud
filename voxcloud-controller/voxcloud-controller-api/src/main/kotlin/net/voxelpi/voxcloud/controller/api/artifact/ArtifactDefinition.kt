@@ -5,4 +5,5 @@ public data class ArtifactDefinition<C : ArtifactConfig>(
     val id: String,
     val source: String,
     val config: C,
+    val installationSteps: List<InstallationStep>,
 )

@@ -14,10 +14,12 @@ import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactFilter
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactService
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVersion
+import net.voxelpi.voxcloud.controller.api.artifact.InstallationStep
 import net.voxelpi.voxcloud.controller.api.artifact.catalog.ArtifactCatalogState
 import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactInstallationMeta
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfiguredSource
 import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactSource
+import net.voxelpi.voxcloud.controller.api.serialization.gson.InstallationStepSerializer
 import net.voxelpi.voxcloud.controller.artifact.source.fabric.FabricArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactSource
@@ -41,6 +43,7 @@ class ArtifactServiceImpl(
         registerTypeAdapter(InstancePlatform::class.java, InstancePlatformSerializer)
         registerTypeAdapter(Instant::class.java, InstantSerializer)
         registerTypeHierarchyAdapter(Path::class.java, PathSerializer)
+        registerTypeHierarchyAdapter(InstallationStep::class.java, InstallationStepSerializer)
         setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
         setPrettyPrinting()
     }.create()

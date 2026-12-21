@@ -7,5 +7,5 @@ data class FillArtifactConfig(
     val project: String,
     val defaultDownload: String,
     val nameTemplate: String?,
-    val useBuildFolders: Boolean,
+    val perBuildFolders: Boolean,
 ) : ArtifactConfig

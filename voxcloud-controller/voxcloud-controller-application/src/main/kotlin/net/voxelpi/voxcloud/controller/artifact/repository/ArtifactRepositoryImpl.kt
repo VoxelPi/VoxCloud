@@ -2,12 +2,18 @@ package net.voxelpi.voxcloud.controller.artifact.repository
 
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactFilter
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVersion
+import net.voxelpi.voxcloud.controller.api.artifact.InstallationStep
 import net.voxelpi.voxcloud.controller.api.artifact.catalog.ArtifactCatalogState
 import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactInstallation
 import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactInstallationMeta
@@ -17,6 +23,8 @@ import net.voxelpi.voxcloud.controller.artifact.catalog.ArtifactCatalogImpl
 import net.voxelpi.voxcloud.controller.util.sha256
 import java.nio.file.Path
 import java.time.Instant
+import java.util.concurrent.TimeUnit
+import kotlin.io.path.absolutePathString
 import kotlin.io.path.bufferedReader
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.deleteIfExists
@@ -29,6 +37,7 @@ class ArtifactRepositoryImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : A
     val source: S,
     val catalog: ArtifactCatalogImpl<D, F, M, S, V>,
     val dataDirectory: Path,
+    private val installationSteps: List<InstallationStep>,
     private val gson: Gson,
 ) : ArtifactRepository<F, M, V> {
 
@@ -103,6 +112,7 @@ class ArtifactRepositoryImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : A
 
     override suspend fun install(version: V): Result<ArtifactInstallation<M>> = runCatching {
         // Get the installation directory for the given artifact.
+        val installationDirectory = installationDirectory(version)
         val installationFile = installationFile(version)
         installationFile.createParentDirectories()
 
@@ -117,7 +127,47 @@ class ArtifactRepositoryImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : A
             installationMeta,
         )
 
-        // TODO: Run post hooks.
+        for (step in installationSteps) {
+            when (step) {
+                is InstallationStep.Process -> {
+                    val actualCommand = step.command.map {
+                        it
+                            .replace("{artifact_id}", source.id)
+                            .replace("{artifact_file}", installationFile.absolutePathString())
+                            .replace("{artifact_directory}", installationDirectory.absolutePathString())
+                    }
+                    logger.info { "Running installation step: ${actualCommand.joinToString(" ")}" }
+
+                    val exitCode = withContext(Dispatchers.IO) {
+                        val process = ProcessBuilder(actualCommand).apply {
+                            directory(installationDirectory.toFile())
+                            environment().putAll(step.environment)
+                        }.start()
+
+                        try {
+                            process.outputStream.close()
+                            launch {
+                                process.inputStream.bufferedReader().forEachLine { line -> logger.info { line } }
+                            }
+                            launch {
+                                process.errorStream.bufferedReader().forEachLine { line -> logger.error { line } }
+                            }
+                            check(runInterruptible { process.waitFor(5, TimeUnit.MINUTES) }) {
+                                "Installation process for $version timed out after 5 minutes."
+                            }
+                            process.exitValue()
+                        } finally {
+                            if (process.isAlive) {
+                                process.destroyForcibly().waitFor()
+                            }
+                        }
+                    }
+                    check(exitCode == 0) {
+                        "Installation process for $version failed with exit code $exitCode."
+                    }
+                }
+            }
+        }
 
         mutationMutex.withLock {
             // Update the repository index.
@@ -167,13 +217,16 @@ class ArtifactRepositoryImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : A
     )
 
     companion {
+        private val logger = KotlinLogging.logger {}
+
         fun <D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactInstallationMeta<V>, S : ArtifactConfiguredSource<*, D, F, M, *, V>, V : ArtifactVersion> load(
             source: S,
             catalog: ArtifactCatalogImpl<D, F, M, S, V>,
             dataDirectory: Path,
+            installationSteps: List<InstallationStep>,
             gson: Gson,
         ): Result<ArtifactRepositoryImpl<D, F, M, S, V>> = runCatching {
-            val repository = ArtifactRepositoryImpl(source, catalog, dataDirectory, gson)
+            val repository = ArtifactRepositoryImpl(source, catalog, dataDirectory, installationSteps, gson)
 
             // Load repository.
             // Will never block, since the mutex is guaranteed to be unlocked.

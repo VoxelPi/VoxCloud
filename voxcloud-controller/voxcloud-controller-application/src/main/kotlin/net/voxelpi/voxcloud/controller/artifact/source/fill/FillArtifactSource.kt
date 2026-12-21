@@ -88,7 +88,7 @@ object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactCatal
         catalog: FillArtifactCatalogState,
         version: FillArtifactVersion,
     ): Path {
-        return if (config.useBuildFolders) {
+        return if (config.perBuildFolders) {
             Path.of(version.version, version.build.toString())
         } else {
             Path.of(version.version)
