@@ -2,6 +2,9 @@ package net.voxelpi.voxcloud.controller.artifact.repository
 
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactFilter
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVersion
@@ -31,9 +34,22 @@ class ArtifactRepositoryImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : A
 
     val repositoryDirectory = dataDirectory / "repository"
     val indexFile = dataDirectory / "repository.json"
+    private val mutationMutex = Mutex()
 
-    override val versions: Map<V, ArtifactInstallation<M>>
-        field = mutableMapOf<V, ArtifactInstallation<M>>()
+    @Volatile
+    override var content: Map<V, ArtifactInstallation<M>> = emptyMap()
+        private set
+
+    override val versions: Set<V>
+        get() = content.keys
+
+    override fun contains(version: V): Boolean {
+        return version in content
+    }
+
+    override fun get(version: V): ArtifactInstallation<M>? {
+        return content[version]
+    }
 
     fun installationDirectory(version: V): Path {
         return repositoryDirectory / source.repositoryVersionDirectory(catalog.state, version)
@@ -44,85 +60,103 @@ class ArtifactRepositoryImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : A
     }
 
     // Loads the repositories index from disk.
-    fun loadIndex() = runCatching {
-        versions.clear()
+    suspend fun load() = mutationMutex.withLock {
+        runCatching {
+            // Get the repository file.
+            if (indexFile.notExists()) {
+                // Create empty index if no repository exists.
+                indexFile.createParentDirectories()
+                indexFile.writeText("{}\n")
+                this.content = emptyMap()
+                return@runCatching
+            }
 
-        // Get the repository file.
-        if (indexFile.notExists()) {
-            // Create empty index if no repository exists.
-            indexFile.createParentDirectories()
-            indexFile.writeText("{}\n")
-            return@runCatching
-        }
+            // Parse index.
+            val index = try {
+                gson.fromJson(indexFile.bufferedReader(Charsets.UTF_8), gsonTypeTokenOf<Map<String, ArtifactRepositoryIndexEntry>>())
+            } catch (exception: Exception) {
+                throw IllegalStateException("Failed to parse artifact repository index.", exception)
+            }
 
-        // Parse index.
-        val index = try {
-            gson.fromJson(indexFile.bufferedReader(Charsets.UTF_8), gsonTypeTokenOf<Map<String, ArtifactRepositoryIndexEntry>>())
-        } catch (exception: Exception) {
-            throw IllegalStateException("Failed to parse artifact repository index.", exception)
-        }
+            // Generate versions map.
+            val artifactInstallations = index.mapValues { (key, value) ->
+                ArtifactInstallation<M>(
+                    value.path,
+                    value.installedAt,
+                    value.sha256,
+                    gson.fromJson(value.meta, source.fileMetaTypeToken),
+                )
+            }
 
-        // Generate versions map.
-        val artifactInstallations = index.mapValues { (key, value) ->
-            ArtifactInstallation<M>(
-                value.path,
-                value.installedAt,
-                value.sha256,
-                gson.fromJson(value.meta, source.fileMetaTypeToken),
-            )
+            this.content = artifactInstallations.mapKeys { it.value.meta.artifactFileVersion() }
         }
-        versions.putAll(artifactInstallations.mapKeys { it.value.meta.artifactFileVersion() })
     }
 
     /**
      * Saves the current state of the repository index to disk.
      */
-    fun saveIndex() {
-        val data = versions.mapKeys { it.key.toString() }
+    private fun save(content: Map<V, ArtifactInstallation<M>>): Result<Unit> = runCatching {
+        val data = content.mapKeys { it.key.toString() }
         indexFile.createParentDirectories()
         indexFile.writeText(gson.toJson(data))
     }
 
-    override suspend fun install(version: V): Result<ArtifactInstallation<M>> = runCatching {
-        // Get the installation directory for the given artifact.
-        val installationFile = installationFile(version)
-        installationFile.createParentDirectories()
+    override suspend fun install(version: V): Result<ArtifactInstallation<M>> = mutationMutex.withLock {
+        runCatching {
+            // Get the installation directory for the given artifact.
+            val installationFile = installationFile(version)
+            installationFile.createParentDirectories()
 
-        // Download the artifact version.
-        val installationMeta = source.downloadVersion(catalog.state, version, installationFile).getOrElse {
-            throw IllegalStateException("Failed to install version $version", it)
+            // Download the artifact version.
+            val installationMeta = source.downloadVersion(catalog.state, version, installationFile).getOrElse {
+                throw IllegalStateException("Failed to install version $version", it)
+            }
+            val installation = ArtifactInstallation(
+                installationFile.relativeTo(repositoryDirectory),
+                Instant.now(),
+                installationFile.sha256(),
+                installationMeta,
+            )
+
+            // TODO: Run post hooks.
+
+            // Update the repository index.
+            val updatedIndex = content + (version to installation)
+            save(updatedIndex).onFailure {
+                throw IllegalStateException("Failed to add version to repository index", it)
+            }
+
+            content = updatedIndex
+            installation
         }
-        val installation = ArtifactInstallation(
-            installationFile.relativeTo(repositoryDirectory),
-            Instant.now(),
-            installationFile.sha256(),
-            installationMeta,
-        )
-
-        // TODO: Run post hooks.
-
-        // Update the repository index.
-        versions[version] = installation
-        saveIndex()
-
-        installation
     }
 
-    override fun uninstall(version: V): Result<ArtifactInstallation<M>?> = runCatching {
-        // Remove the version from the index.
-        val installation = versions.remove(version)
-            ?: return@runCatching null
-        saveIndex()
+    override suspend fun uninstall(version: V): Result<ArtifactInstallation<M>?> = mutationMutex.withLock {
+        runCatching {
+            // Remove the version from the index.
+            val installation = content[version]
+                ?: return@runCatching null
 
-        // Delete the file.
-        installationFile(version).deleteIfExists()
+            // Update the repository index.
+            val updatedIndex = content - version
+            save(updatedIndex).onFailure {
+                throw IllegalStateException("Failed to remove version from repository index", it)
+            }
+            content = updatedIndex
 
-        return@runCatching installation
+            // Delete the file.
+            (repositoryDirectory / installation.path).deleteIfExists()
+
+            return@runCatching installation
+        }
     }
 
     override fun newestVersion(filter: F): V? {
-        val filteredVersions = versions.filterKeys { source.doesFilterAcceptVersion(catalog.state, filter, it) }
-        return source.selectNewestInstalledVersion(catalog.state, filteredVersions.entries.map { it.key to it.value })
+        val catalogState = catalog.state
+        val content = content
+
+        val filteredVersions = content.filterKeys { source.doesFilterAcceptVersion(catalogState, filter, it) }
+        return source.selectNewestInstalledVersion(catalogState, filteredVersions.entries.map { it.key to it.value })
     }
 
     private data class ArtifactRepositoryIndexEntry(
@@ -142,8 +176,11 @@ class ArtifactRepositoryImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : A
             val repository = ArtifactRepositoryImpl(source, catalog, dataDirectory, gson)
 
             // Load repository.
-            repository.loadIndex().onFailure {
-                throw IllegalStateException("Failed to load repository index.", it)
+            // Will never block, since the mutex is guaranteed to be unlocked.
+            runBlocking {
+                repository.load().onFailure {
+                    throw IllegalStateException("Failed to load repository index.", it)
+                }
             }
 
             return@runCatching repository

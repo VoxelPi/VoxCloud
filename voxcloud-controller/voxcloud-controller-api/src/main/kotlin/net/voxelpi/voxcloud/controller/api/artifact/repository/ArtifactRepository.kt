@@ -6,23 +6,24 @@ import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVersion
 public interface ArtifactRepository<F : ArtifactFilter, M : ArtifactInstallationMeta<V>, V : ArtifactVersion> {
 
     /**
-     * All installed artifact versions
+     * Returns all versions that are currently installed.
      */
-    public val versions: Map<V, ArtifactInstallation<M>>
+    public val versions: Set<V>
+
+    /**
+     * Returns all installations that are currently installed.
+     */
+    public val content: Map<V, ArtifactInstallation<M>>
 
     /**
      * Returns a specific artifact version.
      */
-    public operator fun get(version: V): ArtifactInstallation<M>? {
-        return versions[version]
-    }
+    public operator fun get(version: V): ArtifactInstallation<M>?
 
     /**
      * Whether a given version exists in the repository.
      */
-    public operator fun contains(version: V): Boolean {
-        return version in versions
-    }
+    public operator fun contains(version: V): Boolean
 
     /**
      * Installs a specific version of the artifact from the catalog into the repository.
@@ -32,7 +33,7 @@ public interface ArtifactRepository<F : ArtifactFilter, M : ArtifactInstallation
     /**
      * Uninstalls a specific version of the artifact from the repository.
      */
-    public fun uninstall(version: V): Result<ArtifactInstallation<M>?>
+    public suspend fun uninstall(version: V): Result<ArtifactInstallation<M>?>
 
     /**
      * Returns the newest version available in this repository that passes the given [filter].

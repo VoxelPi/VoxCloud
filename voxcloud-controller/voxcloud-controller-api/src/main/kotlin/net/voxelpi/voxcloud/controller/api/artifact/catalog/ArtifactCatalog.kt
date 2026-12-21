@@ -7,14 +7,21 @@ import java.time.Instant
 public interface ArtifactCatalog<D : ArtifactCatalogState, F : ArtifactFilter, V : ArtifactVersion> {
 
     /**
+     * The current snapshot of the catalog.
+     */
+    public val snapshot: ArtifactCatalogSnapshot<D>
+
+    /**
      * The current state of the catalog.
      */
     public val state: D
+        get() = snapshot.state
 
     /**
-     * The last time the catalog was fetched from the source.
+     * When the catalog was last fetched.
      */
-    public val fetched: Instant
+    public val fetched: Instant?
+        get() = snapshot.fetched
 
     /**
      * Whether a given version exists in the catalog.

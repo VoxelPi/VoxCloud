@@ -54,5 +54,5 @@ public interface Artifact<D : ArtifactCatalogState, F : ArtifactFilter, M : Arti
     /**
      * Removes unused versions from this repository.
      */
-    public fun purge(): Result<List<ArtifactInstallation<M>>>
+    public suspend fun purge(): Result<List<ArtifactInstallation<M>>>
 }

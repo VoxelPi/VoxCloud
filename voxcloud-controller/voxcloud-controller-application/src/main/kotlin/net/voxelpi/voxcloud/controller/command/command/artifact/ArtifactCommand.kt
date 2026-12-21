@@ -171,16 +171,18 @@ class ArtifactCommand {
                 val artifact: ArtifactImpl<*, *, *, *, *> = context["artifact"]
                 val tagId: String = context["tag"]
 
-                val tag = artifact.tags.delete(tagId).getOrElse {
-                    context.sender().sendMessage("Failed to delete tag '$tagId' of the artifact ${artifact.id}: ${it::class.simpleName} ${it.message ?: ""}")
-                    return@handler
-                }
-                if (tag == null) {
-                    context.sender().sendMessage("No tag with the id '$tagId' exists for the artifact ${artifact.id}")
-                    return@handler
-                }
+                controller.coroutineScope.launch(Dispatchers.IO) {
+                    val tag = artifact.tags.delete(tagId).getOrElse {
+                        context.sender().sendMessage("Failed to delete tag '$tagId' of the artifact ${artifact.id}: ${it::class.simpleName} ${it.message ?: ""}")
+                        return@launch
+                    }
+                    if (tag == null) {
+                        context.sender().sendMessage("No tag with the id '$tagId' exists for the artifact ${artifact.id}")
+                        return@launch
+                    }
 
-                context.sender().sendMessage("Deleted tag '$tagId' of the artifact ${artifact.id} (${tag.version})")
+                    context.sender().sendMessage("Deleted tag '$tagId' of the artifact ${artifact.id} (${tag.version})")
+                }
             }
         }
 
@@ -207,7 +209,7 @@ class ArtifactCommand {
             handler { context ->
                 val artifact: ArtifactImpl<*, *, *, *, *> = context["artifact"]
 
-                val installedVersions = artifact.repository.versions
+                val installedVersions = artifact.repository.content
                 context.sender().sendMessage("The repository of '${artifact.id}' contains ${installedVersions.size} versions:")
                 for ([version, installation] in installedVersions) {
                     val tags = artifact.tags.tags.filterValues { it.version == version }.keys
@@ -228,7 +230,7 @@ class ArtifactCommand {
                 context.sender().sendMessage("The repository of '${artifact.id}' contains ${installedVersions.size} versions:")
                 val usages = artifact.collectUsage()
 
-                for ([version, _] in installedVersions) {
+                for (version in installedVersions) {
                     val usages = usages.filter { it.version == version }.joinToString(", ") { usage ->
                         when (val consumer = usage.consumer) {
                             is ArtifactConsumer.ProxyInstance -> "PROXY"

@@ -2,6 +2,8 @@ package net.voxelpi.voxcloud.controller.artifact.catalog
 
 import com.google.gson.Gson
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactFilter
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVersion
 import net.voxelpi.voxcloud.controller.api.artifact.catalog.ArtifactCatalog
@@ -20,15 +22,14 @@ import kotlin.io.path.writeText
 class ArtifactCatalogImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactInstallationMeta<V>, out S : ArtifactConfiguredSource<*, D, F, M, *, V>, V : ArtifactVersion> private constructor(
     val source: S,
     val dataDirectory: Path,
-    state: D,
-    fetched: Instant,
+    snapshot: ArtifactCatalogSnapshot<D>,
     private val gson: Gson,
 ) : ArtifactCatalog<D, F, V> {
 
-    override var state: D = state
-        private set
+    private val mutationMutex = Mutex()
 
-    override var fetched: Instant = fetched
+    @Volatile
+    override var snapshot: ArtifactCatalogSnapshot<D> = snapshot
         private set
 
     val catalogFile = dataDirectory / "catalog.json"
@@ -37,27 +38,26 @@ class ArtifactCatalogImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : Arti
         return source.isVersionInCatalog(state, version)
     }
 
-    override suspend fun fetch(): Result<D> = runCatching {
-        // Fetch catalog.
-        this.state = source.fetchCatalogState(this.state).getOrThrow()
-        this.fetched = Instant.now()
-        save().onFailure {
-            logger.warn(it) { "Failed to store catalog of artifact '${source.id}'" }
-        }
+    override suspend fun fetch(): Result<D> = mutationMutex.withLock {
+        runCatching {
+            // Fetch catalog.
+            val snapshot = ArtifactCatalogSnapshot(Instant.now(), source.fetchCatalogState(this.state).getOrThrow())
+            save(snapshot).onFailure {
+                throw IllegalStateException("Failed to update catalog file", it)
+            }
+            this.snapshot = snapshot
 
-        return@runCatching this.state
+            return@runCatching this.state
+        }
     }
 
     /**
      * Writes the current catalog snapshot to disk.
      */
-    fun save(): Result<Unit> = synchronized(catalogFile) {
-        runCatching {
-            // Store fetched catalog.
-            val catalogFile = dataDirectory / "catalog.json"
-            catalogFile.createParentDirectories()
-            catalogFile.writeText(gson.toJson(ArtifactCatalogSnapshot(fetched, state)))
-        }
+    private fun save(newSnapshot: ArtifactCatalogSnapshot<D>): Result<Unit> = runCatching {
+        // Store fetched catalog.
+        catalogFile.createParentDirectories()
+        catalogFile.writeText(gson.toJson(newSnapshot))
     }
 
     override fun newestVersion(filter: F): V? {
@@ -81,15 +81,15 @@ class ArtifactCatalogImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : Arti
 
             // Parse previously fetched catalog if it exists.
             if (catalogFile.exists()) {
-                (val fetched, val state) = gson.fromJson(catalogFile.bufferedReader(), source.catalogSnapshotTypeToken)
-                return@runCatching ArtifactCatalogImpl(source, dataDirectory, state, fetched, gson)
+                val snapshot = gson.fromJson(catalogFile.bufferedReader(), source.catalogSnapshotTypeToken)
+                return@runCatching ArtifactCatalogImpl(source, dataDirectory, snapshot, gson)
             }
 
             // Otherwise fetch the latest state from the source.
-            val state = source.fetchCatalogState(null).getOrThrow()
-            val catalog = ArtifactCatalogImpl(source, dataDirectory, state, Instant.now(), gson)
-            catalog.save().onFailure {
-                logger.warn(it) { "Failed to store initial catalog of artifact '${source.id}'" }
+            val snapshot = ArtifactCatalogSnapshot(Instant.now(), source.fetchCatalogState(null).getOrThrow())
+            val catalog = ArtifactCatalogImpl(source, dataDirectory, snapshot, gson)
+            catalog.save(snapshot).onFailure {
+                throw IllegalStateException("Failed to store initial catalog", it)
             }
             return@runCatching catalog
         }

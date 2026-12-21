@@ -143,8 +143,8 @@ class ArtifactImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactIns
         }
     }
 
-    override fun purge(): Result<List<ArtifactInstallation<M>>> = runCatching {
-        val unusedVersions = repository.versions.keys - collectUsage().map { it.version }.toSet()
+    override suspend fun purge(): Result<List<ArtifactInstallation<M>>> = runCatching {
+        val unusedVersions = repository.versions - collectUsage().map { it.version }.toSet()
         return@runCatching buildList {
             for (version in unusedVersions) {
                 repository.uninstall(version).getOrThrow()?.let { add(it) }
