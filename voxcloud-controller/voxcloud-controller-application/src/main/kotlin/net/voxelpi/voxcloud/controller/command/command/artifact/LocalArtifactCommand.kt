@@ -1,13 +1,12 @@
 package net.voxelpi.voxcloud.controller.command.command.artifact
 
-import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileData
+import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactInstallation
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifact
-import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactFileMeta
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactFilter
+import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactInstallationMeta
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactSource
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactTag
 import net.voxelpi.voxcloud.controller.artifact.source.local.LocalArtifactVersion
@@ -26,7 +25,6 @@ import kotlin.time.measureTimedValue
 
 class LocalArtifactCommand {
 
-    @OptIn(DelicateCoroutinesApi::class)
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
         val application = event.application
@@ -42,7 +40,7 @@ class LocalArtifactCommand {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: LocalArtifact = context["artifact"]
 
-                    artifact.data.data.variants.keys
+                    artifact.catalog.state.variants.keys
                 }
             }
             required("version", stringParser()) {
@@ -50,7 +48,7 @@ class LocalArtifactCommand {
                     val artifact: LocalArtifact = context["artifact"]
 
                     val variantId: String = context["variant"]
-                    val variant = artifact.data.data.variants[variantId]
+                    val variant = artifact.catalog.state.variants[variantId]
                         ?: return@blockingStrings emptyList()
 
                     variant.versions.keys
@@ -61,7 +59,7 @@ class LocalArtifactCommand {
                 val artifact: LocalArtifact = context["artifact"]
 
                 val variantId: String = context["variant"]
-                val variant = artifact.data.data.variants[variantId] ?: run {
+                val variant = artifact.catalog.state.variants[variantId] ?: run {
                     context.sender().sendMessage("Unknown variant '$variantId' for artifact ${artifact.id}")
                     return@handler
                 }
@@ -76,7 +74,7 @@ class LocalArtifactCommand {
 
                 application.coroutineScope.launch(Dispatchers.IO) {
                     val (value, duration) = measureTimedValue {
-                        artifact.install(artifactVersion).getOrElse {
+                        artifact.repository.install(artifactVersion).getOrElse {
                             context.sender().sendMessage("Failed to install artifact: ${it.message}")
                             return@launch
                         }
@@ -95,7 +93,7 @@ class LocalArtifactCommand {
             optional("variant", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: LocalArtifact = context["artifact"]
-                    artifact.data.data.variants.keys
+                    artifact.catalog.state.variants.keys
                 }
             }
 
@@ -107,10 +105,10 @@ class LocalArtifactCommand {
                     val artifactService = context[CloudCommandManager.ARTIFACT_SERVICE_KEY]
 
                     val artifacts: Collection<LocalArtifact> = if (filterArtifact != null) listOf(filterArtifact) else artifactService.artifactsWithSource(LocalArtifactSource::class).values
-                    val installedArtifactFiles = mutableListOf<ArtifactFileData<LocalArtifactFileMeta>>()
+                    val installedArtifactFiles = mutableListOf<ArtifactInstallation<LocalArtifactInstallationMeta>>()
                     val duration = measureTime {
                         for (artifact: LocalArtifact in artifacts) {
-                            for ((variantId, variant) in artifact.data.data.variants) {
+                            for ((variantId, variant) in artifact.catalog.state.variants) {
                                 // Only update specific variant if specified.
                                 if (filterVariantId != null && filterVariantId != variantId) {
                                     continue
@@ -121,12 +119,12 @@ class LocalArtifactCommand {
 
                                     // Skip if file is unchanged.
                                     val availableHash = version.sha256
-                                    val existingHash = artifact.versions[artifactVersion]?.sha256
+                                    val existingHash = artifact.repository[artifactVersion]?.sha256
                                     if (existingHash != null && availableHash == existingHash) {
                                         continue
                                     }
 
-                                    val value = artifact.install(artifactVersion).getOrElse {
+                                    val value = artifact.repository.install(artifactVersion).getOrElse {
                                         context.sender().sendMessage("Failed to install artifact: ${it.message}")
                                         continue
                                     }
@@ -150,14 +148,14 @@ class LocalArtifactCommand {
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: LocalArtifact = context["artifact"]
-                    artifact.tags.keys
+                    artifact.tags.tags.keys
                 }
             }
             required("variant", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: LocalArtifact = context["artifact"]
 
-                    artifact.data.data.variants.keys
+                    artifact.catalog.state.variants.keys
                 }
             }
 
@@ -167,7 +165,7 @@ class LocalArtifactCommand {
                 val tagId: String = context["tag"]
 
                 val variantId: String = context["variant"]
-                if (variantId !in artifact.data.data.variants) {
+                if (variantId !in artifact.catalog.state.variants) {
                     context.sender().sendMessage("Unknown variant '$variantId' for artifact ${artifact.id}")
                     return@handler
                 }
@@ -190,7 +188,7 @@ class LocalArtifactCommand {
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: LocalArtifact = context["artifact"]
-                    artifact.tags.keys
+                    artifact.tags.tags.keys
                 }
             }
             required("version", stringParser()) {
@@ -201,7 +199,7 @@ class LocalArtifactCommand {
                     val tag: LocalArtifactTag = artifact.tags[tagId]
                         ?: return@blockingStrings emptyList()
 
-                    val variant = artifact.data.data.variants[tag.filter.variant]
+                    val variant = artifact.catalog.state.variants[tag.filter.variant]
                         ?: return@blockingStrings emptyList()
 
                     variant.versions.keys
@@ -217,7 +215,7 @@ class LocalArtifactCommand {
                     return@handler
                 }
 
-                val variant = artifact.data.data.variants[tag.filter.variant] ?: run {
+                val variant = artifact.catalog.state.variants[tag.filter.variant] ?: run {
                     context.sender().sendMessage("Unknown variant '${tag.filter.variant}' for artifact ${artifact.id}")
                     return@handler
                 }

@@ -1,12 +1,11 @@
 package net.voxelpi.voxcloud.controller.command.command.artifact
 
-import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactTag
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifact
-import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactData
+import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactCatalogState
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactFilter
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactTag
 import net.voxelpi.voxcloud.controller.artifact.source.fill.FillArtifactVersion
@@ -25,7 +24,6 @@ import kotlin.time.measureTimedValue
 
 class FillArtifactCommand {
 
-    @OptIn(DelicateCoroutinesApi::class)
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
         val application = event.application
@@ -40,7 +38,7 @@ class FillArtifactCommand {
             required("version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FillArtifact = context["artifact"]
-                    artifact.data.data.versions.keys
+                    artifact.catalog.state.versions.keys
                 }
             }
             optional("build", integerParser(0)) {
@@ -48,7 +46,7 @@ class FillArtifactCommand {
                     val artifact: FillArtifact = context["artifact"]
 
                     val versionId: String = context["version"]
-                    val version = artifact.data.data.versions[versionId]
+                    val version = artifact.catalog.state.versions[versionId]
                         ?: return@blockingStrings emptyList()
 
                     version.builds.map { it.toString() }
@@ -59,11 +57,11 @@ class FillArtifactCommand {
                     val artifact: FillArtifact = context["artifact"]
 
                     val versionId: String = context["version"]
-                    val version = artifact.data.data.versions[versionId]
+                    val version = artifact.catalog.state.versions[versionId]
                         ?: return@blockingStrings emptyList()
 
                     val buildId: Int = context.getOrDefault("build", version.builds.max())
-                    val build = artifact.data.data.builds[versionId]!![buildId]
+                    val build = artifact.catalog.state.builds[versionId]!![buildId]
                         ?: return@blockingStrings emptyList()
 
                     build.downloads.keys
@@ -74,18 +72,18 @@ class FillArtifactCommand {
                 val artifact: FillArtifact = context["artifact"]
 
                 val versionId: String = context["version"]
-                val version = artifact.data.data.versions[versionId] ?: run {
+                val version = artifact.catalog.state.versions[versionId] ?: run {
                     context.sender().sendMessage("Unknown version '$versionId' for artifact ${artifact.id}")
                     return@handler
                 }
 
                 val buildId: Int = context.getOrDefault("build", version.builds.max())
-                val build = artifact.data.data.builds[versionId]!![buildId] ?: run {
+                val build = artifact.catalog.state.builds[versionId]!![buildId] ?: run {
                     context.sender().sendMessage("Unknown build $buildId for version '$versionId' of artifact ${artifact.id}")
                     return@handler
                 }
 
-                val download = context.getOrDefault("download", artifact.config.defaultDownload)
+                val download = context.getOrDefault("download", artifact.source.config.defaultDownload)
                 if (download !in build.downloads) {
                     context.sender().sendMessage("Unknown download '$download' for build $buildId for version '$versionId' of artifact ${artifact.id}")
                     return@handler
@@ -95,7 +93,7 @@ class FillArtifactCommand {
 
                 application.coroutineScope.launch(Dispatchers.IO) {
                     val (value, duration) = measureTimedValue {
-                        artifact.install(artifactVersion).getOrElse {
+                        artifact.repository.install(artifactVersion).getOrElse {
                             context.sender().sendMessage("Failed to install artifact: ${it.message}")
                             return@launch
                         }
@@ -115,13 +113,13 @@ class FillArtifactCommand {
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FillArtifact = context["artifact"]
-                    artifact.tags.keys
+                    artifact.tags.tags.keys
                 }
             }
             required("version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FillArtifact = context["artifact"]
-                    artifact.data.data.versions.keys
+                    artifact.catalog.state.versions.keys
                 }
             }
             optional("download", stringParser()) {
@@ -129,7 +127,7 @@ class FillArtifactCommand {
                     val artifact: FillArtifact = context["artifact"]
 
                     val versionId: String = context["version"]
-                    artifact.data.data.builds[versionId]?.values?.flatMap { it.downloads.keys }?.toSet() ?: emptySet()
+                    artifact.catalog.state.builds[versionId]?.values?.flatMap { it.downloads.keys }?.toSet() ?: emptySet()
                 }
             }
             optional("channel", enumParser(FIllDownloadsAPI.Channel::class.java))
@@ -140,12 +138,12 @@ class FillArtifactCommand {
                 val tagId: String = context["tag"]
 
                 val versionId: String = context["version"]
-                if (versionId !in artifact.data.data.versions) {
+                if (versionId !in artifact.catalog.state.versions) {
                     context.sender().sendMessage("Unknown version '$versionId' for artifact ${artifact.id}")
                     return@handler
                 }
 
-                val download = context.getOrDefault("download", artifact.config.defaultDownload)
+                val download = context.getOrDefault("download", artifact.source.config.defaultDownload)
                 val channel = context.getOrDefault("channel", FIllDownloadsAPI.Channel.STABLE)
 
                 val filter = FillArtifactFilter(versionId, download, channel)
@@ -166,7 +164,7 @@ class FillArtifactCommand {
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FillArtifact = context["artifact"]
-                    artifact.tags.keys
+                    artifact.tags.tags.keys
                 }
             }
             required("build", integerParser(0)) {
@@ -177,11 +175,11 @@ class FillArtifactCommand {
                     val tag: FillArtifactTag = artifact.tags[tagId]
                         ?: return@blockingStrings emptyList()
 
-                    val version = artifact.data.data.versions[tag.filter.version]
+                    val version = artifact.catalog.state.versions[tag.filter.version]
                         ?: return@blockingStrings emptyList()
 
                     version.builds
-                        .filter { isBuildValidForTag(it, tag, artifact.data.data) }
+                        .filter { isBuildValidForTag(it, tag, artifact.catalog.state) }
                         .map { it.toString() }
                 }
             }
@@ -196,7 +194,7 @@ class FillArtifactCommand {
                 }
 
                 val build: Int = context["build"]
-                if (!isBuildValidForTag(build, tag, artifact.data.data)) {
+                if (!isBuildValidForTag(build, tag, artifact.catalog.state)) {
                     context.sender().sendMessage("Build $build of version ${tag.version} of artifact ${artifact.id} does not meet the requirements of the tag $tagId")
                     return@handler
                 }
@@ -210,7 +208,7 @@ class FillArtifactCommand {
         }
     }
 
-    private fun isBuildValidForTag(build: Int, tag: ArtifactTag<FillArtifactFilter, FillArtifactVersion>, data: FillArtifactData): Boolean {
+    private fun isBuildValidForTag(build: Int, tag: ArtifactTag<FillArtifactFilter, FillArtifactVersion>, data: FillArtifactCatalogState): Boolean {
         val buildData = data.builds[tag.filter.version]?.get(build)
             ?: return false
         return buildData.channel.isAtLeast(tag.filter.channel) && tag.filter.download in buildData.downloads

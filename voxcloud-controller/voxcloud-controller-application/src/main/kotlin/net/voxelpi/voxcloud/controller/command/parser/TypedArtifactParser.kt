@@ -18,7 +18,7 @@ import kotlin.reflect.KType
 import kotlin.reflect.jvm.javaType
 import kotlin.reflect.typeOf
 
-class TypedArtifactParser<C : Any, A : ArtifactImpl<*, *, *, *, *, *>>(
+class TypedArtifactParser<C : Any, A : ArtifactImpl<*, *, *, *, *>>(
     val artifactType: KType,
 ) : ArgumentParser<C, A>, BlockingSuggestionProvider<C> {
 
@@ -59,7 +59,7 @@ class TypedArtifactParser<C : Any, A : ArtifactImpl<*, *, *, *, *, *>>(
     }
 }
 
-inline fun <C : Any, reified A : ArtifactImpl<*, *, *, *, *, *>> typedArtifactParser(): ParserDescriptor<C, A> {
+inline fun <C : Any, reified A : ArtifactImpl<*, *, *, *, *>> typedArtifactParser(): ParserDescriptor<C, A> {
     val type = typeOf<A>()
 
     @Suppress("UNCHECKED_CAST")

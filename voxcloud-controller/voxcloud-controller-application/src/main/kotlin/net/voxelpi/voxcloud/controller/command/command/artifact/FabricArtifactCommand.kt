@@ -1,6 +1,5 @@
 package net.voxelpi.voxcloud.controller.command.command.artifact
 
-import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.voxelpi.event.annotation.Subscribe
@@ -21,7 +20,6 @@ import kotlin.time.measureTimedValue
 
 class FabricArtifactCommand {
 
-    @OptIn(DelicateCoroutinesApi::class)
     @Subscribe
     fun handle(event: CommandsRegistrationEvent) {
         val application = event.application
@@ -36,19 +34,19 @@ class FabricArtifactCommand {
             required("game_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FabricArtifact = context["artifact"]
-                    artifact.data.data.gameVersions
+                    artifact.catalog.state.gameVersions
                 }
             }
             optional("loader_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FabricArtifact = context["artifact"]
-                    artifact.data.data.loaderVersions
+                    artifact.catalog.state.loaderVersions
                 }
             }
             optional("installer_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FabricArtifact = context["artifact"]
-                    artifact.data.data.installerVersions
+                    artifact.catalog.state.installerVersions
                 }
             }
 
@@ -56,13 +54,13 @@ class FabricArtifactCommand {
                 val artifact: FabricArtifact = context["artifact"]
 
                 val gameVersion: String = context["game_version"]
-                val loaderVersion: String = context.getOrDefault("loader_version", artifact.data.data.recommendedLoaderVersion)
-                val installerVersion: String = context.getOrDefault("installer_version", artifact.data.data.recommendedInstallerVersion)
+                val loaderVersion: String = context.getOrDefault("loader_version", artifact.catalog.state.recommendedLoaderVersion)
+                val installerVersion: String = context.getOrDefault("installer_version", artifact.catalog.state.recommendedInstallerVersion)
                 val artifactVersion = FabricArtifactVersion(gameVersion, loaderVersion, installerVersion)
 
                 application.coroutineScope.launch(Dispatchers.IO) {
                     val (value, duration) = measureTimedValue {
-                        artifact.install(artifactVersion).getOrElse {
+                        artifact.repository.install(artifactVersion).getOrElse {
                             context.sender().sendMessage("Failed to install artifact: ${it.message}")
                             return@launch
                         }
@@ -82,13 +80,13 @@ class FabricArtifactCommand {
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FabricArtifact = context["artifact"]
-                    artifact.tags.keys
+                    artifact.tags.tags.keys
                 }
             }
             required("game_version", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FabricArtifact = context["artifact"]
-                    artifact.data.data.gameVersions
+                    artifact.catalog.state.gameVersions
                 }
             }
             optional("use_stable_loader", booleanParser())
@@ -120,7 +118,7 @@ class FabricArtifactCommand {
             required("tag", stringParser()) {
                 suggestionProvider = SuggestionProvider.blockingStrings { context, _ ->
                     val artifact: FabricArtifact = context["artifact"]
-                    artifact.tags.keys
+                    artifact.tags.tags.keys
                 }
             }
             required("loader_version", stringParser()) {
@@ -132,9 +130,9 @@ class FabricArtifactCommand {
                         ?: return@blockingStrings emptyList()
 
                     if (tag.filter.useRecommendedLoader) {
-                        listOf(artifact.data.data.recommendedLoaderVersion)
+                        listOf(artifact.catalog.state.recommendedLoaderVersion)
                     } else {
-                        artifact.data.data.loaderVersions
+                        artifact.catalog.state.loaderVersions
                     }
                 }
             }
@@ -147,9 +145,9 @@ class FabricArtifactCommand {
                         ?: return@blockingStrings emptyList()
 
                     if (tag.filter.useRecommendedInstaller) {
-                        listOf(artifact.data.data.recommendedInstallerVersion)
+                        listOf(artifact.catalog.state.recommendedInstallerVersion)
                     } else {
-                        artifact.data.data.installerVersions
+                        artifact.catalog.state.installerVersions
                     }
                 }
             }

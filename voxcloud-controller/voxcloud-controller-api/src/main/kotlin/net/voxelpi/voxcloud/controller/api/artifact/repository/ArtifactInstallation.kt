@@ -1,10 +1,10 @@
-package net.voxelpi.voxcloud.controller.api.artifact.source
+package net.voxelpi.voxcloud.controller.api.artifact.repository
 
 import java.nio.file.Path
 import java.time.Instant
 
 @JvmRecord
-public data class ArtifactFileData<M : ArtifactFileMeta<*>>(
+public data class ArtifactInstallation<M : ArtifactInstallationMeta<*>>(
     val path: Path,
     val installedAt: Instant,
     val sha256: String,

@@ -1,6 +1,6 @@
 package net.voxelpi.voxcloud.controller.artifact.source.fill
 
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFilter
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactFilter
 import net.voxelpi.voxcloud.controller.util.FIllDownloadsAPI
 
 @JvmRecord

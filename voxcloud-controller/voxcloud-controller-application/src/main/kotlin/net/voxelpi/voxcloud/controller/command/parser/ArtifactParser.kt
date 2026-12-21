@@ -12,9 +12,9 @@ import org.incendo.cloud.parser.ParserDescriptor
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider
 import org.incendo.cloud.suggestion.Suggestion
 
-class ArtifactParser<C : Any> : ArgumentParser<C, ArtifactImpl<*, *, *, *, *, *>>, BlockingSuggestionProvider<C> {
+class ArtifactParser<C : Any> : ArgumentParser<C, ArtifactImpl<*, *, *, *, *>>, BlockingSuggestionProvider<C> {
 
-    override fun parse(commandContext: CommandContext<C>, commandInput: CommandInput): ArgumentParseResult<ArtifactImpl<*, *, *, *, *, *>> {
+    override fun parse(commandContext: CommandContext<C>, commandInput: CommandInput): ArgumentParseResult<ArtifactImpl<*, *, *, *, *>> {
         val artifactService = commandContext[CloudCommandManager.ARTIFACT_SERVICE_KEY]
 
         val input = commandInput.readString()
@@ -40,6 +40,6 @@ class ArtifactParser<C : Any> : ArgumentParser<C, ArtifactImpl<*, *, *, *, *, *>
         )
 }
 
-fun <C : Any> artifactParser(): ParserDescriptor<C, ArtifactImpl<*, *, *, *, *, *>> {
+fun <C : Any> artifactParser(): ParserDescriptor<C, ArtifactImpl<*, *, *, *, *>> {
     return ParserDescriptor.of(ArtifactParser(), ArtifactImpl::class.java)
 }

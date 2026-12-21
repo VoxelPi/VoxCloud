@@ -1,13 +1,13 @@
 package net.voxelpi.voxcloud.controller.artifact.source.fabric
 
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFileMeta
+import net.voxelpi.voxcloud.controller.api.artifact.repository.ArtifactInstallationMeta
 
 @JvmRecord
-data class FabricArtifactFileMeta(
+data class FabricArtifactInstallationMeta(
     val gameVersion: String,
     val loaderVersion: String,
     val installerVersion: String,
-) : ArtifactFileMeta<FabricArtifactVersion> {
+) : ArtifactInstallationMeta<FabricArtifactVersion> {
 
     override fun artifactFileVersion(): FabricArtifactVersion {
         return FabricArtifactVersion(gameVersion, loaderVersion, installerVersion)

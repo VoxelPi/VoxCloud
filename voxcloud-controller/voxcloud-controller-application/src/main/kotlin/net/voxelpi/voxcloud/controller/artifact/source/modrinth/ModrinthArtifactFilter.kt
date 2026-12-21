@@ -1,6 +1,6 @@
 package net.voxelpi.voxcloud.controller.artifact.source.modrinth
 
-import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactFilter
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactFilter
 import net.voxelpi.voxcloud.controller.util.ModrinthAPI
 
 @JvmRecord
