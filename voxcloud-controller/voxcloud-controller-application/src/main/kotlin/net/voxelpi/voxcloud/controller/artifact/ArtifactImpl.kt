@@ -48,11 +48,10 @@ class ArtifactImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactIns
             ?: throw IllegalArgumentException("Unknown tag '${tagId}' for artifact ${id}.")
 
         // Check if the version is actually installed.
-        if (tag.version !in repository) {
-            throw IllegalArgumentException("The version ${tag.version} of artifact ${id} is not installed.")
-        }
+        val installation = repository[tag.version]
+            ?: throw IllegalArgumentException("The version ${tag.version} of artifact $id is not installed.")
 
-        val sourceFile = repository.installationFile(tag.version)
+        val sourceFile = repository.repositoryDirectory / installation.path
         val destinationFile = if (destination.isDirectory()) {
             destination / sourceFile.name
         } else {

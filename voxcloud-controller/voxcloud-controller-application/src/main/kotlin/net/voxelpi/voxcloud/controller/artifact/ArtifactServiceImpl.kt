@@ -109,7 +109,7 @@ class ArtifactServiceImpl(
     ): Map<String, ArtifactImpl<D, F, M, ArtifactConfiguredSource<C, D, F, M, S, V>, V>> {
         @Suppress("UNCHECKED_CAST")
         return artifacts
-            .filter { it.value.source::class.isSubclassOf(sourceClass) }
+            .filter { it.value.source.source::class.isSubclassOf(sourceClass) }
             .mapValues { [_, value] -> value as ArtifactImpl<D, F, M, ArtifactConfiguredSource<C, D, F, M, S, V>, V> }
     }
 

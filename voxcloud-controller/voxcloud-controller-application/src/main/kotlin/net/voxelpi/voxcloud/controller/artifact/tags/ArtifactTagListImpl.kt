@@ -28,7 +28,8 @@ class ArtifactTagListImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : Arti
     private val gson: Gson,
 ) : ArtifactTagList<F, V> {
 
-    override val tags: MutableMap<String, ArtifactTag<F, V>> = mutableMapOf()
+    override val tags: Map<String, ArtifactTag<F, V>>
+        field = mutableMapOf()
 
     val tagsFile = dataDirectory / "tags.json"
 

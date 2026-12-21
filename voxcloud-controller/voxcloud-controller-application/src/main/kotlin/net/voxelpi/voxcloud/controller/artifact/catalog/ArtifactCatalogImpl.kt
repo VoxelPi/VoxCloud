@@ -12,6 +12,7 @@ import net.voxelpi.voxcloud.controller.api.artifact.source.ArtifactConfiguredSou
 import java.nio.file.Path
 import java.time.Instant
 import kotlin.io.path.bufferedReader
+import kotlin.io.path.createParentDirectories
 import kotlin.io.path.div
 import kotlin.io.path.exists
 import kotlin.io.path.writeText
@@ -54,6 +55,7 @@ class ArtifactCatalogImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : Arti
         runCatching {
             // Store fetched catalog.
             val catalogFile = dataDirectory / "catalog.json"
+            catalogFile.createParentDirectories()
             catalogFile.writeText(gson.toJson(ArtifactCatalogSnapshot(fetched, state)))
         }
     }
@@ -86,7 +88,9 @@ class ArtifactCatalogImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : Arti
             // Otherwise fetch the latest state from the source.
             val state = source.fetchCatalogState(null).getOrThrow()
             val catalog = ArtifactCatalogImpl(source, dataDirectory, state, Instant.now(), gson)
-            catalog.save()
+            catalog.save().onFailure {
+                logger.warn(it) { "Failed to store initial catalog of artifact '${source.id}'" }
+            }
             return@runCatching catalog
         }
     }

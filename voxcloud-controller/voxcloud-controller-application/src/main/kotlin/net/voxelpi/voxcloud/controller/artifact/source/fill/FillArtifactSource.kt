@@ -101,10 +101,11 @@ object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactCatal
         catalog: FillArtifactCatalogState,
         version: FillArtifactVersion,
     ): String {
-        return (config.nameTemplate ?: "{id}-{version}+build.{build}.jar")
+        return (config.nameTemplate ?: "{id}-{version}+build.{build}+{download}.jar")
             .replace("{id}", id)
             .replace("{version}", version.version)
             .replace("{build}", version.build.toString())
+            .replace("{download}", version.download)
     }
 
     override fun supportedPlatforms(config: FillArtifactConfig, fileMeta: FillArtifactInstallationMeta): Set<InstancePlatform> {
