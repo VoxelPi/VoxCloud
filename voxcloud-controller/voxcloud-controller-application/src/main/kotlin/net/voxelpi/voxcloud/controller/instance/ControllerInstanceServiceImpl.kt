@@ -29,6 +29,7 @@ import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundI
 import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
+import net.voxelpi.voxcloud.controller.api.instance.InstanceDeploymentOptions
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyConfig
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerConfig
@@ -375,6 +376,7 @@ class ControllerInstanceServiceImpl(
             application.cloud.entityService,
             config,
             directory,
+            template.deploymentOptions,
             port,
             proxyForwardingSecret,
         ).getOrThrow()
@@ -416,6 +418,7 @@ class ControllerInstanceServiceImpl(
                 application.cloud.entityService,
                 config,
                 directory,
+                config.deployment,
                 port,
                 proxyForwardingSecret,
             )
@@ -518,6 +521,8 @@ class ControllerInstanceServiceImpl(
 
             val includes = json["includes"].asJsonArray.map { it.asString }
 
+            val deploymentOptions = gson.fromJson(json["deployment"], InstanceDeploymentOptions::class.java)
+
             return@runCatching ControllerServerConfig.Standalone(
                 id,
                 platform,
@@ -528,6 +533,7 @@ class ControllerInstanceServiceImpl(
                 application,
                 addons,
                 includes,
+                deploymentOptions,
             )
         }
     }

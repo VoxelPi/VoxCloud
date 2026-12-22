@@ -153,7 +153,7 @@ internal class ControllerInstanceProcess(
                 args.add("-Dcom.mojang.eula.agree=true")
             }
             is InstancePlatform.Proxy.Velocity -> {
-                args.addAll(listOf("-Xms512M", "-Xmx512M", "-XX:+UseG1GC", "-XX:G1HeapRegionSize=4M", "-XX:+UnlockExperimentalVMOptions", "-XX:+ParallelRefProcEnabled", "-XX:+AlwaysPreTouch"))
+                args.addAll(emptyList())
             }
         }
 

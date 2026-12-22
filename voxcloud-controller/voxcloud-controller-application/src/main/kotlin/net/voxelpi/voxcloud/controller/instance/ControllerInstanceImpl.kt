@@ -13,6 +13,7 @@ import net.voxelpi.voxcloud.controller.ControllerContextImpl
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDeployment
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceConfig
+import net.voxelpi.voxcloud.controller.api.instance.InstanceDeploymentOptions
 import org.apache.commons.io.file.PathUtils
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -32,6 +33,7 @@ abstract class ControllerInstanceImpl(
     config: ControllerInstanceConfig,
     override val entity: CloudEntitySubscription,
     override val directory: Path,
+    override val deploymentOptions: InstanceDeploymentOptions,
     override val port: Int,
     val proxyForwardingSecret: String,
 ) : AbstractCloudInstanceImpl, ControllerInstance {

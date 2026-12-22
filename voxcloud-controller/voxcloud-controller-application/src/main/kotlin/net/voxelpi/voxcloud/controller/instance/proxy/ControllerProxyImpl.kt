@@ -12,6 +12,7 @@ import net.voxelpi.voxcloud.cloud.instance.proxy.AbstractCloudProxyImpl
 import net.voxelpi.voxcloud.cloud.instance.proxy.InternalProxyProperties
 import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.ControllerContextImpl
+import net.voxelpi.voxcloud.controller.api.instance.InstanceDeploymentOptions
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxy
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyConfig
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceImpl
@@ -22,9 +23,10 @@ class ControllerProxyImpl private constructor(
     override val config: ControllerProxyConfig,
     entity: CloudEntitySubscription,
     directory: Path,
+    deploymentOptions: InstanceDeploymentOptions,
     port: Int,
     proxyForwardingSecret: String,
-) : ControllerInstanceImpl(controller, config, entity, directory, port, proxyForwardingSecret), AbstractCloudProxyImpl, ControllerProxy {
+) : ControllerInstanceImpl(controller, config, entity, directory, deploymentOptions, port, proxyForwardingSecret), AbstractCloudProxyImpl, ControllerProxy {
 
     override val platform: InstancePlatform.Proxy
         get() = config.platform
@@ -40,6 +42,7 @@ class ControllerProxyImpl private constructor(
             entityService: CloudEntityService,
             config: ControllerProxyConfig,
             directory: Path,
+            deploymentOptions: InstanceDeploymentOptions,
             port: Int,
             proxyForwardingSecret: String,
         ): Result<ControllerProxyImpl> = runCatching {
@@ -67,7 +70,7 @@ class ControllerProxyImpl private constructor(
             ).getOrThrow()
 
             // Create and return the proxy.
-            ControllerProxyImpl(controller, config, entity, directory, port, proxyForwardingSecret)
+            ControllerProxyImpl(controller, config, entity, directory, deploymentOptions, port, proxyForwardingSecret)
         }
     }
 }

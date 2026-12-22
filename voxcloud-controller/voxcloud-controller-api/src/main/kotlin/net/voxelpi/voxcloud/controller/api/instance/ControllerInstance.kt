@@ -30,4 +30,9 @@ public interface ControllerInstance : CloudInstance {
      * The installed addon artifacts.
      */
     public val installedAddons: List<ArtifactDeployment>
+
+    /**
+     * The deployment options of this instance.
+     */
+    public val deploymentOptions: InstanceDeploymentOptions
 }

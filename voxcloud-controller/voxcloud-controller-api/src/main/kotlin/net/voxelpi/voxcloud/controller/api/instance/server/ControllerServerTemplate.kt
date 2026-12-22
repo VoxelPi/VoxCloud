@@ -6,6 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.entity.tag.state.TagSetState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceTemplate
+import net.voxelpi.voxcloud.controller.api.instance.InstanceDeploymentOptions
 
 @JvmRecord
 public data class ControllerServerTemplate(
@@ -19,6 +20,7 @@ public data class ControllerServerTemplate(
     override val application: ArtifactDescriptor,
     override val addons: List<ArtifactDescriptor>,
     override val includes: List<String>,
+    override val deploymentOptions: InstanceDeploymentOptions,
 ) : ControllerInstanceTemplate {
 
     public fun createConfig(id: CloudId): ControllerServerConfig.Template {

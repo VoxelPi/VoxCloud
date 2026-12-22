@@ -46,4 +46,9 @@ public interface ControllerInstanceTemplate {
      * The includes of the template.
      */
     public val includes: List<String>
+
+    /**
+     * The deployment options of this instance.
+     */
+    public val deploymentOptions: InstanceDeploymentOptions
 }

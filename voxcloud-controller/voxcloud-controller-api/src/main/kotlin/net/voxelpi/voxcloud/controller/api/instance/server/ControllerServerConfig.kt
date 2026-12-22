@@ -6,6 +6,7 @@ import net.voxelpi.voxcloud.cloud.api.entity.tag.state.TagSetState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceConfig
+import net.voxelpi.voxcloud.controller.api.instance.InstanceDeploymentOptions
 
 public interface ControllerServerConfig : ControllerInstanceConfig {
 
@@ -14,6 +15,8 @@ public interface ControllerServerConfig : ControllerInstanceConfig {
     override val platform: InstancePlatform.Server
 
     public val startOnLoad: Boolean
+
+    public val deployment: InstanceDeploymentOptions
 
     @JvmRecord
     public data class Template(
@@ -32,6 +35,9 @@ public interface ControllerServerConfig : ControllerInstanceConfig {
         override val tags: TagSetState
             get() = template.tags
 
+        override val deployment: InstanceDeploymentOptions
+            get() = template.deploymentOptions
+
         override val startOnLoad: Boolean
             get() = startOnLoadOverride ?: template.startOnLoad
     }
@@ -47,5 +53,6 @@ public interface ControllerServerConfig : ControllerInstanceConfig {
         override val application: ArtifactDescriptor,
         override val addons: List<ArtifactDescriptor>,
         override val includes: List<String>,
+        override val deployment: InstanceDeploymentOptions,
     ) : ControllerInstanceConfig.Standalone, ControllerServerConfig
 }

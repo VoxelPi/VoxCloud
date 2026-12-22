@@ -10,6 +10,7 @@ import net.voxelpi.voxcloud.cloud.api.instance.server.ServerProperties
 import net.voxelpi.voxcloud.cloud.api.instance.server.ServerTags
 import net.voxelpi.voxcloud.cloud.instance.server.AbstractCloudServerImpl
 import net.voxelpi.voxcloud.controller.ControllerContextImpl
+import net.voxelpi.voxcloud.controller.api.instance.InstanceDeploymentOptions
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServer
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerConfig
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceImpl
@@ -20,9 +21,10 @@ class ControllerServerImpl private constructor(
     override val config: ControllerServerConfig,
     entity: CloudEntitySubscription,
     directory: Path,
+    deploymentOptions: InstanceDeploymentOptions,
     port: Int,
     proxyForwardingSecret: String,
-) : ControllerInstanceImpl(controller, config, entity, directory, port, proxyForwardingSecret), AbstractCloudServerImpl, ControllerServer {
+) : ControllerInstanceImpl(controller, config, entity, directory, deploymentOptions, port, proxyForwardingSecret), AbstractCloudServerImpl, ControllerServer {
 
     override val platform: InstancePlatform.Server = config.platform
 
@@ -37,6 +39,7 @@ class ControllerServerImpl private constructor(
             entityService: CloudEntityService,
             config: ControllerServerConfig,
             directory: Path,
+            deploymentOptions: InstanceDeploymentOptions,
             port: Int,
             proxyForwardingSecret: String,
         ): ControllerServerImpl {
@@ -60,7 +63,7 @@ class ControllerServerImpl private constructor(
                 initialTags,
             ).getOrThrow()
 
-            return ControllerServerImpl(controller, config, entity, directory, port, proxyForwardingSecret)
+            return ControllerServerImpl(controller, config, entity, directory, deploymentOptions, port, proxyForwardingSecret)
         }
     }
 }

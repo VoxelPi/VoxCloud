@@ -14,6 +14,7 @@ import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapSt
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
+import net.voxelpi.voxcloud.controller.api.instance.InstanceDeploymentOptions
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyTemplate
 import net.voxelpi.voxcloud.controller.api.instance.server.ControllerServerTemplate
 import java.nio.file.Path
@@ -101,12 +102,14 @@ class ControllerInstanceTemplateService(
         }
         val addons = addonsConfigName?.let { addonsConfigName ->
             gson.fromJson(json[addonsConfigName], gsonTypeTokenOf<Map<String, String>>())
-                .map { (artifact, tag) -> ArtifactDescriptor(artifact, tag) }
+                .map { [artifact, tag] -> ArtifactDescriptor(artifact, tag) }
         } ?: emptyList()
 
         val includes = json["includes"].asJsonArray.map { it.asString }
 
-        return@runCatching ControllerProxyTemplate(id, name, platform, properties, tags, application, addons, includes)
+        val deploymentOptions = gson.fromJson(json["deployment"], InstanceDeploymentOptions::class.java)
+
+        return@runCatching ControllerProxyTemplate(id, name, platform, properties, tags, application, addons, includes, deploymentOptions)
     }
 
     private fun parseServerTemplate(gson: Gson, json: JsonElement): Result<ControllerServerTemplate> = runCatching {
@@ -136,10 +139,12 @@ class ControllerInstanceTemplateService(
         }
         val addons = addonsConfigName?.let { addonsConfigName ->
             gson.fromJson(json[addonsConfigName], gsonTypeTokenOf<Map<String, String>>())
-                .map { (artifact, tag) -> ArtifactDescriptor(artifact, tag) }
+                .map { [artifact, tag] -> ArtifactDescriptor(artifact, tag) }
         } ?: emptyList()
 
         val includes = json["includes"].asJsonArray.map { it.asString }
+
+        val deploymentOptions = gson.fromJson(json["deployment"], InstanceDeploymentOptions::class.java)
 
         return@runCatching ControllerServerTemplate(
             id,
@@ -152,6 +157,7 @@ class ControllerInstanceTemplateService(
             application,
             addons,
             includes,
+            deploymentOptions,
         )
     }
 
