@@ -104,7 +104,7 @@ class ArtifactServiceImpl(
         }
 
         // Load the artifact.
-        return@runCatching ArtifactImpl.create(id, source, definition, dataDirectory / id, gson).getOrThrow()
+        return@runCatching ArtifactImpl.create(id, source, definition, dataDirectory / id, definition.deployment, gson).getOrThrow()
     }
 
     override fun <C : ArtifactConfig, D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactInstallationMeta<V>, S : ArtifactSource<C, D, F, M, V>, V : ArtifactVersion> artifactsWithSource(

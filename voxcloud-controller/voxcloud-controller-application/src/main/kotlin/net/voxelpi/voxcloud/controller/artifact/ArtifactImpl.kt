@@ -7,6 +7,7 @@ import net.voxelpi.voxcloud.controller.api.artifact.ArtifactConfig
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactConsumer
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDefinition
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDeployment
+import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDeploymentOptions
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactFilter
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactUsage
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactVersion
@@ -19,12 +20,14 @@ import net.voxelpi.voxcloud.controller.artifact.catalog.ArtifactCatalogImpl
 import net.voxelpi.voxcloud.controller.artifact.repository.ArtifactRepositoryImpl
 import net.voxelpi.voxcloud.controller.artifact.tags.ArtifactTagListImpl
 import java.nio.file.Path
+import kotlin.io.path.absolutePathString
 import kotlin.io.path.createLinkPointingTo
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.div
 import kotlin.io.path.isDirectory
 import kotlin.io.path.name
+import kotlin.text.replace
 
 class ArtifactImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactInstallationMeta<V>, out S : ArtifactConfiguredSource<*, D, F, M, *, V>, V : ArtifactVersion>(
     override val id: String,
@@ -33,6 +36,7 @@ class ArtifactImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactIns
     override val repository: ArtifactRepositoryImpl<D, F, M, S, V>,
     override val tags: ArtifactTagListImpl<D, F, M, S, V>,
     val dataDirectory: Path,
+    val deploymentConfiguration: ArtifactDeploymentOptions,
 ) : Artifact<D, F, M, S, V> {
 
     override fun newestKnownVersion(filter: F): V? {
@@ -68,6 +72,14 @@ class ArtifactImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactIns
             tagId,
             tag.version,
             destinationFile,
+            ArtifactDeploymentOptions(
+                jvmArguments = deploymentConfiguration.jvmArguments.map {
+                    it
+                        .replace("{artifact_id}", source.id)
+                        .replace("{artifact_file}", sourceFile.absolutePathString())
+                        .replace("{artifact_directory}", sourceFile.parent.absolutePathString())
+                }
+            ),
         )
     }
 
@@ -159,6 +171,7 @@ class ArtifactImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactIns
             source: S,
             definition: ArtifactDefinition<C>,
             dataDirectory: Path,
+            deploymentConfiguration: ArtifactDeploymentOptions,
             gson: Gson,
         ): Result<ArtifactImpl<D, F, M, ArtifactConfiguredSource<C, D, F, M, S, V>, V>> = runCatching {
             // Configure the artifact source.
@@ -196,7 +209,7 @@ class ArtifactImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactIns
             }
 
             // Construct and return the artifact.
-            return@runCatching ArtifactImpl(id, configuredSource, catalog, repository, tags, dataDirectory)
+            return@runCatching ArtifactImpl(id, configuredSource, catalog, repository, tags, dataDirectory, deploymentConfiguration)
         }
     }
 }

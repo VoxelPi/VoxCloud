@@ -150,6 +150,10 @@ internal class ControllerInstanceProcess(
             }
         }
 
+        // Add jvm arguments from the application artifact.
+        val jvmArguments = instance.installedApplication!!.options.jvmArguments
+        args.addAll(jvmArguments)
+
         // Specify application
         args.add("-jar")
         args.add(applicationPath.toString())

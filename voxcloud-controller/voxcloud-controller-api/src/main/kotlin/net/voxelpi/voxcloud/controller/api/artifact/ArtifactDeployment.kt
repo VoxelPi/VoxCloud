@@ -8,4 +8,5 @@ public data class ArtifactDeployment(
     val tag: String,
     val version: ArtifactVersion,
     val path: Path,
+    val options: ArtifactDeploymentOptions,
 )
