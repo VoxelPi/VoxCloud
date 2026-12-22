@@ -73,11 +73,16 @@ class ArtifactImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : ArtifactIns
             tag.version,
             destinationFile,
             ArtifactDeploymentOptions(
-                jvmArguments = deploymentConfiguration.jvmArguments.map {
-                    it
-                        .replace("{artifact_id}", source.id)
-                        .replace("{artifact_file}", sourceFile.absolutePathString())
-                        .replace("{artifact_directory}", sourceFile.parent.absolutePathString())
+                jvmArguments = buildList {
+                    addAll(
+                        deploymentConfiguration.jvmArguments.map {
+                            it
+                                .replace("{artifact_id}", source.id)
+                                .replace("{artifact_file}", sourceFile.absolutePathString())
+                                .replace("{artifact_directory}", sourceFile.parent.absolutePathString())
+                        }
+                    )
+                    addAll(catalog.jvmFlags(installation.meta.artifactFileVersion()))
                 }
             ),
         )

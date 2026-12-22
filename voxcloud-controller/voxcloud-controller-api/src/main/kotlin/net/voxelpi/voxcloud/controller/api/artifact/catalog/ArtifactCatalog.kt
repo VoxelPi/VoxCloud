@@ -42,4 +42,9 @@ public interface ArtifactCatalog<D : ArtifactCatalogState, F : ArtifactFilter, V
     public fun newestVersion(
         filter: F,
     ): V?
+
+    /**
+     * Additional jvm flags that should be applied for a given [version].
+     */
+    public fun jvmFlags(version: V): List<String>
 }

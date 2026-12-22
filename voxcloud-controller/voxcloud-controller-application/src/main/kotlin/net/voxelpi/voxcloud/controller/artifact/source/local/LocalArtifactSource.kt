@@ -140,4 +140,8 @@ object LocalArtifactSource : ArtifactSource<LocalArtifactConfig, LocalArtifactCa
         val maxVersion = catalog.variants[filter.variant]?.versions?.keys?.maxByOrNull { Version.parse(it, false) } ?: return null
         return LocalArtifactVersion(filter.variant, maxVersion)
     }
+
+    override fun jvmParameters(config: LocalArtifactConfig, catalog: LocalArtifactCatalogState, version: LocalArtifactVersion): List<String> {
+        return emptyList()
+    }
 }

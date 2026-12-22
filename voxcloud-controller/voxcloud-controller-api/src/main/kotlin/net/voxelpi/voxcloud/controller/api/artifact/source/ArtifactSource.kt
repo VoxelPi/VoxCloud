@@ -134,4 +134,9 @@ public abstract class ArtifactSource<C : ArtifactConfig, D : ArtifactCatalogStat
     }
 
     public abstract fun supportedPlatforms(config: C, fileMeta: M): Set<InstancePlatform>
+
+    /**
+     * Additional jvm parameters that should be applied.
+     */
+    public abstract fun jvmParameters(config: C, catalog: D, version: V): List<String>
 }

@@ -138,4 +138,11 @@ public data class ArtifactConfiguredSource<C : ArtifactConfig, D : ArtifactCatal
     ): V? {
         return source.selectNewestInstalledVersion(config, catalog, versions)
     }
+
+    /**
+     * Additional jvm parameters that should be applied.
+     */
+    public fun jvmParameters(catalog: D, version: V): List<String> {
+        return source.jvmParameters(config, catalog, version)
+    }
 }

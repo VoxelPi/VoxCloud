@@ -192,6 +192,8 @@ internal class ControllerInstanceProcess(
             }
         }
 
+        logger.info { "TEST: ${args.joinToString(" ")}" }
+
         return args
     }
 }

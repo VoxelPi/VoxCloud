@@ -162,4 +162,9 @@ object FillArtifactSource : ArtifactSource<FillArtifactConfig, FillArtifactCatal
             .maxOrNull() ?: return null
         return FillArtifactVersion(filter.version, maxBuildWithDownload, filter.download)
     }
+
+    override fun jvmParameters(config: FillArtifactConfig, catalog: FillArtifactCatalogState, version: FillArtifactVersion): List<String> {
+        val presetId = config.jvmOptionsPreset ?: return emptyList()
+        return catalog.versions[version.version]?.version?.java?.flags?.get(presetId) ?: emptyList()
+    }
 }

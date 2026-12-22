@@ -8,4 +8,5 @@ data class FillArtifactConfig(
     val defaultDownload: String,
     val nameTemplate: String?,
     val perBuildFolders: Boolean,
+    val jvmOptionsPreset: String?,
 ) : ArtifactConfig

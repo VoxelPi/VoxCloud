@@ -64,6 +64,10 @@ class ArtifactCatalogImpl<D : ArtifactCatalogState, F : ArtifactFilter, M : Arti
         return source.newestCatalogVersion(state, filter)
     }
 
+    override fun jvmFlags(version: V): List<String> {
+        return source.jvmParameters(state, version)
+    }
+
     companion {
         private val logger = KotlinLogging.logger {}
 

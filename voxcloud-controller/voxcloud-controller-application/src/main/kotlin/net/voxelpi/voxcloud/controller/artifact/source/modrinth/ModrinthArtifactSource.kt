@@ -116,6 +116,10 @@ object ModrinthArtifactSource : ArtifactSource<ModrinthArtifactConfig, ModrinthA
         return ModrinthArtifactVersion(maxAvailableVersion.versionNumber, maxAvailableVersion.id)
     }
 
+    override fun jvmParameters(config: ModrinthArtifactConfig, catalog: ModrinthArtifactCatalogState, version: ModrinthArtifactVersion): List<String> {
+        return emptyList()
+    }
+
     private fun platformFromLoader(loader: String): InstancePlatform? {
         return when (loader) {
             "paper", "bukkit", "spigot" -> InstancePlatform.Server.Paper

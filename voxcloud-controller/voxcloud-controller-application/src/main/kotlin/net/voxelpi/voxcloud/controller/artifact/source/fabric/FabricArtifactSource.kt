@@ -144,4 +144,8 @@ object FabricArtifactSource : ArtifactSource<FabricArtifactConfig, FabricArtifac
 
         return FabricArtifactVersion(filter.gameVersion, loaderVersion, installerVersion)
     }
+
+    override fun jvmParameters(config: FabricArtifactConfig, catalog: FabricArtifactCatalogState, version: FabricArtifactVersion): List<String> {
+        return emptyList()
+    }
 }
