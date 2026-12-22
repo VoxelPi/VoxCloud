@@ -124,10 +124,17 @@ internal class ControllerInstanceProcess(
     }
 
     private fun buildProcess(instance: ControllerInstanceImpl, controllerId: String): Process {
-        val processBuilder = ProcessBuilder(generateProcessCommand(instance))
-        processBuilder.directory(instance.directory.toFile())
-        processBuilder.environment()["VOXCLOUD_INSTANCE_ID"] = instance.id.qualifier
-        processBuilder.environment()["VOXCLOUD_CONTROLLER_ID"] = controllerId
+        val processBuilder = ProcessBuilder(generateProcessCommand(instance)).apply {
+            directory(instance.directory.toFile())
+
+            // Build process environment.
+            environment().putAll(processPlaceholders(instance.installedApplication!!.options.environment, instance))
+            for (addon in instance.installedAddons) {
+                environment().putAll(processPlaceholders(addon.options.environment, instance))
+            }
+            environment()["VOXCLOUD_INSTANCE_ID"] = instance.id.qualifier
+            environment()["VOXCLOUD_CONTROLLER_ID"] = controllerId
+        }
         return processBuilder.redirectErrorStream(true).start()
     }
 
@@ -192,8 +199,15 @@ internal class ControllerInstanceProcess(
             }
         }
 
-        logger.info { "TEST: ${args.joinToString(" ")}" }
-
         return args
+    }
+
+    private fun processPlaceholders(input: String, instance: ControllerInstanceImpl): String {
+        return input
+            .replace("{PROXY_FORWARDING_SECRET}", instance.proxyForwardingSecret)
+    }
+
+    private fun <K> processPlaceholders(input: Map<K, String>, instance: ControllerInstanceImpl): Map<K, String> {
+        return input.mapValues { processPlaceholders(it.value, instance) }
     }
 }

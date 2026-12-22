@@ -40,6 +40,8 @@ import net.voxelpi.voxcloud.controller.instance.server.ControllerServerImpl
 import net.voxelpi.voxcloud.controller.instance.server.ServerPortAllocator
 import org.jetbrains.annotations.ApiStatus
 import java.nio.file.Path
+import java.security.SecureRandom
+import java.util.Base64
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.bufferedReader
@@ -68,6 +70,8 @@ class ControllerInstanceServiceImpl(
 
     private lateinit var externalServerMonitor: CloudEntityMonitor
     private lateinit var externalProxyMonitor: SingletonCloudEntityTracker
+
+    private val proxyForwardingSecret: String = generateForwardingSecret()
 
     suspend fun init(safeMode: Boolean) {
         val gson = GsonBuilder().apply {
@@ -366,7 +370,14 @@ class ControllerInstanceServiceImpl(
         val port = application.config.port
 
         // Create proxy instance.
-        val proxy = ControllerProxyImpl.create(application.controller, application.cloud.entityService, config, directory, port).getOrThrow()
+        val proxy = ControllerProxyImpl.create(
+            application.controller,
+            application.cloud.entityService,
+            config,
+            directory,
+            port,
+            proxyForwardingSecret,
+        ).getOrThrow()
         this.proxy = proxy
         proxy
     }
@@ -406,6 +417,7 @@ class ControllerInstanceServiceImpl(
                 config,
                 directory,
                 port,
+                proxyForwardingSecret,
             )
             servers[server.id.uniqueId] = server
             server
@@ -518,6 +530,14 @@ class ControllerInstanceServiceImpl(
                 includes,
             )
         }
+    }
+
+    private fun generateForwardingSecret(): String {
+        val bytes = ByteArray(32)
+        SecureRandom().nextBytes(bytes)
+        return Base64.getUrlEncoder()
+            .withoutPadding()
+            .encodeToString(bytes)
     }
 
     companion object {

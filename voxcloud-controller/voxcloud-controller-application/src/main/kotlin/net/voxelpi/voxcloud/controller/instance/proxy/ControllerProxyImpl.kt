@@ -23,7 +23,8 @@ class ControllerProxyImpl private constructor(
     entity: CloudEntitySubscription,
     directory: Path,
     port: Int,
-) : ControllerInstanceImpl(controller, config, entity, directory, port), AbstractCloudProxyImpl, ControllerProxy {
+    proxyForwardingSecret: String,
+) : ControllerInstanceImpl(controller, config, entity, directory, port, proxyForwardingSecret), AbstractCloudProxyImpl, ControllerProxy {
 
     override val platform: InstancePlatform.Proxy
         get() = config.platform
@@ -40,6 +41,7 @@ class ControllerProxyImpl private constructor(
             config: ControllerProxyConfig,
             directory: Path,
             port: Int,
+            proxyForwardingSecret: String,
         ): Result<ControllerProxyImpl> = runCatching {
             // Create the initial property map state of the proxy.
             val initialProperties = config.properties.mutableCopy()
@@ -65,7 +67,7 @@ class ControllerProxyImpl private constructor(
             ).getOrThrow()
 
             // Create and return the proxy.
-            ControllerProxyImpl(controller, config, entity, directory, port)
+            ControllerProxyImpl(controller, config, entity, directory, port, proxyForwardingSecret)
         }
     }
 }

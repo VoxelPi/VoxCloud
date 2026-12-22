@@ -21,7 +21,8 @@ class ControllerServerImpl private constructor(
     entity: CloudEntitySubscription,
     directory: Path,
     port: Int,
-) : ControllerInstanceImpl(controller, config, entity, directory, port), AbstractCloudServerImpl, ControllerServer {
+    proxyForwardingSecret: String,
+) : ControllerInstanceImpl(controller, config, entity, directory, port, proxyForwardingSecret), AbstractCloudServerImpl, ControllerServer {
 
     override val platform: InstancePlatform.Server = config.platform
 
@@ -37,6 +38,7 @@ class ControllerServerImpl private constructor(
             config: ControllerServerConfig,
             directory: Path,
             port: Int,
+            proxyForwardingSecret: String,
         ): ControllerServerImpl {
             // Create the initial property map state of the server.
             val initialProperties = config.properties.mutableCopy()
@@ -58,7 +60,7 @@ class ControllerServerImpl private constructor(
                 initialTags,
             ).getOrThrow()
 
-            return ControllerServerImpl(controller, config, entity, directory, port)
+            return ControllerServerImpl(controller, config, entity, directory, port, proxyForwardingSecret)
         }
     }
 }

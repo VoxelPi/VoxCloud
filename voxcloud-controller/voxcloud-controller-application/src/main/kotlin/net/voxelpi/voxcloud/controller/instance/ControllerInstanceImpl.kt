@@ -33,6 +33,7 @@ abstract class ControllerInstanceImpl(
     override val entity: CloudEntitySubscription,
     override val directory: Path,
     override val port: Int,
+    val proxyForwardingSecret: String,
 ) : AbstractCloudInstanceImpl, ControllerInstance {
 
     private val logger = KotlinLogging.logger {}
