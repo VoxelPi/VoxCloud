@@ -199,9 +199,9 @@ class CloudUserDataStorage(
     @Suppress("ktlint:standard:max-line-length")
     companion object {
         @Language("PostgreSQL")
-        private val STATEMENT_CREATE_USERS_TABLE = """
-            CREATE TABLE IF NOT EXISTS voxcloud_users (
-                player_uuid UUID NOT NULL REFERENCES voxcloud_minecraft_profiles(profile_uuid) PRIMARY KEY,
+        private const val STATEMENT_CREATE_USERS_TABLE = """
+            CREATE TABLE IF NOT EXISTS voxcloud.users (
+                player_uuid UUID NOT NULL REFERENCES voxcloud.minecraft_profiles(profile_uuid) PRIMARY KEY,
                 discord_id BIGINT DEFAULT NULL,
                 properties JSON NOT NULL,
                 tags TEXT[] NOT NULL
@@ -210,8 +210,8 @@ class CloudUserDataStorage(
         """.trimIndent()
 
         @Language("PostgreSQL")
-        private val STATEMENT_INSERT_USER = """
-            INSERT INTO voxcloud_users (
+        private const val STATEMENT_INSERT_USER = """
+            INSERT INTO voxcloud.users (
                 player_uuid,
                 discord_id,
                 properties,
@@ -223,7 +223,7 @@ class CloudUserDataStorage(
         """.trimIndent()
 
         @Language("PostgreSQL")
-        private val STATEMENT_SELECT_USER_WITH_NAME = """
+        private const val STATEMENT_SELECT_USER_WITH_NAME = """
             SELECT
                 mp.profile_uuid,
                 mp.profile_username,
@@ -232,14 +232,14 @@ class CloudUserDataStorage(
                 u.discord_id,
                 u.properties,
                 u.tags
-            FROM voxcloud_users u
-            JOIN voxcloud_minecraft_profiles mp ON mp.profile_uuid = u.player_uuid
+            FROM voxcloud.users u
+            JOIN voxcloud.minecraft_profiles mp ON mp.profile_uuid = u.player_uuid
             WHERE mp.profile_username = ?
             ;
         """.trimIndent()
 
         @Language("PostgreSQL")
-        private val STATEMENT_SELECT_USER_WITH_UUID = """
+        private const val STATEMENT_SELECT_USER_WITH_UUID = """
             SELECT
                 mp.profile_uuid,
                 mp.profile_username,
@@ -248,14 +248,14 @@ class CloudUserDataStorage(
                 u.discord_id,
                 u.properties,
                 u.tags
-            FROM voxcloud_users u
-            JOIN voxcloud_minecraft_profiles mp ON mp.profile_uuid = u.player_uuid
+            FROM voxcloud.users u
+            JOIN voxcloud.minecraft_profiles mp ON mp.profile_uuid = u.player_uuid
             WHERE player_uuid = ?
         ;
         """.trimIndent()
 
         @Language("PostgreSQL")
-        private val STATEMENT_SELECT_USER_WITH_DISCORD_ID = """
+        private const val STATEMENT_SELECT_USER_WITH_DISCORD_ID = """
             SELECT
                 mp.profile_uuid,
                 mp.profile_username,
@@ -264,24 +264,24 @@ class CloudUserDataStorage(
                 u.discord_id,
                 u.properties,
                 u.tags
-            FROM voxcloud_users u
-            JOIN voxcloud_minecraft_profiles mp ON mp.profile_uuid = u.player_uuid
+            FROM voxcloud.users u
+            JOIN voxcloud.minecraft_profiles mp ON mp.profile_uuid = u.player_uuid
             WHERE discord_id = ?
             ;
         """.trimIndent()
 
         @Language("PostgreSQL")
-        private val STATEMENT_SELECT_ALL_USERNAMES = """
+        private const val STATEMENT_SELECT_ALL_USERNAMES = """
             SELECT
                 mp.profile_uuid,
                 mp.profile_username
-            FROM voxcloud_users u
-            JOIN voxcloud_minecraft_profiles mp ON mp.profile_uuid = u.player_uuid
+            FROM voxcloud.users u
+            JOIN voxcloud.minecraft_profiles mp ON mp.profile_uuid = u.player_uuid
             ;
         """.trimIndent()
 
         @Language("PostgreSQL")
-        private val STATEMENT_SELECT_MULTIPLE_USERS_WITH_UUID = """
+        private const val STATEMENT_SELECT_MULTIPLE_USERS_WITH_UUID = """
             SELECT
                 mp.profile_uuid,
                 mp.profile_username,
@@ -290,8 +290,8 @@ class CloudUserDataStorage(
                 u.discord_id,
                 u.properties,
                 u.tags
-            FROM voxcloud_users u
-            JOIN voxcloud_minecraft_profiles mp ON mp.profile_uuid = u.player_uuid
+            FROM voxcloud.users u
+            JOIN voxcloud.minecraft_profiles mp ON mp.profile_uuid = u.player_uuid
             WHERE player_uuid IN (?)
             ;
         """.trimIndent()

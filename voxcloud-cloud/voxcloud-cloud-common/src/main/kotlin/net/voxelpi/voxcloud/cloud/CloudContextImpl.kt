@@ -11,11 +11,12 @@ import net.voxelpi.voxcloud.cloud.player.EntityCloudPlayerService
 import net.voxelpi.voxcloud.cloud.user.AsyncCloudUserServiceImpl
 import net.voxelpi.voxcloud.cloud.user.profile.MinecraftProfileProviderImpl
 import net.voxelpi.voxcloud.cloud.user.session.CloudUserSessionServiceImpl
+import kotlin.use
 
 class CloudContextImpl(
     cache: RedisCloudCache,
     link: CloudLink,
-    vault: CloudVault,
+    private val vault: CloudVault,
     coroutineScope: CoroutineScope,
 ) : CloudContext {
 
@@ -35,11 +36,17 @@ class CloudContextImpl(
         // Initialize entity service
         entityService.init()
 
-        // Load user sessions.
-        userSessionService.createTables()
+        // Create database schema
+        vault.runAction { connection ->
+            connection.createStatement().use { statement ->
+                statement.executeUpdate("CREATE SCHEMA IF NOT EXISTS voxcloud;")
+            }
+        }
 
-        // Load users.
+        // Create tables in foreign key dependency order.
+        minecraftProfileProvider.createTables()
         userService.init()
+        userSessionService.createTables()
     }
 
     fun cleanup() {

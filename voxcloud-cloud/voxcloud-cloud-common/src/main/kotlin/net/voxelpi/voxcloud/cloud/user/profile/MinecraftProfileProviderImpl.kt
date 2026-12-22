@@ -164,8 +164,8 @@ class MinecraftProfileProviderImpl(
     @Suppress("ktlint:standard:max-line-length")
     companion object {
         @Language("PostgreSQL")
-        private val STATEMENT_CREATE_TABLE = """
-            CREATE TABLE IF NOT EXISTS voxcloud_minecraft_profiles (
+        private const val STATEMENT_CREATE_TABLE = """
+            CREATE TABLE IF NOT EXISTS voxcloud.minecraft_profiles (
                 profile_uuid UUID NOT NULL PRIMARY KEY,
                 profile_username VARCHAR(16) NOT NULL,
                 profile_properties JSON NOT NULL,
@@ -175,8 +175,8 @@ class MinecraftProfileProviderImpl(
         """.trimIndent()
 
         @Language("PostgreSQL")
-        private val STATEMENT_INSERT_PROFILE = """
-            INSERT INTO voxcloud_minecraft_profiles (
+        private const val STATEMENT_INSERT_PROFILE = """
+            INSERT INTO voxcloud.minecraft_profiles (
                 profile_uuid,
                 profile_username,
                 profile_properties,
@@ -188,25 +188,25 @@ class MinecraftProfileProviderImpl(
         """.trimIndent()
 
         @Language("PostgreSQL")
-        private val STATEMENT_SELECT_PROFILE_WITH_UUID = """
+        private const val STATEMENT_SELECT_PROFILE_WITH_UUID = """
             SELECT
                 profile_uuid, 
                 profile_username, 
                 profile_properties, 
                 extract(epoch FROM fetched) as fetched 
-            FROM voxcloud_minecraft_profiles 
+            FROM voxcloud.minecraft_profiles
             WHERE profile_uuid=?
             ;
         """.trimIndent()
 
         @Language("PostgreSQL")
-        private val STATEMENT_SELECT_PROFILE_WITH_NAME = """
+        private const val STATEMENT_SELECT_PROFILE_WITH_NAME = """
             SELECT
                 profile_uuid,
                 profile_username,
                 profile_properties,
                 extract(epoch FROM fetched) as fetched
-            FROM voxcloud_minecraft_profiles
+            FROM voxcloud.minecraft_profiles
             WHERE profile_username=?
             ORDER BY fetched DESC
             LIMIT 1
@@ -214,9 +214,9 @@ class MinecraftProfileProviderImpl(
         """.trimIndent()
 
         @Language("PostgreSQL")
-        private val STATEMENT_SELECT_UUID_WITH_NAME = """
+        private const val STATEMENT_SELECT_UUID_WITH_NAME = """
             SELECT profile_uuid
-            FROM voxcloud_minecraft_profiles
+            FROM voxcloud.minecraft_profiles
             WHERE profile_username=?
             ORDER BY fetched DESC
             LIMIT 1

@@ -68,7 +68,6 @@ class VelocityProxyPlayerServiceImpl(
 
     init {
         proxy.eventManager.register(plugin, this)
-        runBlocking { tether.cloud.minecraftProfileProvider.createTables() }
     }
 
     override fun isOnline(uniqueId: UUID): Boolean {

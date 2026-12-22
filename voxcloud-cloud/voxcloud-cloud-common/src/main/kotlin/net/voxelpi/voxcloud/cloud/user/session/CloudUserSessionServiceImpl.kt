@@ -200,21 +200,69 @@ class CloudUserSessionServiceImpl(
         private val utcTimezone = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
 
         @Language("PostgreSQL")
-        const val STATEMENT_CREATE_TABLE = "CREATE TABLE IF NOT EXISTS voxcloud_users_sessions (session_id SERIAL NOT NULL PRIMARY KEY, player_uuid UUID NOT NULL REFERENCES voxcloud_users(player_uuid), session_begin TIMESTAMP NOT NULL, session_end TIMESTAMP NOT NULL, player_remote_address INET NOT NULL);"
+        private const val STATEMENT_CREATE_TABLE = """
+            CREATE TABLE IF NOT EXISTS voxcloud.users_sessions (
+                session_id SERIAL NOT NULL PRIMARY KEY, 
+                player_uuid UUID NOT NULL REFERENCES voxcloud.users(player_uuid), 
+                session_begin TIMESTAMP NOT NULL, 
+                session_end TIMESTAMP NOT NULL,
+                player_remote_address INET NOT NULL
+            );
+        """.trimIndent()
 
         @Language("PostgreSQL")
-        const val STATEMENT_INSERT_SESSION = "INSERT INTO voxcloud_users_sessions (player_uuid, session_begin, session_end, player_remote_address) VALUES (?, ?, ?, ?::INET);"
+        const val STATEMENT_INSERT_SESSION = """
+            INSERT INTO voxcloud.users_sessions (player_uuid, session_begin, session_end, player_remote_address) VALUES (?, ?, ?, ?::INET);
+        """.trimIndent()
 
         @Language("PostgreSQL")
-        const val STATEMENT_SELECT_ALL_SESSIONS_OF_USER = "SELECT session_id, session_begin as session_begin, session_end as session_end, player_remote_address FROM voxcloud_users_sessions WHERE player_uuid=? ORDER BY session_begin;"
+        const val STATEMENT_SELECT_ALL_SESSIONS_OF_USER = """
+            SELECT 
+                session_id, 
+                session_begin as session_begin, 
+                session_end as session_end, 
+                player_remote_address 
+            FROM voxcloud.users_sessions 
+            WHERE player_uuid=? 
+            ORDER BY session_begin
+            ;
+        """.trimIndent()
 
         @Language("PostgreSQL")
-        const val STATEMENT_SELECT_FIRST_SESSION_OF_USER = "SELECT session_id, session_begin as session_begin, session_end as session_end, player_remote_address FROM voxcloud_users_sessions WHERE player_uuid=? ORDER BY session_begin LIMIT 1;"
+        const val STATEMENT_SELECT_FIRST_SESSION_OF_USER = """
+            SELECT 
+                session_id, 
+                session_begin as session_begin, 
+                session_end as session_end, 
+                player_remote_address 
+            FROM voxcloud.users_sessions 
+            WHERE player_uuid=? 
+            ORDER BY session_begin
+            LIMIT 1
+            ;
+        """.trimIndent()
 
         @Language("PostgreSQL")
-        const val STATEMENT_SELECT_LAST_SESSION_OF_USER = "SELECT session_id, session_begin as session_begin, session_end as session_end, player_remote_address FROM voxcloud_users_sessions WHERE player_uuid=? ORDER BY session_begin DESC LIMIT 1;"
+        const val STATEMENT_SELECT_LAST_SESSION_OF_USER = """
+            SELECT 
+                session_id, 
+                session_begin as session_begin, 
+                session_end as session_end, 
+                player_remote_address 
+            FROM voxcloud.users_sessions 
+            WHERE player_uuid=? 
+            ORDER BY session_begin 
+            DESC LIMIT 1
+            ;
+        """.trimIndent()
 
         @Language("PostgreSQL")
-        const val STATEMENT_SELECT_PLAY_TIME_OF_USER = "SELECT SUM(extract(EPOCH FROM session_end - session_begin)) as play_time FROM voxcloud_users_sessions WHERE player_uuid=?;"
+        const val STATEMENT_SELECT_PLAY_TIME_OF_USER = """
+            SELECT 
+                SUM(extract(EPOCH FROM session_end - session_begin)) as play_time 
+            FROM voxcloud.users_sessions 
+            WHERE player_uuid=?
+            ;
+        """.trimIndent()
     }
 }
