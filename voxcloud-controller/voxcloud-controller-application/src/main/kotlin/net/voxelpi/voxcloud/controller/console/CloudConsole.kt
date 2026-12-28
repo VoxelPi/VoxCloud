@@ -57,6 +57,8 @@ class CloudConsole(
                     .reader { builder ->
                         val reader = builder.apply {
                             appName("VoxCloud")
+                            option(LineReader.Option.COMPLETE_IN_WORD, true)
+                            option(LineReader.Option.DISABLE_EVENT_EXPANSION, true)
                             completer(CloudConsoleCompleter(this@CloudConsole, commandManager))
                             variable(LineReader.HISTORY_FILE, controller.workspace.dataDirectory.resolve("command_history.txt"))
                         }.build()
