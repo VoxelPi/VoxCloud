@@ -40,6 +40,9 @@ object ControllerApplication : NodeImpl(), Controller {
 
     val workspace = ControllerWorkspace()
 
+    // Keep the channel open until process exit. The OS releases its lock even after a crash.
+    private lateinit var lockChannel: FileChannel
+
     private val configWrapper = ConfigurationWrapper.create<ControllerConfig>(
         workspace.configDirectory.resolve("config.json"),
         GsonConfigurationLoader.builder(),
@@ -92,7 +95,7 @@ object ControllerApplication : NodeImpl(), Controller {
 
         // Lock the directory, so that no other controller instance can accidentally be started.
         lock().onFailure {
-            logger.error { "Another instance of the cloud controller is already running is this directory" }
+            logger.error { "Another instance of the cloud is already running in ${workspace.mainDirectory}" }
             console.cleanup()
             exitProcess(1)
         }
@@ -236,10 +239,14 @@ object ControllerApplication : NodeImpl(), Controller {
     fun lock(): Result<Unit> = runCatching {
         val lockFile = workspace.mainDirectory.resolve("lock")
 
-        val channel = FileChannel.open(lockFile, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
-        channel.tryLock()
-            ?: throw RuntimeException("Another instance is already running")
-
-        lockFile.toFile().deleteOnExit()
+        // Keep the file in place so every process locks the same file.
+        val channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE)
+        try {
+            checkNotNull(channel.tryLock()) { "Another controller is already running in this directory" }
+            lockChannel = channel
+        } catch (failure: Throwable) {
+            channel.close()
+            throw failure
+        }
     }
 }
