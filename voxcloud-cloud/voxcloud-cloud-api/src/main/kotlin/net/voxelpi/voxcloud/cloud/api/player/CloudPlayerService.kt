@@ -82,6 +82,10 @@ public interface CloudPlayerService {
             return service.player(identity)?.let(CloudPlayer::async)
         }
 
+        override fun players(): Collection<AsyncCloudPlayer> {
+            return service.players().map(CloudPlayer::async)
+        }
+
         override fun playerIdentities(): Set<MinecraftIdentity> {
             return service.playerIdentities()
         }

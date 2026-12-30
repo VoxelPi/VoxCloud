@@ -1,7 +1,13 @@
 package net.voxelpi.voxcloud.cloud.user
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import net.voxelpi.mclib.api.profile.MinecraftIdentity
+import net.voxelpi.voxcloud.cloud.api.player.AsyncCloudPlayer
 import net.voxelpi.voxcloud.cloud.api.player.AsyncCloudPlayerService
 import net.voxelpi.voxcloud.cloud.api.user.AsyncCloudUser
 import net.voxelpi.voxcloud.cloud.api.user.AsyncCloudUserService
@@ -123,17 +129,37 @@ class AsyncCloudUserServiceImpl(
     }
 
     override suspend fun userStates(uniqueIds: Collection<UUID>): Map<UUID, CloudUserState> {
-        val users = mutableMapOf<UUID, CloudUserState>()
-        val missingUsers = uniqueIds.toMutableSet()
-
-        // User online player states if available.
-        users.putAll(missingUsers.mapNotNull { playerService.player(it)?.userState() }.associateBy { it.uniqueId })
-        missingUsers.removeAll(users.keys)
+        // Use online player states if available.
+        val requested = uniqueIds.toMutableSet()
+        val users = onlinePlayerUserStates(requested.mapNotNull { playerService.player(it) })
+        requested.removeAll(users.keys)
 
         // Load remaining users from the vault.
-        users.putAll(dataStorage.loadMultiple(missingUsers).associateBy { it.uniqueId })
+        if (requested.isNotEmpty()) {
+            dataStorage.loadMultiple(requested).associateByTo(users) { it.uniqueId }
+        }
 
         // Return all existing requested users.
         return users
+    }
+
+    override suspend fun userStates(): Map<UUID, CloudUserState> {
+        // Use online player states if available.
+        val users = onlinePlayerUserStates(playerService.players())
+
+        // Load remaining users from the vault.
+        dataStorage.loadAllExcept(users.keys).associateByTo(users) { it.uniqueId }
+
+        // Return all existing requested users.
+        return users
+    }
+
+    private suspend fun onlinePlayerUserStates(
+        players: Collection<AsyncCloudPlayer>
+    ): MutableMap<UUID, CloudUserState> = coroutineScope {
+        val permits = Semaphore(32)
+        players.map { player ->
+            async { permits.withPermit { player.userState() } }
+        }.awaitAll().associateByTo(mutableMapOf()) { it.uniqueId }
     }
 }

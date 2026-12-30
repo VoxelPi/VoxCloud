@@ -84,7 +84,15 @@ class CloudUserDataStorage(
     }
 
     suspend fun loadMultiple(uniqueIds: Collection<UUID>): List<CloudUserState> {
-        vault.runPreparedStatement(STATEMENT_SELECT_MULTIPLE_USERS_WITH_UUID) { statement ->
+        return loadMultiple(STATEMENT_SELECT_MULTIPLE_USERS_WITH_UUID, uniqueIds)
+    }
+
+    suspend fun loadAllExcept(excludedIds: Collection<UUID>): List<CloudUserState> {
+        return loadMultiple(STATEMENT_SELECT_ALL_USERS_EXCEPT_UUIDS, excludedIds)
+    }
+
+    private suspend fun loadMultiple(query: String, uniqueIds: Collection<UUID>): List<CloudUserState> {
+        vault.runPreparedStatement(query) { statement ->
             val array = statement.connection.createArrayOf("UUID", uniqueIds.toTypedArray())
             statement.setArray(1, array)
 
@@ -285,6 +293,22 @@ class CloudUserDataStorage(
             FROM voxcloud.users u
             JOIN voxcloud.minecraft_profiles mp ON mp.profile_uuid = u.player_uuid
             WHERE u.player_uuid = ANY (?)
+            ;
+        """.trimIndent()
+
+        @Language("PostgreSQL")
+        private const val STATEMENT_SELECT_ALL_USERS_EXCEPT_UUIDS = """
+            SELECT
+                mp.profile_uuid,
+                mp.profile_username,
+                mp.profile_properties,
+                extract(epoch FROM mp.fetched) as fetched,
+                u.discord_id,
+                u.properties,
+                u.tags
+            FROM voxcloud.users u
+            JOIN voxcloud.minecraft_profiles mp ON mp.profile_uuid = u.player_uuid
+            WHERE u.player_uuid <> ALL (?)
             ;
         """.trimIndent()
     }

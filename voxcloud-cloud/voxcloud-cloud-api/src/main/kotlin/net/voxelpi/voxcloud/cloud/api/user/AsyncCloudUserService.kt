@@ -76,4 +76,10 @@ public interface AsyncCloudUserService {
      * If for a given unique id no cloud user exists, that unique id is not present in the output map.
      */
     public suspend fun userStates(uniqueIds: Collection<UUID>): Map<UUID, CloudUserState>
+
+    /**
+     * Returns all known user states by UUID, using live states for online players
+     * and loading offline users from the vault.
+     */
+    public suspend fun userStates(): Map<UUID, CloudUserState>
 }

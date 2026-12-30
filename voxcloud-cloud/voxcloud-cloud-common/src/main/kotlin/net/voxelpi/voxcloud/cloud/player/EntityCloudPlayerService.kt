@@ -30,6 +30,10 @@ class EntityCloudPlayerService(
         return entityService.entityExists(CloudEntityCategories.PLAYER, username)
     }
 
+    override fun players(): Collection<EntityCloudPlayer> {
+        return entityService.entities(CloudEntityCategories.PLAYER).values.map(::EntityCloudPlayer)
+    }
+
     override fun playerIdentities(): Set<MinecraftIdentity> {
         return entityService.entityIds(CloudEntityCategories.PLAYER).map { MinecraftIdentity(it.uniqueId, it.name) }.toSet()
     }

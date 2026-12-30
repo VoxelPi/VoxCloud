@@ -42,6 +42,11 @@ public interface AsyncCloudPlayerService {
     public fun player(identity: Identified): AsyncCloudPlayer?
 
     /**
+     * Returns all players currently online on the network.
+     */
+    public fun players(): Collection<AsyncCloudPlayer>
+
+    /**
      * Returns the minecraft identities of all players that are currently online on the network.
      */
     public fun playerIdentities(): Set<MinecraftIdentity>
