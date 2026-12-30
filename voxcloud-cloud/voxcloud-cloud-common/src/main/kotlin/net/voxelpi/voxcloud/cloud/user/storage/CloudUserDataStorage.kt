@@ -52,7 +52,6 @@ class CloudUserDataStorage(
     suspend fun exists(uniqueId: UUID): Boolean {
         vault.runPreparedStatement(STATEMENT_SELECT_USER_WITH_UUID) { statement ->
             statement.setObject(1, uniqueId)
-            statement.executeQuery()
 
             val resultSet = statement.executeQuery()
             return resultSet.next()
@@ -65,7 +64,6 @@ class CloudUserDataStorage(
     suspend fun exists(username: String): Boolean {
         vault.runPreparedStatement(STATEMENT_SELECT_USER_WITH_NAME) { statement ->
             statement.setString(1, username)
-            statement.executeQuery()
 
             val resultSet = statement.executeQuery()
             return resultSet.next()
@@ -75,9 +73,8 @@ class CloudUserDataStorage(
     suspend fun load(uniqueId: UUID): CloudUserState? {
         vault.runPreparedStatement(STATEMENT_SELECT_USER_WITH_UUID) { statement ->
             statement.setObject(1, uniqueId)
-            statement.executeQuery()
-
-            val resultSet = statement.resultSet
+            
+            val resultSet = statement.executeQuery()
             if (!resultSet.next()) {
                 return null
             }
@@ -90,7 +87,6 @@ class CloudUserDataStorage(
         vault.runPreparedStatement(STATEMENT_SELECT_MULTIPLE_USERS_WITH_UUID) { statement ->
             val array = statement.connection.createArrayOf("UUID", uniqueIds.toTypedArray())
             statement.setArray(1, array)
-            statement.executeQuery()
 
             val resultSet = statement.executeQuery()
             val userDataList = mutableListOf<CloudUserState>()
@@ -104,9 +100,8 @@ class CloudUserDataStorage(
     suspend fun loadFromUsername(username: String): CloudUserState? {
         vault.runPreparedStatement(STATEMENT_SELECT_USER_WITH_NAME) { statement ->
             statement.setString(1, username)
-            statement.executeQuery()
 
-            val resultSet = statement.resultSet
+            val resultSet = statement.executeQuery()
             if (!resultSet.next()) {
                 return null
             }
@@ -118,9 +113,8 @@ class CloudUserDataStorage(
     suspend fun loadFromDiscordId(discordId: Long): CloudUserState? {
         vault.runPreparedStatement(STATEMENT_SELECT_USER_WITH_DISCORD_ID) { statement ->
             statement.setLong(1, discordId)
-            statement.executeQuery()
 
-            val resultSet = statement.resultSet
+            val resultSet = statement.executeQuery()
             if (!resultSet.next()) {
                 return null
             }
@@ -135,8 +129,6 @@ class CloudUserDataStorage(
     suspend fun loadUserIdentities(): Collection<MinecraftIdentity> {
         val identities = mutableListOf<MinecraftIdentity>()
         vault.runPreparedStatement(STATEMENT_SELECT_ALL_USERNAMES) { statement ->
-            statement.executeQuery()
-
             val resultSet = statement.executeQuery()
             while (resultSet.next()) {
                 val uniqueId = resultSet.getObject("profile_uuid") as UUID
@@ -292,7 +284,7 @@ class CloudUserDataStorage(
                 u.tags
             FROM voxcloud.users u
             JOIN voxcloud.minecraft_profiles mp ON mp.profile_uuid = u.player_uuid
-            WHERE player_uuid IN (?)
+            WHERE u.player_uuid = ANY (?)
             ;
         """.trimIndent()
     }
