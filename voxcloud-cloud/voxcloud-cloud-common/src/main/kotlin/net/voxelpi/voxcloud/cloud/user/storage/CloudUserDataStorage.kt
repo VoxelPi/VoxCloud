@@ -73,7 +73,7 @@ class CloudUserDataStorage(
     suspend fun load(uniqueId: UUID): CloudUserState? {
         vault.runPreparedStatement(STATEMENT_SELECT_USER_WITH_UUID) { statement ->
             statement.setObject(1, uniqueId)
-            
+
             val resultSet = statement.executeQuery()
             if (!resultSet.next()) {
                 return null

@@ -155,7 +155,7 @@ class AsyncCloudUserServiceImpl(
     }
 
     private suspend fun onlinePlayerUserStates(
-        players: Collection<AsyncCloudPlayer>
+        players: Collection<AsyncCloudPlayer>,
     ): MutableMap<UUID, CloudUserState> = coroutineScope {
         val permits = Semaphore(32)
         players.map { player ->
