@@ -6,9 +6,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import net.voxelpi.event.EventScope
+import net.voxelpi.event.on
 import net.voxelpi.event.post
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
+import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityStateEvents
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
@@ -17,6 +19,8 @@ import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.ControllerContextImpl
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDeployment
 import net.voxelpi.voxcloud.controller.api.event.instance.InstanceLifecycleChangeEvent
+import net.voxelpi.voxcloud.controller.api.event.instance.InstancePropertyMapUpdateEvent
+import net.voxelpi.voxcloud.controller.api.event.instance.InstanceTagSetUpdateEvent
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceConfig
 import net.voxelpi.voxcloud.controller.api.instance.InstanceDeploymentOptions
@@ -121,6 +125,15 @@ abstract class ControllerInstanceImpl(
             InstancePlatform.Server.Fabric -> "mods"
             InstancePlatform.Server.Paper -> "plugins"
         }
+
+    init {
+        entity.on<CloudEntityStateEvents.PropertyMapUpdate> { (val before, val after) ->
+            eventScope.post(InstancePropertyMapUpdateEvent(this, before, after))
+        }
+        entity.on<CloudEntityStateEvents.TagSetUpdate> { (val before, val after) ->
+            eventScope.post(InstanceTagSetUpdateEvent(this, before, after))
+        }
+    }
 
     /** Install or refresh the instance files. Restarts reuse the current installation. */
     fun prepare(): Result<Unit> = synchronized(process) {

@@ -16,12 +16,16 @@ import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.ControllerApplication.cloud
 import net.voxelpi.voxcloud.controller.api.ControllerContext
 import net.voxelpi.voxcloud.controller.api.event.instance.InstanceLifecycleChangeEvent
+import net.voxelpi.voxcloud.controller.api.event.instance.InstancePropertyMapUpdateEvent
+import net.voxelpi.voxcloud.controller.api.event.instance.InstanceTagSetUpdateEvent
 import net.voxelpi.voxcloud.controller.api.event.instance.proxy.ProxyRegisterEvent
 import net.voxelpi.voxcloud.controller.api.event.instance.proxy.ProxyUnregisterEvent
 import net.voxelpi.voxcloud.controller.api.event.instance.server.ServerRegisterEvent
 import net.voxelpi.voxcloud.controller.api.event.instance.server.ServerUnregisterEvent
 import net.voxelpi.voxcloud.controller.api.event.player.PlayerJoinNetworkEvent
 import net.voxelpi.voxcloud.controller.api.event.player.PlayerLeaveNetworkEvent
+import net.voxelpi.voxcloud.controller.api.event.player.PlayerPropertyMapUpdateEvent
+import net.voxelpi.voxcloud.controller.api.event.player.PlayerTagSetUpdateEvent
 import net.voxelpi.voxcloud.controller.api.link.ControllerCloudLink
 import net.voxelpi.voxcloud.controller.artifact.ArtifactServiceImpl
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceServiceImpl
@@ -116,6 +120,12 @@ class ControllerContextImpl(
         eventScope.on<ServerUnregisterEvent> { event ->
             logger.info { "Removed server '${event.server.name}' (${event.server.uniqueId})" }
         }
+        eventScope.on<InstancePropertyMapUpdateEvent> { (val instance, val newPropertyMap) ->
+            logger.trace { "Instance '${instance.name}' has updated properties: $newPropertyMap" }
+        }
+        eventScope.on<InstanceTagSetUpdateEvent> { (val instance, val newTagSet) ->
+            logger.trace { "Instance '${instance.name}' has updated tags: $newTagSet" }
+        }
 
         // Important player events.
         eventScope.on<PlayerJoinNetworkEvent> { event ->
@@ -123,6 +133,12 @@ class ControllerContextImpl(
         }
         eventScope.on<PlayerLeaveNetworkEvent> { event ->
             logger.info { "Player '${event.player.name}' (${event.player.uniqueId}) left the network" }
+        }
+        eventScope.on<PlayerPropertyMapUpdateEvent> { (val player, val newPropertyMap) ->
+            logger.trace { "Player '${player.name}' has updated properties: $newPropertyMap" }
+        }
+        eventScope.on<PlayerTagSetUpdateEvent> { (val player, val newTagSet) ->
+            logger.trace { "Player '${player.name}' has updated tags: $newTagSet" }
         }
     }
 

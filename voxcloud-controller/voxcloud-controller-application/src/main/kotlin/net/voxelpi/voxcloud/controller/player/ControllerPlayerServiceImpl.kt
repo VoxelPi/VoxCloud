@@ -6,7 +6,6 @@ import net.voxelpi.event.on
 import net.voxelpi.event.post
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
-import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityTracker
 import net.voxelpi.voxcloud.cloud.api.entity.event.CloudEntityMonitorEvents
 import net.voxelpi.voxcloud.cloud.api.util.KeyFilter
@@ -25,18 +24,22 @@ class ControllerPlayerServiceImpl(
 
     private lateinit var tracker: CloudEntityTracker
 
+    private val players = mutableMapOf<UUID, ControllerCloudPlayerImpl>()
+
     suspend fun init(): Result<Unit> = runCatching {
         tracker = entityService.createEntityTracker(CloudEntityCategories.PLAYER, KeyFilter.Always, "controller player tracker").getOrElse {
             throw IllegalStateException("Unable to create player entity tracker for controller player service", it)
         }
 
         tracker.on<CloudEntityMonitorEvents.StartTrackingEntity> { event ->
-            val player = player(event.entity)
-            eventScope.post(PlayerJoinNetworkEvent(player))
+            val player = ControllerCloudPlayerImpl(controller, event.entity, eventScope.createSubScope())
+                .also { players[it.uniqueId] = it }
+            player.eventScope.post(PlayerJoinNetworkEvent(player))
         }
         tracker.on<CloudEntityMonitorEvents.StopTrackingEntity> { event ->
-            val player = player(event.entity)
-            eventScope.post(PlayerLeaveNetworkEvent(player))
+            val player = players[event.entity.uniqueId] ?: return@on
+            player.eventScope.post(PlayerLeaveNetworkEvent(player))
+            players.remove(event.entity.uniqueId)
         }
     }
 
@@ -49,22 +52,18 @@ class ControllerPlayerServiceImpl(
     }
 
     override fun player(uniqueId: UUID): ControllerCloudPlayerImpl? {
-        return tracker[uniqueId]?.let { player(it) }
+        return tracker[uniqueId]?.let { players[it.uniqueId] }
     }
 
     override fun player(username: String): ControllerCloudPlayerImpl? {
-        return tracker[username]?.let { player(it) }
+        return tracker[username]?.let { players[it.uniqueId] }
     }
 
     override fun player(identity: Identified): ControllerCloudPlayerImpl? {
-        return tracker[identity.identity().uuid()]?.let { player(it) }
+        return tracker[identity.identity().uuid()]?.let { players[it.uniqueId] }
     }
 
     override fun players(): Collection<ControllerCloudPlayerImpl> {
-        return tracker.entities.values.map { player(it) }
-    }
-
-    private fun player(entity: CloudEntitySubscription): ControllerCloudPlayerImpl {
-        return ControllerCloudPlayerImpl(controller, entity)
+        return players.values
     }
 }
