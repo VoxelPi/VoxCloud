@@ -97,7 +97,7 @@ tasks.processResources {
 
 tasks {
     named<ShadowJar>("shadowJar") {
-        archiveBaseName = "voxcloud-controller"
+        archiveBaseName = "voxcloud"
         archiveClassifier = ""
 
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
