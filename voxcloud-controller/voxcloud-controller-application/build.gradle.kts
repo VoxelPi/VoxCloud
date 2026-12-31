@@ -103,6 +103,18 @@ tasks {
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
         mergeServiceFiles()
         transform(Log4j2PluginsCacheFileTransformer::class.java)
+
+        // Merge Netty module version information.
+        append("META-INF/io.netty.versions.properties")
+
+        // Preserve dependency licenses and notices.
+        append("META-INF/LICENSE")
+        append("META-INF/LICENSE.txt")
+        append("META-INF/NOTICE")
+        append("META-INF/DEPENDENCIES")
+
+        // OSGi metadata is unnecessary for a standalone application.
+        exclude("META-INF/versions/11/OSGI-INF/MANIFEST.MF")
     }
 
     named<JavaExec>("run") {
