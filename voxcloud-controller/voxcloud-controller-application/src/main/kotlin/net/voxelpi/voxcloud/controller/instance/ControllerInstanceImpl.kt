@@ -1,6 +1,8 @@
 package net.voxelpi.voxcloud.controller.instance
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import net.voxelpi.event.EventScope
@@ -9,6 +11,7 @@ import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
 import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
+import net.voxelpi.voxcloud.cloud.api.instance.InstanceProperties
 import net.voxelpi.voxcloud.cloud.instance.AbstractCloudInstanceImpl
 import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.ControllerContextImpl
@@ -76,6 +79,13 @@ abstract class ControllerInstanceImpl(
             }
             val oldState = field
             field = value
+
+            if (value == InstanceLifecycleState.STARTING || value == InstanceLifecycleState.STOPPED) {
+                // Propagate controller caused lifecycle state changes.
+                controller.coroutineScope.launch(Dispatchers.IO) {
+                    entity.properties[InstanceProperties.LIFECYCLE_STATE] = value
+                }
+            }
 
             eventScope.post(InstanceLifecycleChangeEvent(this, oldState, value))
         }
