@@ -19,6 +19,8 @@ import net.voxelpi.voxcloud.controller.api.event.instance.proxy.ProxyRegisterEve
 import net.voxelpi.voxcloud.controller.api.event.instance.proxy.ProxyUnregisterEvent
 import net.voxelpi.voxcloud.controller.api.event.instance.server.ServerRegisterEvent
 import net.voxelpi.voxcloud.controller.api.event.instance.server.ServerUnregisterEvent
+import net.voxelpi.voxcloud.controller.api.event.player.PlayerJoinNetworkEvent
+import net.voxelpi.voxcloud.controller.api.event.player.PlayerLeaveNetworkEvent
 import net.voxelpi.voxcloud.controller.api.link.ControllerCloudLink
 import net.voxelpi.voxcloud.controller.artifact.ArtifactServiceImpl
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceServiceImpl
@@ -35,7 +37,7 @@ class ControllerContextImpl(
 ) : ControllerContext {
 
     override val eventScope: EventScope = eventScope().also {
-        registerImportantEventLoggers(it)
+        registerConsoleEventLoggers(it)
     }
 
     override val artifactService: ArtifactServiceImpl = ArtifactServiceImpl(
@@ -43,7 +45,7 @@ class ControllerContextImpl(
         dataDirectory = workspace.artifactsDataDirectory,
     )
 
-    override val playerService: ControllerPlayerServiceImpl = ControllerPlayerServiceImpl(this, cloud.entityService)
+    override val playerService: ControllerPlayerServiceImpl = ControllerPlayerServiceImpl(this, cloud.entityService, eventScope.createSubScope())
 
     val instanceTemplateService = ControllerInstanceTemplateService(workspace.templatesDirectory)
 
@@ -89,8 +91,11 @@ class ControllerContextImpl(
         return stopped
     }
 
-    private fun registerImportantEventLoggers(eventScope: EventScope) {
-        // Register important event loggers.
+    /**
+     * Registers event loggers for the console.
+     */
+    private fun registerConsoleEventLoggers(eventScope: EventScope) {
+        // Important instance events.
         eventScope.on { (val instance, val newLifecycleState): InstanceLifecycleChangeEvent ->
             logger.info {
                 val label = if (instance.platform is InstancePlatform.Proxy) "Proxy" else "Server '${instance.id.name}'"
@@ -108,6 +113,14 @@ class ControllerContextImpl(
         }
         eventScope.on<ServerUnregisterEvent> { event ->
             logger.info { "Removed server '${event.server.name}' (${event.server.uniqueId})" }
+        }
+
+        // Important player events.
+        eventScope.on<PlayerJoinNetworkEvent> { event ->
+            logger.info { "Player '${event.player.name}' (${event.player.uniqueId}) joined the network" }
+        }
+        eventScope.on<PlayerLeaveNetworkEvent> { event ->
+            logger.info { "Player '${event.player.name}' (${event.player.uniqueId}) left the network" }
         }
     }
 
