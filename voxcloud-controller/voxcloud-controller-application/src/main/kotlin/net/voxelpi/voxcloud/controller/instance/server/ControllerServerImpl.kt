@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.controller.instance.server
 
+import net.voxelpi.event.EventScope
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
@@ -19,12 +20,13 @@ import java.nio.file.Path
 class ControllerServerImpl private constructor(
     controller: ControllerContextImpl,
     override val config: ControllerServerConfig,
+    eventScope: EventScope,
     entity: CloudEntitySubscription,
     directory: Path,
     deploymentOptions: InstanceDeploymentOptions,
     port: Int,
     proxyForwardingSecret: String,
-) : ControllerInstanceImpl(controller, config, entity, directory, deploymentOptions, port, proxyForwardingSecret), AbstractCloudServerImpl, ControllerServer {
+) : ControllerInstanceImpl(controller, config, eventScope, entity, directory, deploymentOptions, port, proxyForwardingSecret), AbstractCloudServerImpl, ControllerServer {
 
     override val platform: InstancePlatform.Server = config.platform
 
@@ -36,13 +38,14 @@ class ControllerServerImpl private constructor(
 
         suspend fun create(
             controller: ControllerContextImpl,
+            eventScope: EventScope,
             entityService: CloudEntityService,
             config: ControllerServerConfig,
             directory: Path,
             deploymentOptions: InstanceDeploymentOptions,
             port: Int,
             proxyForwardingSecret: String,
-        ): ControllerServerImpl {
+        ): Result<ControllerServerImpl> = runCatching {
             // Create the initial property map state of the server.
             val initialProperties = config.properties.mutableCopy()
             initialProperties[InstanceProperties.LIFECYCLE_STATE] = InstanceLifecycleState.STOPPED
@@ -63,7 +66,7 @@ class ControllerServerImpl private constructor(
                 initialTags,
             ).getOrThrow()
 
-            return ControllerServerImpl(controller, config, entity, directory, deploymentOptions, port, proxyForwardingSecret)
+            ControllerServerImpl(controller, config, eventScope, entity, directory, deploymentOptions, port, proxyForwardingSecret)
         }
     }
 }

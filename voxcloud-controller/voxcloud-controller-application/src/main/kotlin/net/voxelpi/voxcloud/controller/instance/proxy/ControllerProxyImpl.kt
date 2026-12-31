@@ -1,5 +1,6 @@
 package net.voxelpi.voxcloud.controller.instance.proxy
 
+import net.voxelpi.event.EventScope
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityService
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
@@ -21,12 +22,13 @@ import java.nio.file.Path
 class ControllerProxyImpl private constructor(
     controller: ControllerContextImpl,
     override val config: ControllerProxyConfig,
+    eventScope: EventScope,
     entity: CloudEntitySubscription,
     directory: Path,
     deploymentOptions: InstanceDeploymentOptions,
     port: Int,
     proxyForwardingSecret: String,
-) : ControllerInstanceImpl(controller, config, entity, directory, deploymentOptions, port, proxyForwardingSecret), AbstractCloudProxyImpl, ControllerProxy {
+) : ControllerInstanceImpl(controller, config, eventScope, entity, directory, deploymentOptions, port, proxyForwardingSecret), AbstractCloudProxyImpl, ControllerProxy {
 
     override val platform: InstancePlatform.Proxy
         get() = config.platform
@@ -39,6 +41,7 @@ class ControllerProxyImpl private constructor(
 
         suspend fun create(
             controller: ControllerContextImpl,
+            eventScope: EventScope,
             entityService: CloudEntityService,
             config: ControllerProxyConfig,
             directory: Path,
@@ -70,7 +73,7 @@ class ControllerProxyImpl private constructor(
             ).getOrThrow()
 
             // Create and return the proxy.
-            ControllerProxyImpl(controller, config, entity, directory, deploymentOptions, port, proxyForwardingSecret)
+            ControllerProxyImpl(controller, config, eventScope, entity, directory, deploymentOptions, port, proxyForwardingSecret)
         }
     }
 }

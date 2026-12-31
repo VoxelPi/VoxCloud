@@ -61,7 +61,6 @@ class ProxyCommand {
                         context.sender().sendMessage("Failed to create proxy. ${exception.message}")
                         return@handler
                     }
-                context.sender().sendMessage("Created proxy '${proxy.id}' (${proxy.id.uniqueId})")
                 proxy.prepare().getOrElse {
                     context.sender().sendMessage("Failed to prepare proxy ${proxy.id}: ${it::class.simpleName} ${it.message ?: ""}")
                     return@handler

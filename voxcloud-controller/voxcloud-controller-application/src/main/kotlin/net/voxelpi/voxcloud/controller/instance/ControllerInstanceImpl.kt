@@ -3,6 +3,8 @@ package net.voxelpi.voxcloud.controller.instance
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import net.voxelpi.event.EventScope
+import net.voxelpi.event.post
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.instance.InstanceLifecycleState
@@ -11,6 +13,7 @@ import net.voxelpi.voxcloud.cloud.instance.AbstractCloudInstanceImpl
 import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.ControllerContextImpl
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDeployment
+import net.voxelpi.voxcloud.controller.api.event.instance.InstanceLifecycleChangeEvent
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstance
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceConfig
 import net.voxelpi.voxcloud.controller.api.instance.InstanceDeploymentOptions
@@ -31,6 +34,7 @@ import kotlin.io.path.notExists
 abstract class ControllerInstanceImpl(
     protected val controller: ControllerContextImpl,
     config: ControllerInstanceConfig,
+    override val eventScope: EventScope,
     override val entity: CloudEntitySubscription,
     override val directory: Path,
     override val deploymentOptions: InstanceDeploymentOptions,
@@ -70,12 +74,10 @@ abstract class ControllerInstanceImpl(
             if (field == value) {
                 return
             }
+            val oldState = field
             field = value
 
-            logger.info {
-                val label = if (platform is InstancePlatform.Proxy) "Proxy" else "Server '${id.name}'"
-                "$label is now ${value.id}"
-            }
+            eventScope.post(InstanceLifecycleChangeEvent(this, oldState, value))
         }
 
     @Volatile

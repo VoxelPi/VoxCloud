@@ -7,10 +7,15 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import net.kyori.adventure.key.Key
+import net.voxelpi.event.EventScope
 import net.voxelpi.event.on
+import net.voxelpi.event.post
 import net.voxelpi.mclib.api.util.gsonTypeTokenOf
 import net.voxelpi.voxcloud.cloud.api.CloudId
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
@@ -28,6 +33,10 @@ import net.voxelpi.voxcloud.cloud.api.util.containsAll
 import net.voxelpi.voxcloud.cloud.link.protocol.controllerbound.ControllerBoundInstanceLifecycleUpdatePacket
 import net.voxelpi.voxcloud.controller.ControllerApplication
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactDescriptor
+import net.voxelpi.voxcloud.controller.api.event.instance.proxy.ProxyRegisterEvent
+import net.voxelpi.voxcloud.controller.api.event.instance.proxy.ProxyUnregisterEvent
+import net.voxelpi.voxcloud.controller.api.event.instance.server.ServerRegisterEvent
+import net.voxelpi.voxcloud.controller.api.event.instance.server.ServerUnregisterEvent
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
 import net.voxelpi.voxcloud.controller.api.instance.InstanceDeploymentOptions
 import net.voxelpi.voxcloud.controller.api.instance.proxy.ControllerProxyConfig
@@ -54,6 +63,7 @@ import kotlin.io.path.name
 
 class ControllerInstanceServiceImpl(
     private val application: ControllerApplication,
+    private val eventScope: EventScope,
     private val link: ControllerCloudLink,
     private val templateService: ControllerInstanceTemplateService,
     private val persistentInstancesDirectory: Path,
@@ -145,7 +155,7 @@ class ControllerInstanceServiceImpl(
                     continue
                 }
                 val server = serverResult.getOrThrow()
-                logger.info { "Loaded server '${server.id}' (${server.id.uniqueId})" }
+                logger.debug { "Loaded persistent server '${server.id}' (${server.id.uniqueId})" }
 
                 // Prepare the server
                 server.prepare().getOrElse {
@@ -161,6 +171,9 @@ class ControllerInstanceServiceImpl(
                     }
                 }
             } catch (exception: Exception) {
+                if (exception is CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                }
                 logger.error(exception) { "Failed to create server '${serverConfig.id}'" }
             }
         }
@@ -370,17 +383,29 @@ class ControllerInstanceServiceImpl(
         // Get the proxy port.
         val port = application.config.port
 
+        // Create a sub event scope for the proxy.
+        val instanceEventScope = eventScope.createSubScope()
+
         // Create proxy instance.
         val proxy = ControllerProxyImpl.create(
             application.controller,
+            instanceEventScope,
             application.cloud.entityService,
             config,
             directory,
             template.deploymentOptions,
             port,
             proxyForwardingSecret,
-        ).getOrThrow()
+        ).getOrElse {
+            // Cleanup resources.
+            eventScope.unregister(instanceEventScope)
+            throw it
+        }
         this.proxy = proxy
+
+        // Post register event.
+        proxy.eventScope.post(ProxyRegisterEvent(proxy))
+
         proxy
     }
 
@@ -411,23 +436,31 @@ class ControllerInstanceServiceImpl(
             throw Exception("Unable to allocate a free server port")
         }
 
+        // Create a sub event scope for the server.
+        val instanceEventScope = eventScope.createSubScope()
+
         // Create server instance.
-        try {
-            val server = ControllerServerImpl.create(
-                application.controller,
-                application.cloud.entityService,
-                config,
-                directory,
-                config.deployment,
-                port,
-                proxyForwardingSecret,
-            )
-            servers[server.id.uniqueId] = server
-            server
-        } catch (failure: Throwable) {
+        val server = ControllerServerImpl.create(
+            application.controller,
+            instanceEventScope,
+            application.cloud.entityService,
+            config,
+            directory,
+            config.deployment,
+            port,
+            proxyForwardingSecret,
+        ).getOrElse {
+            // Cleanup resources.
+            eventScope.unregister(instanceEventScope)
             serverPortAllocator.freePort(port)
-            throw failure
+            throw it
         }
+        servers[server.id.uniqueId] = server
+
+        // Post register event.
+        server.eventScope.post(ServerRegisterEvent(server))
+
+        server
     }
 
     private suspend fun <T> create(block: suspend () -> T): Result<T> = creation.withLock {
@@ -438,17 +471,30 @@ class ControllerInstanceServiceImpl(
     }
 
     @ApiStatus.Internal
-    fun handleProxyDelete(instance: ControllerProxyImpl) {
+    internal fun handleProxyDelete(instance: ControllerProxyImpl) {
         if (proxy === instance) {
+            // Unregister the proxy.
             proxy = null
+
+            // Post unregister event.
+            instance.eventScope.post(ProxyUnregisterEvent(instance))
+
+            // Unregister the event scope after that, so that the event still reaches both the controller and the removed instance.
+            eventScope.unregister(instance.eventScope)
         }
     }
 
     @ApiStatus.Internal
-    fun handleServerDelete(server: ControllerServerImpl) {
+    internal fun handleServerDelete(server: ControllerServerImpl) {
         if (servers.remove(server.id.uniqueId, server)) {
             serverPortAllocator.freePort(server.port)
         }
+
+        // Post unregister event.
+        server.eventScope.post(ServerUnregisterEvent(server))
+
+        // Unregister the event scope after that, so that the event still reaches both the controller and the removed instance.
+        eventScope.unregister(server.eventScope)
     }
 
     fun nextServerTemplateIndex(templateId: String): Int {

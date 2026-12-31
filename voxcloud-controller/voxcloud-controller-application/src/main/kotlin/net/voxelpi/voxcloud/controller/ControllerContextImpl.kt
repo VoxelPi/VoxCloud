@@ -11,8 +11,14 @@ import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntitySubscription
 import net.voxelpi.voxcloud.cloud.api.entity.property.state.MutablePropertyMapState
 import net.voxelpi.voxcloud.cloud.api.entity.tag.state.MutableTagSetState
+import net.voxelpi.voxcloud.cloud.api.instance.InstancePlatform
 import net.voxelpi.voxcloud.controller.ControllerApplication.cloud
 import net.voxelpi.voxcloud.controller.api.ControllerContext
+import net.voxelpi.voxcloud.controller.api.event.instance.InstanceLifecycleChangeEvent
+import net.voxelpi.voxcloud.controller.api.event.instance.proxy.ProxyRegisterEvent
+import net.voxelpi.voxcloud.controller.api.event.instance.proxy.ProxyUnregisterEvent
+import net.voxelpi.voxcloud.controller.api.event.instance.server.ServerRegisterEvent
+import net.voxelpi.voxcloud.controller.api.event.instance.server.ServerUnregisterEvent
 import net.voxelpi.voxcloud.controller.api.link.ControllerCloudLink
 import net.voxelpi.voxcloud.controller.artifact.ArtifactServiceImpl
 import net.voxelpi.voxcloud.controller.instance.ControllerInstanceServiceImpl
@@ -43,6 +49,7 @@ class ControllerContextImpl(
 
     override val instanceService: ControllerInstanceServiceImpl = ControllerInstanceServiceImpl(
         application,
+        eventScope,
         link,
         instanceTemplateService,
         workspace.persistentInstancesDirectory,
@@ -83,6 +90,25 @@ class ControllerContextImpl(
     }
 
     private fun registerImportantEventLoggers(eventScope: EventScope) {
+        // Register important event loggers.
+        eventScope.on { (val instance, val newLifecycleState): InstanceLifecycleChangeEvent ->
+            logger.info {
+                val label = if (instance.platform is InstancePlatform.Proxy) "Proxy" else "Server '${instance.id.name}'"
+                "$label is now ${newLifecycleState.id}"
+            }
+        }
+        eventScope.on<ProxyRegisterEvent> { event ->
+            logger.info { "Created proxy '${event.proxy.name}' (${event.proxy.uniqueId})" }
+        }
+        eventScope.on<ProxyUnregisterEvent> { event ->
+            logger.info { "Removed proxy '${event.proxy.name}' (${event.proxy.uniqueId})" }
+        }
+        eventScope.on<ServerRegisterEvent> { event ->
+            logger.info { "Created server '${event.server.name}' (${event.server.uniqueId})" }
+        }
+        eventScope.on<ServerUnregisterEvent> { event ->
+            logger.info { "Removed server '${event.server.name}' (${event.server.uniqueId})" }
+        }
     }
 
     companion {
