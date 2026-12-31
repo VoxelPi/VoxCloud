@@ -1,5 +1,10 @@
 package net.voxelpi.voxcloud.controller
 
+import io.github.oshai.kotlinlogging.KLogger
+import io.github.oshai.kotlinlogging.KotlinLogging
+import net.voxelpi.event.EventScope
+import net.voxelpi.event.eventScope
+import net.voxelpi.event.on
 import net.voxelpi.voxcloud.cloud.CloudContextImpl
 import net.voxelpi.voxcloud.cloud.api.controller.ControllerTags
 import net.voxelpi.voxcloud.cloud.api.entity.CloudEntityCategories
@@ -22,6 +27,10 @@ class ControllerContextImpl(
     link: ControllerCloudLink,
     workspace: ControllerWorkspace,
 ) : ControllerContext {
+
+    override val eventScope: EventScope = eventScope().also {
+        registerImportantEventLoggers(it)
+    }
 
     override val artifactService: ArtifactServiceImpl = ArtifactServiceImpl(
         configDirectory = workspace.artifactConfigDirectory,
@@ -71,5 +80,12 @@ class ControllerContextImpl(
         entity.destroy()
 
         return stopped
+    }
+
+    private fun registerImportantEventLoggers(eventScope: EventScope) {
+    }
+
+    companion {
+        private val logger: KLogger = KotlinLogging.logger {}
     }
 }

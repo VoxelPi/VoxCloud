@@ -1,11 +1,18 @@
 package net.voxelpi.voxcloud.controller.api
 
+import net.voxelpi.event.EventScope
+import net.voxelpi.event.EventScopeProvider
 import net.voxelpi.voxcloud.cloud.api.entity.wrapper.CloudEntityWrapper
 import net.voxelpi.voxcloud.controller.api.artifact.ArtifactService
 import net.voxelpi.voxcloud.controller.api.instance.ControllerInstanceService
 import net.voxelpi.voxcloud.controller.api.player.ControllerPlayerService
 
-public interface ControllerContext : CloudEntityWrapper {
+public interface ControllerContext : CloudEntityWrapper, EventScopeProvider {
+
+    /**
+     * The event scope of the controller.
+     */
+    override val eventScope: EventScope
 
     /**
      * The artifact service of the controller.
