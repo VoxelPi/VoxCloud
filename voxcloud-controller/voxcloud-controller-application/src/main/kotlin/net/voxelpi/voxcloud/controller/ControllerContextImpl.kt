@@ -2,6 +2,7 @@ package net.voxelpi.voxcloud.controller
 
 import io.github.oshai.kotlinlogging.KLogger
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CoroutineScope
 import net.voxelpi.event.EventScope
 import net.voxelpi.event.eventScope
 import net.voxelpi.event.on
@@ -34,6 +35,7 @@ class ControllerContextImpl(
     val config: ControllerConfig,
     link: ControllerCloudLink,
     workspace: ControllerWorkspace,
+    override val coroutineScope: CoroutineScope,
 ) : ControllerContext {
 
     override val eventScope: EventScope = eventScope().also {
